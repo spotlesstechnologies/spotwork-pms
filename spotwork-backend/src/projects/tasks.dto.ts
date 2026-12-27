@@ -1,0 +1,211 @@
+import { ApiProperty } from '@nestjs/swagger';
+import {
+  ArrayMaxSize,
+  ArrayUnique,
+  IsArray,
+  IsDateString,
+  IsEnum,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+import { PageQuery } from '../common/pagination.dto.js';
+import { PersonRefDto } from '../common/person.dto.js';
+import { StatusCategory, TaskPriority, TaskType } from '../generated/prisma/client.js';
+import { NullableOptional, OptionalNotNull, Trim } from '../organisation/organisation.dto.js';
+
+export class TaskQuery extends PageQuery {
+  @IsOptional() @IsUUID()
+  organisationId?: string;
+
+  @IsOptional() @IsUUID()
+  projectId?: string;
+
+  @IsOptional() @IsUUID()
+  assigneeId?: string;
+
+  /** OVERDUE and UNASSIGNED cover open tasks only. Omit for every task. */
+  @ApiProperty({ enum: ['OPEN', 'OVERDUE', 'UNASSIGNED', 'CLOSED'], required: false })
+  @IsOptional() @IsIn(['OPEN', 'OVERDUE', 'UNASSIGNED', 'CLOSED'])
+  state?: 'OPEN' | 'OVERDUE' | 'UNASSIGNED' | 'CLOSED';
+
+  @ApiProperty({ enum: TaskPriority, enumName: 'TaskPriority', required: false })
+  @IsOptional() @IsEnum(TaskPriority)
+  priority?: TaskPriority;
+}
+
+export class TaskStatusRefDto {
+  id: string;
+  name: string;
+  @ApiProperty({ enum: StatusCategory, enumName: 'StatusCategory' })
+  category: StatusCategory;
+}
+
+export class TaskLinkDto {
+  id: string;
+  /** Such as EAT-142. */
+  ref: string;
+  title: string;
+  status: TaskStatusRefDto;
+}
+
+export class TaskProjectDto {
+  id: string;
+  key: string;
+  name: string;
+  colour: string;
+}
+
+export class TaskCardDto extends TaskLinkDto {
+  project: TaskProjectDto;
+  @ApiProperty({ enum: TaskType, enumName: 'TaskType' })
+  type: TaskType;
+  @ApiProperty({ enum: TaskPriority, enumName: 'TaskPriority' })
+  priority: TaskPriority;
+  dueDate: Date | null;
+  overdue: boolean;
+  assignees: PersonRefDto[];
+  /** Reference of the task this is part of. */
+  parentRef: string | null;
+  subtaskCount: number;
+  subtasksDone: number;
+  commentCount: number;
+  /** Something it depends on is unfinished. */
+  waiting: boolean;
+}
+
+export class TaskPageDto {
+  items: TaskCardDto[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export class TaskCommentDto {
+  id: string;
+  author: PersonRefDto | null;
+  body: string;
+  createdAt: Date;
+  canDelete: boolean;
+}
+
+export class TaskActivityDto {
+  id: string;
+  actor: PersonRefDto | null;
+  /** What changed: created, status, title, description, assignees, and so on. */
+  field: string;
+  from: string | null;
+  to: string | null;
+  createdAt: Date;
+}
+
+export class TaskDto extends TaskCardDto {
+  description: string;
+  startDate: Date | null;
+  estimateHours: number | null;
+  creator: PersonRefDto | null;
+  createdAt: Date;
+  completedAt: Date | null;
+  subtasks: TaskLinkDto[];
+  /** Must be finished before this one can be. */
+  blockedBy: TaskLinkDto[];
+  blocking: TaskLinkDto[];
+  comments: TaskCommentDto[];
+  /** Newest first, at most 100. */
+  activity: TaskActivityDto[];
+  /** Statuses the workflow allows next. */
+  moves: TaskStatusRefDto[];
+  canEdit: boolean;
+}
+
+export class CreateTaskDto {
+  @Trim() @IsString() @Length(2, 200)
+  title: string;
+
+  @IsOptional() @Trim() @IsString() @MaxLength(20_000)
+  description?: string;
+
+  @ApiProperty({ enum: TaskType, enumName: 'TaskType', required: false })
+  @IsOptional() @IsEnum(TaskType)
+  type?: TaskType;
+
+  @ApiProperty({ enum: TaskPriority, enumName: 'TaskPriority', required: false })
+  @IsOptional() @IsEnum(TaskPriority)
+  priority?: TaskPriority;
+
+  /** A status where work has not begun. Defaults to the first "to do" status. */
+  @IsOptional() @IsUUID()
+  statusId?: string;
+
+  /** Makes this a subtask. Subtasks cannot have subtasks. */
+  @IsOptional() @IsUUID()
+  parentId?: string;
+
+  /** Must be managers or members of the project. */
+  @IsOptional() @IsArray() @ArrayMaxSize(20) @ArrayUnique() @IsUUID(undefined, { each: true })
+  assigneeIds?: string[];
+
+  @NullableOptional() @IsDateString({ strict: true })
+  startDate?: string | null;
+
+  @NullableOptional() @IsDateString({ strict: true })
+  dueDate?: string | null;
+
+  @NullableOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(9999)
+  estimateHours?: number | null;
+}
+
+export class UpdateTaskDto {
+  @OptionalNotNull() @Trim() @IsString() @Length(2, 200)
+  title?: string;
+
+  @OptionalNotNull() @Trim() @IsString() @MaxLength(20_000)
+  description?: string;
+
+  @ApiProperty({ enum: TaskType, enumName: 'TaskType', required: false })
+  @OptionalNotNull() @IsEnum(TaskType)
+  type?: TaskType;
+
+  @ApiProperty({ enum: TaskPriority, enumName: 'TaskPriority', required: false })
+  @OptionalNotNull() @IsEnum(TaskPriority)
+  priority?: TaskPriority;
+
+  /** Replaces the whole list. */
+  @OptionalNotNull() @IsArray() @ArrayMaxSize(20) @ArrayUnique() @IsUUID(undefined, { each: true })
+  assigneeIds?: string[];
+
+  @NullableOptional() @IsDateString({ strict: true })
+  startDate?: string | null;
+
+  @NullableOptional() @IsDateString({ strict: true })
+  dueDate?: string | null;
+
+  @NullableOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(9999)
+  estimateHours?: number | null;
+}
+
+export class MoveTaskDto {
+  @IsUUID()
+  statusId: string;
+
+  /** Place it above this task. Omit to place it last. */
+  @NullableOptional() @IsUUID()
+  beforeId?: string | null;
+}
+
+export class AddCommentDto {
+  @Trim() @IsString() @Length(1, 10_000)
+  body: string;
+}
+
+export class AddBlockerDto {
+  /** Reference of a task in the same project, such as EAT-142. */
+  @Trim() @IsString() @MaxLength(24)
+  ref: string;
+}

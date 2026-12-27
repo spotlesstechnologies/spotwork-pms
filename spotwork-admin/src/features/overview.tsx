@@ -7,6 +7,7 @@ import { api, type Schemas } from '@/shared/lib/api';
 import { label, plural } from '@/shared/lib/format';
 import { QueryView, Table } from '@/shared/ui/data';
 import { OrgName, PageHeader, Panel } from '@/shared/ui/primitives';
+import { Delivery } from './delivery';
 
 export function Overview() {
   const overview = useQuery({
@@ -17,7 +18,7 @@ export function Overview() {
     <>
       <PageHeader
         title="Executive overview"
-        description="People and structure across every company. Project, attendance and performance reporting join this page as those modules are delivered."
+        description="Delivery, people and structure across every company."
       />
       <QueryView query={overview} rows={8}>
         {(o) => {
@@ -31,6 +32,7 @@ export function Overview() {
           ];
           return (
             <div className="grid gap-6">
+              <Delivery />
               <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
                 <Panel title="Workforce">
                   <div className="p-5">

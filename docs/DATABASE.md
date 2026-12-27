@@ -1,7 +1,7 @@
 # Database
 
 `spotwork-backend/prisma/schema.prisma` and its migrations are authoritative. This
-page explains Phase 1 and the planned model for later phases.
+page explains what exists and the planned model for later phases.
 
 ## Phase 1, implemented
 
@@ -38,6 +38,30 @@ Rules enforced by the database, not only by code:
 
 Ids are UUIDv7 where Prisma creates them, so primary keys stay roughly in insertion
 order and logs can page by id. Organisations use `path` (`/root/child/`) for subtree checks.
+
+## Projects and tasks, implemented
+
+```mermaid
+erDiagram
+  Organisation ||--o{ Project : owns
+  Department |o--o{ Project : ""
+  Project ||--|{ ProjectMember : has
+  Project ||--|{ WorkflowStatus : "board columns"
+  WorkflowStatus ||--o{ WorkflowTransition : "may go to"
+  Project ||--o{ Task : has
+  WorkflowStatus ||--o{ Task : ""
+  Task ||--o{ Task : "subtask of"
+  Task ||--o{ TaskDependency : "waits for"
+  Task ||--o{ TaskAssignee : ""
+  ProjectMember ||--o{ TaskAssignee : ""
+  Task ||--o{ TaskComment : ""
+  Task ||--o{ TaskActivity : ""
+```
+
+- Composite foreign keys keep a task's status, parent, dependencies and assignees in its own project.
+  Only members can be assigned; removing a member removes their assignments.
+- Circular dependencies are refused by the API under the project's lock (ADR 0007), not by a constraint.
+- A task is overdue when its due date is before today in Lagos, and it is still open.
 
 ## Changing the schema
 

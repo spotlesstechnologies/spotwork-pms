@@ -8,11 +8,12 @@ import { useCan } from '@/shared/lib/session';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { ConfirmButton } from '@/shared/ui/dialog';
 import { Checkbox, Field, Input, Select } from '@/shared/ui/form';
+import { FormDialog, given } from '@/shared/ui/form-dialog';
+import { PersonPicker } from '@/shared/ui/person-picker';
 import { Badge, Button, Facts, OrgName, PageHeader, Panel, statusTone } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { EMPLOYMENT_TYPES, options, WORK_MODES } from './employees';
-import { FormDialog } from './form-dialog';
-import { given, PersonPicker, PlacePicker, RolePicker } from './pickers';
+import { PlacePicker, RolePicker } from './pickers';
 
 type EmployeeDto = Schemas['EmployeeDto'];
 type Act = (path: string, method: 'POST' | 'PATCH' | 'DELETE', body: object | undefined, done: string) => Promise<void>;
@@ -149,7 +150,7 @@ function Details({ person: p, act }: { person: EmployeeDto; act: Act }) {
               <Field label="Start date">
                 <Input name="startDate" type="date" defaultValue={d.startDate?.slice(0, 10) ?? ''} />
               </Field>
-              <PersonPicker name="managerId" label="Reports to" defaultValue={p.manager} exclude={p.id} />
+              <PersonPicker name="managerId" label="Reports to" defaultValue={p.manager} exclude={[p.id]} />
             </div>
           </FormDialog>
         ) : null

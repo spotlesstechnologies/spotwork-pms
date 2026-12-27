@@ -6,17 +6,17 @@ Each phase finishes when its acceptance criteria pass as automated tests.
 
 See DEVELOPMENT_PROGRESS.md.
 
-## Phase 2: Project management. Next
+## Phase 2: Project management. In progress
 
-In build order:
+In build order. Struck-through text is done:
 
 1. **Administrator MFA reset**, carried over: requires a reason, ends sessions, audited.
-2. **Workflows and projects**: statuses, templates, members, milestones, risks, budgets.
-3. **Tasks**: ids such as `EAT-142`, assignees, checklists, subtasks, dependencies, comments, mentions, watchers, history.
-4. **Views**: list, table, board, calendar, timeline and Gantt.
+2. **Workflows and projects**: ~~statuses, members~~, workflow editor, templates, milestones, risks, budgets.
+3. **Tasks**: ~~ids such as `EAT-142`, assignees, subtasks, dependencies, comments, history~~, checklists, labels, mentions, watchers, attachments, recurrence.
+4. **Views**: ~~list, board~~, calendar, timeline and Gantt.
 5. **Agile**: backlog, epics, sprints, points, velocity, burndown, releases.
 6. **Daily reports**: submit, review, overdue.
-7. **CEO and Operations dashboards** extended with delivery data and drill-down.
+7. **CEO and Operations dashboards**: ~~delivery figures and drill-down~~, trends, daily report summary.
 
 Acceptance criteria:
 

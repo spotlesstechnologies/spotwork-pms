@@ -3,9 +3,9 @@
 The digital workplace for Spotless Technologies Ltd and its companies: SpotEat, SpotRide,
 Spot OS and SpotCloud.
 
-**Status: Phase 1 (foundation) is complete.** That is accounts, organisations, departments, teams,
-staff records, roles, security and audit. Projects, chat, meetings and the rest are planned, not
-built. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md).
+**Status: Phase 1 (foundation) is complete and Phase 2 (projects) is under way.** Working now:
+accounts, organisations, staff records, roles, security, audit, projects, tasks and boards. Sprints,
+daily reports, chat, meetings and the rest are planned, not built. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md).
 
 | Folder | What it is | Local address |
 |---|---|---|
@@ -53,7 +53,8 @@ node scripts/dev.mjs --e2e                # then, in another terminal:
 cd spotwork-frontend && npm run test:e2e  # and the same in spotwork-admin
 ```
 
-Browser tests need a freshly started `--e2e` stack, because they enrol people in MFA.
+Browser tests need a freshly started `--e2e` stack, because they enrol people in MFA. It uses ports
+3100, 3101 and 4100, so it can run beside the development servers.
 
 ## Documentation
 

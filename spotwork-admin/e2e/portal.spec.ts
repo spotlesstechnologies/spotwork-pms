@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expectAccessible, PASSWORD, signIn, watchForErrors } from '../src/shared/testing/e2e';
 
-const WORKSPACE = process.env.WORKSPACE_URL ?? 'http://localhost:3000';
+const WORKSPACE = process.env.WORKSPACE_URL ?? 'http://localhost:3100';
 const MAIL = process.env.MAIL_DIR ?? '../spotwork-backend/.local/mail';
 
 /** An independent TOTP, so the test does not trust the code it is testing. */
@@ -45,6 +45,8 @@ test('every administration screen is accessible', async ({ page }) => {
   const noErrors = watchForErrors(page);
   await enrol(page, 'tunde');
   for (const [link, heading] of [
+    ['Projects', 'Projects'],
+    ['Tasks', 'Tasks'],
     ['Organisations', 'Organisations'],
     ['Departments', 'Departments and teams'],
     ['Employees', 'Employees'],
@@ -73,6 +75,21 @@ test('the CEO enrols in MFA, reviews the company and brings in a new employee', 
   await expect(page.getByRole('heading', { name: 'Executive overview' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'People by organisation' })).toContainText('SpotEat');
   await expectAccessible(page, 'ad-overview');
+
+  // Each delivery figure opens exactly the records it counts.
+  for (const [name, noun] of [['Open projects', 'project'], ['At risk', 'project'], ['Open tasks', 'task'], ['Overdue tasks', 'task'], ['Tasks nobody has', 'task']] as const) {
+    const figure = page.locator('dl > div').filter({ hasText: name }).getByRole('link');
+    const count = parseInt(await figure.innerText());
+    expect(count, name).toBeGreaterThan(0);
+    await figure.click();
+    await expect(page.getByRole('status').filter({ hasText: new RegExp(`^${count} ${noun}s?$`) }), name).toBeVisible();
+    await page.getByRole('link', { name: 'Executive overview' }).click();
+  }
+  await page.getByRole('link', { name: /overdue tasks in SpotRide/ }).click();
+  await expect(page.getByLabel('Organisation', { exact: true })).toHaveValue(/.+/);
+  await expect(page.getByRole('cell', { name: /Translate the training videos/ })).toBeVisible();
+  await expect(page.getByText('Payment button can be pressed twice')).toHaveCount(0);
+  await page.getByLabel('Organisation', { exact: true }).selectOption({ label: 'All organisations' });
 
   await open(page, 'Organisations', 'Organisations');
 

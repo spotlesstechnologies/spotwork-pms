@@ -3,7 +3,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
-import { fullName } from '@/shared/lib/format';
 import { useOrganisations } from '@/shared/shell/app-shell';
 import { Field, Select } from '@/shared/ui/form';
 
@@ -72,34 +71,6 @@ export function PlacePicker({ defaultOrganisationId = '' }: { defaultOrganisatio
   );
 }
 
-export function PersonPicker({ name, label, organisationId, defaultValue, exclude }: {
-  name: string;
-  label: string;
-  organisationId?: string;
-  defaultValue?: { id: string; firstName: string; lastName: string } | null;
-  exclude?: string;
-}) {
-  const people = useQuery({
-    queryKey: ['employees', 'picker', { organisationId }],
-    queryFn: () => api<Schemas['EmployeePageDto']>('/employees', { query: { organisationId, pageSize: 100 } }),
-  });
-  const options = (people.data?.items ?? []).filter((p) => p.id !== exclude);
-  const missing = defaultValue && !options.some((p) => p.id === defaultValue.id) ? [defaultValue] : [];
-  const more = (people.data?.total ?? 0) > 100;
-  return (
-    <Field label={label} hint={more ? 'Showing the first 100 people. Choose an organisation to narrow the list.' : undefined}>
-      <Select key={people.isSuccess ? 'ready' : 'loading'} name={name} defaultValue={defaultValue?.id ?? ''}>
-        <option value="">Nobody</option>
-        {[...missing, ...options].map((p) => (
-          <option key={p.id} value={p.id}>
-            {fullName(p)}
-          </option>
-        ))}
-      </Select>
-    </Field>
-  );
-}
-
 export function RolePicker() {
   const roles = useQuery({ queryKey: ['roles'], queryFn: () => api<Schemas['RoleDto'][]>('/roles') });
   return (
@@ -115,7 +86,3 @@ export function RolePicker() {
     </Field>
   );
 }
-
-/** Drops empty optional values, which the API treats as "not given". */
-export const given = (values: Record<string, string>) =>
-  Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ''));

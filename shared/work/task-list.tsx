@@ -1,0 +1,179 @@
+'use client';
+
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { ArrowDown, ArrowUp, ChevronsUp, Equal, Hourglass } from 'lucide-react';
+import Link from 'next/link';
+import { useDeferredValue, useState } from 'react';
+import { api, type Schemas } from '../lib/api';
+import { cn } from '../lib/cn';
+import { formatDate, fullName, label } from '../lib/format';
+import { EmptyState, Pager, QueryView, Table } from '../ui/data';
+import { Field, Input, Select } from '../ui/form';
+import { Avatar, Badge, Panel, type Tone } from '../ui/primitives';
+
+type Card = Schemas['TaskCardDto'];
+
+const CATEGORY_TONE: Record<Schemas['StatusCategory'], Tone> = {
+  BACKLOG: 'neutral',
+  TODO: 'neutral',
+  ACTIVE: 'primary',
+  DONE: 'good',
+  CANCELLED: 'neutral',
+};
+export const TaskStatus = ({ status }: { status: Schemas['TaskStatusRefDto'] }) => (
+  <Badge tone={CATEGORY_TONE[status.category]}>{status.name}</Badge>
+);
+
+const PRIORITY = { LOW: ArrowDown, MEDIUM: Equal, HIGH: ArrowUp, URGENT: ChevronsUp };
+export function Priority({ value, compact }: { value: Schemas['TaskPriority']; compact?: boolean }) {
+  const Icon = PRIORITY[value];
+  const strong = value === 'HIGH' || value === 'URGENT';
+  return (
+    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap', strong ? 'text-bad' : 'text-muted')}>
+      <Icon aria-hidden className="size-4 shrink-0" />
+      <span className={compact ? 'sr-only' : ''}>{compact ? `${label(value)} priority` : label(value)}</span>
+    </span>
+  );
+}
+
+export function DueDate({ task }: { task: Pick<Card, 'dueDate' | 'overdue'> }) {
+  if (!task.dueDate) return null;
+  return (
+    <span className={cn('whitespace-nowrap', task.overdue && 'font-semibold text-bad')}>
+      {formatDate(task.dueDate)}
+      {task.overdue ? ' (overdue)' : ''}
+    </span>
+  );
+}
+
+export function Assignees({ people }: { people: Card['assignees'] }) {
+  if (!people.length) return <span className="text-muted">Nobody</span>;
+  return (
+    <span className="inline-flex items-center -space-x-1.5">
+      {people.slice(0, 4).map((p) => (
+        <span key={p.id} title={fullName(p)}>
+          <Avatar person={p} className="size-7 text-xs ring-2 ring-surface" />
+        </span>
+      ))}
+      <span className="sr-only">{people.map(fullName).join(', ')}</span>
+      {people.length > 4 ? <span aria-hidden className="pl-3 text-sm text-muted">+{people.length - 4}</span> : null}
+    </span>
+  );
+}
+
+export function TaskTable({ tasks, caption, linked, hideProject, brief }: {
+  tasks: Card[];
+  caption: string;
+  /** Task pages exist in the workspace only. */
+  linked?: boolean;
+  hideProject?: boolean;
+  /** Task, status and due date only, for narrow panels. */
+  brief?: boolean;
+}) {
+  const head = ['Task', !hideProject && !brief && 'Project', 'Status', !brief && 'Priority', 'Due', !brief && 'Assigned to'];
+  return (
+    <Table caption={caption} head={head.filter((h) => h !== false)}>
+      {tasks.map((t) => (
+        <tr key={t.id}>
+          <td className={brief ? 'min-w-44' : 'min-w-64'}>
+            <span className="block text-sm text-muted">
+              {t.ref}
+              {t.parentRef ? `, part of ${t.parentRef}` : ''}
+            </span>
+            {linked ? (
+              <Link href={`/tasks/${t.ref}`} className="font-medium hover:underline">
+                {t.title}
+              </Link>
+            ) : (
+              <span className="font-medium">{t.title}</span>
+            )}
+            {t.waiting ? (
+              <span className="mt-0.5 flex items-center gap-1.5 text-sm text-warn">
+                <Hourglass aria-hidden className="size-3.5" /> Waiting for another task
+              </span>
+            ) : null}
+          </td>
+          {hideProject || brief ? null : <td className="whitespace-nowrap">{t.project.name}</td>}
+          <td>
+            <TaskStatus status={t.status} />
+          </td>
+          {brief ? null : (
+            <td>
+              <Priority value={t.priority} />
+            </td>
+          )}
+          <td>
+            <DueDate task={t} />
+          </td>
+          {brief ? null : (
+            <td>
+              <Assignees people={t.assignees} />
+            </td>
+          )}
+        </tr>
+      ))}
+    </Table>
+  );
+}
+
+export type TaskState = 'OPEN' | 'OVERDUE' | 'UNASSIGNED' | 'CLOSED' | '';
+const STATES: [TaskState, string][] = [
+  ['OPEN', 'Open'],
+  ['OVERDUE', 'Overdue'],
+  ['UNASSIGNED', 'Not assigned'],
+  ['CLOSED', 'Finished or cancelled'],
+  ['', 'All'],
+];
+
+/** A searchable, paged list. Remount it with a new `key` to start from a different state. */
+export function TaskList({ scope, initialState = 'OPEN', caption, linked, hideProject, personal }: {
+  scope: { projectId?: string; assigneeId?: string; organisationId?: string };
+  initialState?: TaskState;
+  caption: string;
+  linked?: boolean;
+  hideProject?: boolean;
+  /** One person's tasks, which are always assigned. */
+  personal?: boolean;
+}) {
+  const [state, setState] = useState<TaskState>(initialState);
+  const [search, setSearch] = useState('');
+  const term = useDeferredValue(search.trim());
+  const [paging, setPaging] = useState({ key: '', page: 1 });
+  const key = JSON.stringify([scope, state, term]);
+  const page = paging.key === key ? paging.page : 1;
+  const tasks = useQuery({
+    queryKey: ['tasks', { ...scope, state, term, page }],
+    queryFn: () => api<Schemas['TaskPageDto']>('/tasks', { query: { ...scope, state, search: term, page } }),
+    placeholderData: keepPreviousData,
+  });
+  return (
+    <Panel>
+      <div className="grid gap-4 border-b border-line p-5 sm:grid-cols-[2fr_1fr] lg:max-w-2xl lg:border-b-0">
+        <Field label="Find a task">
+          <Input type="search" placeholder="Words or a reference, such as EAT-4" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </Field>
+        <Field label="Show">
+          <Select value={state} onChange={(e) => setState(e.target.value as TaskState)}>
+            {STATES.filter(([value]) => !personal || value !== 'UNASSIGNED').map(([value, text]) => (
+              <option key={value} value={value}>
+                {text}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      </div>
+      <QueryView query={tasks} rows={6}>
+        {(data) =>
+          data.items.length ? (
+            <>
+              <TaskTable tasks={data.items} caption={caption} linked={linked} hideProject={hideProject} />
+              <Pager {...data} noun={['task', 'tasks']} onPage={(n) => setPaging({ key, page: n })} />
+            </>
+          ) : (
+            <EmptyState title="No tasks match." />
+          )
+        }
+      </QueryView>
+    </Panel>
+  );
+}

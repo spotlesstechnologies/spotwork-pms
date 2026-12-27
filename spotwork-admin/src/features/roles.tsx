@@ -10,9 +10,9 @@ import { useOrganisations } from '@/shared/shell/app-shell';
 import { QueryView } from '@/shared/ui/data';
 import { ConfirmButton } from '@/shared/ui/dialog';
 import { Checkbox, Field, Input, Select, Textarea } from '@/shared/ui/form';
+import { FormDialog, type FormValues } from '@/shared/ui/form-dialog';
 import { Badge, PageHeader, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { FormDialog, type FormValues } from './form-dialog';
 
 type Role = Schemas['RoleDto'];
 type Permission = Schemas['PermissionDto'];

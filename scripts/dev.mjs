@@ -12,6 +12,9 @@ const root = join(import.meta.dirname, '..');
 const backend = join(root, 'spotwork-backend');
 const e2e = process.argv.includes('--e2e');
 const windows = process.platform === 'win32';
+// The test stack has its own ports, so it can run beside a development one.
+const ports = e2e ? { workspace: 3100, admin: 3101, api: 4100 } : { workspace: 3000, admin: 3001, api: 4000 };
+const url = (port) => `http://localhost:${port}`;
 const children = [];
 
 function run(cwd, command, env = {}) {
@@ -71,6 +74,9 @@ if (e2e) {
     RATE_LIMIT_AUTH: '500',
     REQUIRE_MFA_FOR_PRIVILEGED: 'true', // the browser tests cover enrolment
     LOG_LEVEL: 'warn',
+    PORT: String(ports.api),
+    WORKSPACE_URL: url(ports.workspace),
+    ADMIN_URL: url(ports.admin),
   });
   rmSync(join(backend, '.local/postgres-e2e'), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
@@ -95,20 +101,20 @@ const next = (app, port) => {
     // Exactly what the container runs.
     const copy = windows ? 'robocopy .next\\static .next\\standalone\\.next\\static /E /NFL /NDL /NJH /NJS & exit 0' : 'cp -r .next/static .next/standalone/.next/';
     run(cwd, copy);
-    start(cwd, process.execPath, ['.next/standalone/server.js'], { PORT: port, HOSTNAME: '0.0.0.0', API_URL: 'http://localhost:4000' });
+    start(cwd, process.execPath, ['.next/standalone/server.js'], { PORT: port, HOSTNAME: '0.0.0.0', API_URL: url(ports.api) });
   } else {
-    start(cwd, process.execPath, [bin, 'dev', '-p', String(port)], { API_URL: 'http://localhost:4000' });
+    start(cwd, process.execPath, [bin, 'dev', '-p', String(port)], { API_URL: url(ports.api) });
   }
 };
 start(backend, process.execPath, e2e ? ['dist/main.js'] : ['node_modules/@nestjs/cli/bin/nest.js', 'start', '--watch'], env);
-next('spotwork-frontend', 3000);
-next('spotwork-admin', 3001);
-await Promise.all([waitFor(4000, 'API'), waitFor(3000, 'Workspace'), waitFor(3001, 'Admin portal')]);
+next('spotwork-frontend', ports.workspace);
+next('spotwork-admin', ports.admin);
+await Promise.all([waitFor(ports.api, 'API'), waitFor(ports.workspace, 'Workspace'), waitFor(ports.admin, 'Admin portal')]);
 console.log(`
 SpotWork is running.
-  Workspace     http://localhost:3000
-  Admin portal  http://localhost:3001
-  API docs      http://localhost:4000/api/docs
+  Workspace     ${url(ports.workspace)}
+  Admin portal  ${url(ports.admin)}
+  API docs      ${url(ports.api)}/api/docs
 ${e2e ? 'Test accounts: any name in spotwork-backend/src/cli/dev-data.ts, such as adaeze@spotwork.example.' : `Sign-ins (password "Testing123!"):
   ceo@spotwork.com  admin@spotwork.com  employee@spotwork.com`}
 Email is written to spotwork-backend/.local/mail. Press Ctrl+C to stop.`);

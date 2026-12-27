@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { PrismaClient, UserStatus, WorkMode } from '../generated/prisma/client.js';
 import { PasswordService } from '../identity/password.service.js';
 import { nextStaffNumber } from '../people/employees.service.js';
+import { seedProjects } from './dev-projects.js';
 
 /**
  * DEVELOPMENT SEED DATA. The organisations are real; every person is fictional
@@ -64,7 +65,10 @@ export const devEmail = (firstName: string) => `${firstName.toLowerCase()}@spotw
 
 /** Easy-to-remember sign-ins for trying the app by hand. Automated tests do not use them. */
 export const DEMO_PASSWORD = 'Testing123!';
-const DEMO_SIGN_INS = { adaeze: 'ceo@spotwork.com', tunde: 'admin@spotwork.com', kelechi: 'employee@spotwork.com' };
+const DEMO_SIGN_INS: Record<string, string> = { adaeze: 'ceo@spotwork.com', tunde: 'admin@spotwork.com', kelechi: 'employee@spotwork.com' };
+
+/** Every address a fictional person may be signed in with. */
+export const devEmails = (name: string) => [devEmail(name), ...(DEMO_SIGN_INS[name] ? [DEMO_SIGN_INS[name]] : [])];
 
 /** Renames the seeded accounts once; later runs find nothing to rename, so changes made in the app are kept. */
 export async function applyDemoSignIns(prisma: PrismaClient) {
@@ -157,5 +161,6 @@ export async function seedDevelopmentData(prisma: PrismaClient) {
     },
     { timeout: 60_000 },
   );
-  return { people: PEOPLE.length, organisations, departments, teams, users };
+  const projects = await seedProjects(prisma, { organisations, departments, users });
+  return { people: PEOPLE.length, organisations, departments, teams, users, projects };
 }

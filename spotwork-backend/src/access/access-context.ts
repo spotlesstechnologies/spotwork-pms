@@ -1,5 +1,5 @@
 import type { Prisma } from '../generated/prisma/client.js';
-import { isPrivileged, type PermissionKey } from './catalog.js';
+import { isDelivery, isPrivileged, type PermissionKey } from './catalog.js';
 
 /** One role assignment, flattened for evaluation. */
 export interface Grant {
@@ -68,7 +68,7 @@ export class AccessContext {
    */
   isWithin(actor: AccessContext): boolean {
     return this.grants.every((g) =>
-      actor.canAll(g.permissions, {
+      actor.canAll(g.permissions.filter((p) => !isDelivery(p)), {
         organisationId: g.organisationId,
         organisationPath: g.organisationPath,
         departmentId: g.departmentId,
@@ -97,6 +97,16 @@ export class AccessContext {
       if (g.teamId) return { id: g.teamId };
       return g.departmentId ? { departmentId: g.departmentId } : { organisation: organisationFilter(g) };
     });
+    return or.length ? { OR: or } : NOTHING;
+  }
+
+  /** A project belongs to an organisation and perhaps a department, so team grants reach none. */
+  projectWhere(permission: PermissionKey): Prisma.ProjectWhereInput {
+    const or = this.with(permission)
+      .filter((g) => !g.teamId)
+      .map((g): Prisma.ProjectWhereInput =>
+        g.departmentId ? { departmentId: g.departmentId } : { organisation: organisationFilter(g) },
+      );
     return or.length ? { OR: or } : NOTHING;
   }
 

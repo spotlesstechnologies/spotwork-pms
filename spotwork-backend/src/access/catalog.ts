@@ -22,11 +22,22 @@ export const PERMISSIONS = {
   'session.revoke': ['Security', "End other people's sessions", true],
   'audit.read': ['Security', 'View the audit log', true],
   'system.read': ['Administration', 'View system health', true],
+  'project.read': ['Projects', 'View every project and its tasks, not only your own', false],
+  'project.create': ['Projects', 'Create projects', false],
+  'project.manage': ['Projects', 'Change every project, its members and tasks', false],
 } as const satisfies Record<string, readonly [category: string, description: string, privileged: boolean]>;
 
 export type PermissionKey = keyof typeof PERMISSIONS;
 export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
 export const isPrivileged = (key: PermissionKey): boolean => PERMISSIONS[key][2];
+
+/**
+ * Authority over work, not over people or the platform. It is left out when
+ * comparing rank, so HR can still appoint and manage a project manager without
+ * being able to open every project.
+ */
+export const isDelivery = (key: PermissionKey): boolean => PERMISSIONS[key][0] === 'Projects';
+const DELIVERY = PERMISSION_KEYS.filter(isDelivery);
 
 const DIRECTORY: PermissionKey[] = ['organisation.read', 'department.read', 'team.read', 'employee.read'];
 
@@ -54,7 +65,15 @@ export const SYSTEM_ROLES: SystemRole[] = [
     key: 'head_of_operations',
     name: 'Head of Operations',
     description: 'Supervises departments, teams and staff.',
-    permissions: [...DIRECTORY, 'admin.access', 'department.manage', 'team.manage', 'employee.read_details', 'role.read'],
+    permissions: [
+      ...DIRECTORY,
+      ...DELIVERY,
+      'admin.access',
+      'department.manage',
+      'team.manage',
+      'employee.read_details',
+      'role.read',
+    ],
   },
   {
     key: 'hr_manager',
@@ -75,9 +94,14 @@ export const SYSTEM_ROLES: SystemRole[] = [
     key: 'department_head',
     name: 'Department Head',
     description: 'Leads a department and its teams.',
-    permissions: [...DIRECTORY, 'team.manage', 'employee.read_details'],
+    permissions: [...DIRECTORY, ...DELIVERY, 'team.manage', 'employee.read_details'],
   },
-  { key: 'project_manager', name: 'Project Manager', description: 'Plans and delivers projects.', permissions: DIRECTORY },
+  {
+    key: 'project_manager',
+    name: 'Project Manager',
+    description: 'Creates and delivers their own projects.',
+    permissions: [...DIRECTORY, 'project.create'],
+  },
   { key: 'team_lead', name: 'Team Lead', description: 'Leads a team.', permissions: [...DIRECTORY, 'team.manage'] },
   { key: 'software_developer', name: 'Software Developer', description: 'Builds software.', permissions: DIRECTORY },
   { key: 'product_designer', name: 'Product Designer', description: 'Designs products.', permissions: DIRECTORY },

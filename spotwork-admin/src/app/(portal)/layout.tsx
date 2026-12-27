@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, ChartNoAxesColumn, HeartPulse, KeyRound, Network, ScrollText, ShieldCheck, UserCog, Users } from 'lucide-react';
+import { Building2, ChartNoAxesColumn, FolderKanban, HeartPulse, KeyRound, ListChecks, Network, ScrollText, ShieldCheck, UserCog, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AuthCard } from '@/shared/account/auth-card';
 import { MfaSetup } from '@/shared/account/security';
@@ -14,6 +14,8 @@ const config: ShellConfig = {
   logoSuffix: 'Admin',
   nav: [
     { href: '/overview', label: 'Executive overview', icon: ChartNoAxesColumn, permission: 'executive.view' },
+    { href: '/projects', label: 'Projects', icon: FolderKanban, permission: 'project.read' },
+    { href: '/tasks', label: 'Tasks', icon: ListChecks, permission: 'project.read' },
     { href: '/organisations', label: 'Organisations', icon: Network, permission: 'organisation.read' },
     { href: '/departments', label: 'Departments', icon: Building2, permission: 'department.read' },
     { href: '/employees', label: 'Employees', icon: Users, permission: 'employee.read' },

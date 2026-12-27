@@ -553,6 +553,251 @@ export interface paths {
         patch: operations["Roles_update"];
         trace?: never;
     };
+    "/api/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Projects_list"];
+        put?: never;
+        post: operations["Projects_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Delivery across every project the caller oversees. */
+        get: operations["Projects_delivery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["Projects_update"];
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Projects_setMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Projects_removeMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every task in board order, leaving out those closed more than 30 days ago. */
+        get: operations["ProjectTasks_board"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProjectTasks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Soonest due first, across projects that are not archived. */
+        get: operations["Tasks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** By id, or by reference such as EAT-142. */
+        get: operations["Tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["Tasks_update"];
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Changes status, order, or both. */
+        post: operations["Tasks_move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Tasks_addComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Tasks_removeComment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/blockers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Tasks_addBlocker"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/blockers/{blockerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Tasks_removeBlocker"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/security/summary": {
         parameters: {
             query?: never;
@@ -816,6 +1061,8 @@ export interface components {
             canAddChild: boolean;
             /** @description The caller may create departments here. */
             canManageDepartments: boolean;
+            /** @description The caller may create projects that belong to the whole organisation. */
+            canCreateProjects: boolean;
         };
         CreateOrganisationDto: {
             /** @enum {string} */
@@ -853,6 +1100,7 @@ export interface components {
             canManage: boolean;
             /** @description The caller may create teams here. */
             canManageTeams: boolean;
+            canCreateProjects: boolean;
         };
         CreateDepartmentDto: {
             /** Format: uuid */
@@ -1068,12 +1316,299 @@ export interface components {
             organisationId: string;
             name: string;
             description: string;
-            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read")[];
+            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage")[];
         };
         UpdateRoleDto: {
             name?: string;
             description?: string;
-            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read")[];
+            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage")[];
+        };
+        /** @enum {string} */
+        ProjectHealth: "ON_TRACK" | "AT_RISK" | "OFF_TRACK";
+        /** @enum {string} */
+        ProjectStatus: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
+        ProjectOrganisationDto: {
+            id: string;
+            name: string;
+            colour: string;
+        };
+        ProjectSummaryDto: {
+            status: components["schemas"]["ProjectStatus"];
+            health: components["schemas"]["ProjectHealth"];
+            id: string;
+            key: string;
+            name: string;
+            organisation: components["schemas"]["ProjectOrganisationDto"];
+            departmentName: string | null;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            startDate: string | null;
+            /** Format: date-time */
+            dueDate: string | null;
+            archived: boolean;
+            openTasks: number;
+            doneTasks: number;
+            overdueTasks: number;
+        };
+        ProjectPageDto: {
+            items: components["schemas"]["ProjectSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        HealthCountDto: {
+            health: components["schemas"]["ProjectHealth"];
+            count: number;
+        };
+        OrganisationDeliveryDto: {
+            id: string;
+            name: string;
+            colour: string;
+            openProjects: number;
+            openTasks: number;
+            overdueTasks: number;
+        };
+        DeliverySummaryDto: {
+            openProjects: number;
+            byHealth: components["schemas"]["HealthCountDto"][];
+            openTasks: number;
+            overdueTasks: number;
+            unassignedTasks: number;
+            byOrganisation: components["schemas"]["OrganisationDeliveryDto"][];
+        };
+        CreateProjectDto: {
+            /** Format: uuid */
+            organisationId: string;
+            /** Format: uuid */
+            departmentId?: string | null;
+            /** @description Prefix of task references. Unique across the platform and permanent. */
+            key: string;
+            name: string;
+            description?: string;
+            /**
+             * Format: uuid
+             * @description Defaults to the caller.
+             */
+            ownerId?: string;
+            startDate?: string | null;
+            dueDate?: string | null;
+        };
+        /** @enum {string} */
+        ProjectRole: "MANAGER" | "MEMBER" | "VIEWER";
+        ProjectMemberDto: {
+            role: components["schemas"]["ProjectRole"];
+            id: string;
+            firstName: string;
+            lastName: string;
+            jobTitle: string;
+        };
+        /** @enum {string} */
+        StatusCategory: "BACKLOG" | "TODO" | "ACTIVE" | "DONE" | "CANCELLED";
+        WorkflowStatusDto: {
+            category: components["schemas"]["StatusCategory"];
+            id: string;
+            name: string;
+            /** @description Statuses a task may move to from here. */
+            nextIds: string[];
+        };
+        ProjectDto: {
+            status: components["schemas"]["ProjectStatus"];
+            health: components["schemas"]["ProjectHealth"];
+            id: string;
+            key: string;
+            name: string;
+            organisation: components["schemas"]["ProjectOrganisationDto"];
+            departmentName: string | null;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            startDate: string | null;
+            /** Format: date-time */
+            dueDate: string | null;
+            archived: boolean;
+            openTasks: number;
+            doneTasks: number;
+            overdueTasks: number;
+            description: string;
+            members: components["schemas"]["ProjectMemberDto"][];
+            /** @description In board order. */
+            statuses: components["schemas"]["WorkflowStatusDto"][];
+            canManage: boolean;
+            /** @description The caller may create, change and move tasks. */
+            canContribute: boolean;
+        };
+        UpdateProjectDto: {
+            status?: components["schemas"]["ProjectStatus"];
+            health?: components["schemas"]["ProjectHealth"];
+            name?: string;
+            description?: string;
+            /**
+             * Format: uuid
+             * @description Must already be a member. Becomes a manager of the project.
+             */
+            ownerId?: string;
+            startDate?: string | null;
+            dueDate?: string | null;
+            archived?: boolean;
+        };
+        SetProjectMemberDto: {
+            role: components["schemas"]["ProjectRole"];
+            /** Format: uuid */
+            userId: string;
+        };
+        /** @enum {string} */
+        TaskType: "TASK" | "STORY" | "BUG";
+        /** @enum {string} */
+        TaskPriority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+        TaskProjectDto: {
+            id: string;
+            key: string;
+            name: string;
+            colour: string;
+        };
+        TaskStatusRefDto: {
+            category: components["schemas"]["StatusCategory"];
+            id: string;
+            name: string;
+        };
+        TaskCardDto: {
+            type: components["schemas"]["TaskType"];
+            priority: components["schemas"]["TaskPriority"];
+            project: components["schemas"]["TaskProjectDto"];
+            /** Format: date-time */
+            dueDate: string | null;
+            overdue: boolean;
+            assignees: components["schemas"]["PersonRefDto"][];
+            /** @description Reference of the task this is part of. */
+            parentRef: string | null;
+            subtaskCount: number;
+            subtasksDone: number;
+            commentCount: number;
+            /** @description Something it depends on is unfinished. */
+            waiting: boolean;
+            id: string;
+            /** @description Such as EAT-142. */
+            ref: string;
+            title: string;
+            status: components["schemas"]["TaskStatusRefDto"];
+        };
+        CreateTaskDto: {
+            type?: components["schemas"]["TaskType"];
+            priority?: components["schemas"]["TaskPriority"];
+            title: string;
+            description?: string;
+            /**
+             * Format: uuid
+             * @description A status where work has not begun. Defaults to the first "to do" status.
+             */
+            statusId?: string;
+            /**
+             * Format: uuid
+             * @description Makes this a subtask. Subtasks cannot have subtasks.
+             */
+            parentId?: string;
+            /** @description Must be managers or members of the project. */
+            assigneeIds?: string[];
+            startDate?: string | null;
+            dueDate?: string | null;
+            estimateHours?: number | null;
+        };
+        TaskLinkDto: {
+            id: string;
+            /** @description Such as EAT-142. */
+            ref: string;
+            title: string;
+            status: components["schemas"]["TaskStatusRefDto"];
+        };
+        TaskCommentDto: {
+            id: string;
+            author: components["schemas"]["PersonRefDto"] | null;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            canDelete: boolean;
+        };
+        TaskActivityDto: {
+            id: string;
+            actor: components["schemas"]["PersonRefDto"] | null;
+            /** @description What changed: created, status, title, description, assignees, and so on. */
+            field: string;
+            from: string | null;
+            to: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        TaskDto: {
+            type: components["schemas"]["TaskType"];
+            priority: components["schemas"]["TaskPriority"];
+            project: components["schemas"]["TaskProjectDto"];
+            /** Format: date-time */
+            dueDate: string | null;
+            overdue: boolean;
+            assignees: components["schemas"]["PersonRefDto"][];
+            /** @description Reference of the task this is part of. */
+            parentRef: string | null;
+            subtaskCount: number;
+            subtasksDone: number;
+            commentCount: number;
+            /** @description Something it depends on is unfinished. */
+            waiting: boolean;
+            id: string;
+            /** @description Such as EAT-142. */
+            ref: string;
+            title: string;
+            status: components["schemas"]["TaskStatusRefDto"];
+            description: string;
+            /** Format: date-time */
+            startDate: string | null;
+            estimateHours: number | null;
+            creator: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            subtasks: components["schemas"]["TaskLinkDto"][];
+            /** @description Must be finished before this one can be. */
+            blockedBy: components["schemas"]["TaskLinkDto"][];
+            blocking: components["schemas"]["TaskLinkDto"][];
+            comments: components["schemas"]["TaskCommentDto"][];
+            /** @description Newest first, at most 100. */
+            activity: components["schemas"]["TaskActivityDto"][];
+            /** @description Statuses the workflow allows next. */
+            moves: components["schemas"]["TaskStatusRefDto"][];
+            canEdit: boolean;
+        };
+        TaskPageDto: {
+            items: components["schemas"]["TaskCardDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        UpdateTaskDto: {
+            type?: components["schemas"]["TaskType"];
+            priority?: components["schemas"]["TaskPriority"];
+            title?: string;
+            description?: string;
+            /** @description Replaces the whole list. */
+            assigneeIds?: string[];
+            startDate?: string | null;
+            dueDate?: string | null;
+            estimateHours?: number | null;
+        };
+        MoveTaskDto: {
+            /** Format: uuid */
+            statusId: string;
+            /**
+             * Format: uuid
+             * @description Place it above this task. Omit to place it last.
+             */
+            beforeId?: string | null;
+        };
+        AddCommentDto: {
+            body: string;
+        };
+        AddBlockerDto: {
+            /** @description Reference of a task in the same project, such as EAT-142. */
+            ref: string;
         };
         SecuritySummaryDto: {
             activeSessions: number;
@@ -2271,6 +2806,418 @@ export interface operations {
             };
             /** @description Requires role.manage */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Projects_list: {
+        parameters: {
+            query: {
+                /** @description OPEN is planning, active or on hold. Archived projects appear only under ARCHIVED. */
+                state?: "OPEN" | "CLOSED" | "ARCHIVED";
+                health?: components["schemas"]["ProjectHealth"];
+                organisationId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectPageDto"];
+                };
+            };
+        };
+    };
+    Projects_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProjectDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+            /** @description Requires project.create */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Projects_delivery: {
+        parameters: {
+            query?: {
+                organisationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliverySummaryDto"];
+                };
+            };
+            /** @description Requires project.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Projects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+        };
+    };
+    Projects_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProjectDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+        };
+    };
+    Projects_setMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetProjectMemberDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+        };
+    };
+    Projects_removeMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectTasks_board: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskCardDto"][];
+                };
+            };
+        };
+    };
+    ProjectTasks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaskDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"];
+                };
+            };
+        };
+    };
+    Tasks_list: {
+        parameters: {
+            query: {
+                /** @description OVERDUE and UNASSIGNED cover open tasks only. Omit for every task. */
+                state?: "OPEN" | "OVERDUE" | "UNASSIGNED" | "CLOSED";
+                priority?: components["schemas"]["TaskPriority"];
+                organisationId?: string;
+                projectId?: string;
+                assigneeId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskPageDto"];
+                };
+            };
+        };
+    };
+    Tasks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"];
+                };
+            };
+        };
+    };
+    Tasks_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTaskDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"];
+                };
+            };
+        };
+    };
+    Tasks_move: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveTaskDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"];
+                };
+            };
+        };
+    };
+    Tasks_addComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCommentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"];
+                };
+            };
+        };
+    };
+    Tasks_removeComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Tasks_addBlocker: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddBlockerDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"];
+                };
+            };
+        };
+    };
+    Tasks_removeBlocker: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                blockerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

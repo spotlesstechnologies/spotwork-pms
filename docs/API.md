@@ -25,11 +25,15 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `MFA_REQUIRED` | The role allows it, the session has not passed MFA |
 | `VALIDATION_FAILED` | See `details` |
 | `ROLE_ABOVE_YOURS`, `OUTRANKED`, `OWN_ACCOUNT` | Escalation rules |
+| `MOVE_NOT_ALLOWED` | The project's workflow has no such step |
+| `WAITING`, `OPEN_SUBTASKS` | Finish other tasks first |
+| `CIRCULAR_DEPENDENCY` | Tasks would wait for each other |
+| `PROJECT_ARCHIVED`, `OWNER_STAYS` | Restore the project, or choose another owner, first |
 | `RATE_LIMITED` | Wait a minute |
 
 ## Adding an endpoint
 
-Validate with a DTO in a `*.dto.ts` file, guard with `@RequirePermission`, check scope in
-the service, audit changes in the same transaction. Then run `npm run build && npm run openapi`
+Validate with a DTO in a `*.dto.ts` file, guard with `@RequirePermission` (project routes instead
+start from `visibleProjects`, since members may hold no role), check scope in the service, audit changes in the same transaction. Then run `npm run build && npm run openapi`
 in the backend and `npm run api:types && npm run shared:sync` in the frontend. The
 authorisation tests pick the new route up on their own and fail if it is unprotected.

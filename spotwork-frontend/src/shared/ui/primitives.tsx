@@ -55,7 +55,14 @@ export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: R
   );
 }
 
-const STATUS_TONE: Record<string, Tone> = { ACTIVE: 'good', INVITED: 'warn', SUSPENDED: 'bad', DEACTIVATED: 'neutral' };
+const STATUS_TONE: Record<string, Tone> = {
+  ACTIVE: 'good',
+  INVITED: 'warn',
+  SUSPENDED: 'bad',
+  ON_TRACK: 'good',
+  AT_RISK: 'warn',
+  OFF_TRACK: 'bad',
+};
 export const statusTone = (status: string): Tone => STATUS_TONE[status] ?? 'neutral';
 
 /** The coloured spot that identifies an organisation everywhere. Always beside its name. */

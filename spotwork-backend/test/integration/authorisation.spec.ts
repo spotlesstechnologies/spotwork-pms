@@ -22,6 +22,8 @@ const PUBLIC = new Set([
 ]);
 /** Signed in, but holding no permission at all. */
 const OWN_ACCOUNT = [/^\w+ \/api\/v1\/auth\//, /^patch \/api\/v1\/employees\/me$/, /^get \/api\/v1\/employees\/\{id\}$/];
+/** Open to project members, who may hold no role. Outsiders learn nothing; see projects.spec.ts for the detail. */
+const BY_MEMBERSHIP = [/^get \/api\/v1\/projects$/, /^\w+ \/api\/v1\/projects\/\{/, /^\w+ \/api\/v1\/tasks/];
 
 const routes = () =>
   Object.entries(buildOpenApi(t.app).paths).flatMap(([path, methods]) =>
@@ -42,10 +44,17 @@ describe('every route', () => {
 
   it('refuses someone with no permissions unless it only concerns their own account', async () => {
     await t.prisma.roleAssignment.deleteMany({ where: { userId: t.userId('emeka') } });
+    await t.prisma.projectMember.deleteMany({ where: { userId: t.userId('emeka') } });
     const nobody = await t.as('emeka');
     for (const { method, path, key } of routes()) {
       if (PUBLIC.has(key) || OWN_ACCOUNT.some((p) => p.test(key))) continue;
       const res = await nobody[method](concrete(path));
+      if (BY_MEMBERSHIP.some((p) => p.test(key))) {
+        if (res.status === 200) expect(res.body, key).toMatchObject({ items: [], total: 0 });
+        // 400: the empty body was refused before anything was looked up.
+        else expect([400, 404], key).toContain(res.status);
+        continue;
+      }
       expect(res.status, key).toBe(403);
     }
   });

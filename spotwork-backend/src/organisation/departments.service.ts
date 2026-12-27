@@ -12,7 +12,7 @@ import { ScopeService } from './scope.service.js';
 const include = {
   organisation: true,
   head: personRefSelect,
-  _count: { select: { teams: { where: { archivedAt: null } } } },
+  _count: { select: { teams: { where: { archivedAt: null } }, projects: { where: { archivedAt: null } } } },
   memberships: { distinct: ['userId'], select: { userId: true } },
 } satisfies Prisma.DepartmentInclude;
 type Row = Prisma.DepartmentGetPayload<{ include: typeof include }>;
@@ -67,8 +67,8 @@ export class DepartmentsService {
       if (!current) throw notFound('That department');
       if (!me.access.can('department.manage', scopeOf(current))) throw forbidden();
       if (dto.headId) await this.scopes.assertWorksIn(tx, dto.headId, current.organisationId);
-      if (archived && (current._count.teams > 0 || current.memberships.length > 0)) {
-        throw conflict('IN_USE', 'Move its people and archive its teams before archiving the department.');
+      if (archived && (current._count.teams > 0 || current._count.projects > 0 || current.memberships.length > 0)) {
+        throw conflict('IN_USE', 'Move its people and archive its teams and projects before archiving the department.');
       }
       const row = await tx.department.update({
         where: { id },
@@ -100,5 +100,6 @@ function toDto(me: Principal, d: Row): DepartmentDto {
     peopleCount: d.memberships.length,
     canManage: me.access.can('department.manage', scopeOf(d)),
     canManageTeams: me.access.can('team.manage', scopeOf(d)),
+    canCreateProjects: me.access.can('project.create', scopeOf(d)),
   };
 }

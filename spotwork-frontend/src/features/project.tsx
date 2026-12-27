@@ -1,0 +1,76 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
+import { api, type Schemas } from '@/shared/lib/api';
+import { cn } from '@/shared/lib/cn';
+import { label } from '@/shared/lib/format';
+import { QueryView } from '@/shared/ui/data';
+import { Badge, Notice, OrgName, PageHeader, statusTone } from '@/shared/ui/primitives';
+import { TaskList } from '@/shared/work/task-list';
+import { Board } from './board';
+import { ProjectAbout } from './project-about';
+import { NewTask } from './task-form';
+
+const VIEWS = ['board', 'list', 'about'] as const;
+type View = (typeof VIEWS)[number];
+const NAMES: Record<View, string> = { board: 'Board', list: 'List', about: 'About and people' };
+
+export const useProject = (id: string) =>
+  useQuery({ queryKey: ['project', id], queryFn: () => api<Schemas['ProjectDto']>(`/projects/${id}`) });
+
+export function Project({ id, view: requested }: { id: string; view?: string }) {
+  const view = VIEWS.find((v) => v === requested) ?? 'board';
+  const project = useProject(id);
+  return (
+    <>
+      <Link href="/projects" className="mb-4 inline-block text-sm font-medium text-primary underline">
+        All projects
+      </Link>
+      <QueryView query={project}>
+        {(p) => (
+          <>
+            <PageHeader
+              title={p.name}
+              description={
+                <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <span>{p.key}</span>
+                  <OrgName org={p.organisation} />
+                  <span>{label(p.status)}</span>
+                  <Badge tone={statusTone(p.health)}>{label(p.health)}</Badge>
+                </span>
+              }
+              actions={p.canContribute ? <NewTask project={p} /> : null}
+            />
+            {p.archived ? (
+              <div className="mb-5">
+                <Notice>This project is archived. It can be read but not changed.</Notice>
+              </div>
+            ) : null}
+            <nav aria-label="Project views" className="mb-5 border-b border-line">
+              <ul className="flex gap-6">
+                {VIEWS.map((v) => (
+                  <li key={v}>
+                    <Link
+                      href={`/projects/${id}?view=${v}`}
+                      aria-current={v === view ? 'page' : undefined}
+                      className={cn(
+                        '-mb-px block border-b-2 py-2.5 whitespace-nowrap',
+                        v === view ? 'border-primary font-semibold' : 'border-transparent text-muted hover:text-ink',
+                      )}
+                    >
+                      {NAMES[v]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            {view === 'board' ? <Board project={p} /> : null}
+            {view === 'list' ? <TaskList scope={{ projectId: id }} caption="Tasks" linked hideProject /> : null}
+            {view === 'about' ? <ProjectAbout project={p} /> : null}
+          </>
+        )}
+      </QueryView>
+    </>
+  );
+}

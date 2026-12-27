@@ -10,6 +10,7 @@ flowchart LR
   ad -- HTTPS, JSON --> api
   subgraph api[spotwork-backend, NestJS modular monolith]
     identity[Identity] ~~~ organisation[Organisation] ~~~ people[People and roles]
+    projects[Projects and tasks]
     security[Security and audit] ~~~ insights[Executive insights] ~~~ system[System]
   end
   api --> db[(PostgreSQL)]
@@ -30,6 +31,7 @@ storage (3), BullMQ workers (4), an AI provider (5).
 | Identity | `src/identity` | Sign-in, sessions, MFA, passwords, emailed links |
 | Organisation | `src/organisation` | Organisations, departments, teams |
 | People | `src/people` | Employee records, positions, roles, role grants |
+| Projects | `src/projects` | Projects, members, workflows, tasks, board, delivery figures |
 | Security | `src/security` | Sign-in attempts, live sessions, audit log |
 | Insights | `src/insights` | Executive overview |
 | System | `src/system` | Health checks and status |

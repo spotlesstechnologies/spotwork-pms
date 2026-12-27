@@ -1,0 +1,260 @@
+import { Injectable } from '@nestjs/common';
+import type { Principal } from '../access/decorators.js';
+import { AuditService } from '../audit/audit.service.js';
+import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
+import { personRefSelect, toPersonRef } from '../common/person.dto.js';
+import { Prisma, type ProjectStatus } from '../generated/prisma/client.js';
+import { archiveChange } from '../organisation/organisations.service.js';
+import { ScopeService } from '../organisation/scope.service.js';
+import { PrismaService, type Tx } from '../prisma/prisma.service.js';
+import { lockProject, rightsOn, visibleProjects } from './project-access.js';
+import type {
+  CreateProjectDto,
+  DeliverySummaryDto,
+  ProjectDto,
+  ProjectPageDto,
+  ProjectQuery,
+  ProjectSummaryDto,
+  SetProjectMemberDto,
+  UpdateProjectDto,
+} from './projects.dto.js';
+import { createDefaultWorkflow, openTask, today } from './workflow.js';
+
+const summaryInclude = {
+  organisation: true,
+  department: { select: { name: true } },
+  owner: personRefSelect,
+} satisfies Prisma.ProjectInclude;
+const fullInclude = {
+  ...summaryInclude,
+  members: { include: { user: personRefSelect }, orderBy: { createdAt: 'asc' } },
+  statuses: { include: { next: true }, orderBy: { position: 'asc' } },
+} satisfies Prisma.ProjectInclude;
+type Summary = Prisma.ProjectGetPayload<{ include: typeof summaryInclude }>;
+
+const OPEN: ProjectStatus[] = ['PLANNING', 'ACTIVE', 'ON_HOLD'];
+const STATE: Record<NonNullable<ProjectQuery['state']>, Prisma.ProjectWhereInput> = {
+  OPEN: { archivedAt: null, status: { in: OPEN } },
+  CLOSED: { archivedAt: null, status: { notIn: OPEN } },
+  ARCHIVED: { archivedAt: { not: null } },
+};
+
+interface Counts {
+  projectId: string;
+  open: number;
+  done: number;
+  overdue: number;
+}
+
+@Injectable()
+export class ProjectsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly scopes: ScopeService,
+    private readonly audit: AuditService,
+  ) {}
+
+  async list(me: Principal, q: ProjectQuery): Promise<ProjectPageDto> {
+    const match = { contains: q.search?.trim(), mode: 'insensitive' as const };
+    const where: Prisma.ProjectWhereInput = {
+      AND: [
+        visibleProjects(me),
+        q.state ? STATE[q.state] : { archivedAt: null },
+        { organisationId: q.organisationId, health: q.health },
+        q.search ? { OR: [{ name: match }, { key: match }] } : {},
+      ],
+    };
+    const [total, rows] = await Promise.all([
+      this.prisma.project.count({ where }),
+      this.prisma.project.findMany({
+        where,
+        include: summaryInclude,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip: (q.page - 1) * q.pageSize,
+        take: q.pageSize,
+      }),
+    ]);
+    const counts = await this.countTasks(rows.map((p) => p.id));
+    return { items: rows.map((p) => toSummary(p, counts.get(p.id))), total, page: q.page, pageSize: q.pageSize };
+  }
+
+  async get(me: Principal, id: string): Promise<ProjectDto> {
+    const p = await this.prisma.project.findFirst({ where: { AND: [{ id }, visibleProjects(me)] }, include: fullInclude });
+    if (!p) throw notFound('That project');
+    const counts = await this.countTasks([id]);
+    return {
+      ...toSummary(p, counts.get(id)),
+      description: p.description,
+      members: p.members.flatMap((m) => {
+        const person = toPersonRef(m.user);
+        return person ? [{ ...person, role: m.role }] : [];
+      }),
+      statuses: p.statuses.map((s) => ({ id: s.id, name: s.name, category: s.category, nextIds: s.next.map((n) => n.toId) })),
+      ...rightsOn(me, p),
+    };
+  }
+
+  async create(me: Principal, dto: CreateProjectDto): Promise<ProjectDto> {
+    const { ownerId = me.userId, startDate, dueDate, ...data } = dto;
+    const dates = { startDate: toDate(startDate), dueDate: toDate(dueDate) };
+    assertDates(dates);
+    const id = await this.prisma.$transaction(async (tx) => {
+      const scope = await this.scopes.resolve(tx, dto);
+      if (!me.access.can('project.create', scope)) throw forbidden();
+      if (ownerId !== me.userId) await this.assertAvailable(tx, me, ownerId);
+      // Someone creating a project for a colleague should not lose sight of it.
+      const managers = new Set(me.access.can('project.manage', scope) ? [ownerId] : [ownerId, me.userId]);
+      const project = await tx.project.create({
+        data: {
+          ...data,
+          ...dates,
+          ownerId,
+          members: { create: [...managers].map((userId) => ({ userId, role: 'MANAGER' })) },
+        },
+      });
+      await createDefaultWorkflow(tx, project.id);
+      await this.record(tx, project, 'project.created', { key: project.key, name: project.name });
+      return project.id;
+    });
+    return this.get(me, id);
+  }
+
+  async update(me: Principal, id: string, dto: UpdateProjectDto): Promise<ProjectDto> {
+    const { archived, startDate, dueDate, ...data } = dto;
+    await this.prisma.$transaction(async (tx) => {
+      const { project } = await lockProject(tx, me, id, 'manage');
+      const dates = {
+        startDate: startDate === undefined ? project.startDate : toDate(startDate),
+        dueDate: dueDate === undefined ? project.dueDate : toDate(dueDate),
+      };
+      assertDates(dates);
+      if (dto.ownerId) {
+        const { count } = await tx.projectMember.updateMany({
+          where: { projectId: id, userId: dto.ownerId },
+          data: { role: 'MANAGER' },
+        });
+        if (!count) throw badRequest('NOT_A_MEMBER', 'Add that person to the project before making them its owner.');
+      }
+      await tx.project.update({ where: { id }, data: { ...data, ...dates, ...archiveChange(project, archived) } });
+      const { description, ...changes } = dto;
+      await this.record(tx, project, 'project.updated', {
+        key: project.key,
+        changes: { ...changes, ...(description === undefined ? {} : { description: 'changed' }) },
+      });
+    });
+    return this.get(me, id);
+  }
+
+  /** Adds someone, or changes what they may do. */
+  async setMember(me: Principal, id: string, { userId, role }: SetProjectMemberDto): Promise<ProjectDto> {
+    await this.prisma.$transaction(async (tx) => {
+      const { project } = await lockProject(tx, me, id, 'manage');
+      if (project.ownerId === userId && role !== 'MANAGER') throw ownerStays();
+      const key = { projectId_userId: { projectId: id, userId } };
+      const existing = await tx.projectMember.findUnique({ where: key });
+      if (existing?.role === role) return;
+      if (existing) {
+        await tx.projectMember.update({ where: key, data: { role } });
+        // Viewers do no work, so they cannot keep any.
+        if (role === 'VIEWER') await tx.taskAssignee.deleteMany({ where: { projectId: id, userId } });
+      } else {
+        await this.assertAvailable(tx, me, userId);
+        await tx.projectMember.create({ data: { projectId: id, userId, role } });
+      }
+      await this.record(tx, project, 'project.member_set', { key: project.key, userId, role });
+    });
+    return this.get(me, id);
+  }
+
+  /** Also takes them off the project's tasks. */
+  async removeMember(me: Principal, id: string, userId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const { project } = await lockProject(tx, me, id, 'manage');
+      if (project.ownerId === userId) throw ownerStays();
+      const { count } = await tx.projectMember.deleteMany({ where: { projectId: id, userId } });
+      if (!count) throw notFound('That member');
+      await this.record(tx, project, 'project.member_removed', { key: project.key, userId });
+    });
+  }
+
+  async delivery(me: Principal, organisationId?: string): Promise<DeliverySummaryDto> {
+    const visible: Prisma.ProjectWhereInput = { AND: [visibleProjects(me), { organisationId, archivedAt: null }] };
+    const open: Prisma.ProjectWhereInput = { AND: [visible, STATE.OPEN] };
+    const [health, projects, unassignedTasks] = await Promise.all([
+      this.prisma.project.groupBy({ by: ['health'], where: open, _count: true }),
+      this.prisma.project.findMany({ where: visible, select: { id: true, status: true, organisation: true } }),
+      this.prisma.task.count({ where: { project: visible, ...openTask, assignees: { none: {} } } }),
+    ]);
+    const counts = await this.countTasks(projects.map((p) => p.id));
+    const organisations = [...new Set(projects.map((p) => p.organisation.id))];
+    const groups = organisations.map((id) => projects.filter((p) => p.organisation.id === id));
+    const sum = (rows: typeof projects, field: 'open' | 'overdue') =>
+      rows.reduce((n, p) => n + (counts.get(p.id)?.[field] ?? 0), 0);
+    return {
+      openProjects: health.reduce((n, h) => n + h._count, 0),
+      byHealth: health.map((h) => ({ health: h.health, count: h._count })),
+      openTasks: sum(projects, 'open'),
+      overdueTasks: sum(projects, 'overdue'),
+      unassignedTasks,
+      byOrganisation: groups
+        .map((rows) => {
+          const { id, name, colour } = rows[0]!.organisation;
+          const openProjects = rows.filter((p) => OPEN.includes(p.status)).length;
+          return { id, name, colour, openProjects, openTasks: sum(rows, 'open'), overdueTasks: sum(rows, 'overdue') };
+        })
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    };
+  }
+
+  private async countTasks(ids: string[]): Promise<Map<string, Counts>> {
+    if (!ids.length) return new Map();
+    const rows = await this.prisma.$queryRaw<Counts[]>`
+      SELECT t."projectId",
+        count(*) FILTER (WHERE s."category" NOT IN ('DONE', 'CANCELLED'))::int AS "open",
+        count(*) FILTER (WHERE s."category" = 'DONE')::int AS "done",
+        count(*) FILTER (WHERE s."category" NOT IN ('DONE', 'CANCELLED') AND t."dueDate" < ${today()}::date)::int AS "overdue"
+      FROM "Task" t JOIN "WorkflowStatus" s ON s."id" = t."statusId"
+      WHERE t."projectId" = ANY(${ids}::uuid[])
+      GROUP BY t."projectId"`;
+    return new Map(rows.map((r) => [r.projectId, r]));
+  }
+
+  /** People can only be brought into a project by someone who can already see them. */
+  private async assertAvailable(tx: Tx, me: Principal, userId: string) {
+    const found = await tx.user.count({
+      where: { AND: [{ id: userId, status: { in: ['ACTIVE', 'INVITED'] } }, me.access.userWhere('employee.read')] },
+    });
+    if (!found) throw badRequest('PERSON_UNAVAILABLE', 'That person was not found among the people you work with.');
+  }
+
+  private record(tx: Tx, p: { id: string; organisationId: string }, action: string, metadata: Prisma.InputJsonObject) {
+    return this.audit.record(tx, { action, resourceType: 'project', resourceId: p.id, organisationId: p.organisationId, metadata });
+  }
+}
+
+const ownerStays = () => conflict('OWNER_STAYS', 'Choose another owner first.');
+
+export const toDate = (value: string | null | undefined) => (value ? new Date(value) : null);
+
+export function assertDates({ startDate, dueDate }: { startDate: Date | null; dueDate: Date | null }) {
+  if (startDate && dueDate && startDate > dueDate) throw badRequest('INVALID_DATES', 'The due date is before the start date.');
+}
+
+function toSummary(p: Summary, counts?: Counts): ProjectSummaryDto {
+  return {
+    id: p.id,
+    key: p.key,
+    name: p.name,
+    organisation: { id: p.organisation.id, name: p.organisation.name, colour: p.organisation.colour },
+    departmentName: p.department?.name ?? null,
+    owner: toPersonRef(p.owner),
+    status: p.status,
+    health: p.health,
+    startDate: p.startDate,
+    dueDate: p.dueDate,
+    archived: p.archivedAt !== null,
+    openTasks: counts?.open ?? 0,
+    doneTasks: counts?.done ?? 0,
+    overdueTasks: counts?.overdue ?? 0,
+  };
+}

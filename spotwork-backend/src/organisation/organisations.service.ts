@@ -63,9 +63,9 @@ export class OrganisationsService {
       if (!me.access.can('organisation.manage', scopeOf(current))) throw forbidden();
       if (archived && !current.archivedAt) {
         const inUse = await tx.organisation.count({
-          where: { id, OR: [{ children: { some: { archivedAt: null } } }, { memberships: { some: {} } }] },
+          where: { id, OR: [{ children: { some: { archivedAt: null } } }, { memberships: { some: {} } }, { projects: { some: { archivedAt: null } } }] },
         });
-        if (inUse) throw conflict('IN_USE', 'Move its people and child organisations before archiving it.');
+        if (inUse) throw conflict('IN_USE', 'Move its people and archive its projects and child organisations first.');
       }
       await tx.organisation.update({ where: { id }, data: { ...data, ...archiveChange(current, archived) } });
       await this.audit.record(tx, {
@@ -99,6 +99,7 @@ export class OrganisationsService {
       canManage: me.access.can('organisation.manage', scope),
       canAddChild: me.access.can('organisation.manage', { ...scope, descendants: true }),
       canManageDepartments: me.access.can('department.manage', scope),
+      canCreateProjects: me.access.can('project.create', scope),
     };
   }
 }

@@ -9,10 +9,11 @@ import { useOrganisationFilter, useOrganisations } from '@/shared/shell/app-shel
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { ConfirmButton } from '@/shared/ui/dialog';
 import { Checkbox, Field, Input, Select, Textarea } from '@/shared/ui/form';
+import { FormDialog, given } from '@/shared/ui/form-dialog';
+import { PersonPicker } from '@/shared/ui/person-picker';
 import { Badge, PageHeader, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { FormDialog } from './form-dialog';
-import { given, PersonPicker, useDepartments, useTeams } from './pickers';
+import { useDepartments, useTeams } from './pickers';
 
 type Department = Schemas['DepartmentDto'];
 type Team = Schemas['TeamDto'];

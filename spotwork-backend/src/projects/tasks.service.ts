@@ -1,0 +1,362 @@
+import { Injectable } from '@nestjs/common';
+import { isUUID } from 'class-validator';
+import type { Principal } from '../access/decorators.js';
+import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
+import { personRefSelect, toPersonRef } from '../common/person.dto.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { PrismaService, type Tx } from '../prisma/prisma.service.js';
+import { lockProject, rightsInclude, rightsOn, visibleProjects } from './project-access.js';
+import { assertDates, toDate } from './projects.service.js';
+import type { CreateTaskDto, MoveTaskDto, TaskCardDto, TaskDto, TaskLinkDto, TaskPageDto, TaskQuery, UpdateTaskDto } from './tasks.dto.js';
+import { CLOSED, isClosed, openTask, overdueTask, today } from './workflow.js';
+
+const status = { select: { id: true, name: true, category: true } } as const;
+const link = { id: true, number: true, title: true, status } as const;
+const cardInclude = {
+  status,
+  project: { select: { id: true, key: true, name: true, organisation: { select: { colour: true } } } },
+  parent: { select: { number: true } },
+  assignees: { select: { member: { select: { user: personRefSelect } } } },
+  subtasks: { select: link, orderBy: { number: 'asc' } },
+  blockedBy: { select: { blocker: { select: link } } },
+  _count: { select: { comments: true } },
+} satisfies Prisma.TaskInclude;
+type Card = Prisma.TaskGetPayload<{ include: typeof cardInclude }>;
+
+const STATE: Record<NonNullable<TaskQuery['state']>, () => Prisma.TaskWhereInput> = {
+  OPEN: () => openTask,
+  OVERDUE: overdueTask,
+  UNASSIGNED: () => ({ ...openTask, assignees: { none: {} } }),
+  CLOSED: () => ({ status: { category: { in: CLOSED } } }),
+};
+
+interface Change {
+  field: string;
+  from?: string | null;
+  to?: string | null;
+}
+
+@Injectable()
+export class TasksService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async list(me: Principal, q: TaskQuery): Promise<TaskPageDto> {
+    const search = q.search?.trim();
+    const ref = search ? parseRef(search) : null;
+    const where: Prisma.TaskWhereInput = {
+      AND: [
+        { project: { AND: [visibleProjects(me), { archivedAt: null, organisationId: q.organisationId }] } },
+        { projectId: q.projectId, priority: q.priority },
+        q.assigneeId ? { assignees: { some: { userId: q.assigneeId } } } : {},
+        q.state ? STATE[q.state]() : {},
+        ref ?? (search ? { title: { contains: search, mode: 'insensitive' } } : {}),
+      ],
+    };
+    const [total, rows] = await Promise.all([
+      this.prisma.task.count({ where }),
+      this.prisma.task.findMany({
+        where,
+        include: cardInclude,
+        orderBy: [{ dueDate: { sort: 'asc', nulls: 'last' } }, { priority: 'desc' }, { id: 'asc' }],
+        skip: (q.page - 1) * q.pageSize,
+        take: q.pageSize,
+      }),
+    ]);
+    return { items: rows.map(toCard), total, page: q.page, pageSize: q.pageSize };
+  }
+
+  async board(me: Principal, projectId: string): Promise<TaskCardDto[]> {
+    const project = await this.prisma.project.findFirst({ where: { AND: [{ id: projectId }, visibleProjects(me)] }, select: { id: true } });
+    if (!project) throw notFound('That project');
+    const recently = new Date(Date.now() - 30 * 86_400_000);
+    const rows = await this.prisma.task.findMany({
+      where: { projectId, OR: [openTask, { completedAt: { gte: recently } }] },
+      include: cardInclude,
+      orderBy: [{ position: 'asc' }, { id: 'asc' }],
+    });
+    return rows.map(toCard);
+  }
+
+  async get(me: Principal, idOrRef: string): Promise<TaskDto> {
+    const which = isUUID(idOrRef) ? { id: idOrRef } : parseRef(idOrRef);
+    if (!which) throw notFound('That task');
+    const t = await this.prisma.task.findFirst({
+      where: { AND: [which, { project: visibleProjects(me) }] },
+      include: {
+        ...cardInclude,
+        project: { include: rightsInclude(me) },
+        creator: personRefSelect,
+        blocking: { select: { blocked: { select: link } } },
+        comments: { include: { author: personRefSelect }, orderBy: { id: 'asc' } },
+        activity: { include: { actor: personRefSelect }, orderBy: { id: 'desc' }, take: 100 },
+        status: { include: { next: { include: { to: true } } } },
+      },
+    });
+    if (!t) throw notFound('That task');
+    const { canManage, canContribute } = rightsOn(me, t.project);
+    const { key } = t.project;
+    return {
+      ...toCard(t),
+      description: t.description,
+      startDate: t.startDate,
+      estimateHours: t.estimateHours?.toNumber() ?? null,
+      creator: toPersonRef(t.creator),
+      createdAt: t.createdAt,
+      completedAt: t.completedAt,
+      subtasks: t.subtasks.map((s) => toLink(key, s)),
+      blockedBy: t.blockedBy.map((d) => toLink(key, d.blocker)),
+      blocking: t.blocking.map((d) => toLink(key, d.blocked)),
+      comments: t.comments.map((c) => ({
+        id: c.id,
+        author: toPersonRef(c.author),
+        body: c.body,
+        createdAt: c.createdAt,
+        canDelete: canContribute && (canManage || c.authorId === me.userId),
+      })),
+      activity: t.activity.map((a) => ({
+        id: a.id,
+        actor: toPersonRef(a.actor),
+        field: a.field,
+        from: a.from,
+        to: a.to,
+        createdAt: a.createdAt,
+      })),
+      moves: canContribute
+        ? t.status.next
+            .map((n) => n.to)
+            .sort((a, b) => a.position - b.position)
+            .map(({ id, name, category }) => ({ id, name, category }))
+        : [],
+      canEdit: canContribute,
+    };
+  }
+
+  async create(me: Principal, projectId: string, dto: CreateTaskDto): Promise<TaskDto> {
+    const { assigneeIds = [], statusId, parentId, startDate, dueDate, ...data } = dto;
+    const dates = { startDate: toDate(startDate), dueDate: toDate(dueDate) };
+    assertDates(dates);
+    const id = await this.prisma.$transaction(async (tx) => {
+      await lockProject(tx, me, projectId, 'contribute');
+      const start = await tx.workflowStatus.findFirst({
+        where: { projectId, ...(statusId ? { id: statusId, category: { in: ['BACKLOG', 'TODO'] } } : { category: 'TODO' }) },
+        orderBy: { position: 'asc' },
+      });
+      if (!start) throw badRequest('INVALID_STATUS', 'New tasks start in a status where work has not begun.');
+      if (parentId) {
+        const parent = await tx.task.findFirst({ where: { id: parentId, projectId }, include: { status: true } });
+        if (!parent || parent.parentId) throw badRequest('INVALID_PARENT', 'Choose a task in this project that is not itself a subtask.');
+        if (isClosed(parent.status.category)) throw conflict('PARENT_CLOSED', 'Reopen the main task before adding subtasks to it.');
+      }
+      const { nextTaskNumber } = await tx.project.update({ where: { id: projectId }, data: { nextTaskNumber: { increment: 1 } } });
+      const { _max } = await tx.task.aggregate({ where: { statusId: start.id }, _max: { position: true } });
+      const task = await tx.task.create({
+        data: {
+          ...data,
+          ...dates,
+          projectId,
+          number: nextTaskNumber - 1,
+          statusId: start.id,
+          position: (_max.position ?? 0) + 1,
+          parentId,
+          creatorId: me.userId,
+        },
+      });
+      await this.assign(tx, projectId, task.id, assigneeIds);
+      await this.log(tx, me, task.id, [{ field: 'created' }]);
+      return task.id;
+    });
+    return this.get(me, id);
+  }
+
+  async update(me: Principal, id: string, dto: UpdateTaskDto): Promise<TaskDto> {
+    const { assigneeIds, startDate, dueDate, ...data } = dto;
+    await this.prisma.$transaction(async (tx) => {
+      const task = await this.open(tx, me, id);
+      const dates = {
+        startDate: startDate === undefined ? task.startDate : toDate(startDate),
+        dueDate: dueDate === undefined ? task.dueDate : toDate(dueDate),
+      };
+      assertDates(dates);
+      const updated = await tx.task.update({ where: { id }, data: { ...data, ...dates } });
+      const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
+      const changes: Change[] = [
+        { field: 'title', from: task.title, to: updated.title },
+        { field: 'type', from: task.type, to: updated.type },
+        { field: 'priority', from: task.priority, to: updated.priority },
+        { field: 'startDate', from: day(task.startDate), to: day(updated.startDate) },
+        { field: 'dueDate', from: day(task.dueDate), to: day(updated.dueDate) },
+        { field: 'estimate', from: task.estimateHours?.toString() ?? null, to: updated.estimateHours?.toString() ?? null },
+      ].filter((c) => c.from !== c.to);
+      if (task.description !== updated.description) changes.push({ field: 'description' });
+      if (assigneeIds) {
+        const from = await this.assigneeNames(tx, id);
+        await tx.taskAssignee.deleteMany({ where: { taskId: id } });
+        await this.assign(tx, task.projectId, id, assigneeIds);
+        const to = await this.assigneeNames(tx, id);
+        if (from !== to) changes.push({ field: 'assignees', from, to });
+      }
+      await this.log(tx, me, id, changes);
+    });
+    return this.get(me, id);
+  }
+
+  async move(me: Principal, id: string, { statusId, beforeId }: MoveTaskDto): Promise<TaskDto> {
+    await this.prisma.$transaction(async (tx) => {
+      const task = await this.open(tx, me, id);
+      if (statusId !== task.statusId) {
+        const allowed = await tx.workflowTransition.findUnique({
+          where: { fromId_toId: { fromId: task.statusId, toId: statusId } },
+          include: { to: true },
+        });
+        if (!allowed) throw conflict('MOVE_NOT_ALLOWED', `The workflow does not allow that move from ${task.status.name}.`);
+        const { to } = allowed;
+        if (to.category === 'DONE') await this.assertFinishable(tx, id);
+        await tx.task.update({
+          where: { id },
+          data: { statusId, completedAt: isClosed(to.category) ? new Date() : null },
+        });
+        await this.log(tx, me, id, [{ field: 'status', from: task.status.name, to: to.name }]);
+      }
+      const column = await tx.task.findMany({
+        where: { statusId, id: { not: id } },
+        orderBy: [{ position: 'asc' }, { id: 'asc' }],
+        select: { id: true },
+      });
+      const ids = column.map((t) => t.id);
+      // If that neighbour has just been moved away by someone else, go last.
+      const at = beforeId ? ids.indexOf(beforeId) : -1;
+      ids.splice(at < 0 ? ids.length : at, 0, id);
+      await tx.$executeRaw`
+        UPDATE "Task" t SET "position" = v.ord
+        FROM unnest(${ids}::uuid[]) WITH ORDINALITY AS v(id, ord)
+        WHERE t."id" = v.id AND t."position" <> v.ord`;
+    });
+    return this.get(me, id);
+  }
+
+  async addComment(me: Principal, id: string, { body }: { body: string }): Promise<TaskDto> {
+    await this.prisma.$transaction(async (tx) => {
+      await this.open(tx, me, id);
+      await tx.taskComment.create({ data: { taskId: id, authorId: me.userId, body } });
+    });
+    return this.get(me, id);
+  }
+
+  async removeComment(me: Principal, id: string, commentId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const { canManage } = await this.open(tx, me, id);
+      const comment = await tx.taskComment.findFirst({ where: { id: commentId, taskId: id } });
+      if (!comment) throw notFound('That comment');
+      if (!canManage && comment.authorId !== me.userId) throw forbidden();
+      await tx.taskComment.delete({ where: { id: commentId } });
+      await this.log(tx, me, id, [{ field: 'commentDeleted' }]);
+    });
+  }
+
+  async addBlocker(me: Principal, id: string, ref: string): Promise<TaskDto> {
+    await this.prisma.$transaction(async (tx) => {
+      const { projectId } = await this.open(tx, me, id);
+      const which = parseRef(ref);
+      const blocker = which && (await tx.task.findFirst({ where: { AND: [which, { projectId }] }, include: { project: true } }));
+      if (!blocker) throw badRequest('INVALID_BLOCKER', 'There is no such task in this project.');
+      // Follow everything that waits for this task. A main task also waits for its subtasks.
+      const [found] = await tx.$queryRaw<{ cycle: boolean }[]>`
+        WITH RECURSIVE edge(blocker, blocked) AS (
+          SELECT "blockerId", "blockedId" FROM "TaskDependency" WHERE "projectId" = ${projectId}::uuid
+          UNION ALL
+          SELECT "id", "parentId" FROM "Task" WHERE "projectId" = ${projectId}::uuid AND "parentId" IS NOT NULL
+        ), waiting(id) AS (
+          SELECT ${id}::uuid
+          UNION
+          SELECT edge.blocked FROM edge JOIN waiting ON edge.blocker = waiting.id
+        )
+        SELECT EXISTS (SELECT 1 FROM waiting WHERE id = ${blocker.id}::uuid) AS cycle`;
+      if (found?.cycle) throw conflict('CIRCULAR_DEPENDENCY', 'Those tasks would then be waiting for each other.');
+      await tx.taskDependency.create({ data: { blockerId: blocker.id, blockedId: id, projectId } });
+      await this.log(tx, me, id, [{ field: 'blockedBy', to: refOf(blocker.project.key, blocker.number) }]);
+    });
+    return this.get(me, id);
+  }
+
+  async removeBlocker(me: Principal, id: string, blockerId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await this.open(tx, me, id);
+      const where = { blockerId_blockedId: { blockerId, blockedId: id } };
+      const row = await tx.taskDependency.findUnique({ where, include: { blocker: { include: { project: true } } } });
+      if (!row) throw notFound('That dependency');
+      await tx.taskDependency.delete({ where });
+      await this.log(tx, me, id, [{ field: 'blockedBy', from: refOf(row.blocker.project.key, row.blocker.number) }]);
+    });
+  }
+
+  /** Finds a task the caller may change, holding its project's lock. */
+  private async open(tx: Tx, me: Principal, id: string) {
+    const found = await tx.task.findFirst({ where: { id, project: visibleProjects(me) }, select: { projectId: true } });
+    if (!found) throw notFound('That task');
+    const { canManage } = await lockProject(tx, me, found.projectId, 'contribute');
+    const task = await tx.task.findUniqueOrThrow({ where: { id }, include: { status: true } });
+    return { ...task, canManage };
+  }
+
+  private async assertFinishable(tx: Tx, id: string) {
+    const [blockers, subtasks] = await Promise.all([
+      tx.taskDependency.count({ where: { blockedId: id, blocker: openTask } }),
+      tx.task.count({ where: { parentId: id, ...openTask } }),
+    ]);
+    if (blockers) throw conflict('WAITING', 'Finish the tasks this one is waiting for first.');
+    if (subtasks) throw conflict('OPEN_SUBTASKS', 'Finish or cancel its subtasks first.');
+  }
+
+  private async assign(tx: Tx, projectId: string, taskId: string, userIds: string[]) {
+    if (!userIds.length) return;
+    const able = await tx.projectMember.count({ where: { projectId, userId: { in: userIds }, role: { not: 'VIEWER' } } });
+    if (able !== userIds.length) throw badRequest('NOT_A_MEMBER', 'Tasks can only be given to managers and members of the project.');
+    await tx.taskAssignee.createMany({ data: userIds.map((userId) => ({ taskId, projectId, userId })) });
+  }
+
+  private async assigneeNames(tx: Tx, taskId: string) {
+    const rows = await tx.taskAssignee.findMany({
+      where: { taskId },
+      select: { member: { select: { user: { select: { profile: { select: { firstName: true, lastName: true } } } } } } },
+    });
+    const names = rows.flatMap(({ member: { user } }) => (user.profile ? [`${user.profile.firstName} ${user.profile.lastName}`] : []));
+    return names.sort().join(', ').slice(0, 500) || null;
+  }
+
+  private async log(tx: Tx, me: Principal, taskId: string, changes: Change[]) {
+    // One at a time, so ids keep the order of events.
+    for (const change of changes) await tx.taskActivity.create({ data: { taskId, actorId: me.userId, ...change } });
+  }
+}
+
+const refOf = (key: string, number: number) => `${key}-${number}`;
+
+function parseRef(text: string): Prisma.TaskWhereInput | null {
+  const [, key, number] = /^([a-z][a-z0-9]{1,9})-(\d{1,9})$/i.exec(text) ?? [];
+  return key && number ? { number: Number(number), project: { key: key.toUpperCase() } } : null;
+}
+
+const toLink = (key: string, t: { id: string; number: number; title: string; status: TaskLinkDto['status'] }): TaskLinkDto => ({
+  id: t.id,
+  ref: refOf(key, t.number),
+  title: t.title,
+  status: { id: t.status.id, name: t.status.name, category: t.status.category },
+});
+
+function toCard(t: Card): TaskCardDto {
+  const { key } = t.project;
+  return {
+    ...toLink(key, t),
+    project: { id: t.project.id, key, name: t.project.name, colour: t.project.organisation.colour },
+    type: t.type,
+    priority: t.priority,
+    dueDate: t.dueDate,
+    overdue: t.dueDate !== null && t.dueDate < today() && !isClosed(t.status.category),
+    assignees: t.assignees.flatMap((a) => toPersonRef(a.member.user) ?? []),
+    parentRef: t.parent ? refOf(key, t.parent.number) : null,
+    subtaskCount: t.subtasks.filter((s) => s.status.category !== 'CANCELLED').length,
+    subtasksDone: t.subtasks.filter((s) => s.status.category === 'DONE').length,
+    commentCount: t._count.comments,
+    waiting: t.blockedBy.some((d) => !isClosed(d.blocker.status.category)),
+  };
+}

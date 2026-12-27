@@ -51,10 +51,13 @@ export function QueryView<T>({ query, rows, children }: {
   return <Loading rows={rows} />;
 }
 
-/** Scrolls inside itself on narrow screens, so the page never scrolls sideways. */
+/**
+ * Scrolls inside itself on narrow screens, so the page never scrolls sideways.
+ * `relative` keeps screen-reader-only text, which is absolutely positioned, inside too.
+ */
 export function Table({ caption, head, children }: { caption: string; head: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
+    <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
       <table className="w-full border-collapse text-left">
         <caption className="sr-only">{caption}</caption>
         <thead>

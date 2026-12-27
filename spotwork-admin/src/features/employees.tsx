@@ -11,10 +11,11 @@ import { useCan } from '@/shared/lib/session';
 import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { EmptyState, Pager, QueryView, Table } from '@/shared/ui/data';
 import { Field, Input, Select } from '@/shared/ui/form';
+import { FormDialog, given } from '@/shared/ui/form-dialog';
+import { PersonPicker } from '@/shared/ui/person-picker';
 import { Avatar, Badge, OrgName, PageHeader, Panel, statusTone } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { FormDialog } from './form-dialog';
-import { given, PersonPicker, PlacePicker, RolePicker } from './pickers';
+import { PlacePicker, RolePicker } from './pickers';
 
 export const EMPLOYMENT_TYPES = ['FULL_TIME', 'PART_TIME', 'CONTRACT', 'INTERN', 'GUEST'];
 export const WORK_MODES = ['ONSITE', 'HYBRID', 'REMOTE'];

@@ -25,6 +25,23 @@ export const LABELS: Record<string, string> = {
   BRAND: 'Brand',
   WORKSPACE: 'Workspace',
   ADMIN: 'Admin portal',
+  PLANNING: 'Planning',
+  ON_HOLD: 'On hold',
+  COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
+  ON_TRACK: 'On track',
+  AT_RISK: 'At risk',
+  OFF_TRACK: 'Off track',
+  MANAGER: 'Manager',
+  MEMBER: 'Member',
+  VIEWER: 'Viewer',
+  TASK: 'Task',
+  STORY: 'Story',
+  BUG: 'Bug',
+  LOW: 'Low',
+  MEDIUM: 'Medium',
+  HIGH: 'High',
+  URGENT: 'Urgent',
 };
 export const label = (value: string) => LABELS[value] ?? value;
 

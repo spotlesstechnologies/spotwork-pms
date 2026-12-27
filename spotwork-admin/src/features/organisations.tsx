@@ -8,9 +8,9 @@ import { useOrganisations } from '@/shared/shell/app-shell';
 import { EmptyState, QueryView, Table } from '@/shared/ui/data';
 import { ConfirmButton } from '@/shared/ui/dialog';
 import { Field, Input, Select } from '@/shared/ui/form';
+import { FormDialog } from '@/shared/ui/form-dialog';
 import { Badge, OrgName, PageHeader, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { FormDialog } from './form-dialog';
 
 type Organisation = Schemas['OrganisationDto'];
 

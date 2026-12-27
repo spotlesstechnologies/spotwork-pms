@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Scope } from '../access/access-context.js';
-import type { PermissionKey } from '../access/catalog.js';
+import { isDelivery, type PermissionKey } from '../access/catalog.js';
 import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
 import { badRequest, forbidden, notFound } from '../common/errors.js';
@@ -11,7 +11,8 @@ import type { GrantRoleDto } from './employees.dto.js';
 /**
  * Granting and removing roles. The rule that prevents escalation: you can only
  * give or take away a role whose every permission you hold yourself, over at
- * least the same scope. Nobody can change their own roles.
+ * least the same scope (project permissions aside: see isDelivery). Nobody can
+ * change their own roles.
  */
 @Injectable()
 export class RoleGrantsService {
@@ -97,7 +98,8 @@ export class RoleGrantsService {
   }
 
   private assertMayHandle(me: Principal, permissions: { permissionKey: string }[], scope: Scope) {
-    const needed = ['role.assign', ...permissions.map((p) => p.permissionKey)] as PermissionKey[];
+    const held = permissions.map((p) => p.permissionKey as PermissionKey).filter((p) => !isDelivery(p));
+    const needed: PermissionKey[] = ['role.assign', ...held];
     if (!me.access.canAll(needed, scope)) {
       throw forbidden('You can only grant or remove roles that you fully hold in that place.', 'ROLE_ABOVE_YOURS');
     }

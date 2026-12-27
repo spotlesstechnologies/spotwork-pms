@@ -1,4 +1,4 @@
-// SpotWork relational schema, Phase 1 (foundation).
+// SpotWork relational schema: foundation (Phase 1), projects and tasks (Phase 2).
 // Later phases add tables through new migrations; the full target model is in
 // docs/DATABASE.md. Rules Prisma cannot express (partial/NULLS NOT DISTINCT
 // indexes, checks, the append-only audit trigger) live in the SQL migrations.
@@ -73,6 +73,7 @@ model Organisation {
   roles           Role[]
   roleAssignments RoleAssignment[]
   auditLogs       AuditLog[]
+  projects        Project[]
 
   @@index([parentId])
 }
@@ -92,6 +93,7 @@ model Department {
   teams           Team[]
   memberships     Membership[]
   roleAssignments RoleAssignment[]
+  projects        Project[]
 
   @@unique([organisationId, name])
   /// Target of composite foreign keys that keep children in the same organisation.
@@ -149,6 +151,11 @@ model User {
   directReports    EmployeeProfile[] @relation("ReportingLine")
   headsDepartments Department[]     @relation("DepartmentHead")
   leadsTeams       Team[]           @relation("TeamLead")
+  ownedProjects    Project[]
+  projectMembers   ProjectMember[]
+  createdTasks     Task[]
+  taskComments     TaskComment[]
+  taskActivity     TaskActivity[]
 
   @@index([status])
 }
@@ -353,4 +360,218 @@ model AuditLog {
   @@index([resourceType, resourceId])
   @@index([organisationId, createdAt])
   @@index([action, createdAt])
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum ProjectHealth {
+  ON_TRACK
+  AT_RISK
+  OFF_TRACK
+}
+
+enum ProjectRole {
+  MANAGER
+  MEMBER
+  VIEWER
+}
+
+/// What a status means, whatever a project calls it. Open work is anything
+/// that is neither DONE nor CANCELLED.
+enum StatusCategory {
+  BACKLOG
+  TODO
+  ACTIVE
+  DONE
+  CANCELLED
+}
+
+enum TaskType {
+  TASK
+  STORY
+  BUG
+}
+
+/// Declared from least to most urgent: the database sorts by this order.
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+/// Every change to a project's tasks first locks its row here, so concurrent
+/// moves on one board are applied one after another.
+model Project {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  organisationId String        @db.Uuid
+  departmentId   String?       @db.Uuid
+  /// Prefix of its task references, such as EAT in EAT-142. Never changes.
+  key            String        @unique @db.VarChar(10)
+  name           String        @db.VarChar(120)
+  description    String        @default("") @db.VarChar(5000)
+  ownerId        String        @db.Uuid
+  status         ProjectStatus @default(PLANNING)
+  health         ProjectHealth @default(ON_TRACK)
+  startDate      DateTime?     @db.Date
+  dueDate        DateTime?     @db.Date
+  nextTaskNumber Int           @default(1)
+  archivedAt     DateTime?     @db.Timestamptz(3)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+
+  organisation Organisation     @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?      @relation(fields: [departmentId, organisationId], references: [id, organisationId], onDelete: Restrict)
+  owner        User             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  members      ProjectMember[]
+  statuses     WorkflowStatus[]
+  tasks        Task[]
+
+  @@index([organisationId])
+  @@index([departmentId])
+  @@index([ownerId])
+}
+
+model ProjectMember {
+  projectId String      @db.Uuid
+  userId    String      @db.Uuid
+  role      ProjectRole @default(MEMBER)
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+
+  project     Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignments TaskAssignee[]
+
+  @@id([projectId, userId])
+  @@index([userId])
+}
+
+/// A column of one project's board. Each project starts with the default set.
+model WorkflowStatus {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  projectId String         @db.Uuid
+  name      String         @db.VarChar(40)
+  category  StatusCategory
+  position  Int
+
+  project Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  next    WorkflowTransition[] @relation("TransitionFrom")
+  prior   WorkflowTransition[] @relation("TransitionTo")
+  tasks   Task[]
+
+  @@unique([projectId, name])
+  @@unique([id, projectId])
+}
+
+/// A move the workflow allows. Any move not listed is refused.
+model WorkflowTransition {
+  fromId String @db.Uuid
+  toId   String @db.Uuid
+
+  from WorkflowStatus @relation("TransitionFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to   WorkflowStatus @relation("TransitionTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@id([fromId, toId])
+  @@index([toId])
+}
+
+model Task {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  projectId     String       @db.Uuid
+  number        Int
+  type          TaskType     @default(TASK)
+  title         String       @db.VarChar(200)
+  description   String       @default("") @db.VarChar(20000)
+  priority      TaskPriority @default(MEDIUM)
+  statusId      String       @db.Uuid
+  /// Order within its status, renumbered on every move.
+  position      Int
+  parentId      String?      @db.Uuid
+  creatorId     String?      @db.Uuid
+  startDate     DateTime?    @db.Date
+  dueDate       DateTime?    @db.Date
+  estimateHours Decimal?     @db.Decimal(6, 2)
+  completedAt   DateTime?    @db.Timestamptz(3)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @db.Timestamptz(3)
+
+  project   Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status    WorkflowStatus   @relation(fields: [statusId, projectId], references: [id, projectId], onDelete: Restrict)
+  parent    Task?            @relation("Subtasks", fields: [parentId, projectId], references: [id, projectId], onDelete: Restrict)
+  subtasks  Task[]           @relation("Subtasks")
+  creator   User?            @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  assignees TaskAssignee[]
+  comments  TaskComment[]
+  activity  TaskActivity[]
+  blockedBy TaskDependency[] @relation("Blocked")
+  blocking  TaskDependency[] @relation("Blocker")
+
+  @@unique([projectId, number])
+  @@unique([id, projectId])
+  @@index([statusId, position])
+  @@index([parentId])
+  @@index([dueDate])
+}
+
+/// The second foreign key means only project members can be assigned, and
+/// removing someone from a project also removes them from its tasks.
+model TaskAssignee {
+  taskId    String @db.Uuid
+  projectId String @db.Uuid
+  userId    String @db.Uuid
+
+  task   Task          @relation(fields: [taskId, projectId], references: [id, projectId], onDelete: Cascade)
+  member ProjectMember @relation(fields: [projectId, userId], references: [projectId, userId], onDelete: Cascade)
+
+  @@id([taskId, userId])
+  @@index([projectId, userId])
+  @@index([userId])
+}
+
+/// `blocked` cannot be completed until `blocker` is. Both are in one project.
+model TaskDependency {
+  blockerId String @db.Uuid
+  blockedId String @db.Uuid
+  projectId String @db.Uuid
+
+  blocker Task @relation("Blocker", fields: [blockerId, projectId], references: [id, projectId], onDelete: Cascade)
+  blocked Task @relation("Blocked", fields: [blockedId, projectId], references: [id, projectId], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model TaskComment {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  taskId    String   @db.Uuid
+  authorId  String?  @db.Uuid
+  body      String   @db.VarChar(10000)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  task   Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([taskId, id])
+}
+
+/// History shown on the task. Values are the words people saw at the time.
+model TaskActivity {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  taskId    String   @db.Uuid
+  actorId   String?  @db.Uuid
+  field     String   @db.VarChar(30)
+  from      String?  @db.VarChar(500)
+  to        String?  @db.VarChar(500)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  task  Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([taskId, id])
 }

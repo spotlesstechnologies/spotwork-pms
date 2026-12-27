@@ -1,9 +1,9 @@
 'use client';
 
 import { type FormEvent, type ReactNode, useState } from 'react';
-import { Dialog, DialogActions } from '@/shared/ui/dialog';
-import { FormError } from '@/shared/ui/form';
-import { Button } from '@/shared/ui/primitives';
+import { Dialog, DialogActions } from './dialog';
+import { FormError } from './form';
+import { Button } from './primitives';
 
 export type FormValues = Record<string, string>;
 
@@ -16,7 +16,8 @@ export function FormDialog({ trigger, title, description, submit, onSubmit, chil
   title: string;
   description?: string;
   submit: string;
-  onSubmit: (values: FormValues) => Promise<unknown>;
+  /** `data` also carries fields with several values, such as a list of checkboxes. */
+  onSubmit: (values: FormValues, data: FormData) => Promise<unknown>;
   children: ReactNode;
   variant?: 'primary' | 'secondary' | 'ghost';
   label?: string;
@@ -27,11 +28,12 @@ export function FormDialog({ trigger, title, description, submit, onSubmit, chil
 
   async function handle(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const values = Object.fromEntries([...new FormData(event.currentTarget)].map(([k, v]) => [k, typeof v === 'string' ? v.trim() : '']));
+    const data = new FormData(event.currentTarget);
+    const values = Object.fromEntries([...data].map(([k, v]) => [k, typeof v === 'string' ? v.trim() : '']));
     setBusy(true);
     setError(null);
     try {
-      await onSubmit(values);
+      await onSubmit(values, data);
       setOpen(false);
     } catch (e) {
       setError(e);
@@ -61,3 +63,6 @@ export function FormDialog({ trigger, title, description, submit, onSubmit, chil
     </>
   );
 }
+
+/** Drops empty optional values, which the API treats as "not given". */
+export const given = (values: FormValues) => Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ''));

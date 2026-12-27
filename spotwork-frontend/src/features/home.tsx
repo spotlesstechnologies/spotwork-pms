@@ -7,6 +7,7 @@ import { api, type Schemas } from '@/shared/lib/api';
 import { useCan, useMe } from '@/shared/lib/session';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { Badge, OrgName, PageHeader, Panel } from '@/shared/ui/primitives';
+import { TaskTable } from '@/shared/work/task-list';
 import { PersonLink } from './person-link';
 
 export function Home() {
@@ -21,6 +22,10 @@ export function Home() {
     queryFn: () => api<Schemas['EmployeePageDto']>('/employees', { query: { ...place, pageSize: 9 } }),
     enabled: can('employee.read') && Boolean(primary),
   });
+  const tasks = useQuery({
+    queryKey: ['tasks', 'home', me.id],
+    queryFn: () => api<Schemas['TaskPageDto']>('/tasks', { query: { assigneeId: me.id, state: 'OPEN', pageSize: 5 } }),
+  });
   const setup = [
     { done: me.mfaEnabled, text: 'Turn on multi-factor authentication' },
     { done: Boolean(me.phone), text: 'Add a phone number' },
@@ -30,7 +35,14 @@ export function Home() {
     <>
       <PageHeader title={`Hello, ${me.firstName}`} description={`${me.jobTitle}, ${me.staffNumber}`} />
       <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
-        <div className="grid gap-6">
+        <div className="grid min-w-0 gap-6">
+          <Panel title="Your tasks" actions={<Link href="/tasks" className="text-sm font-medium text-primary underline">All your tasks</Link>}>
+            <QueryView query={tasks}>
+              {({ items }) =>
+                items.length ? <TaskTable tasks={items} caption="Your tasks" linked brief /> : <EmptyState title="Nothing is assigned to you." />
+              }
+            </QueryView>
+          </Panel>
           <Panel title="Where you work">
             {me.memberships.length ? (
               <ul className="divide-y divide-line">

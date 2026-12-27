@@ -8,5 +8,5 @@ export default defineConfig({
   retries: 0,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: process.env.WORKSPACE_URL ?? 'http://localhost:3000', trace: 'retain-on-failure', ...devices['Desktop Chrome'] },
+  use: { baseURL: process.env.WORKSPACE_URL ?? 'http://localhost:3100', trace: 'retain-on-failure', ...devices['Desktop Chrome'] },
 });

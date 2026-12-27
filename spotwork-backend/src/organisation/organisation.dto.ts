@@ -40,6 +40,8 @@ export class OrganisationDto {
   canAddChild: boolean;
   /** The caller may create departments here. */
   canManageDepartments: boolean;
+  /** The caller may create projects that belong to the whole organisation. */
+  canCreateProjects: boolean;
 }
 
 export class CreateOrganisationDto {
@@ -96,6 +98,7 @@ export class DepartmentDto {
   canManage: boolean;
   /** The caller may create teams here. */
   canManageTeams: boolean;
+  canCreateProjects: boolean;
 }
 
 export class CreateDepartmentDto {

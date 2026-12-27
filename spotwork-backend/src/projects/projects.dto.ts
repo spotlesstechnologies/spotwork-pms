@@ -1,0 +1,172 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { IsBoolean, IsDateString, IsEnum, IsIn, IsOptional, IsString, IsUUID, Length, Matches, MaxLength } from 'class-validator';
+import { PageQuery } from '../common/pagination.dto.js';
+import { PersonRefDto } from '../common/person.dto.js';
+import { ProjectHealth, ProjectRole, ProjectStatus, StatusCategory } from '../generated/prisma/client.js';
+import { NullableOptional, OptionalNotNull, Trim } from '../organisation/organisation.dto.js';
+
+export class ProjectQuery extends PageQuery {
+  @IsOptional() @IsUUID()
+  organisationId?: string;
+
+  /** OPEN is planning, active or on hold. Archived projects appear only under ARCHIVED. */
+  @ApiProperty({ enum: ['OPEN', 'CLOSED', 'ARCHIVED'], required: false })
+  @IsOptional() @IsIn(['OPEN', 'CLOSED', 'ARCHIVED'])
+  state?: 'OPEN' | 'CLOSED' | 'ARCHIVED';
+
+  @ApiProperty({ enum: ProjectHealth, enumName: 'ProjectHealth', required: false })
+  @IsOptional() @IsEnum(ProjectHealth)
+  health?: ProjectHealth;
+}
+
+export class ProjectOrganisationDto {
+  id: string;
+  name: string;
+  colour: string;
+}
+
+export class ProjectSummaryDto {
+  id: string;
+  key: string;
+  name: string;
+  organisation: ProjectOrganisationDto;
+  departmentName: string | null;
+  owner: PersonRefDto | null;
+  @ApiProperty({ enum: ProjectStatus, enumName: 'ProjectStatus' })
+  status: ProjectStatus;
+  @ApiProperty({ enum: ProjectHealth, enumName: 'ProjectHealth' })
+  health: ProjectHealth;
+  startDate: Date | null;
+  dueDate: Date | null;
+  archived: boolean;
+  openTasks: number;
+  doneTasks: number;
+  overdueTasks: number;
+}
+
+export class ProjectPageDto {
+  items: ProjectSummaryDto[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export class ProjectMemberDto extends PersonRefDto {
+  @ApiProperty({ enum: ProjectRole, enumName: 'ProjectRole' })
+  role: ProjectRole;
+}
+
+export class WorkflowStatusDto {
+  id: string;
+  name: string;
+  @ApiProperty({ enum: StatusCategory, enumName: 'StatusCategory' })
+  category: StatusCategory;
+  /** Statuses a task may move to from here. */
+  nextIds: string[];
+}
+
+export class ProjectDto extends ProjectSummaryDto {
+  description: string;
+  members: ProjectMemberDto[];
+  /** In board order. */
+  statuses: WorkflowStatusDto[];
+  canManage: boolean;
+  /** The caller may create, change and move tasks. */
+  canContribute: boolean;
+}
+
+export class CreateProjectDto {
+  @IsUUID()
+  organisationId: string;
+
+  @NullableOptional() @IsUUID()
+  departmentId?: string | null;
+
+  /** Prefix of task references. Unique across the platform and permanent. */
+  @Matches(/^[A-Z][A-Z0-9]{1,9}$/)
+  key: string;
+
+  @Trim() @IsString() @Length(2, 120)
+  name: string;
+
+  @IsOptional() @Trim() @IsString() @MaxLength(5000)
+  description?: string;
+
+  /** Defaults to the caller. */
+  @IsOptional() @IsUUID()
+  ownerId?: string;
+
+  @NullableOptional() @IsDateString({ strict: true })
+  startDate?: string | null;
+
+  @NullableOptional() @IsDateString({ strict: true })
+  dueDate?: string | null;
+}
+
+export class UpdateProjectDto {
+  @OptionalNotNull() @Trim() @IsString() @Length(2, 120)
+  name?: string;
+
+  @OptionalNotNull() @Trim() @IsString() @MaxLength(5000)
+  description?: string;
+
+  /** Must already be a member. Becomes a manager of the project. */
+  @OptionalNotNull() @IsUUID()
+  ownerId?: string;
+
+  @ApiProperty({ enum: ProjectStatus, enumName: 'ProjectStatus', required: false })
+  @OptionalNotNull() @IsEnum(ProjectStatus)
+  status?: ProjectStatus;
+
+  @ApiProperty({ enum: ProjectHealth, enumName: 'ProjectHealth', required: false })
+  @OptionalNotNull() @IsEnum(ProjectHealth)
+  health?: ProjectHealth;
+
+  @NullableOptional() @IsDateString({ strict: true })
+  startDate?: string | null;
+
+  @NullableOptional() @IsDateString({ strict: true })
+  dueDate?: string | null;
+
+  @OptionalNotNull() @IsBoolean()
+  archived?: boolean;
+}
+
+export class SetProjectMemberDto {
+  @IsUUID()
+  userId: string;
+
+  @ApiProperty({ enum: ProjectRole, enumName: 'ProjectRole' })
+  @IsEnum(ProjectRole)
+  role: ProjectRole;
+}
+
+export class DeliveryQuery {
+  @IsOptional() @IsUUID()
+  organisationId?: string;
+}
+
+export class HealthCountDto {
+  @ApiProperty({ enum: ProjectHealth, enumName: 'ProjectHealth' })
+  health: ProjectHealth;
+  count: number;
+}
+
+export class OrganisationDeliveryDto {
+  id: string;
+  name: string;
+  colour: string;
+  openProjects: number;
+  openTasks: number;
+  overdueTasks: number;
+}
+
+/** Each figure equals the total of the project or task list with the matching filter. */
+export class DeliverySummaryDto {
+  openProjects: number;
+  byHealth: HealthCountDto[];
+  openTasks: number;
+  overdueTasks: number;
+  unassignedTasks: number;
+  byOrganisation: OrganisationDeliveryDto[];
+}

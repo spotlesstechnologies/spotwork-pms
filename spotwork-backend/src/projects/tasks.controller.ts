@@ -1,0 +1,84 @@
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { Me, Principal } from '../access/decorators.js';
+import { AddBlockerDto, AddCommentDto, CreateTaskDto, MoveTaskDto, TaskCardDto, TaskDto, TaskPageDto, TaskQuery, UpdateTaskDto } from './tasks.dto.js';
+import { TasksService } from './tasks.service.js';
+
+@ApiTags('Tasks')
+@Controller('projects/:projectId')
+export class ProjectTasksController {
+  constructor(private readonly tasks: TasksService) {}
+
+  /** Every task in board order, leaving out those closed more than 30 days ago. */
+  @Get('board')
+  board(@Me() me: Principal, @Param('projectId', ParseUUIDPipe) projectId: string): Promise<TaskCardDto[]> {
+    return this.tasks.board(me, projectId);
+  }
+
+  @Post('tasks')
+  create(
+    @Me() me: Principal,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Body() dto: CreateTaskDto,
+  ): Promise<TaskDto> {
+    return this.tasks.create(me, projectId, dto);
+  }
+}
+
+/** As with projects, the service answers only for tasks in projects the caller can see. */
+@ApiTags('Tasks')
+@Controller('tasks')
+export class TasksController {
+  constructor(private readonly tasks: TasksService) {}
+
+  /** Soonest due first, across projects that are not archived. */
+  @Get()
+  list(@Me() me: Principal, @Query() query: TaskQuery): Promise<TaskPageDto> {
+    return this.tasks.list(me, query);
+  }
+
+  /** By id, or by reference such as EAT-142. */
+  @Get(':ref')
+  get(@Me() me: Principal, @Param('ref') ref: string): Promise<TaskDto> {
+    return this.tasks.get(me, ref);
+  }
+
+  @Patch(':id')
+  update(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTaskDto): Promise<TaskDto> {
+    return this.tasks.update(me, id, dto);
+  }
+
+  /** Changes status, order, or both. */
+  @Post(':id/move') @HttpCode(200)
+  move(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: MoveTaskDto): Promise<TaskDto> {
+    return this.tasks.move(me, id, dto);
+  }
+
+  @Post(':id/comments')
+  addComment(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: AddCommentDto): Promise<TaskDto> {
+    return this.tasks.addComment(me, id, dto);
+  }
+
+  @Delete(':id/comments/:commentId') @HttpCode(204)
+  async removeComment(
+    @Me() me: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('commentId', ParseUUIDPipe) commentId: string,
+  ): Promise<void> {
+    await this.tasks.removeComment(me, id, commentId);
+  }
+
+  @Post(':id/blockers')
+  addBlocker(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: AddBlockerDto): Promise<TaskDto> {
+    return this.tasks.addBlocker(me, id, dto.ref);
+  }
+
+  @Delete(':id/blockers/:blockerId') @HttpCode(204)
+  async removeBlocker(
+    @Me() me: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('blockerId', ParseUUIDPipe) blockerId: string,
+  ): Promise<void> {
+    await this.tasks.removeBlocker(me, id, blockerId);
+  }
+}
