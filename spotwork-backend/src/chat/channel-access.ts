@@ -127,6 +127,16 @@ export async function followProject(tx: Tx, live: LiveService, projectId: string
   await live.tell(tx, [userId, ...before.map((m) => m.userId)], { type: 'channels', channelId: channel.id });
 }
 
+/** Whom someone may write to or invite: colleagues in their directory, and people met in a project or channel. */
+export const acquainted = (me: Principal): Prisma.UserWhereInput => ({
+  status: 'ACTIVE',
+  OR: [
+    me.access.userWhere('employee.read'),
+    { projectMembers: { some: { project: { members: { some: { userId: me.userId } } } } } },
+    { channelMembers: { some: { channel: { wide: false, members: { some: { userId: me.userId } } } } } },
+  ],
+});
+
 /** Its page in the workspace. */
 export const chatLink = (channelId: string) => `/chat/${channelId}`;
 

@@ -8,7 +8,7 @@ import { GONE_AFTER, LiveService } from '../live/live.service.js';
 import { NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { lockProject } from '../projects/project-access.js';
-import { channelRights, channelsFor, chatLink, conversationKey, lockChannel, openTo, placesOf, readable, staff } from './channel-access.js';
+import { acquainted, channelRights, channelsFor, chatLink, conversationKey, lockChannel, openTo, placesOf, readable, staff } from './channel-access.js';
 import type {
   ChannelDto,
   ChatSettingsDto,
@@ -174,18 +174,7 @@ export class ChannelsService {
       await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${directKey}, 0))`;
       const found = await tx.channel.findUnique({ where: { directKey } });
       if (found) return found.id;
-      // Colleagues in the directory, or people met in a project or channel.
-      const known = await tx.user.count({
-        where: {
-          id: { in: others },
-          status: 'ACTIVE',
-          OR: [
-            me.access.userWhere('employee.read'),
-            { projectMembers: { some: { project: { members: { some: { userId: me.userId } } } } } },
-            { channelMembers: { some: { channel: { wide: false, members: { some: { userId: me.userId } } } } } },
-          ],
-        },
-      });
+      const known = await tx.user.count({ where: { AND: [{ id: { in: others } }, acquainted(me)] } });
       if (known !== others.length) throw badRequest('PERSON_UNAVAILABLE', 'That person was not found among the people you work with.');
       const channel = await tx.channel.create({
         data: {

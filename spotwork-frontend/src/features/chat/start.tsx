@@ -50,7 +50,7 @@ export function MessageButton({ userId }: { userId: string }) {
 }
 
 /** Search for people and tick them. */
-function PeopleChoice({ chosen, onChange }: { chosen: Person[]; onChange: (people: Person[]) => void }) {
+export function PeopleChoice({ chosen, onChange }: { chosen: Person[]; onChange: (people: Person[]) => void }) {
   const me = useMe();
   const [search, setSearch] = useState('');
   const found = useQuery({
@@ -167,7 +167,7 @@ export function NewChannel({ open, onOpenChange }: Opened) {
 }
 
 /** Where someone works, then any other company they may oversee. */
-function usePlaces() {
+export function usePlaces() {
   const me = useMe();
   const oversees = useCan()('channel.manage');
   const organisations = useOrganisations().data;

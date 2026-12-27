@@ -17,6 +17,7 @@ const TOPICS: Record<Choice['topic'], [name: string, about: string]> = {
   TASKS: ['Tasks and projects', 'Work given to you, and comments and moves on tasks you follow'],
   MENTIONS: ['Mentions', 'Someone names you in a comment or a message'],
   MESSAGES: ['Messages', 'Direct and group messages, and replies to you'],
+  EVENTS: ['Calendar', 'Invitations, answers, changes, and events about to start'],
   DEADLINES: ['Deadlines', 'Tasks due tomorrow, or overdue'],
   REPORTS: ['Daily reports', 'Reports due, sent, missing or reviewed'],
   ANNOUNCEMENTS: ['Announcements', 'Posts in announcement channels'],

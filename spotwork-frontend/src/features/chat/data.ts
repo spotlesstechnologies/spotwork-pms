@@ -133,6 +133,7 @@ export function applyEvent(queries: QueryClient, event: LiveEvent) {
   switch (event.type) {
     case 'refresh':
       stale(['chat']);
+      stale(['events']);
       stale(['notifications', 'list']);
       resend(queries);
       break;
@@ -155,6 +156,8 @@ export function applyEvent(queries: QueryClient, event: LiveEvent) {
       stale(keys.channel(event.channelId));
       break;
     case 'notification':
+      // It may be an invitation, an answer or a change of time.
+      stale(['events']);
       stale(['notifications', 'list']);
       stale(['mentions']);
       break;

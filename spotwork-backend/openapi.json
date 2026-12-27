@@ -1,6 +1,255 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/api/v1/events": {
+      "get": {
+        "operationId": "Events_list",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Included. At most 62 days after `from`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The caller's own events, invitations they have not refused, and those of the places they work.",
+        "tags": [
+          "Calendar"
+        ]
+      },
+      "post": {
+        "operationId": "Events_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
+    "/api/v1/events/availability": {
+      "post": {
+        "operationId": "Events_availability",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityQueryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "When colleagues are busy, without saying why.",
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
+    "/api/v1/events/{id}": {
+      "get": {
+        "operationId": "Events_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Calendar"
+        ]
+      },
+      "patch": {
+        "operationId": "Events_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
+    "/api/v1/events/{id}/cancel": {
+      "post": {
+        "operationId": "Events_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
+    "/api/v1/events/{id}/reply": {
+      "post": {
+        "operationId": "Events_reply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
     "/api/v1/files/limits": {
       "get": {
         "operationId": "Files_limits",
@@ -5926,16 +6175,15 @@
       }
     },
     "schemas": {
-      "FileLimitsDto": {
-        "type": "object",
-        "properties": {
-          "maxBytes": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "maxBytes"
-        ]
+      "EventReply": {
+        "type": "string",
+        "enum": [
+          "WAITING",
+          "YES",
+          "NO",
+          "MAYBE"
+        ],
+        "description": "Null when the caller was not invited."
       },
       "PersonRefDto": {
         "type": "object",
@@ -5958,6 +6206,564 @@
           "firstName",
           "lastName",
           "jobTitle"
+        ]
+      },
+      "EventDto": {
+        "type": "object",
+        "properties": {
+          "reply": {
+            "nullable": true,
+            "description": "Null when the caller was not invited.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventReply"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "day": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The company's date it starts on."
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Not included."
+          },
+          "allDay": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string",
+            "description": "A room, an address or a link."
+          },
+          "repeats": {
+            "type": "boolean"
+          },
+          "calendarName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Whose calendar it is on. Null for a private event."
+          },
+          "organiser": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "The caller organises it."
+          }
+        },
+        "required": [
+          "reply",
+          "id",
+          "day",
+          "start",
+          "end",
+          "allDay",
+          "title",
+          "place",
+          "repeats",
+          "calendarName",
+          "organiser",
+          "mine"
+        ]
+      },
+      "EventListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "In order of their start.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "Frequency": {
+        "type": "string",
+        "enum": [
+          "DAILY",
+          "WEEKDAYS",
+          "WEEKLY",
+          "MONTHLY"
+        ]
+      },
+      "CreateEventDto": {
+        "type": "object",
+        "properties": {
+          "frequency": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Frequency"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string",
+            "description": "After the start. At most 14 days later, or one day when it repeats."
+          },
+          "allDay": {
+            "type": "boolean",
+            "description": "Both times are then midnights in Lagos."
+          },
+          "every": {
+            "type": "number",
+            "description": "Every so many days, weeks or months.",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "until": {
+            "type": "string",
+            "nullable": true
+          },
+          "remindMinutes": {
+            "type": "number",
+            "nullable": true,
+            "description": "How long before it to remind people. Null for no reminder.",
+            "enum": [
+              0,
+              5,
+              10,
+              15,
+              30,
+              60,
+              1440
+            ]
+          },
+          "inviteIds": {
+            "description": "Colleagues to invite. The organiser is there already.",
+            "uniqueItems": true,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "organisationId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Puts it on the calendar of everyone there and in the companies beneath. Needs channel.manage.",
+            "format": "uuid"
+          },
+          "departmentId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Only for the people of this department.",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "title",
+          "start",
+          "end"
+        ]
+      },
+      "InvitedDto": {
+        "type": "object",
+        "properties": {
+          "reply": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventReply"
+              }
+            ]
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonRefDto"
+          }
+        },
+        "required": [
+          "reply",
+          "person"
+        ]
+      },
+      "EventTimeDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "start",
+          "end"
+        ]
+      },
+      "EventDetailDto": {
+        "type": "object",
+        "properties": {
+          "reply": {
+            "nullable": true,
+            "description": "Null when the caller was not invited.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventReply"
+              }
+            ]
+          },
+          "frequency": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Frequency"
+              }
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "every": {
+            "type": "number"
+          },
+          "until": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "remindMinutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "organisationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "invited": {
+            "description": "Empty for someone who sees it only because it is on a company calendar.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvitedDto"
+            }
+          },
+          "cancelled": {
+            "type": "boolean"
+          },
+          "next": {
+            "description": "The next five, leaving out days that were cancelled.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventTimeDto"
+            }
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "day": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The company's date it starts on."
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Not included."
+          },
+          "allDay": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string",
+            "description": "A room, an address or a link."
+          },
+          "repeats": {
+            "type": "boolean"
+          },
+          "calendarName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Whose calendar it is on. Null for a private event."
+          },
+          "organiser": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "The caller organises it."
+          }
+        },
+        "required": [
+          "reply",
+          "frequency",
+          "description",
+          "every",
+          "until",
+          "remindMinutes",
+          "organisationId",
+          "departmentId",
+          "invited",
+          "cancelled",
+          "next",
+          "canEdit",
+          "id",
+          "day",
+          "start",
+          "end",
+          "allDay",
+          "title",
+          "place",
+          "repeats",
+          "calendarName",
+          "organiser",
+          "mine"
+        ]
+      },
+      "AvailabilityQueryDto": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string",
+            "description": "At most 14 days after the start."
+          }
+        },
+        "required": [
+          "userIds",
+          "start",
+          "end"
+        ]
+      },
+      "BusyDto": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "PersonAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "busy": {
+            "description": "When they have something in their calendar, and never what it is.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusyDto"
+            }
+          }
+        },
+        "required": [
+          "userId",
+          "busy"
+        ]
+      },
+      "AvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonAvailabilityDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "UpdateEventDto": {
+        "type": "object",
+        "properties": {
+          "frequency": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Frequency"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "allDay": {
+            "type": "boolean"
+          },
+          "every": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "until": {
+            "type": "string",
+            "nullable": true
+          },
+          "remindMinutes": {
+            "type": "number",
+            "nullable": true,
+            "enum": [
+              0,
+              5,
+              10,
+              15,
+              30,
+              60,
+              1440
+            ]
+          },
+          "inviteIds": {
+            "description": "Everyone who should be invited.",
+            "uniqueItems": true,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "CancelEventDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "nullable": true,
+            "description": "One day of an event that repeats. Leave out to cancel all of it."
+          }
+        }
+      },
+      "ReplyDto": {
+        "type": "object",
+        "properties": {
+          "reply": {
+            "enum": [
+              "YES",
+              "NO",
+              "MAYBE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "reply"
+        ]
+      },
+      "FileLimitsDto": {
+        "type": "object",
+        "properties": {
+          "maxBytes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "maxBytes"
         ]
       },
       "FileDto": {
@@ -9450,15 +10256,6 @@
           }
         }
       },
-      "Frequency": {
-        "type": "string",
-        "enum": [
-          "DAILY",
-          "WEEKDAYS",
-          "WEEKLY",
-          "MONTHLY"
-        ]
-      },
       "RecurringTaskDto": {
         "type": "object",
         "properties": {
@@ -12593,6 +13390,7 @@
           "DEADLINES",
           "REPORTS",
           "ANNOUNCEMENTS",
+          "EVENTS",
           "SECURITY"
         ]
       },

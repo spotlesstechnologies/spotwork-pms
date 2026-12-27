@@ -35,7 +35,8 @@ Acceptance criteria:
 1. **Chat** with live updates: channels, threads, direct and group messages. Done.
 2. **Notifications**: in the app, by email and in the browser, with choices and reminders. Done.
 3. **File storage** with malware scanning; attachments on tasks, reports and messages; voice notes. Done.
-4. **Calls and meetings** with LiveKit; screen sharing; calendar events.
+4. **Calendar events**: invitations, answers, availability, repeats, reminders, company calendars. Done.
+5. **Calls and meetings** with LiveKit; screen sharing.
 
 Acceptance criteria:
 

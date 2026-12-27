@@ -12,11 +12,17 @@ import { EmptyState, QueryView } from '@/shared/ui/data';
 import { Dialog } from '@/shared/ui/dialog';
 import { Select } from '@/shared/ui/form';
 import { Button, Notice, PageHeader, Panel, Spot } from '@/shared/ui/primitives';
+import { clockThere, dayThere, daysOf } from './event-time';
+import { eventsBetween, NewEvent } from './events';
 import { shiftMonth, weeksOf } from './month';
 
 type Entry =
   | { kind: 'milestone'; day: string; item: Schemas['CalendarMilestoneDto'] }
-  | { kind: 'task'; day: string; item: Schemas['TaskCardDto'] };
+  | { kind: 'task'; day: string; item: Schemas['TaskCardDto'] }
+  | { kind: 'event'; day: string; item: Schemas['EventDto'] };
+
+/** A repeating event has one id for all its days. */
+const keyOf = (e: Entry) => (e.kind === 'event' ? `${e.item.id}${e.item.start}` : e.item.id);
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const ROOM = 3;
@@ -29,20 +35,23 @@ export function CalendarPage() {
     <>
       <PageHeader
         title="Calendar"
-        description="Tasks on the day they are due, and project milestones."
+        description="Events, tasks on the day they are due, and project milestones."
         actions={
+          <>
           <Select aria-label="Show" className="w-56" value={mine ? 'mine' : 'all'} onChange={(e) => setMine(e.target.value === 'mine')}>
             <option value="mine">My work</option>
             <option value="all">Every project I can see</option>
           </Select>
+          <NewEvent />
+          </>
         }
       />
-      <Calendar organisationId={organisationId} mine={mine} />
+      <Calendar organisationId={organisationId} mine={mine} withEvents />
     </>
   );
 }
 
-export function Calendar({ projectId, organisationId, mine }: { projectId?: string; organisationId?: string; mine?: boolean }) {
+export function Calendar({ projectId, organisationId, mine, withEvents = false }: { projectId?: string; organisationId?: string; mine?: boolean; withEvents?: boolean }) {
   const today = companyToday();
   const [month, setMonth] = useState(today.slice(0, 7));
   const [openDay, setOpenDay] = useState<string | null>(null);
@@ -53,6 +62,7 @@ export function Calendar({ projectId, organisationId, mine }: { projectId?: stri
     queryFn: () => api<Schemas['CalendarDto']>('/calendar', { query: { projectId, organisationId, mine, ...range } }),
     placeholderData: keepPreviousData,
   });
+  const events = useQuery({ ...eventsBetween(range.from, range.to), enabled: withEvents, placeholderData: keepPreviousData });
   const title = monthName.format(new Date(`${month}-01`));
   return (
     <Panel>
@@ -74,12 +84,18 @@ export function Calendar({ projectId, organisationId, mine }: { projectId?: stri
         {(data) => {
           const entries: Entry[] = [
             ...data.milestones.map((item) => ({ kind: 'milestone' as const, day: item.dueDate.slice(0, 10), item })),
+            ...(events.data?.items ?? []).flatMap((item) => daysOf(item).map((day) => ({ kind: 'event' as const, day, item }))),
             ...data.tasks.map((item) => ({ kind: 'task' as const, day: item.dueDate!.slice(0, 10), item })),
           ];
           const on = (day: string) => entries.filter((e) => e.day === day);
           const busy = weeks.flat().filter((d) => d.startsWith(month) && on(d).length);
           return (
             <>
+              {events.isError ? (
+                <div className="p-5 pb-0">
+                  <Notice tone="bad">Events could not be loaded. Only tasks and milestones are shown.</Notice>
+                </div>
+              ) : null}
               {data.truncated ? (
                 <div className="p-5 pb-0">
                   <Notice tone="warn">There are too many tasks to show them all. Choose one organisation or project.</Notice>
@@ -116,7 +132,7 @@ export function Calendar({ projectId, organisationId, mine }: { projectId?: stri
                             <DayNumber day={day} today={day === today} />
                             <ul className="mt-1 grid grid-cols-1 gap-1">
                               {visible.map((e) => (
-                                <li key={e.item.id}>
+                                <li key={keyOf(e)}>
                                   <EntryLink entry={e} showProject={!projectId} />
                                 </li>
                               ))}
@@ -151,7 +167,7 @@ export function Calendar({ projectId, organisationId, mine }: { projectId?: stri
                     ))}
                   </ol>
                 ) : (
-                  <EmptyState title="Nothing is due this month." />
+                  <EmptyState title={withEvents ? 'Nothing this month.' : 'Nothing is due this month.'} />
                 )}
               </div>
               <Dialog open={openDay !== null} onOpenChange={(open) => (open ? undefined : setOpenDay(null))} title={openDay ? formatDay(openDay) : ''}>
@@ -184,7 +200,7 @@ function Agenda({ entries, showProject }: { entries: Entry[]; showProject: boole
   return (
     <ul className="mt-1.5 grid grid-cols-1 gap-1.5">
       {entries.map((e) => (
-        <li key={e.item.id}>
+        <li key={keyOf(e)}>
           <EntryLink entry={e} showProject={showProject} roomy />
         </li>
       ))}
@@ -194,6 +210,7 @@ function Agenda({ entries, showProject }: { entries: Entry[]; showProject: boole
 
 /** Says in words everything its icon, colour and line-through say. */
 function EntryLink({ entry, showProject, roomy }: { entry: Entry; showProject: boolean; roomy?: boolean }) {
+  if (entry.kind === 'event') return <EventLink event={entry.item} day={entry.day} roomy={roomy} />;
   const milestone = entry.kind === 'milestone';
   const { item } = entry;
   const name = milestone ? entry.item.name : entry.item.title;
@@ -214,6 +231,24 @@ function EntryLink({ entry, showProject, roomy }: { entry: Entry; showProject: b
       <span className={cn(roomy ? 'break-words' : 'truncate', done && 'line-through')}>{name}</span>
       <span className="sr-only">{done ? '(done)' : item.overdue ? '(overdue)' : ''}</span>
       {roomy && showProject ? <span className="ml-auto pl-2 text-right font-normal text-muted">{item.project.name}</span> : null}
+    </Link>
+  );
+}
+
+/** An event starts with its time. On the later days of a long one, the time would mislead. */
+function EventLink({ event: e, day, roomy }: { event: Schemas['EventDto']; day: string; roomy?: boolean }) {
+  const time = !e.allDay && day === dayThere(e.start) ? clockThere(e.start) : '';
+  const waiting = e.reply === 'WAITING';
+  return (
+    <Link
+      href={`/calendar/${e.id}`}
+      title={roomy ? undefined : `${time ? `${time} ` : ''}${e.title}`}
+      className={cn('flex items-center gap-1.5 rounded border border-l-4 border-line border-l-primary bg-surface px-1.5 py-0.5 text-sm hover:underline', waiting && 'border-dashed')}
+    >
+      <span className="sr-only">Event: </span>
+      {time ? <span className="shrink-0 text-muted tabular-nums">{time}</span> : null}
+      <span className={roomy ? 'break-words' : 'truncate'}>{e.title}</span>
+      {waiting ? <span className={roomy ? 'ml-auto pl-2 text-right text-muted' : 'sr-only'}>(waiting for your answer)</span> : null}
     </Link>
   );
 }

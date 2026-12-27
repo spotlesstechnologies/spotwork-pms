@@ -1,7 +1,7 @@
 # Development progress
 
 Updated 27 December 2026. Phases 1 and 2 of 6 are complete, apart from the items of the brief listed under
-"Left out of Phase 2". Phase 3, communication, is under way: chat, notifications and file storage are done.
+"Left out of Phase 2". Phase 3, communication, is under way: chat, notifications, file storage and calendar events are done.
 
 ## Works now
 
@@ -26,6 +26,7 @@ Updated 27 December 2026. Phases 1 and 2 of 6 are complete, apart from the items
 | Watching | Follow any task you can see, with a list of the ones you follow |
 | Templates | Save a project's shape and tasks, and start others from it with the dates worked out |
 | Calendar | Month view of due dates and milestones, for one project, my work, or everything I can see. A list on phones |
+| Events | Invite people, see whether they are free, answer yes, maybe or no, repeat, cancel one day or all, reminders. Company and department calendars. What is coming up shows on Home |
 | Timeline | Bars for tasks and milestones with the lines between tasks that wait for each other, and one chart of every open project. Each has a table behind it |
 | Daily reports | Tasks filled in automatically, late and missing reports, comments, approve or ask for changes, daily summary for leaders |
 | Chat | Public, private, project and announcement channels, direct and group messages. Threads, mentions, reactions, edits, pins, saved messages, forwarding, search, mute, do not disturb |
@@ -44,10 +45,10 @@ Run on Windows 11, Node 24.24.
 
 | Suite | Result |
 |---|---|
-| Backend unit | 32 passed |
-| Backend API and database, real PostgreSQL | 223 passed |
-| Frontend unit, admin unit | 54 and 6 passed |
-| Browser, workspace | 26 passed |
+| Backend unit | 36 passed |
+| Backend API and database, real PostgreSQL | 233 passed |
+| Frontend unit, admin unit | 58 and 6 passed |
+| Browser, workspace | 27 passed |
 | Browser, admin | 4 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
@@ -97,6 +98,11 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Files are limited to 25 MB. Films are sent as downloads, and documents have no preview.
 - Forwarding a message passes on its text, not its files. Comments on tasks cannot carry files; add them to the task.
 - Files in the `STORAGE_DIR` folder are not encrypted by SpotWork. Azure encrypts what it stores.
+- Events use Lagos time only, and the calendar has a month view only.
+- Changing a repeating event changes all of it. One day can be cancelled, not moved.
+- An event you decline leaves your calendar. Its page still opens from the notification, where you can change your answer.
+- People who see an event on a company calendar are not notified of it unless they are invited. Contractors see only events they are invited to.
+- There are no team calendars and no exchange with Google or Outlook calendars (Phase 5). Leave is not shown until Phase 4.
 - Chat search shows the newest 50 matches and reads every message it may search, so it will slow down with years of messages. It then needs a text index.
 - Nobody, administrators and the CEO included, can read other people's private conversations. See docs/adr/0012-chat-and-live-updates.md.
 - Contractors and guests see only the channels they are added to.
@@ -135,14 +141,15 @@ The brief also names these for projects and tasks. None of them exists yet:
 
 ## Not started
 
-The rest of Phases 3 to 6: calls, meetings, calendar events,
+The rest of Phases 3 to 6: calls, meetings, screen sharing,
 attendance, timesheets, leave, performance, approvals, documents, automation, AI, enterprise search,
 integrations, single sign-on, exports, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. The rest of Phase 3, calls, meetings, screen sharing and calendar events.
+1. The rest of Phase 3: calls, meetings and screen sharing. They need a LiveKit media server. Windows does not allow
+   it to run on this computer, so the owner must first choose where it runs: LiveKit Cloud, or a server of their own.
 2. Decide which items under "Left out of Phase 2" matter before Phase 4.
 
 ## Picking this up again

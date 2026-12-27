@@ -10,7 +10,7 @@ flowchart LR
   ad -- HTTPS, JSON --> api
   subgraph api[spotwork-backend, NestJS modular monolith]
     identity[Identity] ~~~ organisation[Organisation] ~~~ people[People and roles]
-    projects[Projects and tasks] ~~~ reports[Daily reports] ~~~ chat[Chat] ~~~ notifications[Notifications] ~~~ stored[Files]
+    projects[Projects and tasks] ~~~ reports[Daily reports] ~~~ chat[Chat] ~~~ notifications[Notifications] ~~~ stored[Files] ~~~ events[Calendar events]
     security[Security and audit] ~~~ insights[Executive insights] ~~~ system[System]
   end
   api --> db[(PostgreSQL)]
@@ -41,6 +41,7 @@ the browser then asks the API. PostgreSQL carries these events between API insta
 | Chat | `src/chat` | Channels, direct and group messages, threads, reactions, saved messages, search |
 | Notifications | `src/notifications` | The list, choices, emails, browser notifications, reminders (ADR 0013) |
 | Files | `src/files` | Uploads, scanning, storage, who may open what (ADR 0014) |
+| Events | `src/events` | Calendar events, invitations, availability, their reminders (ADR 0015) |
 | Security | `src/security` | Sign-in attempts, live sessions, audit log |
 | Insights | `src/insights` | Executive overview |
 | System | `src/system` | Health checks and status |

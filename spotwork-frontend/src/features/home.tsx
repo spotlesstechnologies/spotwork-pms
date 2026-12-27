@@ -8,6 +8,7 @@ import { EmptyState, QueryView } from '@/shared/ui/data';
 import { Badge, OrgName, PageHeader, Panel } from '@/shared/ui/primitives';
 import { TaskTable } from '@/shared/work/task-list';
 import { MentionsPanel } from './comments';
+import { ComingUp } from './events';
 import { PersonLink } from './person-link';
 import { ReportReminder } from './reports';
 
@@ -83,6 +84,7 @@ export function Home() {
         </div>
         <div className="grid gap-6">
           <ReportReminder />
+          <ComingUp />
           <MentionsPanel />
           {me.phone ? null : (
             <Panel title="Finish setting up">

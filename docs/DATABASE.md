@@ -152,6 +152,21 @@ erDiagram
 
 A file is in one of the three at most. Its contents are in storage, never in the database, so back up both.
 
+## Calendar events, implemented
+
+```mermaid
+erDiagram
+  User |o--o{ CalendarEvent : organises
+  Organisation |o--o{ CalendarEvent : "calendar of"
+  Department |o--o{ CalendarEvent : "calendar of"
+  CalendarEvent ||--o{ EventInvitation : ""
+  User ||--o{ EventInvitation : "answers"
+  CalendarEvent ||--o{ EventSkip : "not on"
+```
+
+One row holds a whole series; its days are worked out when read (ADR 0015). An event ends after it starts, and one of a
+department names its organisation (checks).
+
 ## Changing the schema
 
 1. Edit `schema.prisma`, then `npm run db:migrate:dev -- --name what_changed`.
@@ -181,7 +196,6 @@ erDiagram
   Meeting ||--o{ MeetingParticipant : ""
   Meeting ||--o{ Recording : ""
   Recording ||--o| Transcript : ""
-  CalendarEvent ||--o{ EventAttendee : ""
   User ||--o{ AttendanceRecord : ""
   User ||--o{ Timesheet : ""
   Timesheet ||--o{ TimeEntry : ""
@@ -198,6 +212,6 @@ erDiagram
 | Phase | Tables |
 |---|---|
 | Not scheduled | Portfolio, CustomField |
-| 3 | Meeting, MeetingParticipant, Recording, Transcript, CalendarEvent, EventAttendee |
+| 3 | Meeting, MeetingParticipant, Recording, Transcript |
 | 4 | WorkSchedule, AttendanceRecord, Timesheet, TimeEntry, LeaveRequest, Holiday, PerformanceReview, Objective, KeyResult, ApprovalPolicy, ApprovalRequest, ApprovalStep |
 | 5 | Folder, Document, DocumentVersion, DocumentComment, AutomationRule, AutomationRun, Integration, AiInteraction |

@@ -77,6 +77,7 @@ model Organisation {
   projects         Project[]
   projectTemplates ProjectTemplate[]
   channels         Channel[]
+  events           CalendarEvent[]
 
   @@index([parentId])
 }
@@ -98,6 +99,7 @@ model Department {
   roleAssignments RoleAssignment[]
   projects        Project[]
   channels        Channel[]
+  events          CalendarEvent[]
 
   @@unique([organisationId, name])
   /// Target of composite foreign keys that keep children in the same organisation.
@@ -176,6 +178,8 @@ model User {
   notifications       Notification[]
   notificationChoices NotificationChoice[]
   pushDevices         PushDevice[]
+  events              CalendarEvent[]
+  invitations         EventInvitation[]
   files               StoredFile[]
 
   @@index([status])
@@ -1188,6 +1192,7 @@ enum NotificationTopic {
   DEADLINES
   REPORTS
   ANNOUNCEMENTS
+  EVENTS
   SECURITY
 }
 
@@ -1278,4 +1283,69 @@ model StoredFile {
   @@index([taskId])
   @@index([reportId])
   @@index([messageId])
+}
+
+enum EventReply {
+  WAITING
+  YES
+  NO
+  MAYBE
+}
+
+/// Something at a time, once or again and again. Days of one that repeats are worked out, not stored.
+model CalendarEvent {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  title          String     @db.VarChar(200)
+  description    String     @default("") @db.VarChar(5000)
+  place          String     @default("") @db.VarChar(300)
+  /// The first time it takes place.
+  startsAt       DateTime   @db.Timestamptz(3)
+  endsAt         DateTime   @db.Timestamptz(3)
+  allDay         Boolean    @default(false)
+  /// Null when it happens once.
+  frequency      Frequency?
+  every          Int        @default(1)
+  /// The last day it may start on.
+  until          DateTime?  @db.Date
+  remindMinutes  Int?
+  organiserId    String?    @db.Uuid
+  /// Whose calendar it is on. Null for a private event.
+  organisationId String?    @db.Uuid
+  departmentId   String?    @db.Uuid
+  cancelledAt    DateTime?  @db.Timestamptz(3)
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+
+  organiser    User?             @relation(fields: [organiserId], references: [id], onDelete: SetNull)
+  organisation Organisation?     @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  department   Department?       @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  invited      EventInvitation[]
+  skipped      EventSkip[]
+
+  @@index([startsAt])
+  @@index([organiserId])
+  @@index([organisationId])
+  @@index([departmentId])
+}
+
+model EventInvitation {
+  eventId   String     @db.Uuid
+  userId    String     @db.Uuid
+  reply     EventReply @default(WAITING)
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+
+  event CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@index([userId])
+}
+
+/// A day on which an event that repeats does not take place.
+model EventSkip {
+  eventId String   @db.Uuid
+  day     DateTime @db.Date
+
+  event CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, day])
 }

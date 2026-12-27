@@ -26,7 +26,7 @@ export const PERMISSIONS = {
   'project.create': ['Projects', 'Create projects'],
   'project.manage': ['Projects', 'Change every project, its members and tasks'],
   'report.review': ['Reports', 'Read and review the daily reports of people who mainly work here'],
-  'channel.manage': ['Communication', 'Create announcements and company-wide channels, and manage public channels. Private conversations stay private'],
+  'channel.manage': ['Communication', 'Create announcements and company-wide channels, manage public channels, and keep company calendars. Private conversations stay private'],
 } as const satisfies Record<string, readonly [category: string, description: string]>;
 
 export type PermissionKey = keyof typeof PERMISSIONS;

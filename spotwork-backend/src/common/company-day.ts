@@ -9,6 +9,8 @@ const ZONE_OFFSET = 3_600_000;
 export const today = () => new Date(new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(new Date()));
 /** Minutes since midnight there. */
 export const minuteOfDay = () => Math.floor(((Date.now() + ZONE_OFFSET) % DAY) / 60_000);
+/** The company's date at an instant. */
+export const dayOf = (at: Date) => new Date(Math.floor((at.getTime() + ZONE_OFFSET) / DAY) * DAY);
 export const addDays = (date: Date, days: number) => new Date(date.getTime() + days * DAY);
 /** The instants when a company date begins and ends. */
 export const startOf = (date: Date) => new Date(date.getTime() - ZONE_OFFSET);

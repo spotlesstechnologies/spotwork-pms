@@ -4,6 +4,88 @@
  */
 
 export interface paths {
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own events, invitations they have not refused, and those of the places they work. */
+        get: operations["Events_list"];
+        put?: never;
+        post: operations["Events_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** When colleagues are busy, without saying why. */
+        post: operations["Events_availability"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["Events_update"];
+        trace?: never;
+    };
+    "/api/v1/events/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Events_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Events_reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/limits": {
         parameters: {
             query?: never;
@@ -2024,14 +2106,190 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        FileLimitsDto: {
-            maxBytes: number;
-        };
+        /**
+         * @description Null when the caller was not invited.
+         * @enum {string}
+         */
+        EventReply: "WAITING" | "YES" | "NO" | "MAYBE";
         PersonRefDto: {
             id: string;
             firstName: string;
             lastName: string;
             jobTitle: string;
+        };
+        EventDto: {
+            /** @description Null when the caller was not invited. */
+            reply: components["schemas"]["EventReply"] | null;
+            id: string;
+            /**
+             * Format: date-time
+             * @description The company's date it starts on.
+             */
+            day: string;
+            /** Format: date-time */
+            start: string;
+            /**
+             * Format: date-time
+             * @description Not included.
+             */
+            end: string;
+            allDay: boolean;
+            title: string;
+            /** @description A room, an address or a link. */
+            place: string;
+            repeats: boolean;
+            /** @description Whose calendar it is on. Null for a private event. */
+            calendarName: string | null;
+            organiser: components["schemas"]["PersonRefDto"] | null;
+            /** @description The caller organises it. */
+            mine: boolean;
+        };
+        EventListDto: {
+            /** @description In order of their start. */
+            items: components["schemas"]["EventDto"][];
+            total: number;
+        };
+        /** @enum {string} */
+        Frequency: "DAILY" | "WEEKDAYS" | "WEEKLY" | "MONTHLY";
+        CreateEventDto: {
+            frequency?: components["schemas"]["Frequency"] | null;
+            title: string;
+            description?: string;
+            place?: string;
+            /** Format: date-time */
+            start: string;
+            /**
+             * Format: date-time
+             * @description After the start. At most 14 days later, or one day when it repeats.
+             */
+            end: string;
+            /** @description Both times are then midnights in Lagos. */
+            allDay?: boolean;
+            /** @description Every so many days, weeks or months. */
+            every?: number;
+            until?: string | null;
+            /**
+             * @description How long before it to remind people. Null for no reminder.
+             * @enum {number|null}
+             */
+            remindMinutes?: 0 | 5 | 10 | 15 | 30 | 60 | 1440 | null;
+            /** @description Colleagues to invite. The organiser is there already. */
+            inviteIds?: string[];
+            /**
+             * Format: uuid
+             * @description Puts it on the calendar of everyone there and in the companies beneath. Needs channel.manage.
+             */
+            organisationId?: string | null;
+            /**
+             * Format: uuid
+             * @description Only for the people of this department.
+             */
+            departmentId?: string | null;
+        };
+        InvitedDto: {
+            reply: components["schemas"]["EventReply"];
+            person: components["schemas"]["PersonRefDto"];
+        };
+        EventTimeDto: {
+            /** Format: date-time */
+            day: string;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+        };
+        EventDetailDto: {
+            /** @description Null when the caller was not invited. */
+            reply: components["schemas"]["EventReply"] | null;
+            frequency: components["schemas"]["Frequency"] | null;
+            description: string;
+            every: number;
+            /** Format: date-time */
+            until: string | null;
+            remindMinutes: number | null;
+            organisationId: string | null;
+            departmentId: string | null;
+            /** @description Empty for someone who sees it only because it is on a company calendar. */
+            invited: components["schemas"]["InvitedDto"][];
+            cancelled: boolean;
+            /** @description The next five, leaving out days that were cancelled. */
+            next: components["schemas"]["EventTimeDto"][];
+            canEdit: boolean;
+            id: string;
+            /**
+             * Format: date-time
+             * @description The company's date it starts on.
+             */
+            day: string;
+            /** Format: date-time */
+            start: string;
+            /**
+             * Format: date-time
+             * @description Not included.
+             */
+            end: string;
+            allDay: boolean;
+            title: string;
+            /** @description A room, an address or a link. */
+            place: string;
+            repeats: boolean;
+            /** @description Whose calendar it is on. Null for a private event. */
+            calendarName: string | null;
+            organiser: components["schemas"]["PersonRefDto"] | null;
+            /** @description The caller organises it. */
+            mine: boolean;
+        };
+        AvailabilityQueryDto: {
+            userIds: string[];
+            /** Format: date-time */
+            start: string;
+            /**
+             * Format: date-time
+             * @description At most 14 days after the start.
+             */
+            end: string;
+        };
+        BusyDto: {
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+        };
+        PersonAvailabilityDto: {
+            userId: string;
+            /** @description When they have something in their calendar, and never what it is. */
+            busy: components["schemas"]["BusyDto"][];
+        };
+        AvailabilityDto: {
+            items: components["schemas"]["PersonAvailabilityDto"][];
+        };
+        UpdateEventDto: {
+            frequency?: components["schemas"]["Frequency"] | null;
+            title?: string;
+            description?: string;
+            place?: string;
+            /** Format: date-time */
+            start?: string;
+            /** Format: date-time */
+            end?: string;
+            allDay?: boolean;
+            every?: number;
+            until?: string | null;
+            /** @enum {number|null} */
+            remindMinutes?: 0 | 5 | 10 | 15 | 30 | 60 | 1440 | null;
+            /** @description Everyone who should be invited. */
+            inviteIds?: string[];
+        };
+        CancelEventDto: {
+            /** @description One day of an event that repeats. Leave out to cancel all of it. */
+            day?: string | null;
+        };
+        ReplyDto: {
+            /** @enum {string} */
+            reply: "YES" | "NO" | "MAYBE";
+        };
+        FileLimitsDto: {
+            maxBytes: number;
         };
         FileDto: {
             id: string;
@@ -2930,8 +3188,6 @@ export interface components {
              */
             moveToReleaseId?: string | null;
         };
-        /** @enum {string} */
-        Frequency: "DAILY" | "WEEKDAYS" | "WEEKLY" | "MONTHLY";
         RecurringTaskDto: {
             priority: components["schemas"]["TaskPriority"];
             frequency: components["schemas"]["Frequency"];
@@ -3786,7 +4042,7 @@ export interface components {
             on: boolean;
         };
         /** @enum {string} */
-        NotificationTopic: "TASKS" | "MENTIONS" | "MESSAGES" | "DEADLINES" | "REPORTS" | "ANNOUNCEMENTS" | "SECURITY";
+        NotificationTopic: "TASKS" | "MENTIONS" | "MESSAGES" | "DEADLINES" | "REPORTS" | "ANNOUNCEMENTS" | "EVENTS" | "SECURITY";
         NotificationDto: {
             topic: components["schemas"]["NotificationTopic"];
             id: string;
@@ -3961,6 +4217,171 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    Events_list: {
+        parameters: {
+            query: {
+                from: string;
+                /** @description Included. At most 62 days after `from`. */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventListDto"];
+                };
+            };
+        };
+    };
+    Events_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEventDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetailDto"];
+                };
+            };
+        };
+    };
+    Events_availability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityQueryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityDto"];
+                };
+            };
+        };
+    };
+    Events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetailDto"];
+                };
+            };
+        };
+    };
+    Events_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEventDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetailDto"];
+                };
+            };
+        };
+    };
+    Events_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelEventDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetailDto"];
+                };
+            };
+        };
+    };
+    Events_reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetailDto"];
+                };
+            };
+        };
+    };
     Files_limits: {
         parameters: {
             query?: never;

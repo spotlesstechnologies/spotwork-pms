@@ -55,6 +55,9 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `FILE_INFECTED`, `SCANNER_DOWN` | A virus was found; nothing can be uploaded until the scanner answers again |
 | `INVALID_FILE`, `TOO_MANY_FILES`, `TOO_MANY_UPLOADS` | The file is already used, is not the caller's or waited over a day; the task is full; 50 uploads are waiting |
 | `NOTHING_TO_FORWARD` | The message holds only files |
+| `INVALID_TIME`, `INVALID_RANGE` | The times clash, or cover too long; the message says which |
+| `NOT_REPEATING`, `INVALID_DAY` | Only a day on which a repeating event takes place can be cancelled by itself |
+| `EVENT_CANCELLED`, `INVALID_CALENDAR` | It is over for good; choose a department of that organisation |
 | `RATE_LIMITED` | Wait a minute |
 
 ## Live updates
