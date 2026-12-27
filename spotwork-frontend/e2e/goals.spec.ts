@@ -48,7 +48,7 @@ test('a manager starts from a template, repeats a task and sends out a release',
       await page.getByRole('button', { name: 'Done', exact: true }).click();
       await expect(page.getByText('changed the status from In Progress to Done')).toBeVisible();
     }
-    await page.getByRole('main').getByRole('link', { name: 'Welcome Mama Ngozi' }).click();
+    await page.getByRole('button', { name: 'Close task' }).click();
   }
 
   await view('Epics and releases').click();
@@ -89,6 +89,7 @@ test('a manager starts from a template, repeats a task and sends out a release',
   await board.getByRole('link', { name: 'Call the kitchen' }).click();
   await expect(page.getByText('SpotWork added this repeating task')).toBeVisible();
   await expect(page.getByText('Added by a repeating task')).toBeVisible();
+  await page.getByRole('button', { name: 'Close task' }).click();
 
   await page.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(page.getByRole('list', { name: 'Templates' })).toContainText('Calm welcome');
@@ -112,6 +113,7 @@ test('someone can watch a task that is not theirs', async ({ page }) => {
   await page.getByRole('button', { name: 'Watch', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Stop watching' })).toBeVisible();
   await expectAccessible(page, 'ws-watching');
+  await page.getByRole('button', { name: 'Close task' }).click();
   await page.getByRole('link', { name: /^My Work/ }).click();
   await page.getByRole('link', { name: 'Watching', exact: true }).click();
   await expect(page.getByRole('main').getByRole('link', { name: title })).toBeVisible();

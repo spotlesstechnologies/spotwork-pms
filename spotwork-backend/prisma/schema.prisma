@@ -183,6 +183,8 @@ model User {
   files               StoredFile[]
   favouriteProjects   ProjectFavourite[]
   homeLayout          HomeLayout?
+  savedViews          SavedView[]
+  projectUpdates      ProjectUpdate[]
 
   @@index([status])
 }
@@ -458,10 +460,46 @@ model Project {
   recurring    RecurringTask[]
   channel      Channel?
   favourites   ProjectFavourite[]
+  savedViews   SavedView[]
+  updates      ProjectUpdate[]
 
   @@index([organisationId])
   @@index([departmentId])
   @@index([ownerId])
+}
+
+/// The choices of a list of tasks, kept by one person. It gives no access by itself.
+model SavedView {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  /// Belongs to the list of one project. Null for the lists across projects.
+  projectId String?  @db.Uuid
+  name      String   @db.VarChar(60)
+  /// Checked by the API before it is kept.
+  settings  Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([projectId])
+}
+
+/// A manager's word on how a project stands. Kept as written, so the past stays readable.
+model ProjectUpdate {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  projectId String        @db.Uuid
+  authorId  String?       @db.Uuid
+  health    ProjectHealth
+  body      String        @db.VarChar(5000)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author  User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+  @@index([authorId])
 }
 
 /// A project someone keeps at hand. It gives no access by itself.

@@ -1,19 +1,20 @@
 'use client';
 
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Eye, EyeOff, Repeat, X } from 'lucide-react';
+import { Copy, Eye, EyeOff, Repeat, X } from 'lucide-react';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { type ReactNode, use } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { formatDate, formatDateTime, fullName, label, plural } from '@/shared/lib/format';
 import { useVisit } from '@/shared/lib/recent';
 import { EmptyState, QueryView } from '@/shared/ui/data';
-import { Field, FormError, Input } from '@/shared/ui/form';
+import { Checkbox, Field, FormError, Input } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Button, Facts, PageHeader, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { actorOf, describe } from '@/shared/work/history';
-import { DueDate, Labels, Priority, TaskStatus } from '@/shared/work/task-list';
+import { DueDate, Labels, OpenTask, Priority, TaskLink, TaskStatus } from '@/shared/work/task-list';
 import { Checklist } from './checklist';
 import { Comments, useSeeMentions } from './comments';
 import { useProject } from './project';
@@ -37,7 +38,7 @@ function TaskPage({ task }: { task: TaskDto }) {
     onSuccess: refresh,
   });
   return (
-    <>
+    <div className="@container">
       <p className="mb-4 text-sm">
         <Link href={`/projects/${task.project.id}`} className="font-medium text-primary underline">
           {task.project.name}
@@ -45,9 +46,9 @@ function TaskPage({ task }: { task: TaskDto }) {
         {task.parentRef ? (
           <>
             {' / '}
-            <Link href={`/tasks/${task.parentRef}`} className="font-medium text-primary underline">
+            <TaskLink taskRef={task.parentRef} className="font-medium text-primary underline">
               {task.parentRef}
-            </Link>
+            </TaskLink>
           </>
         ) : null}
       </p>
@@ -57,6 +58,7 @@ function TaskPage({ task }: { task: TaskDto }) {
         actions={
           <>
           <Watch task={task} />
+          {task.canEdit ? <CopyTask task={task} /> : null}
           {task.canEdit && project ? (
             <FormDialog
               trigger="Edit"
@@ -74,8 +76,8 @@ function TaskPage({ task }: { task: TaskDto }) {
           </>
         }
       />
-      <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
-        <div className="grid min-w-0 gap-6">
+      <div className="grid grid-cols-1 items-start gap-5 @2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="grid min-w-0 grid-cols-1 gap-5">
           <Panel title="Description">
             {task.description ? <p className="p-5 break-words whitespace-pre-wrap">{task.description}</p> : <EmptyState title="No description yet." />}
           </Panel>
@@ -93,7 +95,7 @@ function TaskPage({ task }: { task: TaskDto }) {
           <Comments task={task} members={project?.members ?? []} />
           <History task={task} />
         </div>
-        <div className="grid min-w-0 gap-6">
+        <div className="grid min-w-0 grid-cols-1 gap-5 @max-2xl:order-first">
           <Panel title="Status">
             <div className="grid gap-4 p-5">
               <p>
@@ -112,7 +114,7 @@ function TaskPage({ task }: { task: TaskDto }) {
             </div>
           </Panel>
           <Panel title="Details">
-            <div className="lg:[&_dl]:grid-cols-1">
+            <div className="@2xl:[&_dl]:grid-cols-1">
               <Facts
                 items={[
                   ['Assigned to', task.assignees.length ? task.assignees.map(fullName).join(', ') : 'Nobody'],
@@ -136,7 +138,36 @@ function TaskPage({ task }: { task: TaskDto }) {
           </Panel>
         </div>
       </div>
-    </>
+    </div>
+  );
+}
+
+function CopyTask({ task }: { task: TaskDto }) {
+  const refresh = useRefreshWork();
+  const router = useRouter();
+  const open = use(OpenTask);
+  return (
+    <FormDialog
+      trigger={<><Copy aria-hidden /> Copy</>}
+      title={`Copy ${task.ref}`}
+      description="The copy has the same description, dates, labels and checklist, and has not been started. Comments, files and history stay behind."
+      submit="Create copy"
+      onSubmit={async (v) => {
+        const made = await api<TaskDto>(`/tasks/${task.id}/copy`, { method: 'POST', body: { title: v.title, subtasks: v.subtasks === 'on', assignees: v.assignees === 'on' } });
+        await refresh();
+        toast(`${made.ref} created`);
+        if (open) open(made.ref);
+        else router.push(`/tasks/${made.ref}`);
+      }}
+    >
+      <Field label="Title of the copy">
+        <Input name="title" required minLength={2} maxLength={200} defaultValue={`${task.title.slice(0, 193)} (copy)`} />
+      </Field>
+      <div>
+        {task.subtasks.length ? <Checkbox name="subtasks" label="Copy its subtasks too" defaultChecked /> : null}
+        {task.assignees.length ? <Checkbox name="assignees" label="Give it to the same people" defaultChecked /> : null}
+      </div>
+    </FormDialog>
   );
 }
 
@@ -165,10 +196,10 @@ function TaskLinks({ tasks, empty, action }: {
     <ul className="divide-y divide-line">
       {tasks.map((t) => (
         <li key={t.id} className="flex items-center gap-3 px-5 py-3">
-          <Link href={`/tasks/${t.ref}`} className="min-w-0 flex-1 hover:underline">
+          <TaskLink taskRef={t.ref} className="min-w-0 flex-1 hover:underline">
             <span className="mr-2 text-sm text-muted">{t.ref}</span>
             <span className="font-medium break-words">{t.title}</span>
-          </Link>
+          </TaskLink>
           <TaskStatus status={t.status} />
           {action?.(t)}
         </li>
@@ -224,9 +255,9 @@ function Dependencies({ task }: { task: TaskDto }) {
           {task.blocking.map((t, i) => (
             <span key={t.id}>
               {i ? ', ' : ''}
-              <Link href={`/tasks/${t.ref}`} className="font-medium text-primary underline">
+              <TaskLink taskRef={t.ref} className="font-medium text-primary underline">
                 {t.ref}
-              </Link>
+              </TaskLink>
             </span>
           ))}
         </p>

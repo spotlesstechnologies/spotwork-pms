@@ -13,11 +13,16 @@ import { Panel, type Tone } from '../ui/primitives';
 
 type Group = Schemas['TaskGroup'];
 
-export const taskSummary = (scope: { organisationId?: string; assigneeId?: string }) => ({
+export type SummaryScope = {
+  organisationId?: string;
+  projectId?: string;
+  assigneeId?: string;
+};
+export const taskSummary = (scope: SummaryScope) => ({
   queryKey: ['tasks', 'summary', scope],
   queryFn: () => api<Schemas['TaskSummaryDto']>('/tasks/summary', { query: scope }),
 });
-export const useTaskSummary = (scope: { organisationId?: string; assigneeId?: string }) => useQuery(taskSummary(scope));
+export const useTaskSummary = (scope: SummaryScope) => useQuery(taskSummary(scope));
 export const groupCount = (s: Schemas['TaskSummaryDto'] | undefined, group: Group) => s && (s.items.find((g) => g.group === group)?.count ?? 0);
 
 const ICON: Record<Tone, string> = {
@@ -70,7 +75,7 @@ export function WorkStatus({ title, note, actions, scope, href }: {
   title: string;
   note?: string;
   actions?: ReactNode;
-  scope: { organisationId?: string; assigneeId?: string };
+  scope: SummaryScope;
   /** The list with only the tasks of one group. */
   href: (group: Group) => string;
 }) {

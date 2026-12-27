@@ -27,6 +27,11 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Board and lists | Ten-status workflow enforced by the API, drag and drop, keyboard and touch menu, search and filters, My work |
 | Workflow editor | Managers add, rename, reorder and delete statuses, and choose the moves allowed. Tasks in a deleted status move with it |
 | Milestones and labels | Per project, run by its managers. Progress per milestone; filters on the board and list |
+| Task panel | A task opens beside the list, board or timeline it was clicked in. The address keeps it, so it can be shared, and the back button closes it. It can be copied, with its checklist, labels and people |
+| Many tasks at once | Choose up to 100 in a list and change their status, priority, dates, people, sprint and more. Each one keeps its own rules and history, and those that cannot change are named with the reason |
+| Saved views | Filters, order and grouping of a task list kept under a name, for yourself only |
+| Project overview | Health, figures, updates written by the managers, who has how much, risks and milestones on one page. Files and discussion have tabs of their own |
+| Workload | Open tasks and estimated hours for each person, across the projects one may see. A help for planning, never a score |
 | Checklists and mentions | Steps inside a task, with who ticked them. Typing @ in a comment names someone in the project, who sees it on Home |
 | Risks and budgets | Risks by likelihood and impact, with an owner and review date, and a list across projects for leaders. Budget and costs, for managers only |
 | Backlog and sprints | Ordered backlog, points, one running sprint per project, burndown, and a fixed record of each completed sprint |
@@ -55,9 +60,9 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 36 passed |
-| Backend API and database, real PostgreSQL | 240 passed |
-| Frontend unit, admin unit | 68 and 6 passed |
-| Browser, workspace | 36 passed |
+| Backend API and database, real PostgreSQL | 252 passed |
+| Frontend unit, admin unit | 70 and 6 passed |
+| Browser, workspace | 39 passed |
 | Browser, admin | 4 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
@@ -70,6 +75,11 @@ channel hears nothing more at once, and a message written while disconnected app
 Automated WCAG checks run inside the browser tests, on every main screen in both themes. To check
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
 The browser results are from the built applications.
+
+Opening tasks in a side panel first broke nine of these tests. Eight only needed the panel closed before going on; one showed a real
+fault, now fixed: Escape in the list of names in a comment closed the whole task.
+In the last full run one of the 39 stopped because the accessibility scanner hung in a tab of its own. The scanner no longer opens one,
+and that file passed when it was run again.
 
 An earlier browser run failed three tests. One was a real fault, now fixed: the
 burndown chart pushed the page sideways when the window narrowed. The other two, a browser crash and an accessibility scan

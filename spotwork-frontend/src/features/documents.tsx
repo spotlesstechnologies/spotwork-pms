@@ -13,20 +13,26 @@ import { PageHeader, Panel } from '@/shared/ui/primitives';
 
 /** Files stay with the task, conversation or report they were added to, and so does who may open them. */
 export function Documents() {
-  const organisationId = useOrganisationFilter();
-  const [search, setSearch] = useState('');
-  const term = useDeferredValue(search.trim());
-  const [paging, setPaging] = useState({ key: '', page: 1 });
-  const key = `${organisationId}|${term}`;
-  const page = paging.key === key ? paging.page : 1;
-  const files = useQuery({
-    queryKey: ['files', { organisationId, term, page }],
-    queryFn: () => api<Schemas['DocumentPageDto']>('/files', { query: { organisationId, search: term, page, pageSize: 24 } }),
-    placeholderData: keepPreviousData,
-  });
   return (
     <>
       <PageHeader title="Documents" description="Every file you can open, from tasks, conversations and daily reports. Add one to a task or a chat and it appears here." />
+      <FileList organisationId={useOrganisationFilter()} />
+    </>
+  );
+}
+
+export function FileList({ organisationId, projectId }: { organisationId?: string; projectId?: string }) {
+  const [search, setSearch] = useState('');
+  const term = useDeferredValue(search.trim());
+  const [paging, setPaging] = useState({ key: '', page: 1 });
+  const key = `${organisationId}|${projectId}|${term}`;
+  const page = paging.key === key ? paging.page : 1;
+  const files = useQuery({
+    queryKey: ['files', { organisationId, projectId, term, page }],
+    queryFn: () => api<Schemas['DocumentPageDto']>('/files', { query: { organisationId, projectId, search: term, page, pageSize: 24 } }),
+    placeholderData: keepPreviousData,
+  });
+  return (
       <Panel>
         <div className="border-b border-line p-4">
           <Field label="Find a file" className="max-w-md">
@@ -54,11 +60,10 @@ export function Documents() {
                 <Pager {...data} noun={['file', 'files']} onPage={(n) => setPaging({ key, page: n })} />
               </>
             ) : (
-              <EmptyState title={term ? 'No files match.' : 'No files yet.'}>{term ? null : 'Files added to your tasks and conversations are listed here.'}</EmptyState>
+              <EmptyState title={term ? 'No files match.' : 'No files yet.'}>{term ? null : projectId ? 'Files added to its tasks and its channel are listed here.' : 'Files added to your tasks and conversations are listed here.'}</EmptyState>
             )
           }
         </QueryView>
       </Panel>
-    </>
   );
 }

@@ -3,7 +3,6 @@
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ellipsis, GitBranch, Hourglass, ListChecks, MessageSquare } from 'lucide-react';
-import Link from 'next/link';
 import { type DragEvent, useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
@@ -11,7 +10,7 @@ import { label, plural } from '@/shared/lib/format';
 import { QueryView } from '@/shared/ui/data';
 import { FormError } from '@/shared/ui/form';
 import { Badge } from '@/shared/ui/primitives';
-import { ANY, Assignees, CATEGORY_TONE, DueDate, Labels, PlanFilter, type PlanChoice, Priority } from '@/shared/work/task-list';
+import { ANY, Assignees, CATEGORY_TONE, DueDate, Labels, PlanFilter, type PlanChoice, Priority, TaskLink } from '@/shared/work/task-list';
 import { place } from './board-order';
 
 type Card = Schemas['TaskCardDto'];
@@ -162,9 +161,9 @@ function CardFace({ card, children }: { card: Card; children: React.ReactNode })
         </span>
         {children}
       </div>
-      <Link href={`/tasks/${card.ref}`} draggable={false} className="mt-0.5 block font-medium break-words hover:underline">
+      <TaskLink taskRef={card.ref} draggable={false} className="mt-0.5 block font-medium break-words hover:underline">
         {card.title}
-      </Link>
+      </TaskLink>
       {card.labels.length ? (
         <div className="mt-2">
           <Labels labels={card.labels} />

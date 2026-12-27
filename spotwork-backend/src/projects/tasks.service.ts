@@ -3,7 +3,7 @@ import { isUUID } from 'class-validator';
 import { AccessService } from '../access/access.service.js';
 import type { Principal } from '../access/decorators.js';
 import { addDays, DAY, today } from '../common/company-day.js';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
+import { AppError, badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
 import { filesInclude, toFile } from '../files/files.dto.js';
 import type { Prisma, StatusCategory } from '../generated/prisma/client.js';
@@ -11,7 +11,7 @@ import { type Notice, NotifierService } from '../notifications/notifier.service.
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { lockProject, rightsInclude, rightsOn, visibleProjects } from './project-access.js';
 import { assertDates, toDate } from './projects.service.js';
-import type { AddCommentDto, CreateTaskDto, MoveTaskDto, PlanTaskDto, TaskCardDto, TaskDto, TaskLinkDto, TaskPageDto, TaskQuery, TaskSummaryDto, TaskSummaryQuery, UpdateTaskDto, WorkActivityPageDto, WorkActivityQuery } from './tasks.dto.js';
+import type { AddCommentDto, BulkResultDto, BulkTasksDto, CopyTaskDto, CreateTaskDto, MoveTaskDto, PlanTaskDto, TaskCardDto, TaskDto, TaskLinkDto, TaskPageDto, TaskQuery, TaskSummaryDto, TaskSummaryQuery, UpdateTaskDto, WorkActivityPageDto, WorkActivityQuery } from './tasks.dto.js';
 import { followersOf } from './task-audience.js';
 import { recordSprintDay } from './sprint-days.js';
 import { CLOSED, isClosed, openTask, overdueTask, TASK_GROUPS, type TaskGroup } from './workflow.js';
@@ -55,6 +55,18 @@ const STATE: Record<NonNullable<TaskQuery['state']>, () => Prisma.TaskWhereInput
   BLOCKED: () => TASK_GROUPS.BLOCKED,
 };
 
+const SORT: Record<NonNullable<TaskQuery['sort']>, Prisma.TaskOrderByWithRelationInput[]> = {
+  DUE: [{ dueDate: { sort: 'asc', nulls: 'last' } }, { priority: 'desc' }],
+  PRIORITY: [{ priority: 'desc' }, { dueDate: { sort: 'asc', nulls: 'last' } }],
+  NEWEST: [{ createdAt: 'desc' }],
+  TITLE: [{ title: 'asc' }],
+};
+const GROUP: Record<NonNullable<TaskQuery['group']>, Prisma.TaskOrderByWithRelationInput[]> = {
+  PROJECT: [{ project: { name: 'asc' } }, { projectId: 'asc' }],
+  STATUS: [{ status: { category: 'asc' } }, { status: { name: 'asc' } }],
+  PRIORITY: [{ priority: 'desc' }],
+};
+
 interface Change {
   field: string;
   from?: string | null;
@@ -74,7 +86,8 @@ export class TasksService {
     const ref = search ? parseRef(search) : null;
     const where: Prisma.TaskWhereInput = {
       AND: [
-        { project: { AND: [visibleProjects(me), { archivedAt: null, organisationId: q.organisationId }] } },
+        // Archived projects are out of the way, unless one is asked for by itself.
+        { project: { AND: [visibleProjects(me), { archivedAt: q.projectId ? undefined : null, organisationId: q.organisationId }] } },
         { projectId: q.projectId, priority: q.priority, milestoneId: q.milestoneId },
         q.sprintId ? { OR: [{ sprintId: q.sprintId }, { parent: { sprintId: q.sprintId } }] } : {},
         q.epicId ? { OR: [{ epicId: q.epicId }, { parent: { epicId: q.epicId } }] } : {},
@@ -92,7 +105,7 @@ export class TasksService {
       this.prisma.task.findMany({
         where,
         include: cardInclude,
-        orderBy: [{ dueDate: { sort: 'asc', nulls: 'last' } }, { priority: 'desc' }, { id: 'asc' }],
+        orderBy: [...(q.group ? GROUP[q.group] : []), ...SORT[q.sort ?? 'DUE'], { id: 'asc' }],
         skip: (q.page - 1) * q.pageSize,
         take: q.pageSize,
       }),
@@ -103,7 +116,8 @@ export class TasksService {
   /** The tasks of open and finished projects the caller can see. The same ones as `list`, so each figure matches its list. */
   private within(me: Principal, q: TaskSummaryQuery): Prisma.TaskWhereInput {
     return {
-      project: { AND: [visibleProjects(me), { archivedAt: null, organisationId: q.organisationId }] },
+      projectId: q.projectId,
+      project: { AND: [visibleProjects(me), { archivedAt: q.projectId ? undefined : null, organisationId: q.organisationId }] },
       ...(q.assigneeId ? { assignees: { some: { userId: q.assigneeId } } } : {}),
     };
   }
@@ -290,107 +304,178 @@ export class TasksService {
   }
 
   async update(me: Principal, id: string, dto: UpdateTaskDto): Promise<TaskDto> {
-    const { assigneeIds, labelIds, startDate, dueDate, ...data } = dto;
-    await this.prisma.$transaction(async (tx) => {
-      const task = await this.open(tx, me, id);
-      const dates = {
-        startDate: startDate === undefined ? task.startDate : toDate(startDate),
-        dueDate: dueDate === undefined ? task.dueDate : toDate(dueDate),
-      };
-      assertDates(dates);
-      if (data.milestoneId) await this.assertMilestone(tx, task.projectId, data.milestoneId);
-      if (task.parentId && planning(data, data.sprintId)) throw subtaskNotPlanned();
-      if (data.releaseId !== undefined && data.releaseId !== task.releaseId && task.release?.releasedAt) {
-        throw conflict('RELEASED', `This task went out in ${task.release.name}, so it stays there.`);
-      }
-      await this.assertGoals(tx, task.projectId, { epicId: data.epicId, releaseId: data.releaseId === task.releaseId ? null : data.releaseId });
-      const replanned = data.sprintId !== undefined && data.sprintId !== task.sprintId;
-      const planned = replanned ? await this.enter(tx, task.projectId, data.sprintId!, task.status.category) : {};
-      const updated = await tx.task.update({
-        where: { id },
-        data: { ...data, ...dates, ...planned },
-        include: { milestone: true, sprint: true, epic: true, release: true },
-      });
-      const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
-      const changes: Change[] = [
-        { field: 'title', from: task.title, to: updated.title },
-        { field: 'type', from: task.type, to: updated.type },
-        { field: 'priority', from: task.priority, to: updated.priority },
-        { field: 'startDate', from: day(task.startDate), to: day(updated.startDate) },
-        { field: 'dueDate', from: day(task.dueDate), to: day(updated.dueDate) },
-        { field: 'milestone', from: task.milestone?.name ?? null, to: updated.milestone?.name ?? null },
-        { field: 'sprint', from: task.sprint?.name ?? null, to: updated.sprint?.name ?? null },
-        { field: 'epic', from: task.epic?.name ?? null, to: updated.epic?.name ?? null },
-        { field: 'release', from: task.release?.name ?? null, to: updated.release?.name ?? null },
-        { field: 'points', from: task.points?.toString() ?? null, to: updated.points?.toString() ?? null },
-        { field: 'estimate', from: task.estimateHours?.toString() ?? null, to: updated.estimateHours?.toString() ?? null },
-      ].filter((c) => c.from !== c.to);
-      if (task.description !== updated.description) changes.push({ field: 'description' });
-      if (assigneeIds) {
-        const from = await this.assigneeNames(tx, id);
-        const before = await tx.taskAssignee.findMany({ where: { taskId: id }, select: { userId: true } });
-        await tx.taskAssignee.deleteMany({ where: { taskId: id } });
-        await this.assign(tx, task.projectId, id, assigneeIds);
-        const to = await this.assigneeNames(tx, id);
-        if (from !== to) changes.push({ field: 'assignees', from, to });
-        await this.tellAssignees(tx, me, { ...task, title: updated.title }, assigneeIds.filter((a) => !before.some((b) => b.userId === a)));
-      }
-      if (labelIds) {
-        const from = await this.labelNames(tx, id);
-        await tx.taskLabel.deleteMany({ where: { taskId: id } });
-        await this.label(tx, task.projectId, id, labelIds);
-        const to = await this.labelNames(tx, id);
-        if (from !== to) changes.push({ field: 'labels', from, to });
-      }
-      await this.log(tx, me, id, changes);
-      if (replanned || data.points !== undefined) await recordSprintDay(tx, task.projectId);
-    });
+    await this.prisma.$transaction((tx) => this.change(tx, me, id, dto));
     return this.get(me, id);
   }
 
-  async move(me: Principal, id: string, { statusId, beforeId }: MoveTaskDto): Promise<TaskDto> {
-    await this.prisma.$transaction(async (tx) => {
-      const task = await this.open(tx, me, id);
-      if (statusId !== task.statusId) {
-        const allowed = await tx.workflowTransition.findUnique({
-          where: { fromId_toId: { fromId: task.statusId, toId: statusId } },
-          include: { to: true },
-        });
-        if (!allowed) throw conflict('MOVE_NOT_ALLOWED', `The workflow does not allow that move from ${task.status.name}.`);
-        const { to } = allowed;
-        if (to.category === 'DONE') await this.assertFinishable(tx, id);
-        // A completed sprint keeps only finished work, so a reopened task is planned afresh.
-        const left = task.sprint?.completedAt && !isClosed(to.category) ? task.sprint : null;
-        await tx.task.update({
-          where: { id },
-          data: {
-            statusId,
-            completedAt: isClosed(to.category) ? new Date() : null,
-            ...(left ? await this.enter(tx, task.projectId, null, to.category) : {}),
-          },
-        });
-        await this.log(tx, me, id, [
-          { field: 'status', from: task.status.name, to: to.name },
-          ...(left ? [{ field: 'sprint', from: left.name }] : []),
-        ]);
-        await this.notifier.tell(tx, await followersOf(tx, this.access, id), about(me, task, (who, ref) => `${who} moved ${ref} to ${to.name}`));
-        await recordSprintDay(tx, task.projectId);
-      }
-      const column = await tx.task.findMany({
-        where: { statusId, id: { not: id } },
-        orderBy: [{ position: 'asc' }, { id: 'asc' }],
-        select: { id: true },
-      });
-      const ids = column.map((t) => t.id);
-      // If that neighbour has just been moved away by someone else, go last.
-      const at = beforeId ? ids.indexOf(beforeId) : -1;
-      ids.splice(at < 0 ? ids.length : at, 0, id);
-      await tx.$executeRaw`
-        UPDATE "Task" t SET "position" = v.ord
-        FROM unnest(${ids}::uuid[]) WITH ORDINALITY AS v(id, ord)
-        WHERE t."id" = v.id AND t."position" <> v.ord`;
+  private async change(tx: Tx, me: Principal, id: string, dto: UpdateTaskDto) {
+    const { assigneeIds, labelIds, startDate, dueDate, ...data } = dto;
+    const task = await this.open(tx, me, id);
+    const dates = {
+      startDate: startDate === undefined ? task.startDate : toDate(startDate),
+      dueDate: dueDate === undefined ? task.dueDate : toDate(dueDate),
+    };
+    assertDates(dates);
+    if (data.milestoneId) await this.assertMilestone(tx, task.projectId, data.milestoneId);
+    if (task.parentId && planning(data, data.sprintId)) throw subtaskNotPlanned();
+    if (data.releaseId !== undefined && data.releaseId !== task.releaseId && task.release?.releasedAt) {
+      throw conflict('RELEASED', `This task went out in ${task.release.name}, so it stays there.`);
+    }
+    await this.assertGoals(tx, task.projectId, { epicId: data.epicId, releaseId: data.releaseId === task.releaseId ? null : data.releaseId });
+    const replanned = data.sprintId !== undefined && data.sprintId !== task.sprintId;
+    const planned = replanned ? await this.enter(tx, task.projectId, data.sprintId!, task.status.category) : {};
+    const updated = await tx.task.update({
+      where: { id },
+      data: { ...data, ...dates, ...planned },
+      include: { milestone: true, sprint: true, epic: true, release: true },
     });
+    const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
+    const changes: Change[] = [
+      { field: 'title', from: task.title, to: updated.title },
+      { field: 'type', from: task.type, to: updated.type },
+      { field: 'priority', from: task.priority, to: updated.priority },
+      { field: 'startDate', from: day(task.startDate), to: day(updated.startDate) },
+      { field: 'dueDate', from: day(task.dueDate), to: day(updated.dueDate) },
+      { field: 'milestone', from: task.milestone?.name ?? null, to: updated.milestone?.name ?? null },
+      { field: 'sprint', from: task.sprint?.name ?? null, to: updated.sprint?.name ?? null },
+      { field: 'epic', from: task.epic?.name ?? null, to: updated.epic?.name ?? null },
+      { field: 'release', from: task.release?.name ?? null, to: updated.release?.name ?? null },
+      { field: 'points', from: task.points?.toString() ?? null, to: updated.points?.toString() ?? null },
+      { field: 'estimate', from: task.estimateHours?.toString() ?? null, to: updated.estimateHours?.toString() ?? null },
+    ].filter((c) => c.from !== c.to);
+    if (task.description !== updated.description) changes.push({ field: 'description' });
+    if (assigneeIds) {
+      const from = await this.assigneeNames(tx, id);
+      const before = await tx.taskAssignee.findMany({ where: { taskId: id }, select: { userId: true } });
+      await tx.taskAssignee.deleteMany({ where: { taskId: id } });
+      await this.assign(tx, task.projectId, id, assigneeIds);
+      const to = await this.assigneeNames(tx, id);
+      if (from !== to) changes.push({ field: 'assignees', from, to });
+      await this.tellAssignees(tx, me, { ...task, title: updated.title }, assigneeIds.filter((a) => !before.some((b) => b.userId === a)));
+    }
+    if (labelIds) {
+      const from = await this.labelNames(tx, id);
+      await tx.taskLabel.deleteMany({ where: { taskId: id } });
+      await this.label(tx, task.projectId, id, labelIds);
+      const to = await this.labelNames(tx, id);
+      if (from !== to) changes.push({ field: 'labels', from, to });
+    }
+    await this.log(tx, me, id, changes);
+    if (replanned || data.points !== undefined) await recordSprintDay(tx, task.projectId);
+  }
+
+  async move(me: Principal, id: string, dto: MoveTaskDto): Promise<TaskDto> {
+    await this.prisma.$transaction((tx) => this.shift(tx, me, id, dto));
     return this.get(me, id);
+  }
+
+  private async shift(tx: Tx, me: Principal, id: string, { statusId, beforeId }: MoveTaskDto) {
+    const task = await this.open(tx, me, id);
+    if (statusId !== task.statusId) {
+      const allowed = await tx.workflowTransition.findUnique({
+        where: { fromId_toId: { fromId: task.statusId, toId: statusId } },
+        include: { to: true },
+      });
+      if (!allowed) throw conflict('MOVE_NOT_ALLOWED', `The workflow does not allow that move from ${task.status.name}.`);
+      const { to } = allowed;
+      if (to.category === 'DONE') await this.assertFinishable(tx, id);
+      // A completed sprint keeps only finished work, so a reopened task is planned afresh.
+      const left = task.sprint?.completedAt && !isClosed(to.category) ? task.sprint : null;
+      await tx.task.update({
+        where: { id },
+        data: {
+          statusId,
+          completedAt: isClosed(to.category) ? new Date() : null,
+          ...(left ? await this.enter(tx, task.projectId, null, to.category) : {}),
+        },
+      });
+      await this.log(tx, me, id, [
+        { field: 'status', from: task.status.name, to: to.name },
+        ...(left ? [{ field: 'sprint', from: left.name }] : []),
+      ]);
+      await this.notifier.tell(tx, await followersOf(tx, this.access, id), about(me, task, (who, ref) => `${who} moved ${ref} to ${to.name}`));
+      await recordSprintDay(tx, task.projectId);
+    }
+    const column = await tx.task.findMany({
+      where: { statusId, id: { not: id } },
+      orderBy: [{ position: 'asc' }, { id: 'asc' }],
+      select: { id: true },
+    });
+    const ids = column.map((t) => t.id);
+    // If that neighbour has just been moved away by someone else, go last.
+    const at = beforeId ? ids.indexOf(beforeId) : -1;
+    ids.splice(at < 0 ? ids.length : at, 0, id);
+    await tx.$executeRaw`
+      UPDATE "Task" t SET "position" = v.ord
+      FROM unnest(${ids}::uuid[]) WITH ORDINALITY AS v(id, ord)
+      WHERE t."id" = v.id AND t."position" <> v.ord`;
+  }
+
+  /** The same change to each task, by the same rules as one at a time. A task changes completely or not at all. */
+  async bulk(me: Principal, { ids, statusId, addLabelId, ...change }: BulkTasksDto): Promise<BulkResultDto> {
+    if (statusId === undefined && addLabelId === undefined && Object.values(change).every((v) => v === undefined)) {
+      throw badRequest('NOTHING_TO_CHANGE', 'Choose what to change.');
+    }
+    const seen = await this.prisma.task.findMany({
+      where: { id: { in: ids }, project: visibleProjects(me) },
+      select: { id: true, number: true, parentId: true, project: { select: { key: true } }, labels: { select: { labelId: true } } },
+      orderBy: { id: 'asc' },
+    });
+    const left: BulkResultDto['left'] = Array.from({ length: ids.length - seen.length }, () => ({ ref: null, reason: 'That task was not found.' }));
+    let changed = 0;
+    // A main task can only be finished after its subtasks.
+    for (const task of seen.sort((a, b) => Number(b.parentId !== null) - Number(a.parentId !== null))) {
+      try {
+        await this.prisma.$transaction(async (tx) => {
+          const labels = task.labels.map((l) => l.labelId);
+          const labelIds = addLabelId && !labels.includes(addLabelId) ? [...labels, addLabelId] : undefined;
+          if (labelIds && labelIds.length > 10) throw badRequest('TOO_MANY_LABELS', 'A task can have up to 10 labels.');
+          await this.change(tx, me, task.id, { ...change, labelIds });
+          if (statusId) await this.shift(tx, me, task.id, { statusId });
+        });
+        changed++;
+      } catch (error) {
+        if (!(error instanceof AppError)) throw error;
+        left.push({ ref: refOf(task.project.key, task.number), reason: error.message });
+      }
+    }
+    return { changed, left };
+  }
+
+  /** A new task like this one, not started. Comments, files, history and what it waits for stay behind. */
+  async copy(me: Principal, id: string, dto: CopyTaskDto): Promise<TaskDto> {
+    const copyId = await this.prisma.$transaction(async (tx) => {
+      const { projectId, sprint, release } = await this.open(tx, me, id);
+      const parts = {
+        labels: true,
+        assignees: true,
+        checklist: { orderBy: [{ position: 'asc' }, { id: 'asc' }] },
+        parent: { include: { status: true } },
+      } satisfies Prisma.TaskInclude;
+      const from = await tx.task.findUniqueOrThrow({ where: { id }, include: { ...parts, subtasks: { where: keptTask, include: parts, orderBy: { number: 'asc' } } } });
+      if (from.parent && isClosed(from.parent.status.category)) throw conflict('PARENT_CLOSED', 'Reopen the main task before adding subtasks to it.');
+      const start = await this.startStatus(tx, projectId);
+      const add = async (t: Omit<typeof from, 'subtasks'>, more: Partial<Prisma.TaskUncheckedCreateInput>) => {
+        const { title, description, type, priority, startDate, dueDate, estimateHours, milestoneId, points, epicId } = t;
+        const task = await this.insert(
+          tx,
+          me,
+          start.id,
+          { title, description, type, priority, startDate, dueDate, estimateHours, milestoneId, points, epicId, projectId, creatorId: me.userId, ...more },
+          { assigneeIds: dto.assignees ? t.assignees.map((a) => a.userId) : [] },
+        );
+        await this.label(tx, projectId, task.id, t.labels.map((l) => l.labelId));
+        if (t.checklist.length) await tx.checklistItem.createMany({ data: t.checklist.map(({ text, position }) => ({ taskId: task.id, text, position })) });
+        return task.id;
+      };
+      const sprintId = sprint && !sprint.completedAt ? sprint.id : null;
+      const planned = from.parentId ? { parentId: from.parentId } : await this.enter(tx, projectId, sprintId, start.category);
+      const made = await add(from, { ...planned, title: dto.title, releaseId: release && !release.releasedAt ? release.id : null });
+      if (dto.subtasks) for (const sub of from.subtasks) await add(sub, { parentId: made });
+      if (sprintId && !from.parentId) await recordSprintDay(tx, projectId);
+      return made;
+    });
+    return this.get(me, copyId);
   }
 
   /** Moves a main task between sprints and the backlog, or up and down within one. */

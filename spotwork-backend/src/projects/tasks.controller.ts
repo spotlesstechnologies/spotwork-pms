@@ -8,6 +8,9 @@ import {
   AddBlockerDto,
   AddChecklistItemDto,
   AddCommentDto,
+  BulkResultDto,
+  BulkTasksDto,
+  CopyTaskDto,
   CreateTaskDto,
   MentionPageDto,
   MoveTaskDto,
@@ -19,6 +22,8 @@ import {
   UpdateChecklistItemDto,
   UpdateTaskDto, TaskSummaryDto, TaskSummaryQuery, WorkActivityPageDto, WorkActivityQuery } from './tasks.dto.js';
 import { TasksService } from './tasks.service.js';
+import { SavedViewDto, SavedViewListDto, SaveViewDto, UpdateViewDto } from './views.dto.js';
+import { ViewsService } from './views.service.js';
 
 @ApiTags('Tasks')
 @Controller('projects/:projectId')
@@ -48,6 +53,7 @@ export class TasksController {
   constructor(
     private readonly tasks: TasksService,
     private readonly notes: TaskNotesService,
+    private readonly views: ViewsService,
   ) {}
 
   /** Soonest due first, across projects that are not archived. */
@@ -73,6 +79,33 @@ export class TasksController {
     return this.notes.mentions(me, query);
   }
 
+  /** Changes many tasks at once. Those the caller may not change are left, and named with the reason. */
+  @Post('bulk') @HttpCode(200)
+  bulk(@Me() me: Principal, @Body() dto: BulkTasksDto): Promise<BulkResultDto> {
+    return this.tasks.bulk(me, dto);
+  }
+
+  /** The caller's own saved lists. */
+  @Get('views')
+  savedViews(@Me() me: Principal): Promise<SavedViewListDto> {
+    return this.views.list(me);
+  }
+
+  @Post('views')
+  saveView(@Me() me: Principal, @Body() dto: SaveViewDto): Promise<SavedViewDto> {
+    return this.views.save(me, dto);
+  }
+
+  @Patch('views/:viewId')
+  updateView(@Me() me: Principal, @Param('viewId', ParseUUIDPipe) viewId: string, @Body() dto: UpdateViewDto): Promise<SavedViewDto> {
+    return this.views.update(me, viewId, dto);
+  }
+
+  @Delete('views/:viewId') @HttpCode(204)
+  async removeView(@Me() me: Principal, @Param('viewId', ParseUUIDPipe) viewId: string): Promise<void> {
+    await this.views.remove(me, viewId);
+  }
+
   /** By id, or by reference such as EAT-142. */
   @Get(':ref')
   get(@Me() me: Principal, @Param('ref') ref: string): Promise<TaskDto> {
@@ -82,6 +115,11 @@ export class TasksController {
   @Patch(':id')
   update(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTaskDto): Promise<TaskDto> {
     return this.tasks.update(me, id, dto);
+  }
+
+  @Post(':id/copy')
+  copy(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: CopyTaskDto): Promise<TaskDto> {
+    return this.tasks.copy(me, id, dto);
   }
 
   /** Changes status, order, or both. */

@@ -79,7 +79,7 @@ export function ProjectAbout({ project: p }: { project: Project }) {
 }
 
 /** One channel for the people of the project, who join and leave it with the project. */
-function ProjectChat({ project: p }: { project: Project }) {
+export function ProjectChat({ project: p }: { project: Project }) {
   const router = useRouter();
   const refresh = useRefreshWork();
   if (p.channelId) return <Link href={`/chat/${p.channelId}`} className={buttonStyles({ variant: 'secondary', size: 'sm' })}>Open chat</Link>;

@@ -13,8 +13,13 @@ test('a member plans on the timeline, and sees when work would start too soon', 
   const dialog = page.getByRole('dialog');
   await expect(chart.getByText(/^Milestone: Public launch/)).toBeAttached();
   await expect(chart.getByText(/^Sprint 2,/)).toBeAttached();
-  // Today is in view from the start.
-  await expect(chart.getByRole('button', { name: /^EAT-1 / })).toBeInViewport();
+  // Today is in view from the start. Only sideways: how far down a task is depends on how many come before it.
+  const soon = chart.getByRole('button', { name: /^EAT-1 / });
+  const inView = async () => {
+    const [bar, view] = [await soon.boundingBox(), await chart.boundingBox()];
+    return Boolean(bar && view && bar.x >= view.x && bar.x + bar.width <= view.x + view.width);
+  };
+  await expect.poll(inView).toBe(true);
   await expectAccessible(page, 'ws-timeline');
 
   // EAT-5 waits for EAT-1, which is due in three days.
@@ -44,7 +49,7 @@ test('a member plans on the timeline, and sees when work would start too soon', 
   await expect(chart.getByRole('button', { name: /^EAT-8 / })).toBeVisible();
   for (const zoom of ['Weeks', 'Quarters']) {
     await page.getByLabel('Zoom').selectOption({ label: zoom });
-    await expect(chart.getByRole('button', { name: /^EAT-1 / })).toBeInViewport();
+    await expect.poll(inView).toBe(true);
     // Scrolled half under the top bar, a control would be measured as smaller than it is.
     await page.evaluate(() => window.scrollTo(0, 0));
     await expectAccessible(page, `ws-timeline-${zoom.toLowerCase()}`);

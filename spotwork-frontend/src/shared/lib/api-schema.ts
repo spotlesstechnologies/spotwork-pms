@@ -672,6 +672,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/workload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How open work is shared among the people of the projects the caller can see. */
+        get: operations["Timeline_workload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Timeline_listUpdates"];
+        put?: never;
+        /** Says how the project stands, and tells its people. For managers. */
+        post: operations["Timeline_postUpdate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/trends": {
         parameters: {
             query?: never;
@@ -1330,6 +1364,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tasks/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Changes many tasks at once. Those the caller may not change are left, and named with the reason. */
+        post: operations["Tasks_bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own saved lists. */
+        get: operations["Tasks_savedViews"];
+        put?: never;
+        post: operations["Tasks_saveView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/views/{viewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Tasks_removeView"];
+        options?: never;
+        head?: never;
+        patch: operations["Tasks_updateView"];
+        trace?: never;
+    };
     "/api/v1/tasks/{ref}": {
         parameters: {
             query?: never;
@@ -1361,6 +1445,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["Tasks_update"];
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Tasks_copy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/tasks/{id}/move": {
@@ -2850,6 +2950,43 @@ export interface components {
             items: components["schemas"]["ProjectSprintDto"][];
             total: number;
         };
+        WorkloadDto: {
+            person: components["schemas"]["PersonRefDto"];
+            openTasks: number;
+            overdueTasks: number;
+            /** @description Due today or in the six days after. */
+            dueThisWeek: number;
+            /** @description Estimated hours of open tasks. A shared task is divided equally. */
+            hours: number;
+            /** @description Open tasks without an estimate, which `hours` cannot count. */
+            withoutEstimate: number;
+            projects: number;
+        };
+        WorkloadListDto: {
+            /** @description Most work first, people without open tasks included. */
+            items: components["schemas"]["WorkloadDto"][];
+            total: number;
+        };
+        ProjectUpdateDto: {
+            health: components["schemas"]["ProjectHealth"];
+            id: string;
+            author: components["schemas"]["PersonRefDto"] | null;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ProjectUpdatePageDto: {
+            /** @description Newest first. */
+            items: components["schemas"]["ProjectUpdateDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        PostUpdateDto: {
+            /** @description Becomes the health of the project. */
+            health: components["schemas"]["ProjectHealth"];
+            body: string;
+        };
         TrendWeekDto: {
             /**
              * Format: date-time
@@ -3683,6 +3820,10 @@ export interface components {
         };
         /** @enum {string} */
         TaskState: "OPEN" | "OVERDUE" | "UNASSIGNED" | "CLOSED" | "DUE_TODAY" | "UPCOMING" | "KEPT" | "COMPLETED" | "IN_PROGRESS" | "PENDING" | "BLOCKED";
+        /** @enum {string} */
+        TaskSort: "DUE" | "PRIORITY" | "NEWEST" | "TITLE";
+        /** @enum {string} */
+        TaskGrouping: "PROJECT" | "STATUS" | "PRIORITY";
         TaskPageDto: {
             items: components["schemas"]["TaskCardDto"][];
             total: number;
@@ -3748,6 +3889,90 @@ export interface components {
             page: number;
             pageSize: number;
         };
+        BulkTasksDto: {
+            priority?: components["schemas"]["TaskPriority"];
+            ids: string[];
+            /**
+             * Format: uuid
+             * @description For tasks of the project that has this status, where its workflow allows the move.
+             */
+            statusId?: string;
+            /** @description Replaces the whole list. */
+            assigneeIds?: string[];
+            dueDate?: string | null;
+            /** Format: uuid */
+            milestoneId?: string | null;
+            /**
+             * Format: uuid
+             * @description Main tasks only.
+             */
+            sprintId?: string | null;
+            /**
+             * Format: uuid
+             * @description Added to the labels each task has.
+             */
+            addLabelId?: string;
+        };
+        TaskLeftDto: {
+            /** @description Null when there is no such task, or the caller may not see it. */
+            ref: string | null;
+            reason: string;
+        };
+        BulkResultDto: {
+            changed: number;
+            /** @description Tasks that stayed exactly as they were, and why. */
+            left: components["schemas"]["TaskLeftDto"][];
+        };
+        /**
+         * @description Which list across projects. Left out for the list of a project.
+         * @enum {string}
+         */
+        TaskListName: "mine" | "created" | "watching" | "all";
+        ViewSettingsDto: {
+            /** @description Which list across projects. Left out for the list of a project. */
+            list?: components["schemas"]["TaskListName"];
+            state?: components["schemas"]["TaskState"];
+            priority?: components["schemas"]["TaskPriority"];
+            sort?: components["schemas"]["TaskSort"];
+            group?: components["schemas"]["TaskGrouping"];
+            search?: string;
+            /** Format: uuid */
+            assigneeId?: string;
+            /** Format: uuid */
+            milestoneId?: string;
+            /** Format: uuid */
+            labelId?: string;
+            /** Format: uuid */
+            sprintId?: string;
+            /** Format: uuid */
+            epicId?: string;
+            /** Format: uuid */
+            releaseId?: string;
+        };
+        SavedViewDto: {
+            id: string;
+            name: string;
+            projectId: string | null;
+            settings: components["schemas"]["ViewSettingsDto"];
+        };
+        SavedViewListDto: {
+            /** @description By name. */
+            items: components["schemas"]["SavedViewDto"][];
+            total: number;
+        };
+        SaveViewDto: {
+            name: string;
+            /**
+             * Format: uuid
+             * @description Leave out for the lists across projects.
+             */
+            projectId?: string | null;
+            settings: components["schemas"]["ViewSettingsDto"];
+        };
+        UpdateViewDto: {
+            name?: string;
+            settings?: components["schemas"]["ViewSettingsDto"];
+        };
         UpdateTaskDto: {
             type?: components["schemas"]["TaskType"];
             priority?: components["schemas"]["TaskPriority"];
@@ -3782,6 +4007,13 @@ export interface components {
              * @description A release that is not out yet. Fixed once the task has gone out. Not for subtasks.
              */
             releaseId?: string | null;
+        };
+        CopyTaskDto: {
+            title: string;
+            /** @description Also copies subtasks that were not cancelled. */
+            subtasks: boolean;
+            /** @description Gives the copies to the same people. */
+            assignees: boolean;
         };
         MoveTaskDto: {
             /** Format: uuid */
@@ -4579,6 +4811,8 @@ export interface operations {
         parameters: {
             query: {
                 organisationId?: string;
+                /** @description Only files on its tasks and in its channel. */
+                projectId?: string;
                 page: number;
                 pageSize: number;
                 search?: string;
@@ -5735,6 +5969,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SprintListDto"];
+                };
+            };
+        };
+    };
+    Timeline_workload: {
+        parameters: {
+            query?: {
+                organisationId?: string;
+                projectId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkloadListDto"];
+                };
+            };
+        };
+    };
+    Timeline_listUpdates: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectUpdatePageDto"];
+                };
+            };
+        };
+    };
+    Timeline_postUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostUpdateDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectUpdateDto"];
                 };
             };
         };
@@ -6951,6 +7257,10 @@ export interface operations {
                  */
                 state?: components["schemas"]["TaskState"];
                 priority?: components["schemas"]["TaskPriority"];
+                /** @description Soonest due first when left out. */
+                sort?: components["schemas"]["TaskSort"];
+                /** @description Keeps tasks with the same project, status or priority together. */
+                group?: components["schemas"]["TaskGrouping"];
                 organisationId?: string;
                 projectId?: string;
                 assigneeId?: string;
@@ -6987,6 +7297,7 @@ export interface operations {
         parameters: {
             query?: {
                 organisationId?: string;
+                projectId?: string;
                 assigneeId?: string;
             };
             header?: never;
@@ -7009,6 +7320,7 @@ export interface operations {
         parameters: {
             query: {
                 organisationId?: string;
+                projectId?: string;
                 /** @description Only what happened to this person's tasks. */
                 assigneeId?: string;
                 page: number;
@@ -7053,6 +7365,115 @@ export interface operations {
             };
         };
     };
+    Tasks_bulk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkTasksDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkResultDto"];
+                };
+            };
+        };
+    };
+    Tasks_savedViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedViewListDto"];
+                };
+            };
+        };
+    };
+    Tasks_saveView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveViewDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedViewDto"];
+                };
+            };
+        };
+    };
+    Tasks_removeView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                viewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Tasks_updateView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                viewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateViewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedViewDto"];
+                };
+            };
+        };
+    };
     Tasks_get: {
         parameters: {
             query?: never;
@@ -7090,6 +7511,31 @@ export interface operations {
         };
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"];
+                };
+            };
+        };
+    };
+    Tasks_copy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopyTaskDto"];
+            };
+        };
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

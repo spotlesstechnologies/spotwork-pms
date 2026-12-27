@@ -9,6 +9,7 @@ import { useVisit } from '@/shared/lib/recent';
 import { QueryView } from '@/shared/ui/data';
 import { Badge, Notice, OrgName, PageHeader, statusTone } from '@/shared/ui/primitives';
 import { TaskList } from '@/shared/work/task-list';
+import type { TaskState } from '@/shared/work/task-states';
 import { Board } from './board';
 import { Budget } from './budget';
 import { Calendar } from './calendar';
@@ -18,20 +19,26 @@ import { Milestones } from './milestones';
 import { ProjectAbout } from './project-about';
 import { Risks } from './risks';
 import { Sprints } from './sprints';
+import { FileList } from './documents';
+import { ProjectDiscussion } from './project-discussion';
+import { ProjectOverview } from './project-overview';
 import { NewTask } from './task-form';
+import { BulkBar, SavedViews } from './task-tools';
 import { Timeline } from './timeline';
 import { Workflow } from './workflow';
 
-const VIEWS = ['board', 'list', 'sprints', 'calendar', 'timeline', 'milestones', 'goals', 'risks', 'budget', 'about'] as const;
+const VIEWS = ['overview', 'board', 'list', 'sprints', 'calendar', 'timeline', 'milestones', 'goals', 'risks', 'budget', 'files', 'discussion', 'about'] as const;
 type View = (typeof VIEWS)[number];
-const NAMES: Record<View, string> = { board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', timeline: 'Timeline', milestones: 'Milestones', goals: 'Epics and releases', risks: 'Risks', budget: 'Budget', about: 'About and people' };
+const NAMES: Record<View, string> = { overview: 'Overview', files: 'Files', discussion: 'Discussion', board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', timeline: 'Timeline', milestones: 'Milestones', goals: 'Epics and releases', risks: 'Risks', budget: 'Budget', about: 'About and people' };
 
 export const useProject = (id: string) =>
   useQuery({ queryKey: ['project', id], queryFn: () => api<Schemas['ProjectDto']>(`/projects/${id}`) });
 
-export function Project({ id, view: requested, milestoneId, sprintId, epicId, releaseId }: {
+export function Project({ id, state, view: requested, milestoneId, sprintId, epicId, releaseId }: {
   id: string;
   view?: string;
+  /** Which tasks the list starts with. */
+  state?: TaskState;
   milestoneId?: string;
   sprintId?: string;
   epicId?: string;
@@ -86,16 +93,21 @@ export function Project({ id, view: requested, milestoneId, sprintId, epicId, re
                 ))}
               </ul>
             </nav>
+            {view === 'overview' ? <ProjectOverview project={p} /> : null}
+            {view === 'files' ? <FileList projectId={id} /> : null}
+            {view === 'discussion' ? <ProjectDiscussion project={p} /> : null}
             {view === 'board' ? <Board key={sprintId} project={p} sprintId={p.sprints.find((s) => s.id === sprintId)?.id} /> : null}
             {view === 'list' ? (
               <TaskList
-                key={[milestoneId, epicId, releaseId].join()}
+                key={[milestoneId, epicId, releaseId, state].join()}
                 scope={{ projectId: id }}
                 caption="Tasks"
                 linked
                 hideProject
                 plan={p}
-                initialState={milestoneId || epicId || releaseId ? '' : 'OPEN'}
+                initialState={state ?? (milestoneId || epicId || releaseId ? '' : 'OPEN')}
+                views={(settings, apply) => <SavedViews projectId={id} settings={settings} apply={apply} />}
+                bulk={p.canContribute ? (tasks, choose) => <BulkBar tasks={tasks} choose={choose} /> : undefined}
                 // An address for something since deleted shows every task instead.
                 initial={{
                   milestoneId: p.milestones.find((m) => m.id === milestoneId)?.id ?? '',

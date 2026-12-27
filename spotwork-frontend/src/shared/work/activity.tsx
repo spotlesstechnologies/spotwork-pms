@@ -9,7 +9,7 @@ import { actorOf, describe } from './history';
 
 type Change = Schemas['WorkActivityDto'];
 
-export const workActivity = (query: { organisationId?: string; assigneeId?: string; page?: number; pageSize: number }) => ({
+export const workActivity = (query: { organisationId?: string; projectId?: string; assigneeId?: string; page?: number; pageSize: number }) => ({
   queryKey: ['tasks', 'activity', query],
   queryFn: () => api<Schemas['WorkActivityPageDto']>('/tasks/activity', { query }),
   refetchInterval: 60_000,

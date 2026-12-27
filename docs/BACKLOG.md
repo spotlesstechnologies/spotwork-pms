@@ -14,13 +14,10 @@ Design system, shell, search, Create menu, Home, the Executive overview.
 
 Projects, tasks, boards, sprints, workflows, reports and activity work. Still to do:
 
-1. A task opens in a drawer beside the list or board.
-2. Changing many tasks at once, copying a task, saved views, grouping and sorting.
-3. An overview, files and discussion tab for each project; status reports; archive of tasks.
-4. Workload; dependencies between projects; portfolios.
-5. Rich text, acceptance criteria, custom fields, more kinds of work item.
-6. The activity centre: filters, save, snooze and archive.
-7. Burnup, cycle time and lead time; test cases.
+1. Dependencies between projects; portfolios; archive of tasks.
+2. Rich text, acceptance criteria, custom fields, more kinds of work item.
+3. The activity centre: filters, save, snooze and archive.
+4. Burnup, cycle time and lead time; test cases.
 
 Acceptance criteria:
 

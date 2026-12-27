@@ -14,6 +14,7 @@ Source: `shared/`. Tokens are in `shared/styles.css`, components in `shared/ui`,
   orange, in that order. These were checked for the common kinds of colour blindness; green and amber are close in the light
   theme, so each part keeps its name and number beside it.
 - **Figures lead somewhere**: `StatCard` opens the list it counts, and the browser tests compare the two.
+- **A task opens beside the work** it was clicked in. Its panel covers everything on a phone, returns the keyboard to where it was, and has a page of its own for a longer look.
 - **States**: `QueryView` gives every list loading, error with retry, and loaded states; `EmptyState` says what to do next.
 - **Forms**: `Field` connects label, hint and error. **Confirmation**: `ConfirmButton`, whose button names the action.
 - **Navigation** lists a module or a view only once it works and the person may use it.

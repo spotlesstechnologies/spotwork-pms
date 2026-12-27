@@ -9,6 +9,7 @@ import type { TaskState } from '@/shared/work/task-states';
 import { ViewSwitch } from '@/shared/work/timeline';
 import { NavCount } from './chat/live-updates';
 import { NewTaskButton } from './create';
+import { BulkBar, SavedViews } from './task-tools';
 
 export type TasksView = 'mine' | 'created' | 'watching' | 'all';
 const VIEWS: Record<TasksView, { name: string; href: string; about: string }> = {
@@ -31,7 +32,10 @@ export function MyTasks({ view, state }: { view: TasksView; state?: TaskState })
   return (
     <>
       <PageHeader title={view === 'all' ? 'Tasks' : 'My Work'} description={VIEWS[view].about} actions={<><ViewSwitch views={Object.values(VIEWS)} current={VIEWS[view].name} /><NewTaskButton /></>} />
-      <TaskList key={`${view}|${state}`} scope={{ ...whose, organisationId }} initialState={state} caption={VIEWS[view].name} linked personal={view === 'mine'} />
+      <TaskList key={`${view}|${state}`} scope={{ ...whose, organisationId }} initialState={state} caption={VIEWS[view].name} linked personal={view === 'mine'}
+        views={(settings, apply) => <SavedViews list={view} settings={settings} apply={apply} />}
+        bulk={(tasks, choose) => <BulkBar tasks={tasks} choose={choose} />}
+      />
     </>
   );
 }

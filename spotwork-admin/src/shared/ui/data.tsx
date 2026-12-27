@@ -55,16 +55,16 @@ export function QueryView<T>({ query, rows, children }: {
  * Scrolls inside itself on narrow screens, so the page never scrolls sideways.
  * `relative` keeps screen-reader-only text, which is absolutely positioned, inside too.
  */
-export function Table({ caption, head, children }: { caption: string; head: string[]; children: ReactNode }) {
+export function Table({ caption, head, children }: { caption: string; head: (string | { name: string; cell: ReactNode })[]; children: ReactNode }) {
   return (
-    <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
+    <div className="relative overflow-x-auto first:rounded-t-[inherit]" tabIndex={0} role="region" aria-label={caption}>
       <table className="w-full border-collapse text-left">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-line bg-canvas">
             {head.map((h) => (
-              <th key={h} scope="col" className="px-4 py-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-muted uppercase">
-                {h}
+              <th key={typeof h === 'string' ? h : h.name} scope="col" className="px-4 py-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-muted uppercase">
+                {typeof h === 'string' ? h : h.cell}
               </th>
             ))}
           </tr>

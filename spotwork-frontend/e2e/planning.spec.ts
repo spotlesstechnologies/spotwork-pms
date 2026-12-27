@@ -59,8 +59,8 @@ test('a manager plans with milestones, labels and the calendar', async ({ page }
   await expect(page.getByRole('status').filter({ hasText: /^1 task$/ })).toBeVisible();
   await page.getByRole('main').getByRole('link', { name: 'Send the store listing' }).click();
   await expect(page.getByRole('list', { name: 'Labels' })).toContainText('App store');
+  await page.getByRole('button', { name: 'Close task' }).click();
 
-  await page.getByRole('main').getByRole('link', { name: 'Checkout refresh' }).click();
   await view('Milestones').click();
   await page.getByRole('button', { name: 'Complete Store approval' }).click();
   await expect(dialog.getByText('It still has open tasks. They stay open.')).toBeVisible();

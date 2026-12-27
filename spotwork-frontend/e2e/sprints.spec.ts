@@ -74,7 +74,7 @@ test('a running sprint shows its progress, and members can plan but not run it',
   await page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name: 'Sprints' }).click();
   const chart = page.getByRole('img', { name: /points left, from 24 at the start/ });
   await expect(chart).toBeVisible();
-  await expect(tasksIn(page, 'Sprint 2').getByRole('button', { name: 'Move EAT-1' })).toBeVisible();
+  await expect(tasksIn(page, 'Sprint 2').getByRole('button', { name: 'Move EAT-1', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /(Start|Complete|Edit|Delete) Sprint|New sprint/ })).toHaveCount(0);
   await expectAccessible(page, 'ws-sprints');
 

@@ -12,11 +12,11 @@ missing parts are named and are not shown in the interface.
 | 9 | Create menu | Partly | Task, project, meeting, message, channel, daily report | Documents, forms, requests: no module yet |
 | 10–11 | Organisations, roles and access | Done | Companies to any depth, departments, teams, 15 roles, custom roles, scoped and expiring grants | Time-limited access requests |
 | 12 | CEO overview | Partly | Delivery, status, trends, people, gaps, activity, drill-down | Revenue and expenses (no source connected), approvals, exports |
-| 13 | Head of Operations | Partly | Same delivery screens, limited to their companies | A dashboard of its own, workload |
-| 14 | My work | Partly | Assigned, created, watched, by day and by state | Personal notes, focus time, workload |
+| 13 | Head of Operations | Partly | Same delivery screens, limited to their companies | A dashboard of its own |
+| 14 | My work | Partly | Assigned, created, watched, by day and by state | Personal notes, focus time |
 | 15 | Activity centre | Partly | Activity in projects, notifications with choices | Snooze, save and archive notifications, filters by kind |
-| 16 | Projects | Partly | Members, milestones, risks, budgets, templates, health, favourites, timeline, roadmap | Portfolios, objectives, dependencies between projects, workload, files and discussion tabs, saved views, bulk changes |
-| 17–18 | Tasks and workflow | Partly | Subtasks, dependencies, checklists, labels, watchers, repeats, files, history, workflow editor | Rich text, custom fields, actual hours, bulk editing, duplication, a side drawer, approval gates, escalation |
+| 16 | Projects | Partly | Members, milestones, risks, budgets, templates, health, favourites, timeline, roadmap, overview with written updates, files, discussion, workload, saved views | Portfolios, objectives, dependencies between projects |
+| 17–18 | Tasks and workflow | Partly | Subtasks, dependencies, checklists, labels, watchers, repeats, files, history, workflow editor, side panel, copies, many changed at once | Rich text, custom fields, actual hours, approval gates, escalation |
 | 19 | Agile centre | Partly | Backlog, sprints, points, burndown, velocity, epics, releases | Test cases, burnup, cycle and lead time, GitHub and GitLab |
 | 20–21 | Channels and chat | Partly | Public, private, project and announcement channels, threads, reactions, mentions, pins, search, voice notes, read receipts | Channel tabs, files and tasks of a channel, scheduled messages, polls |
 | 22 | Calls and meetings | Partly | A page of meetings, invitations, Join for a link to a call elsewhere | Calls in SpotWork itself. Needs a media server |
@@ -74,7 +74,7 @@ New modules should start from these.
 |---|---|
 | Database | Tables for each missing module, listed at the end of docs/DATABASE.md. Additions only |
 | Backend | A module for each; an approval engine that leave, expenses and documents can share; a text index for search |
-| Workspace | Task drawer, saved views and bulk changes, day and week calendar, then the new modules |
+| Workspace | Day and week calendar, then the new modules |
 | Administration | Approvals, exports, a page for Operations, settings for integrations |
 
 ## Tests
@@ -90,6 +90,15 @@ The redesign is on its own branch, so `main` still holds the earlier version.
 2. The database may stay as it is. The update `20270108090000_home` only adds two tables, `ProjectFavourite` and `HomeLayout`,
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
+
+The update `20270109090000_saved_views_and_updates` adds two more, `SavedView` and `ProjectUpdate`. Undo the newest first; this deletes
+saved views and written project updates:
+
+```sql
+DROP TABLE "ProjectUpdate";
+DROP TABLE "SavedView";
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270109090000_saved_views_and_updates';
+```
 
 ```sql
 DROP TABLE "HomeLayout";

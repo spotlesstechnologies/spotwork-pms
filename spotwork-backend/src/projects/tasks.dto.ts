@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  ArrayMinSize,
   ArrayUnique,
   IsArray,
   IsBoolean,
@@ -26,11 +27,18 @@ import { NullableOptional, OptionalNotNull, Trim } from '../organisation/organis
 
 export const TASK_STATES = ['OPEN', 'OVERDUE', 'UNASSIGNED', 'CLOSED', 'DUE_TODAY', 'UPCOMING', 'KEPT', 'COMPLETED', 'IN_PROGRESS', 'PENDING', 'BLOCKED'] as const;
 export type TaskState = (typeof TASK_STATES)[number];
+export const TASK_SORTS = ['DUE', 'PRIORITY', 'NEWEST', 'TITLE'] as const;
+export type TaskSort = (typeof TASK_SORTS)[number];
+export const TASK_GROUPINGS = ['PROJECT', 'STATUS', 'PRIORITY'] as const;
+export type TaskGrouping = (typeof TASK_GROUPINGS)[number];
 const GROUPS = ['COMPLETED', 'IN_PROGRESS', 'PENDING', 'BLOCKED'] as const;
 
 export class TaskSummaryQuery {
   @IsOptional() @IsUUID()
   organisationId?: string;
+
+  @IsOptional() @IsUUID()
+  projectId?: string;
 
   @IsOptional() @IsUUID()
   assigneeId?: string;
@@ -58,6 +66,9 @@ export class TaskSummaryDto {
 export class WorkActivityQuery {
   @IsOptional() @IsUUID()
   organisationId?: string;
+
+  @IsOptional() @IsUUID()
+  projectId?: string;
 
   /** Only what happened to this person's tasks. */
   @IsOptional() @IsUUID()
@@ -114,6 +125,16 @@ export class TaskQuery extends PageQuery {
   /** Only tasks the caller watches. */
   @IsOptional() @Transform(({ value }) => value === true || value === 'true') @IsBoolean()
   watching?: boolean;
+
+  /** Soonest due first when left out. */
+  @ApiProperty({ enum: TASK_SORTS, enumName: 'TaskSort', required: false })
+  @IsOptional() @IsIn(TASK_SORTS)
+  sort?: TaskSort;
+
+  /** Keeps tasks with the same project, status or priority together. */
+  @ApiProperty({ enum: TASK_GROUPINGS, enumName: 'TaskGrouping', required: false })
+  @IsOptional() @IsIn(TASK_GROUPINGS)
+  group?: TaskGrouping;
 }
 
 export class TaskSprintDto {
@@ -392,6 +413,62 @@ export class UpdateTaskDto {
   /** A release that is not out yet. Fixed once the task has gone out. Not for subtasks. */
   @NullableOptional() @IsUUID()
   releaseId?: string | null;
+}
+
+export class BulkTasksDto {
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100) @ArrayUnique() @IsUUID(undefined, { each: true })
+  ids: string[];
+
+  /** For tasks of the project that has this status, where its workflow allows the move. */
+  @OptionalNotNull() @IsUUID()
+  statusId?: string;
+
+  @ApiProperty({ enum: TaskPriority, enumName: 'TaskPriority', required: false })
+  @OptionalNotNull() @IsEnum(TaskPriority)
+  priority?: TaskPriority;
+
+  /** Replaces the whole list. */
+  @OptionalNotNull() @IsArray() @ArrayMaxSize(20) @ArrayUnique() @IsUUID(undefined, { each: true })
+  assigneeIds?: string[];
+
+  @NullableOptional() @IsDateString({ strict: true })
+  dueDate?: string | null;
+
+  @NullableOptional() @IsUUID()
+  milestoneId?: string | null;
+
+  /** Main tasks only. */
+  @NullableOptional() @IsUUID()
+  sprintId?: string | null;
+
+  /** Added to the labels each task has. */
+  @OptionalNotNull() @IsUUID()
+  addLabelId?: string;
+}
+
+export class TaskLeftDto {
+  /** Null when there is no such task, or the caller may not see it. */
+  ref: string | null;
+  reason: string;
+}
+
+export class BulkResultDto {
+  changed: number;
+  /** Tasks that stayed exactly as they were, and why. */
+  left: TaskLeftDto[];
+}
+
+export class CopyTaskDto {
+  @Trim() @IsString() @Length(2, 200)
+  title: string;
+
+  /** Also copies subtasks that were not cancelled. */
+  @IsBoolean()
+  subtasks: boolean;
+
+  /** Gives the copies to the same people. */
+  @IsBoolean()
+  assignees: boolean;
 }
 
 export class PlanTaskDto {

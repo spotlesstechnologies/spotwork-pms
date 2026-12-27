@@ -34,7 +34,8 @@ test('a comment reaches the person it mentions, and a checklist is worked throug
   await expect(page.getByRole('option', { name: /Ibrahim Musa/ })).toHaveAttribute('aria-selected', 'true');
   await expectAccessible(page, 'ws-mention');
   await box.press('Escape');
-  await expect(page.getByRole('option')).toHaveCount(0);
+  await expect(page.getByRole('listbox', { name: 'People to mention' })).toHaveCount(0);
+  await expect(box).toBeFocused();
   await box.press('Backspace');
   await box.press('Backspace');
   await box.press('Backspace');

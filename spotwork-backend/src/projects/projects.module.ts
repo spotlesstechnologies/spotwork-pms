@@ -21,6 +21,8 @@ import { ProjectTasksController, TasksController } from './tasks.controller.js';
 import { TasksService } from './tasks.service.js';
 import { TimelineController } from './timeline.controller.js';
 import { TimelineService } from './timeline.service.js';
+import { UpdatesService } from './updates.service.js';
+import { ViewsService } from './views.service.js';
 import { WorkflowController } from './workflow.controller.js';
 import { WorkflowService } from './workflow.service.js';
 
@@ -41,6 +43,6 @@ import { WorkflowService } from './workflow.service.js';
     TasksController,
     CalendarController,
   ],
-  providers: [ProjectsService, PlanningService, PlanChange, SprintsService, TasksService, TaskNotesService, WorkflowService, RisksService, BudgetService, TimelineService, GoalsService, RecurringService, TemplatesService],
+  providers: [ProjectsService, PlanningService, PlanChange, SprintsService, TasksService, TaskNotesService, WorkflowService, RisksService, BudgetService, TimelineService, GoalsService, RecurringService, TemplatesService, UpdatesService, ViewsService],
 })
 export class ProjectsModule {}

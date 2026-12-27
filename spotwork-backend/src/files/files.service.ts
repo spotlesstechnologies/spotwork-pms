@@ -108,11 +108,11 @@ export class FilesService implements OnApplicationBootstrap, OnModuleDestroy {
     ];
   }
 
-  async list(me: Principal, { page, pageSize, search, organisationId }: DocumentQuery): Promise<DocumentPageDto> {
+  async list(me: Principal, { page, pageSize, search, organisationId, projectId }: DocumentQuery): Promise<DocumentPageDto> {
     const where: Prisma.StoredFileWhereInput = {
       seconds: null,
       name: search ? { contains: search, mode: 'insensitive' } : undefined,
-      OR: await this.places(me, organisationId),
+      AND: [{ OR: await this.places(me, organisationId) }, projectId ? { OR: [{ task: { projectId } }, { message: { channel: { projectId } } }] } : {}],
     };
     const [rows, total] = await Promise.all([
       this.prisma.storedFile.findMany({

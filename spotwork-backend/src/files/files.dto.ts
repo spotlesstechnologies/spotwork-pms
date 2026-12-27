@@ -37,6 +37,10 @@ export class DocumentPageDto {
 export class DocumentQuery extends PageQuery {
   @IsOptional() @IsUUID()
   organisationId?: string;
+
+  /** Only files on its tasks and in its channel. */
+  @IsOptional() @IsUUID()
+  projectId?: string;
 }
 
 export class FileLimitsDto {

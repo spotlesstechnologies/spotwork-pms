@@ -65,6 +65,7 @@ erDiagram
 - Circular dependencies are refused by the API under the project's lock (ADR 0007), not by a constraint.
 - A task is overdue when its due date is before today in Lagos, and it is still open.
 
+- `ProjectUpdate` is what managers write about how a project stands, each with the health it had then. `SavedView` belongs to one person and goes with them or the project.
 - `ProjectFavourite` holds each person's starred projects. `HomeLayout` holds the order and the hidden panels of their Home.
 
 ## Planning and daily reports, implemented

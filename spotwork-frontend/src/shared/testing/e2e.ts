@@ -18,6 +18,8 @@ export async function expectAccessible(page: Page, name: string) {
     await page.waitForTimeout(250);
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      // Otherwise it opens an empty tab each time to join the results of embedded sites, which there are none of, and now and then that tab hangs.
+      .setLegacyMode(true)
       .analyze();
     expect.soft(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`), `${name}, ${theme}`).toEqual([]);
     if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/${name}-${theme}.png` });

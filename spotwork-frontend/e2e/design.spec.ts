@@ -8,7 +8,7 @@ test('every entry in the navigation opens its page, and marks where one is', asy
   test.setTimeout(120_000);
   const noErrors = watchForErrors(page);
   await signIn(page, 'chidi');
-  for (const name of ['My Work', 'Activity', 'Tasks', 'Projects', 'Boards', 'Sprints', 'Roadmap', 'Calendar', 'Meetings', 'Chat', 'Teams', 'Documents', 'Daily Work Reports', 'Employees', 'Settings']) {
+  for (const name of ['My Work', 'Activity', 'Tasks', 'Projects', 'Boards', 'Sprints', 'Roadmap', 'Calendar', 'Meetings', 'Chat', 'Teams', 'Documents', 'Daily Work Reports', 'Workload', 'Employees', 'Settings']) {
     const entry = nav(page).getByRole('link', { name: new RegExp(`^${name}( ?\\d+\\+? \\w+)?$`) });
     await entry.click();
     await expect(entry, name).toHaveAttribute('aria-current', 'page');
@@ -70,6 +70,7 @@ test('a file added to a task is found under documents, by those who can see the 
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Add files' }).click()]);
   await chooser.setFiles({ name: 'Opening hours.txt', mimeType: 'text/plain', buffer: Buffer.from('Nine to five') });
   await expect(page.getByRole('list', { name: 'Files', exact: true })).toContainText('Opening hours.txt');
+  await page.getByRole('button', { name: 'Close task' }).click();
 
   await nav(page).getByRole('link', { name: 'Documents' }).click();
   await page.getByLabel('Find a file').fill('opening');
