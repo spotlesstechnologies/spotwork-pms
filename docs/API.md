@@ -43,7 +43,20 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `DAY_CLOSED` | Daily reports cover today and the seven days before |
 | `REPORT_CHANGED`, `ALREADY_REVIEWED`, `REPORT_APPROVED` | Read the report again |
 | `OWN_REPORT` | Someone else must review it |
+| `NOT_JOINED`, `ANNOUNCEMENTS_ONLY`, `CHANNEL_ARCHIVED` | Join first; only its managers write there; restore it first |
+| `FIXED_PEOPLE`, `PROJECT_CHANNEL`, `EVERYONE_STAYS` | Its people cannot be changed here; the message says why |
+| `LAST_MANAGER` | Make someone else a manager of the channel first |
+| `NOT_COVERED`, `PERSON_UNAVAILABLE`, `NOBODY` | Choose someone who works where the channel belongs, or whom you can find in the directory |
+| `INVALID_PLACE`, `INVALID_CHANNEL` | Choose where you work; the message says which settings clash |
+| `EMPTY_MESSAGE`, `INVALID_THREAD`, `INVALID_FORWARD` | Write something; the message replied to or forwarded is gone |
+| `TOO_MANY_REACTIONS` | 20 different reactions a message |
 | `RATE_LIMITED` | Wait a minute |
+
+## Live updates
+
+Connect with Socket.IO, WebSocket only, at `/api/v1/live` with `auth: { token }`. The server sends `event`, whose
+kinds are in `src/live/live.dto.ts`. Events may be lost: after every connection, ask for what is on screen again.
+Send each message with a random `clientId`, and repeat the same one when unsure whether it arrived.
 
 ## Adding an endpoint
 

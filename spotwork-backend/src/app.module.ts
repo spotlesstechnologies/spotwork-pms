@@ -4,6 +4,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { randomUUID } from 'node:crypto';
 import { LoggerModule } from 'nestjs-pino';
 import { AuthGuard } from './access/auth.guard.js';
+import { ChatModule } from './chat/chat.module.js';
 import { ErrorFilter } from './common/errors.js';
 import { RateLimitGuard } from './common/rate-limit.guard.js';
 import { ENV, type Env } from './config/env.js';
@@ -40,6 +41,7 @@ import { SystemModule } from './system/system.module.js';
     PeopleModule,
     ProjectsModule,
     ReportsModule,
+    ChatModule,
     SecurityModule,
     InsightsModule,
     SystemModule,

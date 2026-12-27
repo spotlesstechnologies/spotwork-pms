@@ -1,6 +1,6 @@
 # Security
 
-What is implemented and tested in Phase 1, and what is not. Tests are in
+What is implemented and tested, and what is not. Tests are in
 `spotwork-backend/test`.
 
 | Control | Implementation |
@@ -11,6 +11,8 @@ What is implemented and tested in Phase 1, and what is not. Tests are in
 | Sessions | Rotating refresh token, reuse detection, idle and absolute limits, immediate revocation |
 | Tokens in the browser | Access token in memory; refresh token in an HttpOnly, SameSite=Strict cookie |
 | Authorisation | At the API, by permission and scope; every route tested without a session and without permissions |
+| Private conversations | Open only to the people in them. No role, the CEO and administrators included, can read or search them (ADR 0012) |
+| Live connections | Admitted with the same session check as a request; carry ids, never content; closed the moment the session ends |
 | Browser | Per-response CSP nonce, no framing, no referrer, HSTS outside development |
 | Input | Strict DTOs, 256 KB JSON only, parameterised queries |
 | Audit | Same transaction as the change; append-only; viewing someone's employment details is recorded |
@@ -23,9 +25,10 @@ What is implemented and tested in Phase 1, and what is not. Tests are in
   that administrator can do. Locking, rate limits, short portal sessions and the audit log reduce the risk;
   they do not replace a second step. Decide this again before real staff data goes in. Single sign-on, below, would bring one.
 - **Single sign-on** (Entra ID, Google): needs application registrations. Phase 5.
-- **Shared rate limits**: counters are per API instance until Redis arrives in Phase 3. Account locking is already shared.
+- **Shared rate limits**: counters are per API instance, so the real limit grows with the number of instances. Phase 6. Account locking is already shared.
 - **Breached-password check** and automatic cleanup of old sessions and sign-in attempts. Phase 6.
 - **Database role separation**: production must run the API as a role that does not own the tables; otherwise it could drop the audit trigger. Phase 6.
+- **Messages are not encrypted end to end.** Someone with access to the database itself could read them.
 - **Encryption at rest and in transit** come from the hosting platform. Not configured here.
 - **NDPA and GDPR**: data export, erasure and retention tools do not exist. Nobody has made a legal assessment.
 - No independent penetration test.

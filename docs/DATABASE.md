@@ -103,6 +103,29 @@ erDiagram
 - `ProjectTemplate.content` is one JSON document, described in `src/projects/template-content.ts` (ADR 0011).
 - `DailyReportTask` copies the task's title and group, so a report keeps saying what it said.
 
+## Chat, implemented
+
+```mermaid
+erDiagram
+  Organisation |o--o{ Channel : "belongs to"
+  Department |o--o{ Channel : ""
+  Project |o--o| Channel : ""
+  Channel ||--o{ ChannelMember : has
+  User ||--o{ ChannelMember : ""
+  Channel ||--o{ Message : has
+  Message |o--o{ Message : "thread reply"
+  Message ||--o{ Reaction : ""
+  Message ||--o{ MessageMention : names
+  Message ||--o{ SavedMessage : ""
+  User ||--o| ChatSetting : ""
+  User ||--o{ LiveConnection : "online now"
+```
+
+- Messages are numbered within their channel, and a sender's `clientId` is unique there, so none is stored twice.
+- One direct or group conversation for each set of people (`directKey`), one channel a project, and one public channel of each name in a company.
+- A trigger on `Session` announces that one has ended, so its live connections close at once.
+- `LiveConnection` exists only while a browser is connected. It is not a history of who was online.
+
 ## Changing the schema
 
 1. Edit `schema.prisma`, then `npm run db:migrate:dev -- --name what_changed`.
@@ -129,10 +152,6 @@ erDiagram
   Task ||--o{ TaskComment : ""
   Task ||--o{ TimeEntry : ""
   Task ||--o{ CustomFieldValue : ""
-  Channel ||--o{ ChannelMember : ""
-  Channel ||--o{ Message : ""
-  Message ||--o{ Message : "thread reply"
-  Message ||--o{ Reaction : ""
   Meeting ||--o{ MeetingParticipant : ""
   Meeting ||--o{ Recording : ""
   Recording ||--o| Transcript : ""
@@ -153,6 +172,6 @@ erDiagram
 | Phase | Tables |
 |---|---|
 | Not scheduled | Portfolio, CustomField |
-| 3 | Channel (direct and group conversations are channel types), ChannelMember, Message, Reaction, Attachment, Notification, NotificationPreference, Meeting, MeetingParticipant, Recording, Transcript, CalendarEvent, EventAttendee |
+| 3 | Attachment, Notification, NotificationPreference, Meeting, MeetingParticipant, Recording, Transcript, CalendarEvent, EventAttendee |
 | 4 | WorkSchedule, AttendanceRecord, Timesheet, TimeEntry, LeaveRequest, Holiday, PerformanceReview, Objective, KeyResult, ApprovalPolicy, ApprovalRequest, ApprovalStep |
 | 5 | Folder, Document, DocumentVersion, DocumentComment, AutomationRule, AutomationRun, Integration, AiInteraction |

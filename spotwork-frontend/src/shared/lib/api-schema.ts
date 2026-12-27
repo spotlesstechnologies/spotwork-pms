@@ -1463,6 +1463,269 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/chat/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own channels and conversations. */
+        get: operations["Chat_mine"];
+        put?: never;
+        post: operations["Chat_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/channels/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public channels where the caller works and has not joined. */
+        get: operations["Chat_open"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Searches messages, or lists saved ones. At most the 50 newest. */
+        get: operations["Chat_find"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Opens the conversation with these people, starting it if there is none. */
+        post: operations["Chat_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/settings/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Chat_settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Do not disturb. */
+        patch: operations["Chat_quiet"];
+        trace?: never;
+    };
+    "/api/v1/chat/channels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Chat_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["Chat_update"];
+        trace?: never;
+    };
+    "/api/v1/chat/channels/{id}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Chat_join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/channels/{id}/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["Chat_mute"];
+        trace?: never;
+    };
+    "/api/v1/chat/channels/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Chat_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/channels/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds someone, or changes their role. */
+        post: operations["Chat_setMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/channels/{id}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Takes someone out, or leaves when it is the caller. */
+        delete: operations["Chat_removeMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/channels/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Chat_list"];
+        put?: never;
+        post: operations["Chat_send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/channels/{id}/messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Chat_message"];
+        put?: never;
+        post?: never;
+        delete: operations["Chat_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Chat_edit"];
+        trace?: never;
+    };
+    "/api/v1/chat/channels/{id}/messages/{messageId}/reactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Chat_react"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/channels/{id}/messages/{messageId}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Chat_pin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/channels/{id}/messages/{messageId}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Chat_save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/security/summary": {
         parameters: {
             query?: never;
@@ -1946,12 +2209,12 @@ export interface components {
             organisationId: string;
             name: string;
             description: string;
-            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review")[];
+            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "channel.manage")[];
         };
         UpdateRoleDto: {
             name?: string;
             description?: string;
-            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review")[];
+            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "channel.manage")[];
         };
         /** @enum {string} */
         ProjectStatus: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
@@ -2275,6 +2538,8 @@ export interface components {
             epics: components["schemas"]["EpicDto"][];
             /** @description Those to come, soonest first, then those that are out, latest first. */
             releases: components["schemas"]["ReleaseDto"][];
+            /** @description Its chat channel. Null when there is none, or the caller is not in the project. */
+            channelId: string | null;
             canManage: boolean;
             /** @description The caller may create, change and move tasks. */
             canContribute: boolean;
@@ -3080,6 +3345,235 @@ export interface components {
         };
         ReportCommentBodyDto: {
             body: string;
+        };
+        /** @enum {string} */
+        ChannelKind: "CHANNEL" | "GROUP" | "DIRECT";
+        ConversationDto: {
+            kind: components["schemas"]["ChannelKind"];
+            id: string;
+            /** @description The people's names for direct and group conversations. */
+            name: string;
+            isPrivate: boolean;
+            /** @description Only its managers write in it. */
+            announceOnly: boolean;
+            archived: boolean;
+            /** @description Everyone else, for direct and group conversations. Empty for channels. */
+            others: components["schemas"]["PersonRefDto"][];
+            /** @description In a direct conversation, the other person has SpotWork open. */
+            online: boolean;
+            unread: number;
+            /** @description Unread messages that name the caller. */
+            mentions: number;
+            muted: boolean;
+            /** Format: date-time */
+            lastMessageAt: string | null;
+        };
+        ConversationListDto: {
+            /** @description Latest first. */
+            items: components["schemas"]["ConversationDto"][];
+            total: number;
+        };
+        OpenChannelDto: {
+            id: string;
+            name: string;
+            topic: string;
+            organisationName: string | null;
+            departmentName: string | null;
+            peopleCount: number;
+        };
+        OpenChannelListDto: {
+            items: components["schemas"]["OpenChannelDto"][];
+            total: number;
+        };
+        ReactionDto: {
+            emoji: string;
+            /** @description Names, in the order they reacted. */
+            people: string[];
+            mine: boolean;
+        };
+        ForwardedDto: {
+            authorName: string;
+            body: string;
+        };
+        MessageDto: {
+            id: string;
+            /** @description Its place in the channel, counted from 1 without gaps. */
+            seq: number;
+            /** @description Chosen by whoever sent it, so that sending twice adds it once. */
+            clientId: string;
+            author: components["schemas"]["PersonRefDto"] | null;
+            /** @description Empty once deleted. */
+            body: string;
+            mentions: components["schemas"]["PersonRefDto"][];
+            /** @description The message this replies to. */
+            threadId: string | null;
+            replyCount: number;
+            /** Format: date-time */
+            lastReplyAt: string | null;
+            reactions: components["schemas"]["ReactionDto"][];
+            forwarded: components["schemas"]["ForwardedDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            editedAt: string | null;
+            deleted: boolean;
+            pinned: boolean;
+            saved: boolean;
+            canEdit: boolean;
+            canDelete: boolean;
+        };
+        FoundMessageDto: {
+            message: components["schemas"]["MessageDto"];
+            channelId: string;
+            channelName: string;
+        };
+        FoundMessageListDto: {
+            /** @description Newest first. */
+            items: components["schemas"]["FoundMessageDto"][];
+            total: number;
+        };
+        CreateChannelDto: {
+            name: string;
+            topic?: string;
+            isPrivate: boolean;
+            /**
+             * Format: uuid
+             * @description Where the caller works. Left out when a project is given.
+             */
+            organisationId?: string;
+            /**
+             * Format: uuid
+             * @description Only for people of this department.
+             */
+            departmentId?: string | null;
+            /**
+             * Format: uuid
+             * @description For the people of a project, who join and leave with it. Needs its managers.
+             */
+            projectId?: string | null;
+            /** @description Open to the companies beneath as well. Needs channel.manage. */
+            wide?: boolean;
+            /** @description Needs channel.manage. */
+            announceOnly?: boolean;
+        };
+        /** @enum {string} */
+        ChannelRole: "MANAGER" | "MEMBER";
+        ChannelPersonDto: {
+            role: components["schemas"]["ChannelRole"];
+            /** @description Has SpotWork open now. Never stored or reported on. */
+            online: boolean;
+            /**
+             * Format: date-time
+             * @description Asked not to be disturbed until this time.
+             */
+            quietUntil: string | null;
+            /** @description The last message they have read. Null in channels, where nobody is told. */
+            readSeq: number | null;
+            id: string;
+            firstName: string;
+            lastName: string;
+            jobTitle: string;
+        };
+        ChannelDto: {
+            kind: components["schemas"]["ChannelKind"];
+            id: string;
+            /** @description The people's names for direct and group conversations. */
+            name: string;
+            isPrivate: boolean;
+            /** @description Only its managers write in it. */
+            announceOnly: boolean;
+            archived: boolean;
+            /** @description Everyone else, for direct and group conversations. Empty for channels. */
+            others: components["schemas"]["PersonRefDto"][];
+            /** @description In a direct conversation, the other person has SpotWork open. */
+            online: boolean;
+            unread: number;
+            /** @description Unread messages that name the caller. */
+            mentions: number;
+            muted: boolean;
+            /** Format: date-time */
+            lastMessageAt: string | null;
+            topic: string;
+            organisationName: string | null;
+            departmentName: string | null;
+            projectId: string | null;
+            projectName: string | null;
+            /** @description People in the companies beneath can join too. */
+            wide: boolean;
+            peopleCount: number;
+            /** @description In a channel that crosses companies, only its managers and those in the caller's directory. */
+            people: components["schemas"]["ChannelPersonDto"][];
+            /** @description The caller's own place. Messages after it are new. */
+            readSeq: number;
+            lastSeq: number;
+            /** @description The caller belongs to it. Public channels can be read without joining. */
+            joined: boolean;
+            canPost: boolean;
+            canManage: boolean;
+        };
+        StartConversationDto: {
+            /** @description One other person, or up to 14 for a group. The same people always share one conversation. */
+            userIds: string[];
+        };
+        ChatSettingsDto: {
+            /** Format: date-time */
+            quietUntil: string | null;
+        };
+        UpdateChatSettingsDto: {
+            /** @description Up to 24 hours ahead. Null ends it. */
+            quietMinutes: number | null;
+        };
+        UpdateChannelDto: {
+            name?: string;
+            topic?: string;
+            archived?: boolean;
+        };
+        MyChannelDto: {
+            muted: boolean;
+        };
+        ReadDto: {
+            /** @description Everything up to here has been read. Going back is ignored. */
+            seq: number;
+        };
+        SetChannelMemberDto: {
+            role?: components["schemas"]["ChannelRole"];
+            /** Format: uuid */
+            userId: string;
+        };
+        MessageListDto: {
+            /** @description Oldest first. */
+            items: components["schemas"]["MessageDto"][];
+            /** @description There are more in the direction asked for. */
+            more: boolean;
+        };
+        SendMessageDto: {
+            /**
+             * Format: uuid
+             * @description A new random id for each message. Sending the same one again returns the first.
+             */
+            clientId: string;
+            /** @description May be empty when forwarding. */
+            body: string;
+            /** Format: uuid */
+            threadId?: string | null;
+            /** @description People named in the text as "@First Last". Anyone not in the text or the channel is left out. */
+            mentionIds?: string[];
+            /**
+             * Format: uuid
+             * @description Quotes a message the caller can read, from any channel.
+             */
+            forwardId?: string | null;
+        };
+        EditMessageDto: {
+            body: string;
+        };
+        ReactDto: {
+            /** @description One emoji. */
+            emoji: string;
+            on: boolean;
+        };
+        FlagDto: {
+            on: boolean;
         };
         SecuritySummaryDto: {
             activeSessions: number;
@@ -5994,6 +6488,519 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReportDto"];
+                };
+            };
+        };
+    };
+    Chat_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationListDto"];
+                };
+            };
+        };
+    };
+    Chat_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateChannelDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelDto"];
+                };
+            };
+        };
+    };
+    Chat_open: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenChannelListDto"];
+                };
+            };
+        };
+    };
+    Chat_find: {
+        parameters: {
+            query?: {
+                /** @description Words that all appear. Leave out for saved messages. */
+                search?: string;
+                saved?: boolean;
+                channelId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundMessageListDto"];
+                };
+            };
+        };
+    };
+    Chat_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartConversationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelDto"];
+                };
+            };
+        };
+    };
+    Chat_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSettingsDto"];
+                };
+            };
+        };
+    };
+    Chat_quiet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateChatSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSettingsDto"];
+                };
+            };
+        };
+    };
+    Chat_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelDto"];
+                };
+            };
+        };
+    };
+    Chat_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateChannelDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelDto"];
+                };
+            };
+        };
+    };
+    Chat_join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelDto"];
+                };
+            };
+        };
+    };
+    Chat_mute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyChannelDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Chat_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Chat_setMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetChannelMemberDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelDto"];
+                };
+            };
+        };
+    };
+    Chat_removeMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Chat_list: {
+        parameters: {
+            query: {
+                /** @description Older ones than this place. */
+                before?: number;
+                /** @description Newer ones than this place, which is how a browser catches up. */
+                after?: number;
+                /** @description Replies to this message, instead of the channel itself. */
+                threadId?: string;
+                pinned?: boolean;
+                limit: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageListDto"];
+                };
+            };
+        };
+    };
+    Chat_send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessageDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageDto"];
+                };
+            };
+        };
+    };
+    Chat_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageDto"];
+                };
+            };
+        };
+    };
+    Chat_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Chat_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditMessageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageDto"];
+                };
+            };
+        };
+    };
+    Chat_react: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReactDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageDto"];
+                };
+            };
+        };
+    };
+    Chat_pin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlagDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageDto"];
+                };
+            };
+        };
+    };
+    Chat_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlagDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageDto"];
                 };
             };
         };

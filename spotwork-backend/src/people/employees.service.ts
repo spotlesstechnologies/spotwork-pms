@@ -2,11 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { AccessService } from '../access/access.service.js';
 import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
+import { settleChannels } from '../chat/channel-access.js';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { InvitationService } from '../identity/invitation.service.js';
 import { SessionService } from '../identity/session.service.js';
+import { LiveService } from '../live/live.service.js';
 import { ScopeService } from '../organisation/scope.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import type {
@@ -58,6 +60,7 @@ export class EmployeesService {
     private readonly invitations: InvitationService,
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
+    private readonly live: LiveService,
   ) {}
 
   async list(me: Principal, q: EmployeeQuery): Promise<EmployeePageDto> {
@@ -232,6 +235,7 @@ export class EmployeesService {
         await tx.membership.create({
           data: { userId: id, organisationId, departmentId, teamId, isPrimary: dto.isPrimary ?? false },
         });
+        await settleChannels(tx, this.live, id);
       }
       await this.audit.record(tx, {
         action: 'membership.added',
@@ -253,6 +257,7 @@ export class EmployeesService {
       if (!me.access.can('employee.manage', scopeOf(membership))) throw forbidden();
       if (membership.isPrimary) throw conflict('PRIMARY_MEMBERSHIP', 'Make another position primary first.');
       await tx.membership.delete({ where: { id: membershipId } });
+      await settleChannels(tx, this.live, id);
       await this.audit.record(tx, {
         action: 'membership.removed',
         resourceType: 'user',

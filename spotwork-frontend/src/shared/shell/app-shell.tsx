@@ -6,7 +6,7 @@ import { ChevronsLeft, ChevronsRight, LogOut, Menu as MenuIcon, Monitor, Moon, S
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ComponentType, type ReactNode, useEffect, useState } from 'react';
 import { api, type Schemas } from '../lib/api';
 import { cn } from '../lib/cn';
 import { fullName } from '../lib/format';
@@ -22,6 +22,8 @@ export interface NavItem {
   icon: LucideIcon;
   /** Shown only to people who hold this permission somewhere. */
   permission?: string;
+  /** Shown at the end, such as a number of unread messages. */
+  Badge?: ComponentType<{ collapsed: boolean }>;
 }
 
 export interface ShellConfig {
@@ -144,12 +146,13 @@ function NavLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: bo
         aria-current={active ? 'page' : undefined}
         title={collapsed ? item.label : undefined}
         className={cn(
-          'flex h-10 items-center gap-3 rounded-md px-3 text-nav-muted hover:text-nav-ink',
+          'relative flex h-10 items-center gap-3 rounded-md px-3 text-nav-muted hover:text-nav-ink',
           active && 'bg-nav-active font-semibold text-nav-ink',
         )}
       >
         <Icon className="size-5 shrink-0" aria-hidden />
         <span className={collapsed ? 'lg:sr-only' : ''}>{item.label}</span>
+        {item.Badge ? <item.Badge collapsed={collapsed} /> : null}
       </Link>
     </li>
   );

@@ -6,6 +6,7 @@ import { api, type Schemas } from '@/shared/lib/api';
 import { formatDate, fullName, label } from '@/shared/lib/format';
 import { QueryView } from '@/shared/ui/data';
 import { Badge, Facts, OrgName, PageHeader, Panel, statusTone } from '@/shared/ui/primitives';
+import { MessageButton } from './chat/start';
 import { PersonLink } from './person-link';
 
 export function Person({ id }: { id: string }) {
@@ -21,7 +22,7 @@ export function Person({ id }: { id: string }) {
             <PageHeader
               title={fullName(p)}
               description={p.jobTitle}
-              actions={p.status && p.status !== 'ACTIVE' ? <Badge tone={statusTone(p.status)}>{label(p.status)}</Badge> : null}
+              actions={p.status && p.status !== 'ACTIVE' ? <Badge tone={statusTone(p.status)}>{label(p.status)}</Badge> : <MessageButton userId={p.id} />}
             />
             <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
               <div className="grid gap-6">

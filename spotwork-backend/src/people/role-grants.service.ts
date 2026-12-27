@@ -3,7 +3,9 @@ import type { Scope } from '../access/access-context.js';
 import { isDelivery, type PermissionKey } from '../access/catalog.js';
 import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
+import { settleChannels } from '../chat/channel-access.js';
 import { badRequest, forbidden, notFound } from '../common/errors.js';
+import { LiveService } from '../live/live.service.js';
 import { ScopeService } from '../organisation/scope.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import type { GrantRoleDto } from './employees.dto.js';
@@ -11,7 +13,7 @@ import type { GrantRoleDto } from './employees.dto.js';
 /**
  * Granting and removing roles. The rule that prevents escalation: you can only
  * give or take away a role whose every permission you hold yourself, over at
- * least the same scope (project and report permissions aside: see isDelivery). Nobody can
+ * least the same scope (permissions over work aside: see isDelivery). Nobody can
  * change their own roles.
  */
 @Injectable()
@@ -20,6 +22,7 @@ export class RoleGrantsService {
     private readonly prisma: PrismaService,
     private readonly scopes: ScopeService,
     private readonly audit: AuditService,
+    private readonly live: LiveService,
   ) {}
 
   async grant(me: Principal, userId: string, dto: GrantRoleDto) {
@@ -69,6 +72,7 @@ export class RoleGrantsService {
         expiresAt: expiresAt ?? null,
       },
     });
+    await settleChannels(tx, this.live, userId);
   }
 
   async revoke(me: Principal, userId: string, grantId: string) {

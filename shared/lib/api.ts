@@ -41,6 +41,14 @@ interface Options {
   anonymous?: boolean;
 }
 
+/** For the live connection, which signs in with the same token as any request. */
+export const apiOrigin = () => new URL(baseUrl).origin;
+export async function currentToken(renewed = false): Promise<string> {
+  if (renewed) accessToken = null;
+  if (!accessToken) await refresh();
+  return accessToken ?? '';
+}
+
 export async function api<T = void>(path: string, options: Options = {}): Promise<T> {
   if (options.anonymous) return send<T>(path, options);
   if (!accessToken) await refresh();

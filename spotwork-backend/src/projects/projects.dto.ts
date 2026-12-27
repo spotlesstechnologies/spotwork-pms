@@ -135,6 +135,8 @@ export class ProjectDto extends ProjectSummaryDto {
   epics: EpicDto[];
   /** Those to come, soonest first, then those that are out, latest first. */
   releases: ReleaseDto[];
+  /** Its chat channel. Null when there is none, or the caller is not in the project. */
+  channelId: string | null;
   canManage: boolean;
   /** The caller may create, change and move tasks. */
   canContribute: boolean;

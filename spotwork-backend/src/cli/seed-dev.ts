@@ -2,6 +2,7 @@ import { loadEnv } from '../config/env.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { syncCatalog } from './catalog-sync.js';
 import { applyDemoSignIns, DEMO_PASSWORD, DEV_PASSWORD, devEmails, seedDevelopmentData } from './dev-data.js';
+import { seedChat } from './dev-chat.js';
 import { seedDetails } from './dev-details.js';
 import { seedGoals } from './dev-goals.js';
 import { seedPlanning } from './dev-planning.js';
@@ -19,6 +20,7 @@ if (await prisma.user.count()) {
   if (await seedSprints(prisma)) console.log('Added fictional sprints.');
   if (await seedDetails(prisma, devEmails)) console.log('Added fictional checklists, risks and budgets.');
   if (await seedGoals(prisma)) console.log('Added fictional epics, releases, a repeating task and a template.');
+  if (await seedChat(prisma, devEmails)) console.log('Added fictional channels and conversations.');
 } else {
   const { people } = await seedDevelopmentData(prisma);
   console.log(`Loaded fictional development data: ${people} people. Every password is "${DEV_PASSWORD}".`);

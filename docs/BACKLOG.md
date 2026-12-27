@@ -32,8 +32,12 @@ Acceptance criteria:
 
 ## Phase 3: Communication
 
-Redis and Socket.IO; channels, threads and direct messages; notifications; file storage with
-malware scanning; LiveKit calls and meetings; calendar.
+1. **Chat** with live updates: channels, threads, direct and group messages. Done.
+2. **Notifications**: in the app, by email and in the browser, with choices and reminders.
+3. **File storage** with malware scanning; attachments on tasks, reports and messages; voice notes.
+4. **Calls and meetings** with LiveKit; screen sharing; calendar events.
+
+Acceptance criteria:
 
 - Removing someone from a private channel stops delivery to their open connections at once.
 - A message sent during a disconnection appears once after reconnecting.

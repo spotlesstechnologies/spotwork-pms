@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
+import { followProject } from '../chat/channel-access.js';
 import { today } from '../common/company-day.js';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
 import { Prisma, type ProjectStatus } from '../generated/prisma/client.js';
+import { LiveService } from '../live/live.service.js';
 import { archiveChange } from '../organisation/organisations.service.js';
 import { ScopeService } from '../organisation/scope.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
@@ -40,6 +42,7 @@ const fullInclude = {
     orderBy: [{ dueDate: 'asc' }, { name: 'asc' }],
   },
   labels: { orderBy: { name: 'asc' } },
+  channel: { select: { id: true } },
   epics: { include: goalTasks, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
   releases: { include: goalTasks, orderBy: [{ releasedAt: { sort: 'desc', nulls: 'first' } }, { targetDate: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }] },
   sprints: { orderBy: [{ startDate: 'desc' }, { id: 'desc' }] },
@@ -67,6 +70,7 @@ export class ProjectsService {
     private readonly prisma: PrismaService,
     private readonly scopes: ScopeService,
     private readonly audit: AuditService,
+    private readonly live: LiveService,
   ) {}
 
   async list(me: Principal, q: ProjectQuery): Promise<ProjectPageDto> {
@@ -141,6 +145,7 @@ export class ProjectsService {
         ...tally(tasks),
       })),
       sprints: p.sprints.map((s) => ({ id: s.id, name: s.name, state: sprintState(s) })),
+      channelId: p.members.some((m) => m.userId === me.userId) ? (p.channel?.id ?? null) : null,
       ...rightsOn(me, p),
     };
   }
@@ -188,6 +193,7 @@ export class ProjectsService {
           data: { role: 'MANAGER' },
         });
         if (!count) throw badRequest('NOT_A_MEMBER', 'Add that person to the project before making them its owner.');
+        await followProject(tx, this.live, id, dto.ownerId, 'MANAGER');
       }
       await tx.project.update({ where: { id }, data: { ...data, ...dates, ...archiveChange(project, archived) } });
       const { description, ...changes } = dto;
@@ -219,6 +225,7 @@ export class ProjectsService {
         await this.assertAvailable(tx, me, userId);
         await tx.projectMember.create({ data: { projectId: id, userId, role } });
       }
+      await followProject(tx, this.live, id, userId, role);
       await this.record(tx, project, 'project.member_set', { key: project.key, userId, role });
     });
     return this.get(me, id);
@@ -231,6 +238,7 @@ export class ProjectsService {
       if (project.ownerId === userId) throw ownerStays();
       const { count } = await tx.projectMember.deleteMany({ where: { projectId: id, userId } });
       if (!count) throw notFound('That member');
+      await followProject(tx, this.live, id, userId, null);
       await releaseRisks(tx, id, userId);
       await tx.taskWatcher.deleteMany({ where: { userId, task: { projectId: id } } });
       await this.record(tx, project, 'project.member_removed', { key: project.key, userId });

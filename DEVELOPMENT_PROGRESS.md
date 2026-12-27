@@ -1,7 +1,7 @@
 # Development progress
 
 Updated 27 December 2026. Phases 1 and 2 of 6 are complete, apart from the items of the brief listed under
-"Left out of Phase 2". Phase 3, communication, is next.
+"Left out of Phase 2". Phase 3, communication, is under way: chat is done.
 
 ## Works now
 
@@ -28,6 +28,8 @@ Updated 27 December 2026. Phases 1 and 2 of 6 are complete, apart from the items
 | Calendar | Month view of due dates and milestones, for one project, my work, or everything I can see. A list on phones |
 | Timeline | Bars for tasks and milestones with the lines between tasks that wait for each other, and one chart of every open project. Each has a table behind it |
 | Daily reports | Tasks filled in automatically, late and missing reports, comments, approve or ask for changes, daily summary for leaders |
+| Chat | Public, private, project and announcement channels, direct and group messages. Threads, mentions, reactions, edits, pins, saved messages, forwarding, search, mute, do not disturb |
+| Live updates | Messages, typing, read receipts and who is online appear at once. Messages written while offline are sent once the connection is back |
 | Delivery figures | For the CEO and Operations, by company. Every figure opens the list it counts. Twelve weeks of tasks created, finished and still open on the Executive overview |
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
@@ -39,16 +41,17 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 32 passed |
-| Backend API and database, real PostgreSQL | 166 passed |
-| Frontend unit, admin unit | 49 and 6 passed |
-| Browser, workspace | 20 passed |
+| Backend API and database, real PostgreSQL | 183 passed |
+| Frontend unit, admin unit | 53 and 6 passed |
+| Browser, workspace | 22 passed |
 | Browser, admin | 4 passed |
 | Types, lint and builds, all three | Clean |
-| `npm audit`, production dependencies | 0 vulnerabilities at the end of Phase 1. No dependency has been added since |
+| `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO |
 
 Every Phase 2 acceptance criterion in docs/BACKLOG.md is covered by these tests: project privacy, simultaneous board moves,
 circular dependencies, refused status changes, report privacy and review, completed sprints and releases that never change, repeating tasks that
-never double, and dashboard figures matching their lists.
+never double, and dashboard figures matching their lists. So are the two for chat: someone removed from a private
+channel hears nothing more at once, and a message written while disconnected appears exactly once.
 
 Automated WCAG checks run inside the browser tests, on every main screen in both themes. To check
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
@@ -65,6 +68,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 - **Docker images, Compose and the GitHub Actions pipelines have never been run.** Neither Docker nor a GitHub repository was available.
 - **Email over SMTP** has not been sent to a real server. Messages were written to files.
+- **Several API instances at once.** Live updates are built to pass between them through PostgreSQL, but only one instance has been run at a time.
 - No load test, screen reader review or independent security review.
 
 ## Known limits
@@ -74,14 +78,19 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - The primary navigation shows only finished modules, so most sections of the brief are absent.
 - Person pickers list the first 100 people of the chosen organisation. Replace with a search box before any company passes that.
 - Removing a position does not remove roles held there. The screen says so; they are removed separately.
-- Rate limits are per API instance until Redis arrives.
+- Rate limits are per API instance.
 - In development mode, two workspace browser tests once timed out opening the sign-in page. A fresh start passed both
   and the page opened in under three seconds. The cause was not found. The computer had under 1 GB of memory free, which
   may be why. If pages hang, restart `scripts\dev.ps1`.
 - Tests print a `client.query()` deprecation warning; its source has not been traced.
 - `effect` and `mysql2` are overridden in the backend's `package.json` to patch advisories in Prisma's tooling. Remove when Prisma updates.
 - Version control is local only. There is no copy on GitHub.
-- The board refreshes every 15 seconds rather than instantly, until Phase 3.
+- Chat holds text only. Files, pictures and voice notes come with file storage.
+- Chat search shows the newest 50 matches and reads every message it may search, so it will slow down with years of messages. It then needs a text index.
+- Nobody, administrators and the CEO included, can read other people's private conversations. See docs/adr/0012-chat-and-live-updates.md.
+- Contractors and guests see only the channels they are added to.
+- Reading a channel also clears mentions inside its threads.
+- The board refreshes every 15 seconds rather than instantly.
 - Managers are not notified when a report is sent or late; they see it on Home and in Daily reports. Notifications are Phase 3.
 - Files cannot be attached to daily reports until file storage arrives in Phase 3. Links can be pasted.
 - Reports are expected Monday to Friday from active staff who have a manager. Holidays and leave are not known until Phase 4.
@@ -114,14 +123,14 @@ The brief also names these for projects and tasks. None of them exists yet:
 
 ## Not started
 
-Phases 3 to 6: chat, calls, meetings, notifications, calendar,
+The rest of Phases 3 to 6: calls, meetings, notifications, calendar,
 attendance, timesheets, leave, performance, approvals, documents, automation, AI, enterprise search,
 integrations, single sign-on, exports, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. Phase 3, in this order: chat with live updates, notifications, file storage, then calls and meetings.
+1. The rest of Phase 3, in this order: notifications, file storage, then calls and meetings.
 2. Decide which items under "Left out of Phase 2" matter before Phase 4.
 
 ## Picking this up again

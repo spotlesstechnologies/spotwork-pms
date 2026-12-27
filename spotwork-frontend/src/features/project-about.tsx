@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { api, type Schemas } from '@/shared/lib/api';
 import { formatDate, fullName, label } from '@/shared/lib/format';
 import { useCan } from '@/shared/lib/session';
@@ -8,7 +10,7 @@ import { ConfirmButton } from '@/shared/ui/dialog';
 import { Field, Input, Select, Textarea } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { PersonPicker } from '@/shared/ui/person-picker';
-import { Badge, Facts, Panel } from '@/shared/ui/primitives';
+import { Badge, buttonStyles, Facts, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { Progress } from '@/shared/work/project-list';
 import { LabelsPanel } from './labels';
@@ -36,8 +38,10 @@ export function ProjectAbout({ project: p }: { project: Project }) {
       <Panel
         title="About"
         actions={
-          p.canManage ? (
+          p.canManage || p.channelId ? (
             <div className="flex flex-wrap gap-2">
+              <ProjectChat project={p} />
+              {!p.canManage ? null : <>
               {p.archived ? null : <><EditProject project={p} save={save} /><SaveTemplate project={p} /></>}
               <ConfirmButton
                 trigger={p.archived ? 'Restore' : 'Archive'}
@@ -50,6 +54,7 @@ export function ProjectAbout({ project: p }: { project: Project }) {
                 confirm={p.archived ? 'Restore project' : 'Archive project'}
                 onConfirm={() => save('', 'PATCH', { archived: !p.archived }, p.archived ? 'Project restored' : 'Project archived')}
               />
+              </>}
             </div>
           ) : null
         }
@@ -70,6 +75,28 @@ export function ProjectAbout({ project: p }: { project: Project }) {
       <LabelsPanel project={p} />
       <RecurringPanel project={p} />
     </div>
+  );
+}
+
+/** One channel for the people of the project, who join and leave it with the project. */
+function ProjectChat({ project: p }: { project: Project }) {
+  const router = useRouter();
+  const refresh = useRefreshWork();
+  if (p.channelId) return <Link href={`/chat/${p.channelId}`} className={buttonStyles({ variant: 'secondary', size: 'sm' })}>Open chat</Link>;
+  if (!p.canManage || p.archived) return null;
+  return (
+    <ConfirmButton
+      trigger="Start a channel"
+      title={`Start a channel for ${p.name}?`}
+      description="Everyone in the project joins it, and leaves it when they leave the project. Nobody else can read it."
+      confirm="Start channel"
+      tone="primary"
+      onConfirm={async () => {
+        const channel = await api<Schemas['ChannelDto']>('/chat/channels', { method: 'POST', body: { name: p.name.slice(0, 80), isPrivate: true, projectId: p.id } });
+        await refresh();
+        router.push(`/chat/${channel.id}`);
+      }}
+    />
   );
 }
 

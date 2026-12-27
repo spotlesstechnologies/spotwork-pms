@@ -4,6 +4,7 @@ import { AccessService } from './access/access.service.js';
 import { TokenService } from './access/token.service.js';
 import { AuditService } from './audit/audit.service.js';
 import { ENV, loadEnv } from './config/env.js';
+import { LiveService } from './live/live.service.js';
 import { MailService } from './mail/mail.service.js';
 import { PrismaService } from './prisma/prisma.service.js';
 
@@ -18,7 +19,8 @@ import { PrismaService } from './prisma/prisma.service.js';
     TokenService,
     AuditService,
     MailService,
+    LiveService,
   ],
-  exports: [ENV, PrismaService, AccessService, TokenService, AuditService, MailService],
+  exports: [ENV, PrismaService, AccessService, TokenService, AuditService, MailService, LiveService],
 })
 export class CoreModule {}

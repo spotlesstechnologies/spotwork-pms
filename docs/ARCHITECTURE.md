@@ -6,11 +6,11 @@
 flowchart LR
   staff([Staff]) --> fe[spotwork-frontend<br/>Next.js]
   leaders([Executives and administrators]) --> ad[spotwork-admin<br/>Next.js]
-  fe -- HTTPS, JSON --> api
+  fe -- HTTPS, JSON, WebSocket --> api
   ad -- HTTPS, JSON --> api
   subgraph api[spotwork-backend, NestJS modular monolith]
     identity[Identity] ~~~ organisation[Organisation] ~~~ people[People and roles]
-    projects[Projects and tasks] ~~~ reports[Daily reports]
+    projects[Projects and tasks] ~~~ reports[Daily reports] ~~~ chat[Chat]
     security[Security and audit] ~~~ insights[Executive insights] ~~~ system[System]
   end
   api --> db[(PostgreSQL)]
@@ -21,8 +21,10 @@ The browser calls the API directly. The two web applications hold no business
 logic, secrets or database access; they decide what to show, and the API decides
 what is allowed.
 
-Added in later phases: Redis and Socket.IO (3), LiveKit with TURN (3), object
-storage (3), BullMQ workers (4), an AI provider (5).
+Added in later phases: LiveKit with TURN (3), object storage (3), an AI provider (5).
+
+Browsers of the workspace keep one Socket.IO connection open. It says only *that* something changed;
+the browser then asks the API. PostgreSQL carries these events between API instances (ADR 0012).
 
 ## Backend modules
 
@@ -33,10 +35,11 @@ storage (3), BullMQ workers (4), an AI provider (5).
 | People | `src/people` | Employee records, positions, roles, role grants |
 | Projects | `src/projects` | Projects, members, workflows, milestones, labels, epics, releases, sprints, tasks, repeating tasks, templates, checklists, mentions, risks, budgets, board, calendar, timeline, trends, delivery figures |
 | Reports | `src/reports` | Daily reports, their review, the daily summary |
+| Chat | `src/chat` | Channels, direct and group messages, threads, reactions, saved messages, search |
 | Security | `src/security` | Sign-in attempts, live sessions, audit log |
 | Insights | `src/insights` | Executive overview |
 | System | `src/system` | Health checks and status |
-| Core | `src/access`, `audit`, `mail`, `prisma`, `config` | Shared infrastructure |
+| Core | `src/access`, `audit`, `live`, `mail`, `prisma`, `config` | Shared infrastructure |
 
 A module uses another only through a service that its Nest module exports. That is
 the seam along which one could later become its own service.

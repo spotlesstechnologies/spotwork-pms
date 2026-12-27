@@ -3,9 +3,9 @@
 The digital workplace for Spotless Technologies Ltd and its companies: SpotEat, SpotRide,
 Spot OS and SpotCloud.
 
-**Status: Phase 1 (foundation) is complete and Phase 2 (projects) is under way.** Working now:
-accounts, organisations, staff records, roles, security, audit, projects, tasks, boards, sprints, calendar and daily reports.
-Chat, meetings and the rest are planned, not built. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md).
+**Status: Phases 1 (foundation) and 2 (projects) are complete, and Phase 3 (communication) is under way.** Working now:
+accounts, organisations, staff records, roles, security, audit, projects, tasks, boards, sprints, calendar, daily reports and chat.
+Calls, meetings and the rest are planned, not built. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md).
 
 | Folder | What it is | Local address |
 |---|---|---|

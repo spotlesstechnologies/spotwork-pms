@@ -1,4 +1,5 @@
-// SpotWork relational schema: foundation (Phase 1), projects, tasks and daily reports (Phase 2).
+// SpotWork relational schema: foundation (Phase 1), projects, tasks and daily reports (Phase 2),
+// chat and live connections (Phase 3).
 // Later phases add tables through new migrations; the full target model is in
 // docs/DATABASE.md. Rules Prisma cannot express (partial/NULLS NOT DISTINCT
 // indexes, checks, the append-only audit trigger) live in the SQL migrations.
@@ -75,6 +76,7 @@ model Organisation {
   auditLogs        AuditLog[]
   projects         Project[]
   projectTemplates ProjectTemplate[]
+  channels         Channel[]
 
   @@index([parentId])
 }
@@ -95,6 +97,7 @@ model Department {
   memberships     Membership[]
   roleAssignments RoleAssignment[]
   projects        Project[]
+  channels        Channel[]
 
   @@unique([organisationId, name])
   /// Target of composite foreign keys that keep children in the same organisation.
@@ -162,6 +165,14 @@ model User {
   watching         TaskWatcher[]
   recurringTasks   RecurringTask[]
   projectTemplates ProjectTemplate[]
+  channelsCreated  Channel[]
+  channelMembers   ChannelMember[]
+  messages         Message[]
+  reactions        Reaction[]
+  messageMentions  MessageMention[]
+  savedMessages    SavedMessage[]
+  chatSetting      ChatSetting?
+  liveConnections  LiveConnection[]
 
   @@index([status])
 }
@@ -434,6 +445,7 @@ model Project {
   epics        Epic[]
   releases     Release[]
   recurring    RecurringTask[]
+  channel      Channel?
 
   @@index([organisationId])
   @@index([departmentId])
@@ -1000,4 +1012,163 @@ model ProjectTemplate {
   createdBy    User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@unique([organisationId, name])
+}
+
+enum ChannelKind {
+  CHANNEL
+  GROUP
+  DIRECT
+}
+
+enum ChannelRole {
+  MANAGER
+  MEMBER
+}
+
+/// A channel, or a conversation between chosen people. Its row is locked for
+/// every message and change of people, so messages are numbered without gaps
+/// and nobody receives one after being removed.
+model Channel {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  kind           ChannelKind
+  /// Empty for direct and group conversations, which are named after their people.
+  name           String      @default("") @db.VarChar(80)
+  topic          String      @default("") @db.VarChar(250)
+  organisationId String?     @db.Uuid
+  departmentId   String?     @db.Uuid
+  /// Its people follow those of the project.
+  projectId      String?     @unique @db.Uuid
+  isPrivate      Boolean     @default(false)
+  /// Covers the organisations beneath as well.
+  wide           Boolean     @default(false)
+  announceOnly   Boolean     @default(false)
+  /// The same people always share one conversation: a hash of their sorted ids.
+  directKey      String?     @unique @db.VarChar(64)
+  lastSeq        Int         @default(0)
+  lastMessageAt  DateTime?   @db.Timestamptz(3)
+  archivedAt     DateTime?   @db.Timestamptz(3)
+  createdById    String?     @db.Uuid
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation?   @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?     @relation(fields: [departmentId, organisationId], references: [id, organisationId], onDelete: Restrict)
+  project      Project?        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy    User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  members      ChannelMember[]
+  messages     Message[]
+
+  @@index([organisationId])
+  @@index([departmentId])
+}
+
+model ChannelMember {
+  channelId String      @db.Uuid
+  userId    String      @db.Uuid
+  role      ChannelRole @default(MEMBER)
+  /// Everything up to this message has been read.
+  readSeq   Int         @default(0)
+  muted     Boolean     @default(false)
+  joinedAt  DateTime    @default(now()) @db.Timestamptz(3)
+
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([channelId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  channelId     String    @db.Uuid
+  /// Its place in the channel, from 1.
+  seq           Int
+  /// Chosen by the sender, so that trying again cannot send it twice.
+  clientId      String    @db.Uuid
+  authorId      String?   @db.Uuid
+  /// Erased when the message is deleted.
+  body          String    @db.VarChar(8000)
+  /// The message this replies to. Replies are not replied to themselves.
+  threadId      String?   @db.Uuid
+  replyCount    Int       @default(0)
+  lastReplyAt   DateTime? @db.Timestamptz(3)
+  forwardedName String?   @db.VarChar(170)
+  forwardedBody String?   @db.VarChar(8000)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  editedAt      DateTime? @db.Timestamptz(3)
+  deletedAt     DateTime? @db.Timestamptz(3)
+  pinnedAt      DateTime? @db.Timestamptz(3)
+
+  channel   Channel          @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  author    User?            @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  thread    Message?         @relation("Thread", fields: [threadId, channelId], references: [id, channelId], onDelete: Cascade)
+  replies   Message[]        @relation("Thread")
+  reactions Reaction[]
+  mentions  MessageMention[]
+  saves     SavedMessage[]
+
+  @@unique([channelId, seq])
+  @@unique([channelId, clientId])
+  @@unique([id, channelId])
+  @@index([threadId, seq])
+  @@index([authorId])
+}
+
+model Reaction {
+  messageId String   @db.Uuid
+  userId    String   @db.Uuid
+  emoji     String   @db.VarChar(32)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId, emoji])
+  @@index([userId])
+}
+
+model MessageMention {
+  messageId String @db.Uuid
+  userId    String @db.Uuid
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
+  @@index([userId])
+}
+
+/// Private to whoever saved it.
+model SavedMessage {
+  userId    String   @db.Uuid
+  messageId String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@id([userId, messageId])
+  @@index([messageId])
+}
+
+model ChatSetting {
+  userId     String    @id @db.Uuid
+  /// Do not disturb until then.
+  quietUntil DateTime? @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Browsers connected right now. Rows go when a connection ends: no history is
+/// kept, so this can never become a record of who worked when.
+model LiveConnection {
+  id       String   @id @db.VarChar(40)
+  /// The API process holding it.
+  instance String   @db.Uuid
+  userId   String   @db.Uuid
+  seenAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([instance])
 }

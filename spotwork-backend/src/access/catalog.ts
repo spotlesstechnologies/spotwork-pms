@@ -26,6 +26,7 @@ export const PERMISSIONS = {
   'project.create': ['Projects', 'Create projects'],
   'project.manage': ['Projects', 'Change every project, its members and tasks'],
   'report.review': ['Reports', 'Read and review the daily reports of people who mainly work here'],
+  'channel.manage': ['Communication', 'Create announcements and company-wide channels, and manage public channels. Private conversations stay private'],
 } as const satisfies Record<string, readonly [category: string, description: string]>;
 
 export type PermissionKey = keyof typeof PERMISSIONS;
@@ -34,9 +35,9 @@ export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
 /**
  * Authority over work, not over people or the platform. It is left out when
  * comparing rank, so HR can still appoint and manage a project manager without
- * being able to open every project or read every report.
+ * being able to open every project, read every report or address everyone.
  */
-export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports'].includes(PERMISSIONS[key][0]);
+export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication'].includes(PERMISSIONS[key][0]);
 const DELIVERY = PERMISSION_KEYS.filter(isDelivery);
 
 const DIRECTORY: PermissionKey[] = ['organisation.read', 'department.read', 'team.read', 'employee.read'];

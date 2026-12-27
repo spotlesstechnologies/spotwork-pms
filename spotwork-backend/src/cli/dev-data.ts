@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { PrismaClient, UserStatus, WorkMode } from '../generated/prisma/client.js';
 import { PasswordService } from '../identity/password.service.js';
 import { nextStaffNumber } from '../people/employees.service.js';
+import { seedChat } from './dev-chat.js';
 import { seedDetails } from './dev-details.js';
 import { seedGoals } from './dev-goals.js';
 import { seedPlanning } from './dev-planning.js';
@@ -171,5 +172,6 @@ export async function seedDevelopmentData(prisma: PrismaClient) {
   await seedSprints(prisma);
   await seedDetails(prisma, devEmails);
   await seedGoals(prisma);
+  await seedChat(prisma, devEmails);
   return { people: PEOPLE.length, organisations, departments, teams, users, projects };
 }

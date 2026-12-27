@@ -20,9 +20,9 @@ const PUBLIC = new Set([
   'get /api/v1/health/ready',
 ]);
 /** Signed in, but holding no permission at all. */
-const OWN_ACCOUNT = [/^\w+ \/api\/v1\/auth\//, /^patch \/api\/v1\/employees\/me$/, /^get \/api\/v1\/employees\/\{id\}$/, /^get \/api\/v1\/daily-reports\/(mine|draft)$/];
+const OWN_ACCOUNT = [/^\w+ \/api\/v1\/auth\//, /^patch \/api\/v1\/employees\/me$/, /^get \/api\/v1\/employees\/\{id\}$/, /^get \/api\/v1\/daily-reports\/(mine|draft)$/, /^\w+ \/api\/v1\/chat\/settings\/mine$/];
 /** Open to project members and line managers, who may hold no role. Others learn nothing; see projects.spec.ts and reports.spec.ts. */
-const BY_MEMBERSHIP = [/^get \/api\/v1\/projects(\/timeline)?$/, /^\w+ \/api\/v1\/projects\/\{/, /^\w+ \/api\/v1\/tasks/, /^get \/api\/v1\/(calendar|risks)$/, /^\w+ \/api\/v1\/daily-reports/];
+const BY_MEMBERSHIP = [/^get \/api\/v1\/projects(\/timeline)?$/, /^\w+ \/api\/v1\/projects\/\{/, /^\w+ \/api\/v1\/tasks/, /^get \/api\/v1\/(calendar|risks)$/, /^\w+ \/api\/v1\/chat/, /^\w+ \/api\/v1\/daily-reports/];
 
 const routes = () =>
   Object.entries(buildOpenApi(t.app).paths).flatMap(([path, methods]) =>
@@ -44,6 +44,7 @@ describe('every route', () => {
   it('refuses someone with no permissions unless it only concerns their own account', async () => {
     await t.prisma.roleAssignment.deleteMany({ where: { userId: t.userId('emeka') } });
     await t.prisma.projectMember.deleteMany({ where: { userId: t.userId('emeka') } });
+    await t.prisma.channelMember.deleteMany({ where: { userId: t.userId('emeka') } });
     const nobody = await t.as('emeka');
     for (const { method, path, key } of routes()) {
       if (PUBLIC.has(key) || OWN_ACCOUNT.some((p) => p.test(key))) continue;
