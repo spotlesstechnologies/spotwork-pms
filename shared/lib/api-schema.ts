@@ -736,6 +736,104 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/risks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open ones first, then the most serious. */
+        get: operations["Risks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/risks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Risks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/risks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Risks_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Risks_update"];
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Budget_get"];
+        put?: never;
+        post: operations["Budget_set"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/budget/costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest first. */
+        get: operations["Budget_costs"];
+        put?: never;
+        post: operations["Budget_addCost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/budget/costs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Budget_removeCost"];
+        options?: never;
+        head?: never;
+        patch: operations["Budget_updateCost"];
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/board": {
         parameters: {
             query?: never;
@@ -778,6 +876,23 @@ export interface paths {
         };
         /** Soonest due first, across projects that are not archived. */
         get: operations["Tasks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/mentions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Comments that name the caller, newest first, in projects they can still see. */
+        get: operations["Tasks_mentions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -883,6 +998,55 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/mentions/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks every mention of the caller on this task as seen. */
+        post: operations["Tasks_seen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Tasks_addItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/checklist/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Tasks_removeItem"];
+        options?: never;
+        head?: never;
+        patch: operations["Tasks_updateItem"];
         trace?: never;
     };
     "/api/v1/tasks/{id}/blockers": {
@@ -1609,6 +1773,8 @@ export interface components {
             openTasks: number;
             overdueTasks: number;
             unassignedTasks: number;
+            /** @description Open risks rated high. */
+            highRisks: number;
             byOrganisation: components["schemas"]["OrganisationDeliveryDto"][];
         };
         CreateProjectDto: {
@@ -1813,6 +1979,8 @@ export interface components {
             subtaskCount: number;
             subtasksDone: number;
             commentCount: number;
+            checklistCount: number;
+            checklistDone: number;
             /** @description Something it depends on is unfinished. */
             waiting: boolean;
             id: string;
@@ -1905,6 +2073,120 @@ export interface components {
             /** @description Needed for each deleted status that still has tasks. */
             replacements?: components["schemas"]["StatusReplacementDto"][];
         };
+        /** @enum {string} */
+        RiskState: "OPEN" | "HAPPENED" | "CLOSED";
+        /** @enum {string} */
+        RiskRating: "LOW" | "MEDIUM" | "HIGH";
+        RiskDto: {
+            likelihood: components["schemas"]["RiskRating"];
+            impact: components["schemas"]["RiskRating"];
+            /** @description Likelihood and impact taken together. */
+            level: components["schemas"]["RiskRating"];
+            /** @description HAPPENED came true; CLOSED can no longer happen. */
+            state: components["schemas"]["RiskState"];
+            id: string;
+            project: components["schemas"]["TaskProjectDto"];
+            title: string;
+            /** @description What it would do to the project. */
+            effect: string;
+            /** @description What is being done about it. */
+            response: string;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            raisedBy: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            reviewDate: string | null;
+            /** @description Open, and its review date has passed. */
+            reviewOverdue: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            closedAt: string | null;
+        };
+        RiskPageDto: {
+            items: components["schemas"]["RiskDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        CreateRiskDto: {
+            likelihood: components["schemas"]["RiskRating"];
+            impact: components["schemas"]["RiskRating"];
+            title: string;
+            effect?: string;
+            response?: string;
+            /**
+             * Format: uuid
+             * @description A manager or member of the project.
+             */
+            ownerId?: string | null;
+            reviewDate?: string | null;
+        };
+        UpdateRiskDto: {
+            likelihood?: components["schemas"]["RiskRating"];
+            impact?: components["schemas"]["RiskRating"];
+            state?: components["schemas"]["RiskState"];
+            title?: string;
+            effect?: string;
+            response?: string;
+            /**
+             * Format: uuid
+             * @description A manager or member of the project.
+             */
+            ownerId?: string | null;
+            reviewDate?: string | null;
+        };
+        /** @enum {string} */
+        Currency: "NGN" | "USD" | "GBP" | "EUR";
+        /** @enum {string} */
+        CostCategory: "PEOPLE" | "SERVICES" | "SOFTWARE" | "EQUIPMENT" | "MARKETING" | "TRAVEL" | "OTHER";
+        CategorySpendDto: {
+            category: components["schemas"]["CostCategory"];
+            amount: number;
+        };
+        BudgetDto: {
+            currency: components["schemas"]["Currency"] | null;
+            amount: number | null;
+            spent: number;
+            /** @description Below zero once overspent. */
+            remaining: number | null;
+            costCount: number;
+            /** @description Largest first. */
+            byCategory: components["schemas"]["CategorySpendDto"][];
+        };
+        SetBudgetDto: {
+            /** @description Fixed once a cost is recorded. */
+            currency: components["schemas"]["Currency"];
+            amount: number;
+        };
+        CostDto: {
+            category: components["schemas"]["CostCategory"];
+            id: string;
+            description: string;
+            amount: number;
+            /** Format: date-time */
+            spentOn: string;
+            recordedBy: components["schemas"]["PersonRefDto"] | null;
+        };
+        CostPageDto: {
+            items: components["schemas"]["CostDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        CreateCostDto: {
+            category: components["schemas"]["CostCategory"];
+            description: string;
+            amount: number;
+            /** @description Today or earlier. */
+            spentOn: string;
+        };
+        UpdateCostDto: {
+            category?: components["schemas"]["CostCategory"];
+            description?: string;
+            amount?: number;
+            /** @description Today or earlier. */
+            spentOn?: string;
+        };
         CreateTaskDto: {
             type?: components["schemas"]["TaskType"];
             priority?: components["schemas"]["TaskPriority"];
@@ -1951,9 +2233,19 @@ export interface components {
             id: string;
             author: components["schemas"]["PersonRefDto"] | null;
             body: string;
+            /** @description People named in it as "@First Last". */
+            mentions: components["schemas"]["PersonRefDto"][];
             /** Format: date-time */
             createdAt: string;
             canDelete: boolean;
+        };
+        ChecklistItemDto: {
+            id: string;
+            text: string;
+            done: boolean;
+            doneBy: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            doneAt: string | null;
         };
         TaskActivityDto: {
             id: string;
@@ -1984,6 +2276,8 @@ export interface components {
             subtaskCount: number;
             subtasksDone: number;
             commentCount: number;
+            checklistCount: number;
+            checklistDone: number;
             /** @description Something it depends on is unfinished. */
             waiting: boolean;
             id: string;
@@ -2005,6 +2299,8 @@ export interface components {
             blockedBy: components["schemas"]["TaskLinkDto"][];
             blocking: components["schemas"]["TaskLinkDto"][];
             comments: components["schemas"]["TaskCommentDto"][];
+            /** @description In the order added. */
+            checklist: components["schemas"]["ChecklistItemDto"][];
             /** @description Newest first, at most 100. */
             activity: components["schemas"]["TaskActivityDto"][];
             /** @description Statuses the workflow allows next. */
@@ -2014,6 +2310,25 @@ export interface components {
         TaskPageDto: {
             items: components["schemas"]["TaskCardDto"][];
             total: number;
+            page: number;
+            pageSize: number;
+        };
+        MentionDto: {
+            commentId: string;
+            /** @description Start of the comment. */
+            excerpt: string;
+            author: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            seen: boolean;
+            taskRef: string;
+            taskTitle: string;
+            projectName: string;
+        };
+        MentionPageDto: {
+            items: components["schemas"]["MentionDto"][];
+            total: number;
+            unseen: number;
             page: number;
             pageSize: number;
         };
@@ -2065,6 +2380,15 @@ export interface components {
         };
         AddCommentDto: {
             body: string;
+            /** @description Members named in the text as "@First Last". Anyone not in the text is left out. */
+            mentionIds?: string[];
+        };
+        AddChecklistItemDto: {
+            text: string;
+        };
+        UpdateChecklistItemDto: {
+            text?: string;
+            done?: boolean;
         };
         AddBlockerDto: {
             /** @description Reference of a task in the same project, such as EAT-142. */
@@ -3860,6 +4184,247 @@ export interface operations {
             };
         };
     };
+    Risks_list: {
+        parameters: {
+            query: {
+                state?: components["schemas"]["RiskState"];
+                level?: components["schemas"]["RiskRating"];
+                organisationId?: string;
+                /** @description Without this, archived projects are left out. */
+                projectId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskPageDto"];
+                };
+            };
+        };
+    };
+    Risks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRiskDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDto"];
+                };
+            };
+        };
+    };
+    Risks_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Risks_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRiskDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDto"];
+                };
+            };
+        };
+    };
+    Budget_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetDto"];
+                };
+            };
+        };
+    };
+    Budget_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetBudgetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetDto"];
+                };
+            };
+        };
+    };
+    Budget_costs: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostPageDto"];
+                };
+            };
+        };
+    };
+    Budget_addCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCostDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetDto"];
+                };
+            };
+        };
+    };
+    Budget_removeCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Budget_updateCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCostDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetDto"];
+                };
+            };
+        };
+    };
     ProjectTasks_board: {
         parameters: {
             query?: never;
@@ -3935,6 +4500,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskPageDto"];
+                };
+            };
+        };
+    };
+    Tasks_mentions: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MentionPageDto"];
                 };
             };
         };
@@ -4077,6 +4665,96 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    Tasks_seen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Tasks_addItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddChecklistItemDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"];
+                };
+            };
+        };
+    };
+    Tasks_removeItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Tasks_updateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateChecklistItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"];
+                };
             };
         };
     };

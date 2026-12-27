@@ -55,6 +55,9 @@ erDiagram
   ProjectMember ||--o{ TaskAssignee : ""
   Task ||--o{ TaskComment : ""
   Task ||--o{ TaskActivity : ""
+  Task ||--o{ ChecklistItem : ""
+  TaskComment ||--o{ CommentMention : names
+  User ||--o{ CommentMention : ""
 ```
 
 - Composite foreign keys keep a task's status, parent, dependencies and assignees in its own project.
@@ -74,6 +77,9 @@ erDiagram
   Project ||--o{ Sprint : has
   Sprint |o--o{ Task : plans
   Sprint ||--o{ SprintDay : "stood at"
+  Project ||--o{ Risk : has
+  Project ||--o| ProjectBudget : has
+  ProjectBudget ||--o{ ProjectCost : "spent as"
   User ||--o{ DailyReport : writes
   User |o--o{ DailyReport : reviews
   DailyReport ||--o{ DailyReportTask : lists
@@ -83,6 +89,7 @@ erDiagram
 
 - Composite foreign keys keep a task's milestone, sprint and labels in its own project.
 - One running sprint per project (partial unique index). Checks keep subtasks out of sprints and without points (ADR 0009).
+- Amounts are above zero, a risk has a closing time exactly when it is not open, and nobody has ticked an unticked item (checks).
 - One report per person per day. Checks refuse a review by the author, or a decision without a time.
 - `DailyReportTask` copies the task's title and group, so a report keeps saying what it said.
 
@@ -103,7 +110,6 @@ Tables are added with the module that uses them. Everything below carries
 erDiagram
   Portfolio ||--o{ Project : groups
   Project ||--o{ ProjectMember : ""
-  Project ||--o{ Risk : ""
   Project ||--o{ Epic : ""
   Project ||--o{ Release : ""
   Workflow ||--o{ WorkflowStatus : ""

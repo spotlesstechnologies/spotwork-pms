@@ -6,7 +6,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { lockProject } from './project-access.js';
 
-/** Changes to how a project is planned, which only its managers make. */
+/** Changes to how a project is planned, which only its managers make unless said otherwise. */
 @Injectable()
 export class PlanChange {
   constructor(
@@ -15,9 +15,15 @@ export class PlanChange {
   ) {}
 
   /** Runs one change under the project's lock and records it, with whatever `work` returns. */
-  async run(me: Principal, projectId: string, action: string, work: (tx: Tx) => Promise<Prisma.InputJsonObject>) {
+  async run(
+    me: Principal,
+    projectId: string,
+    action: string,
+    work: (tx: Tx) => Promise<Prisma.InputJsonObject>,
+    need: 'plan' | 'contribute' = 'plan',
+  ) {
     await this.prisma.$transaction(async (tx) => {
-      const { project } = await lockProject(tx, me, projectId, 'plan');
+      const { project } = await lockProject(tx, me, projectId, need);
       const metadata = { key: project.key, ...(await work(tx)) };
       await this.audit.record(tx, { action, resourceType: 'project', resourceId: projectId, organisationId: project.organisationId, metadata });
     });

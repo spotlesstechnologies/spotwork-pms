@@ -205,5 +205,7 @@ export class DeliverySummaryDto {
   openTasks: number;
   overdueTasks: number;
   unassignedTasks: number;
+  /** Open risks rated high. */
+  highRisks: number;
   byOrganisation: OrganisationDeliveryDto[];
 }

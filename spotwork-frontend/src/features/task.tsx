@@ -3,16 +3,17 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import Link from 'next/link';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { formatDate, formatDateTime, fullName, label, plural } from '@/shared/lib/format';
 import { EmptyState, QueryView } from '@/shared/ui/data';
-import { ConfirmButton } from '@/shared/ui/dialog';
-import { Field, FormError, Input, Textarea } from '@/shared/ui/form';
+import { Field, FormError, Input } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
-import { Avatar, Button, Facts, PageHeader, Panel } from '@/shared/ui/primitives';
+import { Button, Facts, PageHeader, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { DueDate, Labels, Priority, TaskStatus } from '@/shared/work/task-list';
+import { Checklist } from './checklist';
+import { Comments, useSeeMentions } from './comments';
 import { useProject } from './project';
 import { NewTask, taskBody, TaskFields, useRefreshWork } from './task-form';
 
@@ -26,6 +27,7 @@ export function Task({ taskRef }: { taskRef: string }) {
 function TaskPage({ task }: { task: TaskDto }) {
   const project = useProject(task.project.id).data;
   const refresh = useRefreshWork();
+  useSeeMentions(task);
   const move = useMutation({
     mutationFn: (statusId: string) => api(`/tasks/${task.id}/move`, { method: 'POST', body: { statusId } }),
     onSuccess: refresh,
@@ -70,6 +72,7 @@ function TaskPage({ task }: { task: TaskDto }) {
           <Panel title="Description">
             {task.description ? <p className="p-5 break-words whitespace-pre-wrap">{task.description}</p> : <EmptyState title="No description yet." />}
           </Panel>
+          <Checklist task={task} />
           {task.parentRef ? null : (
             <Panel
               title={task.subtaskCount ? `Subtasks, ${task.subtasksDone} of ${task.subtaskCount} done` : 'Subtasks'}
@@ -79,7 +82,7 @@ function TaskPage({ task }: { task: TaskDto }) {
             </Panel>
           )}
           <Dependencies task={task} />
-          <Comments task={task} />
+          <Comments task={task} members={project?.members ?? []} />
           <History task={task} />
         </div>
         <div className="grid min-w-0 gap-6">
@@ -205,69 +208,6 @@ function Dependencies({ task }: { task: TaskDto }) {
   );
 }
 
-function Comments({ task }: { task: TaskDto }) {
-  const refresh = useRefreshWork();
-  const [body, setBody] = useState('');
-  const add = useMutation({
-    mutationFn: () => api(`/tasks/${task.id}/comments`, { method: 'POST', body: { body } }),
-    onSuccess: async () => {
-      setBody('');
-      await refresh();
-    },
-  });
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    add.mutate();
-  };
-  return (
-    <Panel title="Comments">
-      {task.comments.length ? (
-        <ul className="divide-y divide-line">
-          {task.comments.map((c) => (
-            <li key={c.id} className="flex gap-3 px-5 py-4">
-              {c.author ? <Avatar person={c.author} /> : null}
-              <div className="min-w-0 flex-1">
-                <p className="text-sm">
-                  <span className="font-semibold">{c.author ? fullName(c.author) : 'Former colleague'}</span>{' '}
-                  <span className="text-muted">{formatDateTime(c.createdAt)}</span>
-                </p>
-                <p className="mt-1 break-words whitespace-pre-wrap">{c.body}</p>
-              </div>
-              {c.canDelete ? (
-                <ConfirmButton
-                  variant="ghost"
-                  trigger="Delete"
-                  label={`Delete comment by ${c.author ? fullName(c.author) : 'a former colleague'}`}
-                  title="Delete this comment?"
-                  description="It will be removed for everyone. The history will show that a comment was deleted."
-                  confirm="Delete comment"
-                  onConfirm={async () => {
-                    await api(`/tasks/${task.id}/comments/${c.id}`, { method: 'DELETE' });
-                    await refresh();
-                  }}
-                />
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState title="No comments yet." />
-      )}
-      {task.canEdit ? (
-        <form onSubmit={submit} className="grid justify-items-end gap-3 border-t border-line p-5">
-          <Field label="Add a comment" className="w-full">
-            <Textarea required maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)} />
-          </Field>
-          <FormError error={add.error} />
-          <Button type="submit" busy={add.isPending}>
-            Comment
-          </Button>
-        </form>
-      ) : null}
-    </Panel>
-  );
-}
-
 const FIELDS: Record<string, string> = {
   title: 'title',
   type: 'type',
@@ -289,6 +229,12 @@ function describe({ field, from, to }: Schemas['TaskActivityDto']): string {
   if (field === 'description') return 'changed the description';
   if (field === 'commentDeleted') return 'deleted a comment';
   if (field === 'blockedBy') return to ? `made it wait for ${to}` : `stopped it waiting for ${from}`;
+  if (field === 'checklistDone') return `ticked off “${to}”`;
+  if (field === 'checklistReopened') return `unticked “${to}”`;
+  if (field === 'checklist') {
+    if (from && to) return `changed “${from}” to “${to}” in the checklist`;
+    return to ? `added “${to}” to the checklist` : `removed “${from}” from the checklist`;
+  }
   const name = FIELDS[field] ?? field;
   if (!to) return `cleared the ${name}`;
   return from ? `changed the ${name} from ${word(from)} to ${word(to)}` : `set the ${name} to ${word(to)}`;

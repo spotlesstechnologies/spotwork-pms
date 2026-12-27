@@ -31,7 +31,7 @@ storage (3), BullMQ workers (4), an AI provider (5).
 | Identity | `src/identity` | Sign-in, sessions, passwords, emailed links |
 | Organisation | `src/organisation` | Organisations, departments, teams |
 | People | `src/people` | Employee records, positions, roles, role grants |
-| Projects | `src/projects` | Projects, members, workflows, milestones, labels, sprints, tasks, board, calendar, delivery figures |
+| Projects | `src/projects` | Projects, members, workflows, milestones, labels, sprints, tasks, checklists, mentions, risks, budgets, board, calendar, delivery figures |
 | Reports | `src/reports` | Daily reports, their review, the daily summary |
 | Security | `src/security` | Sign-in attempts, live sessions, audit log |
 | Insights | `src/insights` | Executive overview |

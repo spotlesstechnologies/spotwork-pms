@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsDateString,
   IsEnum,
   IsIn,
@@ -110,6 +111,8 @@ export class TaskCardDto extends TaskLinkDto {
   subtaskCount: number;
   subtasksDone: number;
   commentCount: number;
+  checklistCount: number;
+  checklistDone: number;
   /** Something it depends on is unfinished. */
   waiting: boolean;
 }
@@ -125,8 +128,18 @@ export class TaskCommentDto {
   id: string;
   author: PersonRefDto | null;
   body: string;
+  /** People named in it as "@First Last". */
+  mentions: PersonRefDto[];
   createdAt: Date;
   canDelete: boolean;
+}
+
+export class ChecklistItemDto {
+  id: string;
+  text: string;
+  done: boolean;
+  doneBy: PersonRefDto | null;
+  doneAt: Date | null;
 }
 
 export class TaskActivityDto {
@@ -151,6 +164,8 @@ export class TaskDto extends TaskCardDto {
   blockedBy: TaskLinkDto[];
   blocking: TaskLinkDto[];
   comments: TaskCommentDto[];
+  /** In the order added. */
+  checklist: ChecklistItemDto[];
   /** Newest first, at most 100. */
   activity: TaskActivityDto[];
   /** Statuses the workflow allows next. */
@@ -278,6 +293,43 @@ export class MoveTaskDto {
 export class AddCommentDto {
   @Trim() @IsString() @Length(1, 10_000)
   body: string;
+
+  /** Members named in the text as "@First Last". Anyone not in the text is left out. */
+  @IsOptional() @IsArray() @ArrayMaxSize(50) @ArrayUnique() @IsUUID(undefined, { each: true })
+  mentionIds?: string[];
+}
+
+export class AddChecklistItemDto {
+  @Trim() @IsString() @Length(1, 200)
+  text: string;
+}
+
+export class UpdateChecklistItemDto {
+  @OptionalNotNull() @Trim() @IsString() @Length(1, 200)
+  text?: string;
+
+  @OptionalNotNull() @IsBoolean()
+  done?: boolean;
+}
+
+export class MentionDto {
+  commentId: string;
+  /** Start of the comment. */
+  excerpt: string;
+  author: PersonRefDto | null;
+  createdAt: Date;
+  seen: boolean;
+  taskRef: string;
+  taskTitle: string;
+  projectName: string;
+}
+
+export class MentionPageDto {
+  items: MentionDto[];
+  total: number;
+  unseen: number;
+  page: number;
+  pageSize: number;
 }
 
 export class AddBlockerDto {

@@ -153,6 +153,11 @@ model User {
   dailyReports     DailyReport[]        @relation("ReportAuthor")
   reviewedReports  DailyReport[]        @relation("ReportReviewer")
   reportComments   DailyReportComment[]
+  mentions         CommentMention[]
+  checked          ChecklistItem[]
+  risksOwned       Risk[]               @relation("RiskOwner")
+  risksRaised      Risk[]               @relation("RiskRaiser")
+  costs            ProjectCost[]
 
   @@index([status])
 }
@@ -420,6 +425,8 @@ model Project {
   milestones   Milestone[]
   labels       Label[]
   sprints      Sprint[]
+  risks        Risk[]
+  budget       ProjectBudget?
 
   @@index([organisationId])
   @@index([departmentId])
@@ -510,6 +517,7 @@ model Task {
   activity  TaskActivity[]
   blockedBy TaskDependency[]  @relation("Blocked")
   blocking  TaskDependency[]  @relation("Blocker")
+  checklist ChecklistItem[]
 
   @@unique([projectId, number])
   @@unique([id, projectId])
@@ -555,8 +563,9 @@ model TaskComment {
   body      String   @db.VarChar(10000)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
-  task   Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
-  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  task     Task             @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author   User?            @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  mentions CommentMention[]
 
   @@index([taskId, id])
 }
@@ -741,4 +750,118 @@ model DailyReportComment {
   author User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
   @@index([reportId, id])
+}
+
+/// A small step inside a task. Unlike a subtask it has no owner, date or status.
+model ChecklistItem {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  taskId    String    @db.Uuid
+  text      String    @db.VarChar(200)
+  position  Int
+  doneAt    DateTime? @db.Timestamptz(3)
+  doneById  String?   @db.Uuid
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  task   Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  doneBy User? @relation(fields: [doneById], references: [id], onDelete: SetNull)
+
+  @@index([taskId, position])
+}
+
+/// Someone named in a comment. Seen once they open the task.
+model CommentMention {
+  commentId String    @db.Uuid
+  userId    String    @db.Uuid
+  seenAt    DateTime? @db.Timestamptz(3)
+
+  comment TaskComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([commentId, userId])
+  @@index([userId, commentId])
+}
+
+enum RiskRating {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum RiskState {
+  OPEN
+  /// It came true.
+  HAPPENED
+  /// It can no longer happen.
+  CLOSED
+}
+
+/// Something that may go wrong in a project.
+model Risk {
+  id         String     @id @default(uuid(7)) @db.Uuid
+  projectId  String     @db.Uuid
+  title      String     @db.VarChar(200)
+  /// What it would do to the project.
+  effect     String     @default("") @db.VarChar(2000)
+  /// What is being done about it.
+  response   String     @default("") @db.VarChar(2000)
+  likelihood RiskRating
+  impact     RiskRating
+  /// Likelihood times impact, 1 to 9, kept for sorting. See riskScore.
+  score      Int
+  state      RiskState  @default(OPEN)
+  ownerId    String?    @db.Uuid
+  raisedById String?    @db.Uuid
+  reviewDate DateTime?  @db.Date
+  closedAt   DateTime?  @db.Timestamptz(3)
+  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
+
+  project  Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  owner    User?   @relation("RiskOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  raisedBy User?   @relation("RiskRaiser", fields: [raisedById], references: [id], onDelete: SetNull)
+
+  @@index([projectId, state, score])
+}
+
+enum Currency {
+  NGN
+  USD
+  GBP
+  EUR
+}
+
+/// Seen only by people who manage the project.
+model ProjectBudget {
+  projectId String   @id @db.Uuid
+  currency  Currency @default(NGN)
+  amount    Decimal  @db.Decimal(14, 2)
+
+  project Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  costs   ProjectCost[]
+}
+
+enum CostCategory {
+  PEOPLE
+  SERVICES
+  SOFTWARE
+  EQUIPMENT
+  MARKETING
+  TRAVEL
+  OTHER
+}
+
+/// Money spent, in the currency of the budget.
+model ProjectCost {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  projectId    String       @db.Uuid
+  category     CostCategory
+  description  String       @db.VarChar(200)
+  amount       Decimal      @db.Decimal(14, 2)
+  spentOn      DateTime     @db.Date
+  recordedById String?      @db.Uuid
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+
+  budget     ProjectBudget @relation(fields: [projectId], references: [projectId], onDelete: Cascade)
+  recordedBy User?         @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([projectId, spentOn])
 }

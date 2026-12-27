@@ -17,6 +17,7 @@ const GROUPS: [prefix: string, name: string][] = [
   ['organisation.', 'Organisations'],
   ['department.', 'Departments'],
   ['team.', 'Teams'],
+  ['project.', 'Projects'],
   ['session.', 'Sessions'],
   ['account.', 'Account locks'],
   ['password.', 'Passwords'],

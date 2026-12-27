@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, ChartNoAxesColumn, ClipboardList, FolderKanban, HeartPulse, KeyRound, ListChecks, Network, ScrollText, ShieldCheck, UserCog, Users } from 'lucide-react';
+import { Building2, ChartNoAxesColumn, ClipboardList, FolderKanban, HeartPulse, KeyRound, ListChecks, Network, ScrollText, ShieldCheck, TriangleAlert, UserCog, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AppShell, type ShellConfig } from '@/shared/shell/app-shell';
 
@@ -12,6 +12,7 @@ const config: ShellConfig = {
     { href: '/overview', label: 'Executive overview', icon: ChartNoAxesColumn, permission: 'executive.view' },
     { href: '/projects', label: 'Projects', icon: FolderKanban, permission: 'project.read' },
     { href: '/tasks', label: 'Tasks', icon: ListChecks, permission: 'project.read' },
+    { href: '/risks', label: 'Risks', icon: TriangleAlert, permission: 'project.read' },
     { href: '/reports', label: 'Daily reports', icon: ClipboardList, permission: 'report.review' },
     { href: '/organisations', label: 'Organisations', icon: Network, permission: 'organisation.read' },
     { href: '/departments', label: 'Departments', icon: Building2, permission: 'department.read' },

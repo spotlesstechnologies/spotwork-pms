@@ -8,7 +8,7 @@ import type { Prisma, StatusCategory } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { lockProject, rightsInclude, rightsOn, visibleProjects } from './project-access.js';
 import { assertDates, toDate } from './projects.service.js';
-import type { CreateTaskDto, MoveTaskDto, PlanTaskDto, TaskCardDto, TaskDto, TaskLinkDto, TaskPageDto, TaskQuery, UpdateTaskDto } from './tasks.dto.js';
+import type { AddCommentDto, CreateTaskDto, MoveTaskDto, PlanTaskDto, TaskCardDto, TaskDto, TaskLinkDto, TaskPageDto, TaskQuery, UpdateTaskDto } from './tasks.dto.js';
 import { recordSprintDay } from './sprint-days.js';
 import { CLOSED, isClosed, openTask, overdueTask } from './workflow.js';
 
@@ -26,6 +26,7 @@ export const cardInclude = {
   labels: { select: { label: { select: { id: true, name: true, colour: true } } }, orderBy: { label: { name: 'asc' } } },
   subtasks: { select: link, orderBy: { number: 'asc' } },
   blockedBy: { select: { blocker: { select: link } } },
+  checklist: { select: { doneAt: true } },
   _count: { select: { comments: true } },
 } satisfies Prisma.TaskInclude;
 type Card = Prisma.TaskGetPayload<{ include: typeof cardInclude }>;
@@ -96,8 +97,9 @@ export class TasksService {
         project: { include: rightsInclude(me) },
         creator: personRefSelect,
         blocking: { select: { blocked: { select: link } } },
-        comments: { include: { author: personRefSelect }, orderBy: { id: 'asc' } },
+        comments: { include: { author: personRefSelect, mentions: { select: { user: personRefSelect } } }, orderBy: { id: 'asc' } },
         activity: { include: { actor: personRefSelect }, orderBy: { id: 'desc' }, take: 100 },
+        checklist: { include: { doneBy: personRefSelect }, orderBy: [{ position: 'asc' }, { id: 'asc' }] },
         status: { include: { next: { include: { to: true } } } },
       },
     });
@@ -119,9 +121,11 @@ export class TasksService {
         id: c.id,
         author: toPersonRef(c.author),
         body: c.body,
+        mentions: c.mentions.flatMap((m) => toPersonRef(m.user) ?? []),
         createdAt: c.createdAt,
         canDelete: canContribute && (canManage || c.authorId === me.userId),
       })),
+      checklist: t.checklist.map((i) => ({ id: i.id, text: i.text, done: i.doneAt !== null, doneBy: toPersonRef(i.doneBy), doneAt: i.doneAt })),
       activity: t.activity.map((a) => ({
         id: a.id,
         actor: toPersonRef(a.actor),
@@ -306,10 +310,15 @@ export class TasksService {
     return this.get(me, id);
   }
 
-  async addComment(me: Principal, id: string, { body }: { body: string }): Promise<TaskDto> {
+  async addComment(me: Principal, id: string, { body, mentionIds = [] }: AddCommentDto): Promise<TaskDto> {
     await this.prisma.$transaction(async (tx) => {
-      await this.open(tx, me, id);
-      await tx.taskComment.create({ data: { taskId: id, authorId: me.userId, body } });
+      const { projectId } = await this.open(tx, me, id);
+      const named = await tx.projectMember.findMany({ where: { projectId, userId: { in: mentionIds } }, include: { user: personRefSelect } });
+      if (named.length !== mentionIds.length) throw badRequest('NOT_A_MEMBER', 'Only people in this project can be mentioned.');
+      const mentions = named.filter(({ userId, user: { profile: p } }) => userId !== me.userId && p && body.includes(`@${p.firstName} ${p.lastName}`));
+      await tx.taskComment.create({
+        data: { taskId: id, authorId: me.userId, body, mentions: { create: mentions.map(({ userId }) => ({ userId })) } },
+      });
     });
     return this.get(me, id);
   }
@@ -362,7 +371,7 @@ export class TasksService {
   }
 
   /** Finds a task the caller may change, holding its project's lock. */
-  private async open(tx: Tx, me: Principal, id: string) {
+  async open(tx: Tx, me: Principal, id: string) {
     const found = await tx.task.findFirst({ where: { id, project: visibleProjects(me) }, select: { projectId: true } });
     if (!found) throw notFound('That task');
     const { canManage } = await lockProject(tx, me, found.projectId, 'contribute');
@@ -421,7 +430,7 @@ export class TasksService {
     return names.sort().join(', ').slice(0, 500) || null;
   }
 
-  private async log(tx: Tx, me: Principal, taskId: string, changes: Change[]) {
+  async log(tx: Tx, me: Principal, taskId: string, changes: Change[]) {
     // One at a time, so ids keep the order of events.
     for (const change of changes) await tx.taskActivity.create({ data: { taskId, actorId: me.userId, ...change } });
   }
@@ -461,6 +470,8 @@ export function toCard(t: Card): TaskCardDto {
     subtaskCount: t.subtasks.filter((s) => s.status.category !== 'CANCELLED').length,
     subtasksDone: t.subtasks.filter((s) => s.status.category === 'DONE').length,
     commentCount: t._count.comments,
+    checklistCount: t.checklist.length,
+    checklistDone: t.checklist.filter((i) => i.doneAt).length,
     waiting: t.blockedBy.some((d) => !isClosed(d.blocker.status.category)),
   };
 }

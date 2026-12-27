@@ -9,16 +9,18 @@ import { QueryView } from '@/shared/ui/data';
 import { Badge, Notice, OrgName, PageHeader, statusTone } from '@/shared/ui/primitives';
 import { TaskList } from '@/shared/work/task-list';
 import { Board } from './board';
+import { Budget } from './budget';
 import { Calendar } from './calendar';
 import { Milestones } from './milestones';
 import { ProjectAbout } from './project-about';
+import { Risks } from './risks';
 import { Sprints } from './sprints';
 import { NewTask } from './task-form';
 import { Workflow } from './workflow';
 
-const VIEWS = ['board', 'list', 'sprints', 'calendar', 'milestones', 'about'] as const;
+const VIEWS = ['board', 'list', 'sprints', 'calendar', 'milestones', 'risks', 'budget', 'about'] as const;
 type View = (typeof VIEWS)[number];
-const NAMES: Record<View, string> = { board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', milestones: 'Milestones', about: 'About and people' };
+const NAMES: Record<View, string> = { board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', milestones: 'Milestones', risks: 'Risks', budget: 'Budget', about: 'About and people' };
 
 export const useProject = (id: string) =>
   useQuery({ queryKey: ['project', id], queryFn: () => api<Schemas['ProjectDto']>(`/projects/${id}`) });
@@ -31,8 +33,9 @@ export function Project({ id, view: requested, milestoneId, sprintId }: {
 }) {
   // Reached from About, which stays marked as the current view.
   const workflow = requested === 'workflow';
-  const view = workflow ? 'about' : (VIEWS.find((v) => v === requested) ?? 'board');
   const project = useProject(id);
+  const views = VIEWS.filter((v) => v !== 'budget' || project.data?.canManage);
+  const view = workflow ? 'about' : (views.find((v) => v === requested) ?? 'board');
   return (
     <>
       <Link href="/projects" className="mb-4 inline-block text-sm font-medium text-primary underline">
@@ -60,7 +63,7 @@ export function Project({ id, view: requested, milestoneId, sprintId }: {
             ) : null}
             <nav aria-label="Project views" className="mb-5 overflow-x-auto border-b border-line">
               <ul className="flex gap-6">
-                {VIEWS.map((v) => (
+                {views.map((v) => (
                   <li key={v}>
                     <Link
                       href={`/projects/${id}?view=${v}`}
@@ -92,6 +95,8 @@ export function Project({ id, view: requested, milestoneId, sprintId }: {
             {view === 'sprints' ? <Sprints project={p} sprintId={sprintId} /> : null}
             {view === 'calendar' ? <Calendar projectId={id} /> : null}
             {view === 'milestones' ? <Milestones project={p} /> : null}
+            {view === 'risks' ? <Risks project={p} /> : null}
+            {view === 'budget' ? <Budget project={p} /> : null}
             {view === 'about' ? workflow ? <Workflow project={p} /> : <ProjectAbout project={p} /> : null}
           </>
         )}

@@ -2,7 +2,7 @@
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Ellipsis, GitBranch, Hourglass, MessageSquare } from 'lucide-react';
+import { Ellipsis, GitBranch, Hourglass, ListChecks, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { type DragEvent, useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
@@ -173,6 +173,12 @@ function CardFace({ card, children }: { card: Card; children: React.ReactNode })
           <span className="inline-flex items-center gap-1">
             <GitBranch aria-hidden className="size-3.5" /> {card.subtasksDone}/{card.subtaskCount}
             <span className="sr-only"> subtasks done</span>
+          </span>
+        ) : null}
+        {card.checklistCount ? (
+          <span className="inline-flex items-center gap-1">
+            <ListChecks aria-hidden className="size-3.5" /> {card.checklistDone}/{card.checklistCount}
+            <span className="sr-only"> checklist items done</span>
           </span>
         ) : null}
         {card.commentCount ? (

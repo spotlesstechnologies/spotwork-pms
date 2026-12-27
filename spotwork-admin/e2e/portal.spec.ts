@@ -20,6 +20,7 @@ test('every administration screen is accessible', async ({ page }) => {
   for (const [link, heading] of [
     ['Projects', 'Projects'],
     ['Tasks', 'Tasks'],
+    ['Risks', 'Risks'],
     ['Organisations', 'Organisations'],
     ['Departments', 'Departments and teams'],
     ['Employees', 'Employees'],
@@ -50,7 +51,7 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await expectAccessible(page, 'ad-overview');
 
   // Each delivery figure opens exactly the records it counts.
-  for (const [name, noun] of [['Open projects', 'project'], ['At risk', 'project'], ['Open tasks', 'task'], ['Overdue tasks', 'task'], ['Tasks nobody has', 'task']] as const) {
+  for (const [name, noun] of [['Open projects', 'project'], ['At risk', 'project'], ['Open tasks', 'task'], ['Overdue tasks', 'task'], ['Tasks nobody has', 'task'], ['High risks', 'risk']] as const) {
     const figure = page.locator('dl > div').filter({ hasText: name }).getByRole('link');
     const count = parseInt(await figure.innerText());
     expect(count, name).toBeGreaterThan(0);

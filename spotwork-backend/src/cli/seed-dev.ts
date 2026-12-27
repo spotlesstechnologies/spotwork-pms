@@ -2,6 +2,7 @@ import { loadEnv } from '../config/env.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { syncCatalog } from './catalog-sync.js';
 import { applyDemoSignIns, DEMO_PASSWORD, DEV_PASSWORD, devEmails, seedDevelopmentData } from './dev-data.js';
+import { seedDetails } from './dev-details.js';
 import { seedPlanning } from './dev-planning.js';
 import { seedSprints } from './dev-sprints.js';
 import { addProjectsToExisting } from './dev-projects.js';
@@ -15,6 +16,7 @@ if (await prisma.user.count()) {
   console.log(added ? 'Added fictional projects to the existing development data.' : 'Accounts already exist, so development data was not loaded.');
   if (await seedPlanning(prisma, devEmails)) console.log('Added fictional milestones, labels and daily reports.');
   if (await seedSprints(prisma)) console.log('Added fictional sprints.');
+  if (await seedDetails(prisma, devEmails)) console.log('Added fictional checklists, risks and budgets.');
 } else {
   const { people } = await seedDevelopmentData(prisma);
   console.log(`Loaded fictional development data: ${people} people. Every password is "${DEV_PASSWORD}".`);

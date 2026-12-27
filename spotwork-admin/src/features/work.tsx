@@ -6,6 +6,7 @@ import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { EmptyState } from '@/shared/ui/data';
 import { PageHeader } from '@/shared/ui/primitives';
 import { type Health, ProjectList, type ProjectState } from '@/shared/work/project-list';
+import { RiskList, type RiskRating } from '@/shared/work/risk-list';
 import { TaskList, type TaskState } from '@/shared/work/task-list';
 import { Delivery } from './delivery';
 
@@ -25,6 +26,16 @@ export function Projects({ state, health }: { state?: ProjectState; health?: Hea
           empty={<EmptyState title="There are no open projects here." />}
         />
       </div>
+    </>
+  );
+}
+
+export function Risks({ level }: { level?: RiskRating }) {
+  const organisationId = useOrganisationFilter();
+  return (
+    <>
+      <PageHeader title="Risks" description="What could go wrong in the projects you oversee, most serious first. Changes are made in the workspace." />
+      <RiskList key={level} scope={{ organisationId }} initialLevel={level} empty="No open risks are recorded here." />
     </>
   );
 }

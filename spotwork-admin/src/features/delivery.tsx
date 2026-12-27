@@ -30,11 +30,12 @@ export function Delivery() {
             ['Open tasks', d.openTasks, '/tasks?state=OPEN'],
             ['Overdue tasks', d.overdueTasks, '/tasks?state=OVERDUE'],
             ['Tasks nobody has', d.unassignedTasks, '/tasks?state=UNASSIGNED'],
+            ['High risks', d.highRisks, '/risks?level=HIGH'],
           ];
           const cell = 'font-medium text-primary underline tabular-nums';
           return (
             <>
-              <dl className="grid grid-cols-2 gap-px border-b border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
+              <dl className="grid grid-cols-2 gap-px border-b border-line bg-line sm:grid-cols-3 lg:grid-cols-4">
                 {figures.map(([name, value, href]) => (
                   <div key={name} className="flex flex-col bg-surface px-5 py-4">
                     <dt className="text-sm text-muted">{name}</dt>

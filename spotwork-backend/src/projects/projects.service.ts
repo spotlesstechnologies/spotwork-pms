@@ -9,6 +9,7 @@ import { archiveChange } from '../organisation/organisations.service.js';
 import { ScopeService } from '../organisation/scope.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { lockProject, rightsOn, visibleProjects } from './project-access.js';
+import { scoreOf } from './risk-rules.js';
 import type {
   CreateProjectDto,
   DeliverySummaryDto,
@@ -176,7 +177,10 @@ export class ProjectsService {
       if (existing) {
         await tx.projectMember.update({ where: key, data: { role } });
         // Viewers do no work, so they cannot keep any.
-        if (role === 'VIEWER') await tx.taskAssignee.deleteMany({ where: { projectId: id, userId } });
+        if (role === 'VIEWER') {
+          await tx.taskAssignee.deleteMany({ where: { projectId: id, userId } });
+          await releaseRisks(tx, id, userId);
+        }
       } else {
         await this.assertAvailable(tx, me, userId);
         await tx.projectMember.create({ data: { projectId: id, userId, role } });
@@ -186,13 +190,14 @@ export class ProjectsService {
     return this.get(me, id);
   }
 
-  /** Also takes them off the project's tasks. */
+  /** Also takes them off the project's tasks and open risks. */
   async removeMember(me: Principal, id: string, userId: string): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       const { project } = await lockProject(tx, me, id, 'manage');
       if (project.ownerId === userId) throw ownerStays();
       const { count } = await tx.projectMember.deleteMany({ where: { projectId: id, userId } });
       if (!count) throw notFound('That member');
+      await releaseRisks(tx, id, userId);
       await this.record(tx, project, 'project.member_removed', { key: project.key, userId });
     });
   }
@@ -200,10 +205,11 @@ export class ProjectsService {
   async delivery(me: Principal, organisationId?: string): Promise<DeliverySummaryDto> {
     const visible: Prisma.ProjectWhereInput = { AND: [visibleProjects(me), { organisationId, archivedAt: null }] };
     const open: Prisma.ProjectWhereInput = { AND: [visible, STATE.OPEN] };
-    const [health, projects, unassignedTasks] = await Promise.all([
+    const [health, projects, unassignedTasks, highRisks] = await Promise.all([
       this.prisma.project.groupBy({ by: ['health'], where: open, _count: true }),
       this.prisma.project.findMany({ where: visible, select: { id: true, status: true, organisation: true } }),
       this.prisma.task.count({ where: { project: visible, ...openTask, assignees: { none: {} } } }),
+      this.prisma.risk.count({ where: { project: visible, state: 'OPEN', score: scoreOf('HIGH') } }),
     ]);
     const counts = await this.countTasks(projects.map((p) => p.id));
     const organisations = [...new Set(projects.map((p) => p.organisation.id))];
@@ -216,6 +222,7 @@ export class ProjectsService {
       openTasks: sum(projects, 'open'),
       overdueTasks: sum(projects, 'overdue'),
       unassignedTasks,
+      highRisks,
       byOrganisation: groups
         .map((rows) => {
           const { id, name, colour } = rows[0]!.organisation;
@@ -254,6 +261,8 @@ export class ProjectsService {
 
 export const sprintState = (s: { startedAt: Date | null; completedAt: Date | null }): SprintState =>
   s.completedAt ? 'COMPLETED' : s.startedAt ? 'ACTIVE' : 'PLANNED';
+
+const releaseRisks = (tx: Tx, projectId: string, ownerId: string) => tx.risk.updateMany({ where: { projectId, ownerId, state: 'OPEN' }, data: { ownerId: null } });
 
 const ownerStays = () => conflict('OWNER_STAYS', 'Choose another owner first.');
 

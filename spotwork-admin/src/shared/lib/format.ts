@@ -17,6 +17,10 @@ export const formatDate = (iso: string) => dateOnly.format(new Date(iso));
 export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 export const fullName = (p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`.trim();
 
+/** Whole amounts without ".00", so that large figures stay readable. */
+export const formatMoney = (amount: number, currency: string) =>
+  new Intl.NumberFormat('en-GB', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', trailingZeroDisplay: 'stripIfInteger' }).format(amount);
+
 export const LABELS: Record<string, string> = {
   INVITED: 'Invited',
   ACTIVE: 'Active',
@@ -55,6 +59,20 @@ export const LABELS: Record<string, string> = {
   SUBMITTED: 'Waiting for review',
   CHANGES_REQUESTED: 'Changes requested',
   APPROVED: 'Approved',
+  OPEN: 'Open',
+  HAPPENED: 'Happened',
+  CLOSED: 'Closed',
+  NGN: 'Naira (NGN)',
+  USD: 'US dollar (USD)',
+  GBP: 'Pound sterling (GBP)',
+  EUR: 'Euro (EUR)',
+  PEOPLE: 'People',
+  SERVICES: 'Services',
+  SOFTWARE: 'Software',
+  EQUIPMENT: 'Equipment',
+  MARKETING: 'Marketing',
+  TRAVEL: 'Travel',
+  OTHER: 'Other',
 };
 export const label = (value: string) => LABELS[value] ?? value;
 

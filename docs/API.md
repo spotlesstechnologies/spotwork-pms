@@ -34,6 +34,9 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `EMPTY_SPRINT`, `SPRINT_DATES` | Add tasks, or change its dates, before starting |
 | `TASK_CLOSED`, `SUBTASK` | Only open main tasks move between sprints |
 | `PROJECT_ARCHIVED`, `OWNER_STAYS` | Restore the project, or choose another owner, first |
+| `NOT_A_MEMBER` | Only people in the project can be assigned, own a risk or be mentioned |
+| `NO_BUDGET`, `CURRENCY_FIXED`, `FUTURE_COST` | Set a budget first; its currency stays once money is spent; costs are not dated ahead |
+| `CHECKLIST_FULL` | 100 items at most |
 | `DAY_CLOSED` | Daily reports cover today and the seven days before |
 | `REPORT_CHANGED`, `ALREADY_REVIEWED`, `REPORT_APPROVED` | Read the report again |
 | `OWN_REPORT` | Someone else must review it |
