@@ -16,7 +16,7 @@ type Task = Schemas['TaskDto'];
 export const useRefreshWork = () => {
   const queries = useQueryClient();
   return () =>
-    Promise.all(['task', 'tasks', 'board', 'backlog', 'sprint', 'calendar', 'project', 'projects', 'risks', 'budget', 'mentions', 'timeline'].map((name) => queries.invalidateQueries({ queryKey: [name] })));
+    Promise.all(['task', 'tasks', 'board', 'backlog', 'sprint', 'calendar', 'project', 'projects', 'risks', 'budget', 'mentions', 'timeline', 'recurring'].map((name) => queries.invalidateQueries({ queryKey: [name] })));
 };
 
 export function taskBody(v: FormValues, data: FormData) {
@@ -31,8 +31,8 @@ export function taskBody(v: FormValues, data: FormData) {
     assigneeIds: data.getAll('assigneeIds'),
     milestoneId: v.milestoneId || null,
     labelIds: data.getAll('labelIds'),
-    // Subtasks have neither field: they go with their main task.
-    ...(v.points === undefined ? {} : { points: v.points ? Number(v.points) : null, sprintId: v.sprintId || null }),
+    // Subtasks have none of these: they go with their main task.
+    ...(v.points === undefined ? {} : { points: v.points ? Number(v.points) : null, sprintId: v.sprintId || null, epicId: v.epicId || null, releaseId: v.releaseId || null }),
   };
 }
 
@@ -56,6 +56,10 @@ export function TaskFields({ project, task, subtask }: { project: Project; task?
   const able = project.members.filter((m) => m.role !== 'VIEWER');
   const milestones = project.milestones.filter((m) => !m.completedAt || m.id === task?.milestone?.id);
   const sprints = project.sprints.filter((s) => s.state !== 'COMPLETED' || s.id === task?.sprint?.id);
+  const epics = project.epics.filter((e) => !e.completedAt || e.id === task?.epic?.id);
+  // Work that has gone out stays in that release.
+  const releases = project.releases.filter((r) => (task?.release && r.id === task.release.id) || !r.releasedAt);
+  const out = project.releases.find((r) => r.id === task?.release?.id)?.releasedAt;
   return (
     <>
       <Field label="Title">
@@ -106,6 +110,30 @@ export function TaskFields({ project, task, subtask }: { project: Project; task?
               {sprints.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
+        {subtask || !epics.length ? null : (
+          <Field label="Epic">
+            <Select name="epicId" defaultValue={task?.epic?.id ?? ''}>
+              <option value="">None</option>
+              {epics.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
+        {subtask || !releases.length ? null : (
+          <Field label="Release">
+            <Select name="releaseId" defaultValue={task?.release?.id ?? ''}>
+              {out ? null : <option value="">None</option>}
+              {(out ? releases.filter((r) => r.id === task?.release?.id) : releases).map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
                 </option>
               ))}
             </Select>

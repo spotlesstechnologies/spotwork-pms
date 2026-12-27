@@ -8,7 +8,7 @@ import { Prisma, type ProjectStatus } from '../generated/prisma/client.js';
 import { archiveChange } from '../organisation/organisations.service.js';
 import { ScopeService } from '../organisation/scope.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
-import { lockProject, rightsOn, visibleProjects } from './project-access.js';
+import { lockProject, rightsOn, visibleProjects, visibleTemplates } from './project-access.js';
 import { scoreOf } from './risk-rules.js';
 import type {
   CreateProjectDto,
@@ -22,6 +22,7 @@ import type {
   SprintState,
   UpdateProjectDto,
 } from './projects.dto.js';
+import { type TemplateContent, unfold } from './template-content.js';
 import { createDefaultWorkflow, isClosed, openTask } from './workflow.js';
 
 const summaryInclude = {
@@ -29,15 +30,18 @@ const summaryInclude = {
   department: { select: { name: true } },
   owner: personRefSelect,
 } satisfies Prisma.ProjectInclude;
+const goalTasks = { tasks: { select: { dueDate: true, status: { select: { category: true } } } } } as const;
 const fullInclude = {
   ...summaryInclude,
   members: { include: { user: personRefSelect }, orderBy: { createdAt: 'asc' } },
   statuses: { include: { next: true, _count: { select: { tasks: true } } }, orderBy: { position: 'asc' } },
   milestones: {
-    include: { tasks: { select: { dueDate: true, status: { select: { category: true } } } } },
+    include: goalTasks,
     orderBy: [{ dueDate: 'asc' }, { name: 'asc' }],
   },
   labels: { orderBy: { name: 'asc' } },
+  epics: { include: goalTasks, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+  releases: { include: goalTasks, orderBy: [{ releasedAt: { sort: 'desc', nulls: 'first' } }, { targetDate: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }] },
   sprints: { orderBy: [{ startDate: 'desc' }, { id: 'desc' }] },
 } satisfies Prisma.ProjectInclude;
 type Milestone = Prisma.ProjectGetPayload<{ include: typeof fullInclude }>['milestones'][number];
@@ -126,18 +130,30 @@ export class ProjectsService {
       workflowVersion: p.workflowVersion,
       milestones: p.milestones.map(toMilestone),
       labels: p.labels.map(({ id, name, colour }) => ({ id, name, colour })),
+      epics: p.epics.map(({ id, name, description, completedAt, tasks }) => ({ id, name, description, completedAt, ...tally(tasks) })),
+      releases: p.releases.map(({ id, name, notes, targetDate, releasedAt, tasks }) => ({
+        id,
+        name,
+        notes,
+        targetDate,
+        releasedAt,
+        overdue: !releasedAt && targetDate !== null && targetDate < today(),
+        ...tally(tasks),
+      })),
       sprints: p.sprints.map((s) => ({ id: s.id, name: s.name, state: sprintState(s) })),
       ...rightsOn(me, p),
     };
   }
 
   async create(me: Principal, dto: CreateProjectDto): Promise<ProjectDto> {
-    const { ownerId = me.userId, startDate, dueDate, ...data } = dto;
+    const { ownerId = me.userId, startDate, dueDate, templateId, ...data } = dto;
     const dates = { startDate: toDate(startDate), dueDate: toDate(dueDate) };
     assertDates(dates);
     const id = await this.prisma.$transaction(async (tx) => {
       const scope = await this.scopes.resolve(tx, dto);
       if (!me.access.can('project.create', scope)) throw forbidden();
+      const template = templateId ? await tx.projectTemplate.findFirst({ where: { AND: [{ id: templateId }, visibleTemplates(me)] } }) : null;
+      if (templateId && !template) throw badRequest('INVALID_TEMPLATE', 'That template no longer exists. Choose another.');
       if (ownerId !== me.userId) await this.assertAvailable(tx, me, ownerId);
       // Someone creating a project for a colleague should not lose sight of it.
       const managers = new Set(me.access.can('project.manage', scope) ? [ownerId] : [ownerId, me.userId]);
@@ -149,8 +165,9 @@ export class ProjectsService {
           members: { create: [...managers].map((userId) => ({ userId, role: 'MANAGER' })) },
         },
       });
-      await createDefaultWorkflow(tx, project.id);
-      await this.record(tx, project, 'project.created', { key: project.key, name: project.name });
+      if (template) await unfold(tx, project.id, template.content as unknown as TemplateContent, dates.startDate ?? today(), me.userId);
+      else await createDefaultWorkflow(tx, project.id);
+      await this.record(tx, project, 'project.created', { key: project.key, name: project.name, ...(template ? { template: template.name } : {}) });
       return project.id;
     });
     return this.get(me, id);
@@ -195,6 +212,7 @@ export class ProjectsService {
         // Viewers do no work, so they cannot keep any.
         if (role === 'VIEWER') {
           await tx.taskAssignee.deleteMany({ where: { projectId: id, userId } });
+          await tx.recurringAssignee.deleteMany({ where: { projectId: id, userId } });
           await releaseRisks(tx, id, userId);
         }
       } else {
@@ -214,6 +232,7 @@ export class ProjectsService {
       const { count } = await tx.projectMember.deleteMany({ where: { projectId: id, userId } });
       if (!count) throw notFound('That member');
       await releaseRisks(tx, id, userId);
+      await tx.taskWatcher.deleteMany({ where: { userId, task: { projectId: id } } });
       await this.record(tx, project, 'project.member_removed', { key: project.key, userId });
     });
   }
@@ -289,7 +308,6 @@ export function assertDates({ startDate, dueDate }: { startDate: Date | null; du
 }
 
 function toMilestone({ id, name, description, dueDate, completedAt, tasks }: Milestone): MilestoneDto {
-  const open = tasks.filter((t) => !isClosed(t.status.category));
   return {
     id,
     name,
@@ -297,6 +315,13 @@ function toMilestone({ id, name, description, dueDate, completedAt, tasks }: Mil
     dueDate,
     completedAt,
     overdue: !completedAt && dueDate < today(),
+    ...tally(tasks),
+  };
+}
+
+function tally(tasks: Milestone['tasks']) {
+  const open = tasks.filter((t) => !isClosed(t.status.category));
+  return {
     openTasks: open.length,
     doneTasks: tasks.filter((t) => t.status.category === 'DONE').length,
     overdueTasks: open.filter((t) => t.dueDate && t.dueDate < today()).length,

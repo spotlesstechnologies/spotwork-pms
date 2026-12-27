@@ -10,7 +10,7 @@ import { cn } from '@/shared/lib/cn';
 import { label, plural } from '@/shared/lib/format';
 import { QueryView } from '@/shared/ui/data';
 import { FormError } from '@/shared/ui/form';
-import { Assignees, DueDate, Labels, PlanFilter, type PlanChoice, Priority } from '@/shared/work/task-list';
+import { ANY, Assignees, DueDate, Labels, PlanFilter, type PlanChoice, Priority } from '@/shared/work/task-list';
 import { place } from './board-order';
 
 type Card = Schemas['TaskCardDto'];
@@ -32,9 +32,11 @@ export function Board({ project, sprintId = '' }: { project: Schemas['ProjectDto
     // Picks up colleagues' moves until live updates arrive in Phase 3.
     refetchInterval: 15_000,
   });
-  const [choice, setChoice] = useState<PlanChoice>({ milestoneId: '', labelId: '', sprintId });
+  const [choice, setChoice] = useState<PlanChoice>({ ...ANY, sprintId });
   const shown = (c: Card) =>
     (!choice.sprintId || c.sprint?.id === choice.sprintId) &&
+    (!choice.epicId || c.epic?.id === choice.epicId) &&
+    (!choice.releaseId || c.release?.id === choice.releaseId) &&
     (!choice.milestoneId || c.milestone?.id === choice.milestoneId) &&
     (!choice.labelId || c.labels.some((l) => l.id === choice.labelId));
   const [dragged, setDragged] = useState<Card | null>(null);
@@ -77,7 +79,7 @@ export function Board({ project, sprintId = '' }: { project: Schemas['ProjectDto
       {(cards) => (
         <div className="grid gap-4">
           <FormError error={move.error} />
-          <div className="flex max-w-2xl flex-wrap gap-4 *:min-w-32 *:flex-1 empty:hidden">
+          <div className="flex max-w-4xl flex-wrap gap-4 *:min-w-32 *:flex-1 empty:hidden">
             <PlanFilter plan={project} value={choice} onChange={setChoice} />
           </div>
           <div role="region" aria-label="Board" tabIndex={0} className="relative flex items-start gap-3 overflow-x-auto pb-4">

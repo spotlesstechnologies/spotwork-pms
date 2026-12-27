@@ -11,7 +11,7 @@ import { TasksService } from './tasks.service.js';
 
 const MAX_ITEMS = 100;
 
-/** Checklists inside tasks, and the comments that name someone. */
+/** Checklists inside tasks, the comments that name someone, and who follows a task. */
 @Injectable()
 export class TaskNotesService {
   constructor(
@@ -59,6 +59,19 @@ export class TaskNotesService {
     });
   }
 
+  /** Anyone who can see a task may follow it, even when it can no longer change. */
+  async watch(me: Principal, taskId: string): Promise<TaskDto> {
+    await this.assertVisible(me, taskId);
+    const row = { taskId, userId: me.userId };
+    await this.prisma.taskWatcher.createMany({ data: [row], skipDuplicates: true });
+    return this.tasks.get(me, taskId);
+  }
+
+  async unwatch(me: Principal, taskId: string): Promise<void> {
+    await this.assertVisible(me, taskId);
+    await this.prisma.taskWatcher.deleteMany({ where: { taskId, userId: me.userId } });
+  }
+
   async mentions(me: Principal, { page, pageSize }: PageQuery): Promise<MentionPageDto> {
     const where: Prisma.CommentMentionWhereInput = { userId: me.userId, comment: { task: { project: visibleProjects(me) } } };
     const [total, unseen, rows] = await Promise.all([
@@ -91,7 +104,11 @@ export class TaskNotesService {
   }
 
   async markSeen(me: Principal, taskId: string): Promise<void> {
-    if (!(await this.prisma.task.count({ where: { id: taskId, project: visibleProjects(me) } }))) throw notFound('That task');
+    await this.assertVisible(me, taskId);
     await this.prisma.commentMention.updateMany({ where: { userId: me.userId, seenAt: null, comment: { taskId } }, data: { seenAt: new Date() } });
+  }
+
+  private async assertVisible(me: Principal, id: string) {
+    if (!(await this.prisma.task.count({ where: { id, project: visibleProjects(me) } }))) throw notFound('That task');
   }
 }

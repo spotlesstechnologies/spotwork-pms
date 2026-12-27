@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { X } from 'lucide-react';
+import { Eye, EyeOff, Repeat, X } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
@@ -51,7 +51,9 @@ function TaskPage({ task }: { task: TaskDto }) {
         title={task.title}
         description={`${task.ref}, ${label(task.type).toLowerCase()}`}
         actions={
-          task.canEdit && project ? (
+          <>
+          <Watch task={task} />
+          {task.canEdit && project ? (
             <FormDialog
               trigger="Edit"
               title={`Edit ${task.ref}`}
@@ -64,7 +66,8 @@ function TaskPage({ task }: { task: TaskDto }) {
             >
               <TaskFields project={project} task={task} subtask={task.parentRef !== null} />
             </FormDialog>
-          ) : null
+          ) : null}
+          </>
         }
       />
       <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
@@ -113,9 +116,13 @@ function TaskPage({ task }: { task: TaskDto }) {
                   ['Starts', task.startDate ? formatDate(task.startDate) : null],
                   ['Milestone', task.milestone?.name ?? null],
                   ['Sprint', task.sprint?.name ?? 'None'],
+                  ...(task.epic ? ([['Epic', task.epic.name]] as [string, ReactNode][]) : []),
+                  ...(task.release ? ([['Release', task.release.name]] as [string, ReactNode][]) : []),
                   ...(task.parentRef ? [] : ([['Points', task.points]] as [string, ReactNode][])),
                   ['Labels', task.labels.length ? <Labels key="l" labels={task.labels} /> : 'None'],
                   ['Estimate', task.estimateHours === null ? null : plural(task.estimateHours, 'hour')],
+                  ['Watched by', task.watchers.length ? task.watchers.map(fullName).join(', ') : 'Nobody'],
+                  ...(task.repeats ? ([['Repeats', <span key="r" className="inline-flex items-center gap-1.5"><Repeat aria-hidden className="size-4 text-muted" /> Added by a repeating task</span>]] as [string, ReactNode][]) : []),
                   ['Created', `${formatDateTime(task.createdAt)}${task.creator ? ` by ${fullName(task.creator)}` : ''}`],
                   ...(task.completedAt ? ([['Closed', formatDateTime(task.completedAt)]] as [string, ReactNode][]) : []),
                 ]}
@@ -125,6 +132,21 @@ function TaskPage({ task }: { task: TaskDto }) {
         </div>
       </div>
     </>
+  );
+}
+
+/** Following a task puts it in your list of watched tasks. */
+function Watch({ task }: { task: TaskDto }) {
+  const refresh = useRefreshWork();
+  const turn = useMutation({
+    mutationFn: () => api(`/tasks/${task.id}/watch`, { method: task.watching ? 'DELETE' : 'POST' }),
+    onSuccess: refresh,
+    onError: () => toast('That did not work. Try again.'),
+  });
+  return (
+    <Button variant="secondary" size="sm" busy={turn.isPending} onClick={() => turn.mutate()}>
+      {task.watching ? <EyeOff aria-hidden /> : <Eye aria-hidden />} {task.watching ? 'Stop watching' : 'Watch'}
+    </Button>
   );
 }
 
@@ -220,12 +242,15 @@ const FIELDS: Record<string, string> = {
   milestone: 'milestone',
   labels: 'labels',
   sprint: 'sprint',
+  epic: 'epic',
+  release: 'release',
   points: 'points',
 };
 
 function describe({ field, from, to }: Schemas['TaskActivityDto']): string {
   const word = (v: string) => (field === 'startDate' || field === 'dueDate' ? formatDate(v) : field === 'estimate' ? plural(Number(v), 'hour') : label(v));
   if (field === 'created') return 'created the task';
+  if (field === 'recurring') return 'added this repeating task';
   if (field === 'description') return 'changed the description';
   if (field === 'commentDeleted') return 'deleted a comment';
   if (field === 'blockedBy') return to ? `made it wait for ${to}` : `stopped it waiting for ${from}`;
@@ -246,7 +271,7 @@ function History({ task }: { task: TaskDto }) {
       <ol className="grid gap-2.5 p-5 text-sm">
         {task.activity.map((a) => (
           <li key={a.id}>
-            <span className="font-medium">{a.actor ? fullName(a.actor) : 'A former colleague'}</span> {describe(a)}{' '}
+            <span className="font-medium">{a.field === 'recurring' ? 'SpotWork' : a.actor ? fullName(a.actor) : 'A former colleague'}</span> {describe(a)}{' '}
             <span className="text-muted">{formatDateTime(a.createdAt)}</span>
           </li>
         ))}

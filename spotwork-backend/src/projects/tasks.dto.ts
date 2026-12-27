@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayUnique,
@@ -47,12 +48,32 @@ export class TaskQuery extends PageQuery {
   @IsOptional() @IsUUID()
   labelId?: string;
 
-  /** Includes the subtasks of tasks in the sprint. */
+  /** Includes the subtasks of tasks in the sprint. The same goes for epics and releases. */
   @IsOptional() @IsUUID()
   sprintId?: string;
+
+  @IsOptional() @IsUUID()
+  epicId?: string;
+
+  @IsOptional() @IsUUID()
+  releaseId?: string;
+
+  /** Only tasks the caller watches. */
+  @IsOptional() @Transform(({ value }) => value === true || value === 'true') @IsBoolean()
+  watching?: boolean;
 }
 
 export class TaskSprintDto {
+  id: string;
+  name: string;
+}
+
+export class TaskEpicDto {
+  id: string;
+  name: string;
+}
+
+export class TaskReleaseDto {
   id: string;
   name: string;
 }
@@ -106,6 +127,9 @@ export class TaskCardDto extends TaskLinkDto {
   points: number | null;
   /** A subtask is in its main task's sprint. */
   sprint: TaskSprintDto | null;
+  /** As with sprints, a subtask has those of its main task. */
+  epic: TaskEpicDto | null;
+  release: TaskReleaseDto | null;
   /** Reference of the task this is part of. */
   parentRef: string | null;
   subtaskCount: number;
@@ -170,6 +194,12 @@ export class TaskDto extends TaskCardDto {
   activity: TaskActivityDto[];
   /** Statuses the workflow allows next. */
   moves: TaskStatusRefDto[];
+  /** People following it, whoever is assigned. */
+  watchers: PersonRefDto[];
+  /** The caller is one of them. */
+  watching: boolean;
+  /** Created by a repeating task. */
+  repeats: boolean;
   canEdit: boolean;
 }
 
@@ -224,6 +254,14 @@ export class CreateTaskDto {
   /** A sprint of this project that is not completed. Not for subtasks. */
   @NullableOptional() @IsUUID()
   sprintId?: string | null;
+
+  /** Not for subtasks. */
+  @NullableOptional() @IsUUID()
+  epicId?: string | null;
+
+  /** A release that is not out yet. Not for subtasks. */
+  @NullableOptional() @IsUUID()
+  releaseId?: string | null;
 }
 
 export class UpdateTaskDto {
@@ -269,6 +307,14 @@ export class UpdateTaskDto {
   /** A sprint of this project that is not completed, or null for the backlog. Not for subtasks. */
   @NullableOptional() @IsUUID()
   sprintId?: string | null;
+
+  /** Not for subtasks. */
+  @NullableOptional() @IsUUID()
+  epicId?: string | null;
+
+  /** A release that is not out yet. Fixed once the task has gone out. Not for subtasks. */
+  @NullableOptional() @IsUUID()
+  releaseId?: string | null;
 }
 
 export class PlanTaskDto {

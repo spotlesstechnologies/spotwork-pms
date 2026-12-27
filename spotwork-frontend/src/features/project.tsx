@@ -11,6 +11,7 @@ import { TaskList } from '@/shared/work/task-list';
 import { Board } from './board';
 import { Budget } from './budget';
 import { Calendar } from './calendar';
+import { Goals } from './goals';
 import { Milestones } from './milestones';
 import { ProjectAbout } from './project-about';
 import { Risks } from './risks';
@@ -19,18 +20,20 @@ import { NewTask } from './task-form';
 import { Timeline } from './timeline';
 import { Workflow } from './workflow';
 
-const VIEWS = ['board', 'list', 'sprints', 'calendar', 'timeline', 'milestones', 'risks', 'budget', 'about'] as const;
+const VIEWS = ['board', 'list', 'sprints', 'calendar', 'timeline', 'milestones', 'goals', 'risks', 'budget', 'about'] as const;
 type View = (typeof VIEWS)[number];
-const NAMES: Record<View, string> = { board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', timeline: 'Timeline', milestones: 'Milestones', risks: 'Risks', budget: 'Budget', about: 'About and people' };
+const NAMES: Record<View, string> = { board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', timeline: 'Timeline', milestones: 'Milestones', goals: 'Epics and releases', risks: 'Risks', budget: 'Budget', about: 'About and people' };
 
 export const useProject = (id: string) =>
   useQuery({ queryKey: ['project', id], queryFn: () => api<Schemas['ProjectDto']>(`/projects/${id}`) });
 
-export function Project({ id, view: requested, milestoneId, sprintId }: {
+export function Project({ id, view: requested, milestoneId, sprintId, epicId, releaseId }: {
   id: string;
   view?: string;
   milestoneId?: string;
   sprintId?: string;
+  epicId?: string;
+  releaseId?: string;
 }) {
   // Reached from About, which stays marked as the current view.
   const workflow = requested === 'workflow';
@@ -83,20 +86,26 @@ export function Project({ id, view: requested, milestoneId, sprintId }: {
             {view === 'board' ? <Board key={sprintId} project={p} sprintId={p.sprints.find((s) => s.id === sprintId)?.id} /> : null}
             {view === 'list' ? (
               <TaskList
-                key={milestoneId}
+                key={[milestoneId, epicId, releaseId].join()}
                 scope={{ projectId: id }}
                 caption="Tasks"
                 linked
                 hideProject
                 plan={p}
-                initialState={milestoneId ? '' : 'OPEN'}
-                initialMilestoneId={p.milestones.find((m) => m.id === milestoneId)?.id}
+                initialState={milestoneId || epicId || releaseId ? '' : 'OPEN'}
+                // An address for something since deleted shows every task instead.
+                initial={{
+                  milestoneId: p.milestones.find((m) => m.id === milestoneId)?.id ?? '',
+                  epicId: p.epics.find((e) => e.id === epicId)?.id ?? '',
+                  releaseId: p.releases.find((r) => r.id === releaseId)?.id ?? '',
+                }}
               />
             ) : null}
             {view === 'sprints' ? <Sprints project={p} sprintId={sprintId} /> : null}
             {view === 'calendar' ? <Calendar projectId={id} /> : null}
             {view === 'timeline' ? <Timeline project={p} /> : null}
             {view === 'milestones' ? <Milestones project={p} /> : null}
+            {view === 'goals' ? <Goals project={p} /> : null}
             {view === 'risks' ? <Risks project={p} /> : null}
             {view === 'budget' ? <Budget project={p} /> : null}
             {view === 'about' ? workflow ? <Workflow project={p} /> : <ProjectAbout project={p} /> : null}

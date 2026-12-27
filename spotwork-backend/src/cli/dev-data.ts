@@ -3,6 +3,7 @@ import type { PrismaClient, UserStatus, WorkMode } from '../generated/prisma/cli
 import { PasswordService } from '../identity/password.service.js';
 import { nextStaffNumber } from '../people/employees.service.js';
 import { seedDetails } from './dev-details.js';
+import { seedGoals } from './dev-goals.js';
 import { seedPlanning } from './dev-planning.js';
 import { seedSprints } from './dev-sprints.js';
 import { seedProjects } from './dev-projects.js';
@@ -169,5 +170,6 @@ export async function seedDevelopmentData(prisma: PrismaClient) {
   await seedPlanning(prisma, devEmails);
   await seedSprints(prisma);
   await seedDetails(prisma, devEmails);
+  await seedGoals(prisma);
   return { people: PEOPLE.length, organisations, departments, teams, users, projects };
 }

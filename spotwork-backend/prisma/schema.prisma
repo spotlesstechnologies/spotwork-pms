@@ -65,15 +65,16 @@ model Organisation {
   createdAt  DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt  DateTime         @updatedAt @db.Timestamptz(3)
 
-  parent          Organisation?    @relation("OrganisationTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children        Organisation[]   @relation("OrganisationTree")
-  departments     Department[]
-  teams           Team[]
-  memberships     Membership[]
-  roles           Role[]
-  roleAssignments RoleAssignment[]
-  auditLogs       AuditLog[]
-  projects        Project[]
+  parent           Organisation?     @relation("OrganisationTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children         Organisation[]    @relation("OrganisationTree")
+  departments      Department[]
+  teams            Team[]
+  memberships      Membership[]
+  roles            Role[]
+  roleAssignments  RoleAssignment[]
+  auditLogs        AuditLog[]
+  projects         Project[]
+  projectTemplates ProjectTemplate[]
 
   @@index([parentId])
 }
@@ -158,6 +159,9 @@ model User {
   risksOwned       Risk[]               @relation("RiskOwner")
   risksRaised      Risk[]               @relation("RiskRaiser")
   costs            ProjectCost[]
+  watching         TaskWatcher[]
+  recurringTasks   RecurringTask[]
+  projectTemplates ProjectTemplate[]
 
   @@index([status])
 }
@@ -427,6 +431,9 @@ model Project {
   sprints      Sprint[]
   risks        Risk[]
   budget       ProjectBudget?
+  epics        Epic[]
+  releases     Release[]
+  recurring    RecurringTask[]
 
   @@index([organisationId])
   @@index([departmentId])
@@ -439,9 +446,10 @@ model ProjectMember {
   role      ProjectRole @default(MEMBER)
   createdAt DateTime    @default(now()) @db.Timestamptz(3)
 
-  project     Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project     Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   assignments TaskAssignee[]
+  recurring   RecurringAssignee[]
 
   @@id([projectId, userId])
   @@index([userId])
@@ -493,6 +501,11 @@ model Task {
   sprintId      String?      @db.Uuid
   /// Order within its sprint, or within the backlog. Separate from the board.
   rank          Int          @default(0)
+  /// Main tasks only, as with sprints.
+  epicId        String?      @db.Uuid
+  releaseId     String?      @db.Uuid
+  /// The repeating task that created it.
+  recurringId   String?      @db.Uuid
   /// Relative size, for main tasks only.
   points        Int?
   creatorId     String?      @db.Uuid
@@ -518,6 +531,10 @@ model Task {
   blockedBy TaskDependency[]  @relation("Blocked")
   blocking  TaskDependency[]  @relation("Blocker")
   checklist ChecklistItem[]
+  epic      Epic?             @relation(fields: [epicId, projectId], references: [id, projectId], onDelete: Restrict)
+  release   Release?          @relation(fields: [releaseId, projectId], references: [id, projectId], onDelete: Restrict)
+  recurring RecurringTask?    @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+  watchers  TaskWatcher[]
 
   @@unique([projectId, number])
   @@unique([id, projectId])
@@ -525,6 +542,9 @@ model Task {
   @@index([parentId])
   @@index([milestoneId])
   @@index([sprintId, rank])
+  @@index([epicId])
+  @@index([releaseId])
+  @@index([recurringId])
   @@index([dueDate])
 }
 
@@ -864,4 +884,120 @@ model ProjectCost {
   recordedBy User?         @relation(fields: [recordedById], references: [id], onDelete: SetNull)
 
   @@index([projectId, spentOn])
+}
+
+/// A large goal, reached through many tasks over several sprints.
+model Epic {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  projectId   String    @db.Uuid
+  name        String    @db.VarChar(120)
+  description String    @default("") @db.VarChar(2000)
+  completedAt DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks   Task[]
+
+  @@unique([projectId, name])
+  @@unique([id, projectId])
+}
+
+/// A version of what the project makes. Once out, the tasks in it are fixed.
+model Release {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  projectId  String    @db.Uuid
+  name       String    @db.VarChar(60)
+  /// What changes for the people who use it.
+  notes      String    @default("") @db.VarChar(10000)
+  targetDate DateTime? @db.Date
+  releasedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks   Task[]
+
+  @@unique([projectId, name])
+  @@unique([id, projectId])
+}
+
+/// Someone who follows a task without being assigned to it.
+model TaskWatcher {
+  taskId    String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, userId])
+  @@index([userId])
+}
+
+enum Frequency {
+  DAILY
+  /// Monday to Friday.
+  WEEKDAYS
+  WEEKLY
+  MONTHLY
+}
+
+/// Creates an ordinary task on each of its days. See recurrence.ts.
+model RecurringTask {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  projectId   String       @db.Uuid
+  title       String       @db.VarChar(200)
+  description String       @default("") @db.VarChar(20000)
+  priority    TaskPriority @default(MEDIUM)
+  frequency   Frequency
+  every       Int          @default(1)
+  /// Later days are counted from this one.
+  startDate   DateTime     @db.Date
+  endDate     DateTime?    @db.Date
+  /// Null once it has ended.
+  nextDate    DateTime?    @db.Date
+  /// The day of the last task it created.
+  lastDate    DateTime?    @db.Date
+  dueInDays   Int?
+  pausedAt    DateTime?    @db.Timestamptz(3)
+  createdById String?      @db.Uuid
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+
+  project   Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy User?               @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  assignees RecurringAssignee[]
+  tasks     Task[]
+
+  @@index([projectId])
+  @@index([nextDate])
+}
+
+/// As with tasks, leaving the project removes someone from these.
+model RecurringAssignee {
+  recurringId String @db.Uuid
+  projectId   String @db.Uuid
+  userId      String @db.Uuid
+
+  recurring RecurringTask @relation(fields: [recurringId], references: [id], onDelete: Cascade)
+  member    ProjectMember @relation(fields: [projectId, userId], references: [projectId, userId], onDelete: Cascade)
+
+  @@id([recurringId, userId])
+  @@index([projectId, userId])
+}
+
+/// A copy of a project's shape, to start others from. See template-content.ts.
+model ProjectTemplate {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organisationId String   @db.Uuid
+  name           String   @db.VarChar(120)
+  description    String   @default("") @db.VarChar(1000)
+  content        Json
+  taskCount      Int
+  milestoneCount Int
+  createdById    String?  @db.Uuid
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  createdBy    User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([organisationId, name])
 }

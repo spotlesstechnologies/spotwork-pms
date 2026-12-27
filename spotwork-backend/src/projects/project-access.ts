@@ -8,6 +8,11 @@ export const visibleProjects = (me: Principal): Prisma.ProjectWhereInput => ({
   OR: [me.access.projectWhere('project.read'), { members: { some: { userId: me.userId } } }],
 });
 
+/** Templates of organisations where the caller creates projects, in the whole of one or in a department. */
+export const visibleTemplates = (me: Principal): Prisma.ProjectTemplateWhereInput => ({
+  organisation: { OR: [me.access.organisationWhere('project.create'), { departments: { some: me.access.departmentWhere('project.create') } }] },
+});
+
 /** What `rightsOn` needs to know about a project. */
 export const rightsInclude = (me: Principal) =>
   ({ organisation: true, members: { where: { userId: me.userId } } }) satisfies Prisma.ProjectInclude;

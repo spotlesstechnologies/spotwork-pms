@@ -12,7 +12,9 @@ import { Badge, Facts, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { Progress } from '@/shared/work/project-list';
 import { LabelsPanel } from './labels';
+import { RecurringPanel } from './recurring';
 import { useRefreshWork } from './task-form';
+import { SaveTemplate } from './templates';
 import { WorkflowPanel } from './workflow';
 
 type Project = Schemas['ProjectDto'];
@@ -36,7 +38,7 @@ export function ProjectAbout({ project: p }: { project: Project }) {
         actions={
           p.canManage ? (
             <div className="flex flex-wrap gap-2">
-              {p.archived ? null : <EditProject project={p} save={save} />}
+              {p.archived ? null : <><EditProject project={p} save={save} /><SaveTemplate project={p} /></>}
               <ConfirmButton
                 trigger={p.archived ? 'Restore' : 'Archive'}
                 title={p.archived ? `Restore ${p.name}?` : `Archive ${p.name}?`}
@@ -66,6 +68,7 @@ export function ProjectAbout({ project: p }: { project: Project }) {
       <Members project={p} save={save} />
       <WorkflowPanel project={p} />
       <LabelsPanel project={p} />
+      <RecurringPanel project={p} />
     </div>
   );
 }

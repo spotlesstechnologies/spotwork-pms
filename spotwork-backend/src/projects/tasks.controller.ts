@@ -105,6 +105,17 @@ export class TasksController {
     await this.notes.markSeen(me, id);
   }
 
+  /** Follows it, so that it is in the caller's list of watched tasks. */
+  @Post(':id/watch') @HttpCode(200)
+  watch(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string): Promise<TaskDto> {
+    return this.notes.watch(me, id);
+  }
+
+  @Delete(':id/watch') @HttpCode(204)
+  async unwatch(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.notes.unwatch(me, id);
+  }
+
   @Post(':id/checklist')
   addItem(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: AddChecklistItemDto): Promise<TaskDto> {
     return this.notes.addItem(me, id, dto.text);

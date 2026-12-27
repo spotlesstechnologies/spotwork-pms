@@ -2205,6 +2205,523 @@
         ]
       }
     },
+    "/api/v1/projects/{projectId}/epics": {
+      "post": {
+        "operationId": "Goals_createEpic",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEpicDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/epics/{id}": {
+      "patch": {
+        "operationId": "Goals_updateEpic",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEpicDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      },
+      "delete": {
+        "operationId": "Goals_deleteEpic",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/releases": {
+      "post": {
+        "operationId": "Goals_createRelease",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReleaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/releases/{id}": {
+      "patch": {
+        "operationId": "Goals_updateRelease",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReleaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      },
+      "delete": {
+        "operationId": "Goals_deleteRelease",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/releases/{id}/publish": {
+      "post": {
+        "operationId": "Goals_publish",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishReleaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Marks it as out. Cannot be undone.",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/recurring-tasks": {
+      "get": {
+        "operationId": "Recurring_list",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringTaskListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Everyone in the project can see what repeats.",
+        "tags": [
+          "Projects"
+        ]
+      },
+      "post": {
+        "operationId": "Recurring_create",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRecurringTaskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringTaskListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/recurring-tasks/{id}": {
+      "patch": {
+        "operationId": "Recurring_update",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRecurringTaskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringTaskListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      },
+      "delete": {
+        "operationId": "Recurring_remove",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/project-templates": {
+      "get": {
+        "operationId": "Templates_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectTemplateDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires project.create"
+          }
+        },
+        "summary": "For people who create projects in the organisation, or in one of its departments.",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/project-templates/{id}": {
+      "delete": {
+        "operationId": "Templates_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "Requires project.create"
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/template": {
+      "post": {
+        "operationId": "Templates_save",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "For the project's managers.",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
     "/api/v1/risks": {
       "get": {
         "operationId": "Risks_list",
@@ -2804,10 +3321,37 @@
             "name": "sprintId",
             "required": false,
             "in": "query",
-            "description": "Includes the subtasks of tasks in the sprint.",
+            "description": "Includes the subtasks of tasks in the sprint. The same goes for epics and releases.",
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "name": "epicId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "releaseId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "watching",
+            "required": false,
+            "in": "query",
+            "description": "Only tasks the caller watches.",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -3155,6 +3699,58 @@
           }
         },
         "summary": "Marks every mention of the caller on this task as seen.",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/tasks/{id}/watch": {
+      "post": {
+        "operationId": "Tasks_watch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Follows it, so that it is in the caller's list of watched tasks.",
+        "tags": [
+          "Tasks"
+        ]
+      },
+      "delete": {
+        "operationId": "Tasks_unwatch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
         "tags": [
           "Tasks"
         ]
@@ -5878,6 +6474,36 @@
           "name"
         ]
       },
+      "TaskEpicDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "TaskReleaseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
       "StatusCategory": {
         "type": "string",
         "enum": [
@@ -5987,6 +6613,25 @@
               }
             ]
           },
+          "epic": {
+            "nullable": true,
+            "description": "As with sprints, a subtask has those of its main task.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskEpicDto"
+              }
+            ]
+          },
+          "release": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskReleaseDto"
+              }
+            ]
+          },
           "parentRef": {
             "type": "string",
             "nullable": true,
@@ -6038,6 +6683,8 @@
           "labels",
           "points",
           "sprint",
+          "epic",
+          "release",
           "parentRef",
           "subtaskCount",
           "subtasksDone",
@@ -6348,6 +6995,11 @@
           "dueDate": {
             "type": "string",
             "nullable": true
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Copies its statuses, labels, epics, milestones and tasks. Its dates count from startDate, or from today.",
+            "format": "uuid"
           }
         },
         "required": [
@@ -6531,6 +7183,92 @@
           "name"
         ]
       },
+      "EpicDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "openTasks": {
+            "type": "number",
+            "description": "Main tasks."
+          },
+          "doneTasks": {
+            "type": "number"
+          },
+          "overdueTasks": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "completedAt",
+          "openTasks",
+          "doneTasks",
+          "overdueTasks"
+        ]
+      },
+      "ReleaseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "targetDate": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "releasedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "openTasks": {
+            "type": "number",
+            "description": "Main tasks."
+          },
+          "doneTasks": {
+            "type": "number"
+          },
+          "overdueTasks": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "notes",
+          "targetDate",
+          "releasedAt",
+          "overdue",
+          "openTasks",
+          "doneTasks",
+          "overdueTasks"
+        ]
+      },
       "ProjectDto": {
         "type": "object",
         "properties": {
@@ -6634,6 +7372,20 @@
               "$ref": "#/components/schemas/SprintRefDto"
             }
           },
+          "epics": {
+            "description": "In the order added.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EpicDto"
+            }
+          },
+          "releases": {
+            "description": "Those to come, soonest first, then those that are out, latest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseDto"
+            }
+          },
           "canManage": {
             "type": "boolean"
           },
@@ -6664,6 +7416,8 @@
           "milestones",
           "labels",
           "sprints",
+          "epics",
+          "releases",
           "canManage",
           "canContribute"
         ]
@@ -6951,6 +7705,25 @@
               }
             ]
           },
+          "epic": {
+            "nullable": true,
+            "description": "As with sprints, a subtask has those of its main task.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskEpicDto"
+              }
+            ]
+          },
+          "release": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskReleaseDto"
+              }
+            ]
+          },
           "parentRef": {
             "type": "string",
             "nullable": true,
@@ -7000,6 +7773,8 @@
           "labels",
           "points",
           "sprint",
+          "epic",
+          "release",
           "parentRef",
           "subtaskCount",
           "subtasksDone",
@@ -7305,6 +8080,388 @@
         "required": [
           "version",
           "statuses"
+        ]
+      },
+      "CreateEpicDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateEpicDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "completed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateReleaseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Such as \"2.4\" or \"January update\".",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "notes": {
+            "type": "string",
+            "description": "What changes for the people who use it.",
+            "maxLength": 10000
+          },
+          "targetDate": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateReleaseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "targetDate": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PublishReleaseDto": {
+        "type": "object",
+        "properties": {
+          "moveToReleaseId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where open tasks go: a release that is not out yet. Omit to leave them without one.",
+            "format": "uuid"
+          }
+        }
+      },
+      "Frequency": {
+        "type": "string",
+        "enum": [
+          "DAILY",
+          "WEEKDAYS",
+          "WEEKLY",
+          "MONTHLY"
+        ]
+      },
+      "RecurringTaskDto": {
+        "type": "object",
+        "properties": {
+          "priority": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskPriority"
+              }
+            ]
+          },
+          "frequency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Frequency"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "every": {
+            "type": "number"
+          },
+          "startDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endDate": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "nextDate": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the next task will be created. Null once it has ended."
+          },
+          "dueInDays": {
+            "type": "number",
+            "nullable": true,
+            "description": "How long after it is created each task is due. Null for no due date."
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonRefDto"
+            }
+          }
+        },
+        "required": [
+          "priority",
+          "frequency",
+          "id",
+          "title",
+          "description",
+          "every",
+          "startDate",
+          "endDate",
+          "nextDate",
+          "dueInDays",
+          "paused",
+          "assignees"
+        ]
+      },
+      "RecurringTaskListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecurringTaskDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateRecurringTaskDto": {
+        "type": "object",
+        "properties": {
+          "priority": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskPriority"
+              }
+            ]
+          },
+          "frequency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Frequency"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "every": {
+            "type": "number",
+            "description": "Every so many days, weeks or months. Must be 1 for WEEKDAYS.",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Today or later. A task is created at once when it is today."
+          },
+          "endDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "Included."
+          },
+          "dueInDays": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 365
+          },
+          "assigneeIds": {
+            "description": "Must be managers or members of the project.",
+            "uniqueItems": true,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "frequency",
+          "title",
+          "startDate"
+        ]
+      },
+      "UpdateRecurringTaskDto": {
+        "type": "object",
+        "properties": {
+          "priority": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskPriority"
+              }
+            ]
+          },
+          "frequency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Frequency"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "every": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueInDays": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 365
+          },
+          "assigneeIds": {
+            "uniqueItems": true,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Days that pass while it is paused are skipped."
+          }
+        }
+      },
+      "ProjectTemplateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "organisation": {
+            "$ref": "#/components/schemas/ProjectOrganisationDto"
+          },
+          "createdBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "taskCount": {
+            "type": "number"
+          },
+          "milestoneCount": {
+            "type": "number"
+          },
+          "canDelete": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "organisation",
+          "createdBy",
+          "createdAt",
+          "taskCount",
+          "milestoneCount",
+          "canDelete"
+        ]
+      },
+      "SaveTemplateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "includeTasks": {
+            "type": "boolean",
+            "description": "Off keeps the statuses, labels, epics and milestones only."
+          }
+        },
+        "required": [
+          "name",
+          "includeTasks"
         ]
       },
       "RiskState": {
@@ -7869,6 +9026,18 @@
             "nullable": true,
             "description": "A sprint of this project that is not completed. Not for subtasks.",
             "format": "uuid"
+          },
+          "epicId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Not for subtasks.",
+            "format": "uuid"
+          },
+          "releaseId": {
+            "type": "string",
+            "nullable": true,
+            "description": "A release that is not out yet. Not for subtasks.",
+            "format": "uuid"
           }
         },
         "required": [
@@ -8081,6 +9250,25 @@
               }
             ]
           },
+          "epic": {
+            "nullable": true,
+            "description": "As with sprints, a subtask has those of its main task.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskEpicDto"
+              }
+            ]
+          },
+          "release": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskReleaseDto"
+              }
+            ]
+          },
           "parentRef": {
             "type": "string",
             "nullable": true,
@@ -8194,6 +9382,21 @@
               "$ref": "#/components/schemas/TaskStatusRefDto"
             }
           },
+          "watchers": {
+            "description": "People following it, whoever is assigned.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonRefDto"
+            }
+          },
+          "watching": {
+            "type": "boolean",
+            "description": "The caller is one of them."
+          },
+          "repeats": {
+            "type": "boolean",
+            "description": "Created by a repeating task."
+          },
           "canEdit": {
             "type": "boolean"
           }
@@ -8209,6 +9412,8 @@
           "labels",
           "points",
           "sprint",
+          "epic",
+          "release",
           "parentRef",
           "subtaskCount",
           "subtasksDone",
@@ -8233,6 +9438,9 @@
           "checklist",
           "activity",
           "moves",
+          "watchers",
+          "watching",
+          "repeats",
           "canEdit"
         ]
       },
@@ -8416,6 +9624,18 @@
             "type": "string",
             "nullable": true,
             "description": "A sprint of this project that is not completed, or null for the backlog. Not for subtasks.",
+            "format": "uuid"
+          },
+          "epicId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Not for subtasks.",
+            "format": "uuid"
+          },
+          "releaseId": {
+            "type": "string",
+            "nullable": true,
+            "description": "A release that is not out yet. Fixed once the task has gone out. Not for subtasks.",
             "format": "uuid"
           }
         }

@@ -6,16 +6,17 @@ Each phase finishes when its acceptance criteria pass as automated tests.
 
 See DEVELOPMENT_PROGRESS.md.
 
-## Phase 2: Project management. In progress
+## Phase 2: Project management. Done
 
-In build order. Struck-through text is done:
+Attachments follow with file storage in Phase 3. Parts of the brief that were never in this list are in
+DEVELOPMENT_PROGRESS.md under "Left out of Phase 2".
 
-1. **Workflows and projects**: ~~statuses, members~~, ~~workflow editor~~, templates, ~~milestones, risks, budgets~~.
-2. **Tasks**: ~~ids such as `EAT-142`, assignees, subtasks, dependencies, comments, history, checklists, labels, mentions~~, watchers, attachments, recurrence.
-3. **Views**: ~~list, board, calendar, timeline and Gantt~~.
-4. **Agile**: ~~backlog~~, epics, ~~sprints, points, velocity, burndown~~, releases.
-5. **Daily reports**: ~~submit, review, overdue~~. Attachments and notifications come with Phase 3.
-6. **CEO and Operations dashboards**: ~~delivery figures and drill-down, trends, daily report summary~~.
+1. **Workflows and projects**: statuses, members, workflow editor, templates, milestones, risks, budgets.
+2. **Tasks**: ids such as `EAT-142`, assignees, subtasks, dependencies, comments, history, checklists, labels, mentions, watchers, recurrence, attachments.
+3. **Views**: list, board, calendar, timeline and Gantt.
+4. **Agile**: backlog, epics, sprints, points, velocity, burndown, releases.
+5. **Daily reports**: submit, review, overdue. Attachments and notifications come with Phase 3.
+6. **CEO and Operations dashboards**: delivery figures and drill-down, trends, daily report summary.
 
 Acceptance criteria:
 
@@ -24,6 +25,8 @@ Acceptance criteria:
 - A task cannot depend on itself through any chain.
 - A status change that the workflow does not allow is refused by the API.
 - A completed sprint's figures never change, whatever later happens to its tasks.
+- A release that is out never changes, except for its notes.
+- A repeating task is created once for its day, however many servers are running.
 - A daily report is read only by its author, their line manager, and roles covering where they mainly work. Nobody reviews their own.
 - Every figure on the CEO dashboard opens the list of records behind it, and the two agree.
 

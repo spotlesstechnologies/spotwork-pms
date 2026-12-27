@@ -96,6 +96,30 @@ export class MilestoneDto {
   overdueTasks: number;
 }
 
+export class EpicDto {
+  id: string;
+  name: string;
+  description: string;
+  completedAt: Date | null;
+  /** Main tasks. */
+  openTasks: number;
+  doneTasks: number;
+  overdueTasks: number;
+}
+
+export class ReleaseDto {
+  id: string;
+  name: string;
+  notes: string;
+  targetDate: Date | null;
+  releasedAt: Date | null;
+  overdue: boolean;
+  /** Main tasks. */
+  openTasks: number;
+  doneTasks: number;
+  overdueTasks: number;
+}
+
 export class ProjectDto extends ProjectSummaryDto {
   description: string;
   members: ProjectMemberDto[];
@@ -107,6 +131,10 @@ export class ProjectDto extends ProjectSummaryDto {
   labels: LabelDto[];
   /** Latest first. */
   sprints: SprintRefDto[];
+  /** In the order added. */
+  epics: EpicDto[];
+  /** Those to come, soonest first, then those that are out, latest first. */
+  releases: ReleaseDto[];
   canManage: boolean;
   /** The caller may create, change and move tasks. */
   canContribute: boolean;
@@ -138,6 +166,10 @@ export class CreateProjectDto {
 
   @NullableOptional() @IsDateString({ strict: true })
   dueDate?: string | null;
+
+  /** Copies its statuses, labels, epics, milestones and tasks. Its dates count from startDate, or from today. */
+  @IsOptional() @IsUUID()
+  templateId?: string;
 }
 
 export class UpdateProjectDto {

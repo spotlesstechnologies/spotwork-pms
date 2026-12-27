@@ -160,72 +160,58 @@ export interface Plan {
   milestones: { id: string; name: string }[];
   labels: { id: string; name: string }[];
   sprints: { id: string; name: string }[];
+  epics: { id: string; name: string }[];
+  releases: { id: string; name: string }[];
 }
 export interface PlanChoice {
   milestoneId: string;
   labelId: string;
   sprintId: string;
+  epicId: string;
+  releaseId: string;
 }
+export const ANY: PlanChoice = { milestoneId: '', labelId: '', sprintId: '', epicId: '', releaseId: '' };
+const FILTERS = [
+  ['Sprint', 'sprints', 'sprintId'],
+  ['Epic', 'epics', 'epicId'],
+  ['Release', 'releases', 'releaseId'],
+  ['Milestone', 'milestones', 'milestoneId'],
+  ['Label', 'labels', 'labelId'],
+] as const;
 /** Narrows one project's tasks. Shows only the filters the project has a use for. */
 export function PlanFilter({ plan, value, onChange }: { plan: Plan; value: PlanChoice; onChange: (value: PlanChoice) => void }) {
-  return (
-    <>
-      {plan.sprints.length ? (
-        <Field label="Sprint">
-          <Select value={value.sprintId} onChange={(e) => onChange({ ...value, sprintId: e.target.value })}>
-            <option value="">Any</option>
-            {plan.sprints.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      ) : null}
-      {plan.milestones.length ? (
-        <Field label="Milestone">
-          <Select value={value.milestoneId} onChange={(e) => onChange({ ...value, milestoneId: e.target.value })}>
-            <option value="">Any</option>
-            {plan.milestones.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      ) : null}
-      {plan.labels.length ? (
-        <Field label="Label">
-          <Select value={value.labelId} onChange={(e) => onChange({ ...value, labelId: e.target.value })}>
-            <option value="">Any</option>
-            {plan.labels.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      ) : null}
-    </>
+  return FILTERS.map(([name, list, field]) =>
+    plan[list].length ? (
+      <Field key={field} label={name}>
+        <Select value={value[field]} onChange={(e) => onChange({ ...value, [field]: e.target.value })}>
+          <option value="">Any</option>
+          {plan[list].map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+    ) : null,
   );
 }
 
 /** A searchable, paged list. Remount it with a new `key` to start from a different state. */
-export function TaskList({ scope, initialState = 'OPEN', caption, linked, hideProject, personal, plan, initialMilestoneId = '' }: {
-  scope: { projectId?: string; assigneeId?: string; organisationId?: string };
+export function TaskList({ scope, initialState = 'OPEN', caption, linked, hideProject, personal, plan, initial }: {
+  scope: { projectId?: string; assigneeId?: string; organisationId?: string; watching?: boolean };
   initialState?: TaskState;
   caption: string;
   linked?: boolean;
   hideProject?: boolean;
   /** One person's tasks, which are always assigned. */
   personal?: boolean;
-  /** The sprints, milestones and labels to filter by, for one project. */
+  /** What to filter by, for one project. */
   plan?: Plan;
-  initialMilestoneId?: string;
+  initial?: Partial<PlanChoice>;
 }) {
   const [state, setState] = useState<TaskState>(initialState);
   const [search, setSearch] = useState('');
-  const [choice, setChoice] = useState<PlanChoice>({ milestoneId: initialMilestoneId, labelId: '', sprintId: '' });
+  const [choice, setChoice] = useState<PlanChoice>({ ...ANY, ...initial });
   const term = useDeferredValue(search.trim());
   const [paging, setPaging] = useState({ key: '', page: 1 });
   const key = JSON.stringify([scope, state, term, choice]);

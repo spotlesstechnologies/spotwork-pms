@@ -786,6 +786,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/epics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Goals_createEpic"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/epics/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Goals_deleteEpic"];
+        options?: never;
+        head?: never;
+        patch: operations["Goals_updateEpic"];
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/releases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Goals_createRelease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/releases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Goals_deleteRelease"];
+        options?: never;
+        head?: never;
+        patch: operations["Goals_updateRelease"];
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/releases/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks it as out. Cannot be undone. */
+        post: operations["Goals_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/recurring-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everyone in the project can see what repeats. */
+        get: operations["Recurring_list"];
+        put?: never;
+        post: operations["Recurring_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/recurring-tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Recurring_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Recurring_update"];
+        trace?: never;
+    };
+    "/api/v1/project-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** For people who create projects in the organisation, or in one of its departments. */
+        get: operations["Templates_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Templates_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** For the project's managers. */
+        post: operations["Templates_save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/risks": {
         parameters: {
             query?: never;
@@ -1062,6 +1226,23 @@ export interface paths {
         /** Marks every mention of the caller on this task as seen. */
         post: operations["Tasks_seen"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/watch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Follows it, so that it is in the caller's list of watched tasks. */
+        post: operations["Tasks_watch"];
+        delete: operations["Tasks_unwatch"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1860,6 +2041,14 @@ export interface components {
             id: string;
             name: string;
         };
+        TaskEpicDto: {
+            id: string;
+            name: string;
+        };
+        TaskReleaseDto: {
+            id: string;
+            name: string;
+        };
         /** @enum {string} */
         StatusCategory: "BACKLOG" | "TODO" | "ACTIVE" | "DONE" | "CANCELLED";
         TaskStatusRefDto: {
@@ -1885,6 +2074,9 @@ export interface components {
             points: number | null;
             /** @description A subtask is in its main task's sprint. */
             sprint: components["schemas"]["TaskSprintDto"] | null;
+            /** @description As with sprints, a subtask has those of its main task. */
+            epic: components["schemas"]["TaskEpicDto"] | null;
+            release: components["schemas"]["TaskReleaseDto"] | null;
             /** @description Reference of the task this is part of. */
             parentRef: string | null;
             subtaskCount: number;
@@ -1978,6 +2170,11 @@ export interface components {
             ownerId?: string;
             startDate?: string | null;
             dueDate?: string | null;
+            /**
+             * Format: uuid
+             * @description Copies its statuses, labels, epics, milestones and tasks. Its dates count from startDate, or from today.
+             */
+            templateId?: string;
         };
         /** @enum {string} */
         ProjectRole: "MANAGER" | "MEMBER" | "VIEWER";
@@ -2022,6 +2219,31 @@ export interface components {
             id: string;
             name: string;
         };
+        EpicDto: {
+            id: string;
+            name: string;
+            description: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** @description Main tasks. */
+            openTasks: number;
+            doneTasks: number;
+            overdueTasks: number;
+        };
+        ReleaseDto: {
+            id: string;
+            name: string;
+            notes: string;
+            /** Format: date-time */
+            targetDate: string | null;
+            /** Format: date-time */
+            releasedAt: string | null;
+            overdue: boolean;
+            /** @description Main tasks. */
+            openTasks: number;
+            doneTasks: number;
+            overdueTasks: number;
+        };
         ProjectDto: {
             status: components["schemas"]["ProjectStatus"];
             health: components["schemas"]["ProjectHealth"];
@@ -2049,6 +2271,10 @@ export interface components {
             labels: components["schemas"]["LabelDto"][];
             /** @description Latest first. */
             sprints: components["schemas"]["SprintRefDto"][];
+            /** @description In the order added. */
+            epics: components["schemas"]["EpicDto"][];
+            /** @description Those to come, soonest first, then those that are out, latest first. */
+            releases: components["schemas"]["ReleaseDto"][];
             canManage: boolean;
             /** @description The caller may create, change and move tasks. */
             canContribute: boolean;
@@ -2127,6 +2353,9 @@ export interface components {
             points: number | null;
             /** @description A subtask is in its main task's sprint. */
             sprint: components["schemas"]["TaskSprintDto"] | null;
+            /** @description As with sprints, a subtask has those of its main task. */
+            epic: components["schemas"]["TaskEpicDto"] | null;
+            release: components["schemas"]["TaskReleaseDto"] | null;
             /** @description Reference of the task this is part of. */
             parentRef: string | null;
             subtaskCount: number;
@@ -2225,6 +2454,107 @@ export interface components {
             statuses: components["schemas"]["WorkflowStepDto"][];
             /** @description Needed for each deleted status that still has tasks. */
             replacements?: components["schemas"]["StatusReplacementDto"][];
+        };
+        CreateEpicDto: {
+            name: string;
+            description?: string;
+        };
+        UpdateEpicDto: {
+            name?: string;
+            description?: string;
+            completed?: boolean;
+        };
+        CreateReleaseDto: {
+            /** @description Such as "2.4" or "January update". */
+            name: string;
+            /** @description What changes for the people who use it. */
+            notes?: string;
+            targetDate?: string | null;
+        };
+        UpdateReleaseDto: {
+            name?: string;
+            notes?: string;
+            targetDate?: string | null;
+        };
+        PublishReleaseDto: {
+            /**
+             * Format: uuid
+             * @description Where open tasks go: a release that is not out yet. Omit to leave them without one.
+             */
+            moveToReleaseId?: string | null;
+        };
+        /** @enum {string} */
+        Frequency: "DAILY" | "WEEKDAYS" | "WEEKLY" | "MONTHLY";
+        RecurringTaskDto: {
+            priority: components["schemas"]["TaskPriority"];
+            frequency: components["schemas"]["Frequency"];
+            id: string;
+            title: string;
+            description: string;
+            every: number;
+            /** Format: date-time */
+            startDate: string;
+            /** Format: date-time */
+            endDate: string | null;
+            /**
+             * Format: date-time
+             * @description When the next task will be created. Null once it has ended.
+             */
+            nextDate: string | null;
+            /** @description How long after it is created each task is due. Null for no due date. */
+            dueInDays: number | null;
+            paused: boolean;
+            assignees: components["schemas"]["PersonRefDto"][];
+        };
+        RecurringTaskListDto: {
+            items: components["schemas"]["RecurringTaskDto"][];
+            total: number;
+        };
+        CreateRecurringTaskDto: {
+            priority?: components["schemas"]["TaskPriority"];
+            frequency: components["schemas"]["Frequency"];
+            title: string;
+            description?: string;
+            /** @description Every so many days, weeks or months. Must be 1 for WEEKDAYS. */
+            every?: number;
+            /** @description Today or later. A task is created at once when it is today. */
+            startDate: string;
+            /** @description Included. */
+            endDate?: string | null;
+            dueInDays?: number | null;
+            /** @description Must be managers or members of the project. */
+            assigneeIds?: string[];
+        };
+        UpdateRecurringTaskDto: {
+            priority?: components["schemas"]["TaskPriority"];
+            frequency?: components["schemas"]["Frequency"];
+            title?: string;
+            description?: string;
+            every?: number;
+            startDate?: string;
+            endDate?: string | null;
+            dueInDays?: number | null;
+            assigneeIds?: string[];
+            /** @description Days that pass while it is paused are skipped. */
+            paused?: boolean;
+        };
+        ProjectTemplateDto: {
+            id: string;
+            name: string;
+            description: string;
+            organisation: components["schemas"]["ProjectOrganisationDto"];
+            createdBy: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            taskCount: number;
+            milestoneCount: number;
+            canDelete: boolean;
+        };
+        SaveTemplateDto: {
+            name: string;
+            description?: string;
+            /** @description Off keeps the statuses, labels, epics and milestones only. */
+            includeTasks: boolean;
         };
         /** @enum {string} */
         RiskState: "OPEN" | "HAPPENED" | "CLOSED";
@@ -2374,6 +2704,16 @@ export interface components {
              * @description A sprint of this project that is not completed. Not for subtasks.
              */
             sprintId?: string | null;
+            /**
+             * Format: uuid
+             * @description Not for subtasks.
+             */
+            epicId?: string | null;
+            /**
+             * Format: uuid
+             * @description A release that is not out yet. Not for subtasks.
+             */
+            releaseId?: string | null;
         };
         TaskLinkDto: {
             id: string;
@@ -2424,6 +2764,9 @@ export interface components {
             points: number | null;
             /** @description A subtask is in its main task's sprint. */
             sprint: components["schemas"]["TaskSprintDto"] | null;
+            /** @description As with sprints, a subtask has those of its main task. */
+            epic: components["schemas"]["TaskEpicDto"] | null;
+            release: components["schemas"]["TaskReleaseDto"] | null;
             /** @description Reference of the task this is part of. */
             parentRef: string | null;
             subtaskCount: number;
@@ -2458,6 +2801,12 @@ export interface components {
             activity: components["schemas"]["TaskActivityDto"][];
             /** @description Statuses the workflow allows next. */
             moves: components["schemas"]["TaskStatusRefDto"][];
+            /** @description People following it, whoever is assigned. */
+            watchers: components["schemas"]["PersonRefDto"][];
+            /** @description The caller is one of them. */
+            watching: boolean;
+            /** @description Created by a repeating task. */
+            repeats: boolean;
             canEdit: boolean;
         };
         TaskPageDto: {
@@ -2509,6 +2858,16 @@ export interface components {
              * @description A sprint of this project that is not completed, or null for the backlog. Not for subtasks.
              */
             sprintId?: string | null;
+            /**
+             * Format: uuid
+             * @description Not for subtasks.
+             */
+            epicId?: string | null;
+            /**
+             * Format: uuid
+             * @description A release that is not out yet. Fixed once the task has gone out. Not for subtasks.
+             */
+            releaseId?: string | null;
         };
         MoveTaskDto: {
             /** Format: uuid */
@@ -4407,6 +4766,341 @@ export interface operations {
             };
         };
     };
+    Goals_createEpic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEpicDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+        };
+    };
+    Goals_deleteEpic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Goals_updateEpic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEpicDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+        };
+    };
+    Goals_createRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReleaseDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+        };
+    };
+    Goals_deleteRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Goals_updateRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateReleaseDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+        };
+    };
+    Goals_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishReleaseDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+        };
+    };
+    Recurring_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringTaskListDto"];
+                };
+            };
+        };
+    };
+    Recurring_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRecurringTaskDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringTaskListDto"];
+                };
+            };
+        };
+    };
+    Recurring_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Recurring_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRecurringTaskDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringTaskListDto"];
+                };
+            };
+        };
+    };
+    Templates_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTemplateDto"][];
+                };
+            };
+            /** @description Requires project.create */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Templates_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires project.create */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Templates_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTemplateDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     Risks_list: {
         parameters: {
             query: {
@@ -4705,8 +5399,12 @@ export interface operations {
                 assigneeId?: string;
                 milestoneId?: string;
                 labelId?: string;
-                /** @description Includes the subtasks of tasks in the sprint. */
+                /** @description Includes the subtasks of tasks in the sprint. The same goes for epics and releases. */
                 sprintId?: string;
+                epicId?: string;
+                releaseId?: string;
+                /** @description Only tasks the caller watches. */
+                watching?: boolean;
                 page: number;
                 pageSize: number;
                 search?: string;
@@ -4892,6 +5590,46 @@ export interface operations {
         };
     };
     Tasks_seen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Tasks_watch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"];
+                };
+            };
+        };
+    };
+    Tasks_unwatch: {
         parameters: {
             query?: never;
             header?: never;

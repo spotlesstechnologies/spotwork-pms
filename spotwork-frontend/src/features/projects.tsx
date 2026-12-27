@@ -13,6 +13,7 @@ import { FormDialog, given } from '@/shared/ui/form-dialog';
 import { PageHeader } from '@/shared/ui/primitives';
 import { ProjectList } from '@/shared/work/project-list';
 import { PortfolioTimeline, ViewSwitch } from '@/shared/work/timeline';
+import { TemplateField, TemplatesPanel } from './templates';
 
 const VIEWS = [{ name: 'List', href: '/projects' }, { name: 'Timeline', href: '/projects?view=timeline' }];
 
@@ -31,6 +32,7 @@ export function Projects({ timeline }: { timeline?: boolean }) {
           </EmptyState>
         }
       />}
+      {timeline ? null : <TemplatesPanel />}
     </>
   );
 }
@@ -62,6 +64,7 @@ function NewProject() {
       submit="Create project"
       onSubmit={create}
     >
+      <TemplateField />
       <NameAndKey />
       <PlaceField />
       <Field label="What is it for?">
@@ -102,13 +105,22 @@ function NameAndKey() {
   );
 }
 
-/** Only the places where this person's role lets them create projects. */
+/**
+ * Only the places where this person's role lets them create projects. Someone who
+ * leads a department may not see its organisation, so departments name their own.
+ */
 function PlaceField() {
   const organisations = useOrganisations().data?.filter((o) => !o.archived) ?? [];
   const departments = useQuery({ queryKey: ['departments'], queryFn: () => api<Schemas['DepartmentDto'][]>('/departments') });
-  const groups = organisations
-    .map((o) => ({ ...o, departments: departments.data?.filter((d) => d.organisationId === o.id && d.canCreateProjects && !d.archived) ?? [] }))
-    .filter((o) => o.canCreateProjects || o.departments.length);
+  const open = departments.data?.filter((d) => d.canCreateProjects && !d.archived) ?? [];
+  const whole = organisations.filter((o) => o.canCreateProjects);
+  const names = new Map([...whole.map((o) => [o.id, o.name] as const), ...open.map((d) => [d.organisationId, d.organisationName] as const)]);
+  const groups = [...names].map(([id, name]) => ({
+    id,
+    name,
+    canCreateProjects: whole.some((o) => o.id === id),
+    departments: open.filter((d) => d.organisationId === id),
+  }));
   return (
     <Field label="Belongs to">
       <Select name="place" required defaultValue="">

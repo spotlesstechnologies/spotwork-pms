@@ -1,7 +1,7 @@
 # Development progress
 
-Updated 27 December 2026. Phase 1 of 6 is complete. Phase 2 has begun: projects, tasks, boards,
-milestones, labels, sprints, the calendar, timelines and daily reports work.
+Updated 27 December 2026. Phases 1 and 2 of 6 are complete, apart from the items of the brief listed under
+"Left out of Phase 2". Phase 3, communication, is next.
 
 ## Works now
 
@@ -21,6 +21,10 @@ milestones, labels, sprints, the calendar, timelines and daily reports work.
 | Checklists and mentions | Steps inside a task, with who ticked them. Typing @ in a comment names someone in the project, who sees it on Home |
 | Risks and budgets | Risks by likelihood and impact, with an owner and review date, and a list across projects for leaders. Budget and costs, for managers only |
 | Backlog and sprints | Ordered backlog, points, one running sprint per project, burndown, and a fixed record of each completed sprint |
+| Epics and releases | Progress for each; a release fixes what went out and moves the rest on |
+| Repeating tasks | Daily, weekdays, weekly or monthly, with a pause. One task a day at most, even after an outage |
+| Watching | Follow any task you can see, with a list of the ones you follow |
+| Templates | Save a project's shape and tasks, and start others from it with the dates worked out |
 | Calendar | Month view of due dates and milestones, for one project, my work, or everything I can see. A list on phones |
 | Timeline | Bars for tasks and milestones with the lines between tasks that wait for each other, and one chart of every open project. Each has a table behind it |
 | Daily reports | Tasks filled in automatically, late and missing reports, comments, approve or ask for changes, daily summary for leaders |
@@ -34,16 +38,17 @@ Run on Windows 11, Node 24.24.
 
 | Suite | Result |
 |---|---|
-| Backend unit | 28 passed |
-| Backend API and database, real PostgreSQL | 155 passed |
-| Frontend unit, admin unit | 48 and 6 passed |
-| Browser, workspace | 18 passed |
+| Backend unit | 32 passed |
+| Backend API and database, real PostgreSQL | 166 passed |
+| Frontend unit, admin unit | 49 and 6 passed |
+| Browser, workspace | 20 passed |
 | Browser, admin | 4 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities at the end of Phase 1. No dependency has been added since |
 
-Phase 2 acceptance criteria covered by these tests so far: project privacy, simultaneous board moves,
-circular dependencies, refused status changes, report privacy and review, completed sprints that never change, and dashboard figures matching their lists.
+Every Phase 2 acceptance criterion in docs/BACKLOG.md is covered by these tests: project privacy, simultaneous board moves,
+circular dependencies, refused status changes, report privacy and review, completed sprints and releases that never change, repeating tasks that
+never double, and dashboard figures matching their lists.
 
 Automated WCAG checks run inside the browser tests, on every main screen in both themes. To check
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
@@ -84,7 +89,10 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Tasks cannot be dragged to another day on the calendar, nor bars on the timeline. Clicking a bar opens a form for its dates.
 - The trends count tasks as they stand now. A task that was finished and then reopened counts as open all along.
 - Sprints cover one project, and one runs at a time. Tasks move between sprints through a menu, not by dragging.
-- A sprint does not complete itself on its last day; a manager completes it. Epics and releases do not exist.
+- A sprint does not complete itself on its last day; a manager completes it.
+- Watching a task puts it in a list. Nobody is told about changes until notifications arrive in Phase 3.
+- Repeating tasks appear within ten minutes of midnight in Lagos, and do not skip public holidays.
+- A template cannot be edited. Save a new one and delete the old. It leaves out repeating tasks.
 - People mentioned in a comment see it on Home, but are not told by email or on their phone until notifications arrive in Phase 3. Comments cannot be edited, and descriptions cannot mention anyone.
 - Checklist items stay in the order they were added.
 - Budgets hold one currency each, with no exchange rates, so there is no company total. Costs are typed in, not taken from an accounting system.
@@ -93,17 +101,28 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Someone removed from a company keeps their projects until a manager removes them. Suspending or deactivating them ends all access.
 - The full test run needs about 2.5 GB of free memory. With less, browsers and Prisma fail to start.
 
+## Left out of Phase 2
+
+The brief also names these for projects and tasks. None of them exists yet:
+
+- Custom fields, actual hours and time tracking (time tracking is planned with timesheets in Phase 4), reminders, escalation rules and approval requirements (Phase 4).
+- Rich text. Descriptions and comments are plain text.
+- Workload, roadmap and portfolio views. The projects timeline covers part of the last two.
+- Dependencies between projects, project objectives, and grouping projects into portfolios.
+- Acceptance criteria as a field, test cases, burnup charts, and links to GitHub or GitLab (Phase 5).
+- Attachments, which need the file storage of Phase 3.
+
 ## Not started
 
-Rest of Phase 2 (templates, watchers, epics, releases and repeating tasks) and Phases 3 to 6: chat, calls, meetings, notifications, calendar,
+Phases 3 to 6: chat, calls, meetings, notifications, calendar,
 attendance, timesheets, leave, performance, approvals, documents, automation, AI, enterprise search,
 integrations, single sign-on, exports, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. Project templates, watchers, epics, releases and repeating tasks, which complete Phase 2.
-2. Phase 3: chat, notifications, file storage, calls and meetings.
+1. Phase 3, in this order: chat with live updates, notifications, file storage, then calls and meetings.
+2. Decide which items under "Left out of Phase 2" matter before Phase 4.
 
 ## Picking this up again
 

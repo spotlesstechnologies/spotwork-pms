@@ -1,10 +1,15 @@
 import { Module } from '@nestjs/common';
 import { OrganisationModule } from '../organisation/organisation.module.js';
+import { GoalsController, RecurringController } from './goals.controller.js';
+import { GoalsService } from './goals.service.js';
 import { CalendarController, PlanningController } from './planning.controller.js';
 import { PlanChange } from './plan-change.js';
 import { PlanningService } from './planning.service.js';
 import { BudgetController } from './budget.controller.js';
 import { BudgetService } from './budget.service.js';
+import { RecurringService } from './recurring.service.js';
+import { TemplatesController } from './templates.controller.js';
+import { TemplatesService } from './templates.service.js';
 import { RisksController } from './risks.controller.js';
 import { RisksService } from './risks.service.js';
 import { TaskNotesService } from './task-notes.service.js';
@@ -27,12 +32,15 @@ import { WorkflowService } from './workflow.service.js';
     PlanningController,
     SprintsController,
     WorkflowController,
+    GoalsController,
+    RecurringController,
+    TemplatesController,
     RisksController,
     BudgetController,
     ProjectTasksController,
     TasksController,
     CalendarController,
   ],
-  providers: [ProjectsService, PlanningService, PlanChange, SprintsService, TasksService, TaskNotesService, WorkflowService, RisksService, BudgetService, TimelineService],
+  providers: [ProjectsService, PlanningService, PlanChange, SprintsService, TasksService, TaskNotesService, WorkflowService, RisksService, BudgetService, TimelineService, GoalsService, RecurringService, TemplatesService],
 })
 export class ProjectsModule {}

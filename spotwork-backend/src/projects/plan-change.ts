@@ -30,7 +30,7 @@ export class PlanChange {
   }
 
   /** "Design" and "design" would look like the same thing. Safe under the project's lock. */
-  async assertFree(table: Tx['milestone'] | Tx['label'] | Tx['sprint'], projectId: string, name: string, except?: string) {
+  async assertFree(table: Tx['milestone'] | Tx['label'] | Tx['sprint'] | Tx['epic'] | Tx['release'], projectId: string, name: string, except?: string) {
     const count = (table as Tx['label']).count({ where: { projectId, name: { equals: name, mode: 'insensitive' }, id: { not: except } } });
     if (await count) throw conflict('ALREADY_EXISTS', 'This project already has one with that name.');
   }

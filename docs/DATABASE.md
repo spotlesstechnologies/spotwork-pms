@@ -77,6 +77,15 @@ erDiagram
   Project ||--o{ Sprint : has
   Sprint |o--o{ Task : plans
   Sprint ||--o{ SprintDay : "stood at"
+  Project ||--o{ Epic : has
+  Epic |o--o{ Task : groups
+  Project ||--o{ Release : has
+  Release |o--o{ Task : ships
+  Project ||--o{ RecurringTask : has
+  RecurringTask |o--o{ Task : creates
+  RecurringTask ||--o{ RecurringAssignee : ""
+  Task ||--o{ TaskWatcher : ""
+  Organisation ||--o{ ProjectTemplate : has
   Project ||--o{ Risk : has
   Project ||--o| ProjectBudget : has
   ProjectBudget ||--o{ ProjectCost : "spent as"
@@ -87,10 +96,11 @@ erDiagram
   DailyReport ||--o{ DailyReportComment : ""
 ```
 
-- Composite foreign keys keep a task's milestone, sprint and labels in its own project.
-- One running sprint per project (partial unique index). Checks keep subtasks out of sprints and without points (ADR 0009).
+- Composite foreign keys keep a task's milestone, epic, release, sprint and labels in its own project.
+- One running sprint per project (partial unique index). Checks keep subtasks out of sprints, epics and releases, and without points (ADR 0009).
 - Amounts are above zero, a risk has a closing time exactly when it is not open, and nobody has ticked an unticked item (checks).
 - One report per person per day. Checks refuse a review by the author, or a decision without a time.
+- `ProjectTemplate.content` is one JSON document, described in `src/projects/template-content.ts` (ADR 0011).
 - `DailyReportTask` copies the task's title and group, so a report keeps saying what it said.
 
 ## Changing the schema
@@ -110,8 +120,6 @@ Tables are added with the module that uses them. Everything below carries
 erDiagram
   Portfolio ||--o{ Project : groups
   Project ||--o{ ProjectMember : ""
-  Project ||--o{ Epic : ""
-  Project ||--o{ Release : ""
   Workflow ||--o{ WorkflowStatus : ""
   Workflow ||--o{ Project : governs
   Project ||--o{ Task : ""
@@ -121,7 +129,6 @@ erDiagram
   Task ||--o{ TaskComment : ""
   Task ||--o{ TimeEntry : ""
   Task ||--o{ CustomFieldValue : ""
-  Epic |o--o{ Task : ""
   Channel ||--o{ ChannelMember : ""
   Channel ||--o{ Message : ""
   Message ||--o{ Message : "thread reply"
@@ -145,7 +152,7 @@ erDiagram
 
 | Phase | Tables |
 |---|---|
-| 2 | Portfolio, Project, ProjectMember, Milestone, Risk, Workflow, WorkflowStatus, Task (epics, stories, bugs and subtasks are task types), TaskDependency, TaskAssignee, TaskComment, Label, CustomField, Sprint, Release, DailyReport |
+| Not scheduled | Portfolio, CustomField |
 | 3 | Channel (direct and group conversations are channel types), ChannelMember, Message, Reaction, Attachment, Notification, NotificationPreference, Meeting, MeetingParticipant, Recording, Transcript, CalendarEvent, EventAttendee |
 | 4 | WorkSchedule, AttendanceRecord, Timesheet, TimeEntry, LeaveRequest, Holiday, PerformanceReview, Objective, KeyResult, ApprovalPolicy, ApprovalRequest, ApprovalStep |
 | 5 | Folder, Document, DocumentVersion, DocumentComment, AutomationRule, AutomationRun, Integration, AiInteraction |

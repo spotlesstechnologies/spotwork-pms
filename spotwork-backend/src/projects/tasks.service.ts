@@ -13,16 +13,18 @@ import { recordSprintDay } from './sprint-days.js';
 import { CLOSED, isClosed, openTask, overdueTask } from './workflow.js';
 
 const status = { select: { id: true, name: true, category: true } } as const;
-const sprint = { select: { id: true, name: true } } as const;
+const named = { select: { id: true, name: true } } as const;
 const link = { id: true, number: true, title: true, status } as const;
 /** Everything a task card shows. Use with `toCard`. */
 export const cardInclude = {
   status,
   project: { select: { id: true, key: true, name: true, organisation: { select: { colour: true } } } },
-  parent: { select: { number: true, sprint } },
-  sprint,
+  parent: { select: { number: true, sprint: named, epic: named, release: named } },
+  sprint: named,
+  epic: named,
+  release: named,
   assignees: { select: { member: { select: { user: personRefSelect } } } },
-  milestone: { select: { id: true, name: true } },
+  milestone: named,
   labels: { select: { label: { select: { id: true, name: true, colour: true } } }, orderBy: { label: { name: 'asc' } } },
   subtasks: { select: link, orderBy: { number: 'asc' } },
   blockedBy: { select: { blocker: { select: link } } },
@@ -56,6 +58,9 @@ export class TasksService {
         { project: { AND: [visibleProjects(me), { archivedAt: null, organisationId: q.organisationId }] } },
         { projectId: q.projectId, priority: q.priority, milestoneId: q.milestoneId },
         q.sprintId ? { OR: [{ sprintId: q.sprintId }, { parent: { sprintId: q.sprintId } }] } : {},
+        q.epicId ? { OR: [{ epicId: q.epicId }, { parent: { epicId: q.epicId } }] } : {},
+        q.releaseId ? { OR: [{ releaseId: q.releaseId }, { parent: { releaseId: q.releaseId } }] } : {},
+        q.watching ? { watchers: { some: { userId: me.userId } } } : {},
         q.labelId ? { labels: { some: { labelId: q.labelId } } } : {},
         q.assigneeId ? { assignees: { some: { userId: q.assigneeId } } } : {},
         q.state ? STATE[q.state]() : {},
@@ -99,6 +104,7 @@ export class TasksService {
         blocking: { select: { blocked: { select: link } } },
         comments: { include: { author: personRefSelect, mentions: { select: { user: personRefSelect } } }, orderBy: { id: 'asc' } },
         activity: { include: { actor: personRefSelect }, orderBy: { id: 'desc' }, take: 100 },
+        watchers: { select: { user: personRefSelect }, orderBy: { createdAt: 'asc' } },
         checklist: { include: { doneBy: personRefSelect }, orderBy: [{ position: 'asc' }, { id: 'asc' }] },
         status: { include: { next: { include: { to: true } } } },
       },
@@ -140,6 +146,9 @@ export class TasksService {
             .sort((a, b) => a.position - b.position)
             .map(({ id, name, category }) => ({ id, name, category }))
         : [],
+      watchers: t.watchers.flatMap((w) => toPersonRef(w.user) ?? []),
+      watching: t.watchers.some((w) => w.user.id === me.userId),
+      repeats: t.recurringId !== null,
       canEdit: canContribute,
     };
   }
@@ -150,41 +159,49 @@ export class TasksService {
     assertDates(dates);
     const id = await this.prisma.$transaction(async (tx) => {
       await lockProject(tx, me, projectId, 'contribute');
-      const start = await tx.workflowStatus.findFirst({
-        where: { projectId, ...(statusId ? { id: statusId, category: { in: ['BACKLOG', 'TODO'] } } : { category: 'TODO' }) },
-        orderBy: { position: 'asc' },
-      });
-      if (!start) throw badRequest('INVALID_STATUS', 'New tasks start in a status where work has not begun.');
+      const start = await this.startStatus(tx, projectId, statusId);
       if (parentId) {
         const parent = await tx.task.findFirst({ where: { id: parentId, projectId }, include: { status: true } });
         if (!parent || parent.parentId) throw badRequest('INVALID_PARENT', 'Choose a task in this project that is not itself a subtask.');
         if (isClosed(parent.status.category)) throw conflict('PARENT_CLOSED', 'Reopen the main task before adding subtasks to it.');
       }
       if (data.milestoneId) await this.assertMilestone(tx, projectId, data.milestoneId);
-      if (parentId && (sprintId || data.points != null)) throw subtaskNotPlanned();
+      if (parentId && planning(data, sprintId)) throw subtaskNotPlanned();
+      await this.assertGoals(tx, projectId, data);
       const planned = parentId ? {} : await this.enter(tx, projectId, sprintId, start.category);
-      const { nextTaskNumber } = await tx.project.update({ where: { id: projectId }, data: { nextTaskNumber: { increment: 1 } } });
-      const { _max } = await tx.task.aggregate({ where: { statusId: start.id }, _max: { position: true } });
-      const task = await tx.task.create({
-        data: {
-          ...data,
-          ...dates,
-          ...planned,
-          projectId,
-          number: nextTaskNumber - 1,
-          statusId: start.id,
-          position: (_max.position ?? 0) + 1,
-          parentId,
-          creatorId: me.userId,
-        },
-      });
-      await this.assign(tx, projectId, task.id, assigneeIds);
+      const task = await this.insert(tx, me, start.id, { ...data, ...dates, ...planned, projectId, parentId, creatorId: me.userId }, { assigneeIds });
       await this.label(tx, projectId, task.id, labelIds);
-      await this.log(tx, me, task.id, [{ field: 'created' }]);
       if (sprintId) await recordSprintDay(tx, projectId);
       return task.id;
     });
     return this.get(me, id);
+  }
+
+  /** The status new tasks begin in: the one asked for, or the first that is ready to start. */
+  async startStatus(tx: Tx, projectId: string, statusId?: string) {
+    const start = await tx.workflowStatus.findFirst({
+      where: { projectId, ...(statusId ? { id: statusId, category: { in: ['BACKLOG', 'TODO'] } } : { category: 'TODO' }) },
+      orderBy: { position: 'asc' },
+    });
+    if (!start) throw badRequest('INVALID_STATUS', 'New tasks start in a status where work has not begun.');
+    return start;
+  }
+
+  /** Adds a task that has already been checked, under the project's lock. Nobody is `by` when SpotWork does it. */
+  async insert(
+    tx: Tx,
+    by: { userId: string } | null,
+    statusId: string,
+    data: Omit<Prisma.TaskUncheckedCreateInput, 'number' | 'position' | 'statusId'>,
+    { assigneeIds, field = 'created' }: { assigneeIds: string[]; field?: string },
+  ) {
+    const { projectId } = data;
+    const { nextTaskNumber } = await tx.project.update({ where: { id: projectId }, data: { nextTaskNumber: { increment: 1 } } });
+    const { _max } = await tx.task.aggregate({ where: { statusId }, _max: { position: true } });
+    const task = await tx.task.create({ data: { ...data, statusId, number: nextTaskNumber - 1, position: (_max.position ?? 0) + 1 } });
+    await this.assign(tx, projectId, task.id, assigneeIds);
+    await this.log(tx, by, task.id, [{ field }]);
+    return task;
   }
 
   async update(me: Principal, id: string, dto: UpdateTaskDto): Promise<TaskDto> {
@@ -197,13 +214,17 @@ export class TasksService {
       };
       assertDates(dates);
       if (data.milestoneId) await this.assertMilestone(tx, task.projectId, data.milestoneId);
-      if (task.parentId && (data.sprintId || data.points != null)) throw subtaskNotPlanned();
+      if (task.parentId && planning(data, data.sprintId)) throw subtaskNotPlanned();
+      if (data.releaseId !== undefined && data.releaseId !== task.releaseId && task.release?.releasedAt) {
+        throw conflict('RELEASED', `This task went out in ${task.release.name}, so it stays there.`);
+      }
+      await this.assertGoals(tx, task.projectId, { epicId: data.epicId, releaseId: data.releaseId === task.releaseId ? null : data.releaseId });
       const replanned = data.sprintId !== undefined && data.sprintId !== task.sprintId;
       const planned = replanned ? await this.enter(tx, task.projectId, data.sprintId!, task.status.category) : {};
       const updated = await tx.task.update({
         where: { id },
         data: { ...data, ...dates, ...planned },
-        include: { milestone: true, sprint: true },
+        include: { milestone: true, sprint: true, epic: true, release: true },
       });
       const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
       const changes: Change[] = [
@@ -214,6 +235,8 @@ export class TasksService {
         { field: 'dueDate', from: day(task.dueDate), to: day(updated.dueDate) },
         { field: 'milestone', from: task.milestone?.name ?? null, to: updated.milestone?.name ?? null },
         { field: 'sprint', from: task.sprint?.name ?? null, to: updated.sprint?.name ?? null },
+        { field: 'epic', from: task.epic?.name ?? null, to: updated.epic?.name ?? null },
+        { field: 'release', from: task.release?.name ?? null, to: updated.release?.name ?? null },
         { field: 'points', from: task.points?.toString() ?? null, to: updated.points?.toString() ?? null },
         { field: 'estimate', from: task.estimateHours?.toString() ?? null, to: updated.estimateHours?.toString() ?? null },
       ].filter((c) => c.from !== c.to);
@@ -375,12 +398,12 @@ export class TasksService {
     const found = await tx.task.findFirst({ where: { id, project: visibleProjects(me) }, select: { projectId: true } });
     if (!found) throw notFound('That task');
     const { canManage } = await lockProject(tx, me, found.projectId, 'contribute');
-    const task = await tx.task.findUniqueOrThrow({ where: { id }, include: { status: true, milestone: true, sprint: true } });
+    const task = await tx.task.findUniqueOrThrow({ where: { id }, include: { status: true, milestone: true, sprint: true, epic: true, release: true } });
     return { ...task, canManage };
   }
 
   /** The last place in a sprint, or in the backlog, for a task that is still open. */
-  private async enter(tx: Tx, projectId: string, sprintId: string | null, category: StatusCategory) {
+  async enter(tx: Tx, projectId: string, sprintId: string | null, category: StatusCategory) {
     if (isClosed(category)) throw conflict('TASK_CLOSED', 'This task is closed. Reopen it to plan it again.');
     if (sprintId && !(await tx.sprint.count({ where: { id: sprintId, projectId, completedAt: null } }))) {
       throw badRequest('INVALID_SPRINT', 'Choose a sprint of this project that is not completed.');
@@ -400,9 +423,20 @@ export class TasksService {
 
   private async assign(tx: Tx, projectId: string, taskId: string, userIds: string[]) {
     if (!userIds.length) return;
+    await this.assertAble(tx, projectId, userIds);
+    await tx.taskAssignee.createMany({ data: userIds.map((userId) => ({ taskId, projectId, userId })) });
+  }
+
+  async assertAble(tx: Tx, projectId: string, userIds: string[]) {
     const able = await tx.projectMember.count({ where: { projectId, userId: { in: userIds }, role: { not: 'VIEWER' } } });
     if (able !== userIds.length) throw badRequest('NOT_A_MEMBER', 'Tasks can only be given to managers and members of the project.');
-    await tx.taskAssignee.createMany({ data: userIds.map((userId) => ({ taskId, projectId, userId })) });
+  }
+
+  private async assertGoals(tx: Tx, projectId: string, { epicId, releaseId }: { epicId?: string | null; releaseId?: string | null }) {
+    if (epicId && !(await tx.epic.count({ where: { id: epicId, projectId } }))) throw badRequest('INVALID_EPIC', 'Choose one of the epics of this project.');
+    if (releaseId && !(await tx.release.count({ where: { id: releaseId, projectId, releasedAt: null } }))) {
+      throw badRequest('INVALID_RELEASE', 'Choose a release of this project that is not out yet.');
+    }
   }
 
   private async assertMilestone(tx: Tx, projectId: string, id: string) {
@@ -430,11 +464,14 @@ export class TasksService {
     return names.sort().join(', ').slice(0, 500) || null;
   }
 
-  async log(tx: Tx, me: Principal, taskId: string, changes: Change[]) {
+  async log(tx: Tx, by: { userId: string } | null, taskId: string, changes: Change[]) {
     // One at a time, so ids keep the order of events.
-    for (const change of changes) await tx.taskActivity.create({ data: { taskId, actorId: me.userId, ...change } });
+    for (const change of changes) await tx.taskActivity.create({ data: { taskId, actorId: by?.userId, ...change } });
   }
 }
+
+const planning = (d: { points?: number | null; epicId?: string | null; releaseId?: string | null }, sprintId?: string | null) =>
+  Boolean(sprintId || d.points != null || d.epicId || d.releaseId);
 
 const subtaskNotPlanned = () => badRequest('SUBTASK', 'Plan the main task. Its subtasks go with it.');
 
@@ -466,6 +503,8 @@ export function toCard(t: Card): TaskCardDto {
     labels: t.labels.map((l) => l.label),
     points: t.points,
     sprint: t.sprint ?? t.parent?.sprint ?? null,
+    epic: t.epic ?? t.parent?.epic ?? null,
+    release: t.release ?? t.parent?.release ?? null,
     parentRef: t.parent ? refOf(key, t.parent.number) : null,
     subtaskCount: t.subtasks.filter((s) => s.status.category !== 'CANCELLED').length,
     subtasksDone: t.subtasks.filter((s) => s.status.category === 'DONE').length,
