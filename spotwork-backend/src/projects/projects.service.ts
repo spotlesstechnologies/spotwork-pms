@@ -31,7 +31,7 @@ const summaryInclude = {
 const fullInclude = {
   ...summaryInclude,
   members: { include: { user: personRefSelect }, orderBy: { createdAt: 'asc' } },
-  statuses: { include: { next: true }, orderBy: { position: 'asc' } },
+  statuses: { include: { next: true, _count: { select: { tasks: true } } }, orderBy: { position: 'asc' } },
   milestones: {
     include: { tasks: { select: { dueDate: true, status: { select: { category: true } } } } },
     orderBy: [{ dueDate: 'asc' }, { name: 'asc' }],
@@ -99,7 +99,14 @@ export class ProjectsService {
         const person = toPersonRef(m.user);
         return person ? [{ ...person, role: m.role }] : [];
       }),
-      statuses: p.statuses.map((s) => ({ id: s.id, name: s.name, category: s.category, nextIds: s.next.map((n) => n.toId) })),
+      statuses: p.statuses.map((s) => ({
+        id: s.id,
+        name: s.name,
+        category: s.category,
+        nextIds: s.next.map((n) => n.toId),
+        taskCount: s._count.tasks,
+      })),
+      workflowVersion: p.workflowVersion,
       milestones: p.milestones.map(toMilestone),
       labels: p.labels.map(({ id, name, colour }) => ({ id, name, colour })),
       sprints: p.sprints.map((s) => ({ id: s.id, name: s.name, state: sprintState(s) })),

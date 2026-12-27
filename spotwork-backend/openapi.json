@@ -2067,6 +2067,47 @@
         ]
       }
     },
+    "/api/v1/projects/{projectId}/workflow": {
+      "post": {
+        "operationId": "Workflow_save",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveWorkflowDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Replaces the statuses and the moves between them. For project managers.",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
     "/api/v1/projects/{projectId}/board": {
       "get": {
         "operationId": "ProjectTasks_board",
@@ -5117,13 +5158,18 @@
             "items": {
               "type": "string"
             }
+          },
+          "taskCount": {
+            "type": "number",
+            "description": "Tasks in it now, finished ones included."
           }
         },
         "required": [
           "category",
           "id",
           "name",
-          "nextIds"
+          "nextIds",
+          "taskCount"
         ]
       },
       "MilestoneDto": {
@@ -5320,6 +5366,9 @@
               "$ref": "#/components/schemas/WorkflowStatusDto"
             }
           },
+          "workflowVersion": {
+            "type": "number"
+          },
           "milestones": {
             "description": "Soonest first.",
             "type": "array",
@@ -5366,6 +5415,7 @@
           "description",
           "members",
           "statuses",
+          "workflowVersion",
           "milestones",
           "labels",
           "sprints",
@@ -6032,6 +6082,93 @@
             "format": "uuid"
           }
         }
+      },
+      "WorkflowStepDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatusCategory"
+              }
+            ]
+          },
+          "key": {
+            "type": "string",
+            "description": "The id of an existing status, or any name of your own for a new one.",
+            "minLength": 1,
+            "maxLength": 36
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "next": {
+            "description": "Keys of the statuses a task may move to from here.",
+            "uniqueItems": true,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "category",
+          "key",
+          "name",
+          "next"
+        ]
+      },
+      "StatusReplacementDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 36
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "SaveWorkflowDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The `workflowVersion` these changes were made to.",
+            "minimum": 1
+          },
+          "statuses": {
+            "description": "Every status, in board order. One left out is deleted.",
+            "minItems": 2,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkflowStepDto"
+            }
+          },
+          "replacements": {
+            "description": "Needed for each deleted status that still has tasks.",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatusReplacementDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "statuses"
+        ]
       },
       "CreateTaskDto": {
         "type": "object",

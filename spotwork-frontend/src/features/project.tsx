@@ -14,6 +14,7 @@ import { Milestones } from './milestones';
 import { ProjectAbout } from './project-about';
 import { Sprints } from './sprints';
 import { NewTask } from './task-form';
+import { Workflow } from './workflow';
 
 const VIEWS = ['board', 'list', 'sprints', 'calendar', 'milestones', 'about'] as const;
 type View = (typeof VIEWS)[number];
@@ -28,7 +29,9 @@ export function Project({ id, view: requested, milestoneId, sprintId }: {
   milestoneId?: string;
   sprintId?: string;
 }) {
-  const view = VIEWS.find((v) => v === requested) ?? 'board';
+  // Reached from About, which stays marked as the current view.
+  const workflow = requested === 'workflow';
+  const view = workflow ? 'about' : (VIEWS.find((v) => v === requested) ?? 'board');
   const project = useProject(id);
   return (
     <>
@@ -89,7 +92,7 @@ export function Project({ id, view: requested, milestoneId, sprintId }: {
             {view === 'sprints' ? <Sprints project={p} sprintId={sprintId} /> : null}
             {view === 'calendar' ? <Calendar projectId={id} /> : null}
             {view === 'milestones' ? <Milestones project={p} /> : null}
-            {view === 'about' ? <ProjectAbout project={p} /> : null}
+            {view === 'about' ? workflow ? <Workflow project={p} /> : <ProjectAbout project={p} /> : null}
           </>
         )}
       </QueryView>

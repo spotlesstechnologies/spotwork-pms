@@ -138,20 +138,20 @@ model User {
 
   profile          EmployeeProfile?
   memberships      Membership[]
-  roleAssignments  RoleAssignment[] @relation("AssignmentHolder")
-  grantedRoles     RoleAssignment[] @relation("AssignmentGranter")
+  roleAssignments  RoleAssignment[]     @relation("AssignmentHolder")
+  grantedRoles     RoleAssignment[]     @relation("AssignmentGranter")
   sessions         Session[]
   tokens           UserToken[]
-  directReports    EmployeeProfile[] @relation("ReportingLine")
-  headsDepartments Department[]     @relation("DepartmentHead")
-  leadsTeams       Team[]           @relation("TeamLead")
+  directReports    EmployeeProfile[]    @relation("ReportingLine")
+  headsDepartments Department[]         @relation("DepartmentHead")
+  leadsTeams       Team[]               @relation("TeamLead")
   ownedProjects    Project[]
   projectMembers   ProjectMember[]
   createdTasks     Task[]
   taskComments     TaskComment[]
   taskActivity     TaskActivity[]
-  dailyReports     DailyReport[]    @relation("ReportAuthor")
-  reviewedReports  DailyReport[]    @relation("ReportReviewer")
+  dailyReports     DailyReport[]        @relation("ReportAuthor")
+  reviewedReports  DailyReport[]        @relation("ReportReviewer")
   reportComments   DailyReportComment[]
 
   @@index([status])
@@ -306,15 +306,15 @@ model UserToken {
 }
 
 model LoginAttempt {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  email     String   @db.VarChar(254)
-  userId    String?  @db.Uuid
+  id        String    @id @default(uuid(7)) @db.Uuid
+  email     String    @db.VarChar(254)
+  userId    String?   @db.Uuid
   client    ClientApp
   succeeded Boolean
-  reason    String   @db.VarChar(40)
-  ip        String?  @db.VarChar(64)
-  userAgent String?  @db.VarChar(300)
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  reason    String    @db.VarChar(40)
+  ip        String?   @db.VarChar(64)
+  userAgent String?   @db.VarChar(300)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
 
   @@index([createdAt])
   @@index([email, createdAt])
@@ -392,22 +392,24 @@ enum TaskPriority {
 /// Every change to a project's tasks first locks its row here, so concurrent
 /// moves on one board are applied one after another.
 model Project {
-  id             String        @id @default(uuid(7)) @db.Uuid
-  organisationId String        @db.Uuid
-  departmentId   String?       @db.Uuid
+  id              String        @id @default(uuid(7)) @db.Uuid
+  organisationId  String        @db.Uuid
+  departmentId    String?       @db.Uuid
   /// Prefix of its task references, such as EAT in EAT-142. Never changes.
-  key            String        @unique @db.VarChar(10)
-  name           String        @db.VarChar(120)
-  description    String        @default("") @db.VarChar(5000)
-  ownerId        String        @db.Uuid
-  status         ProjectStatus @default(PLANNING)
-  health         ProjectHealth @default(ON_TRACK)
-  startDate      DateTime?     @db.Date
-  dueDate        DateTime?     @db.Date
-  nextTaskNumber Int           @default(1)
-  archivedAt     DateTime?     @db.Timestamptz(3)
-  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+  key             String        @unique @db.VarChar(10)
+  name            String        @db.VarChar(120)
+  description     String        @default("") @db.VarChar(5000)
+  ownerId         String        @db.Uuid
+  status          ProjectStatus @default(PLANNING)
+  health          ProjectHealth @default(ON_TRACK)
+  startDate       DateTime?     @db.Date
+  dueDate         DateTime?     @db.Date
+  nextTaskNumber  Int           @default(1)
+  /// Goes up with each change to its statuses, so two editors cannot overwrite each other.
+  workflowVersion Int           @default(1)
+  archivedAt      DateTime?     @db.Timestamptz(3)
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @db.Timestamptz(3)
 
   organisation Organisation     @relation(fields: [organisationId], references: [id], onDelete: Restrict)
   department   Department?      @relation(fields: [departmentId, organisationId], references: [id, organisationId], onDelete: Restrict)
@@ -494,20 +496,20 @@ model Task {
   createdAt     DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime     @updatedAt @db.Timestamptz(3)
 
-  project   Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  status    WorkflowStatus   @relation(fields: [statusId, projectId], references: [id, projectId], onDelete: Restrict)
-  parent    Task?            @relation("Subtasks", fields: [parentId, projectId], references: [id, projectId], onDelete: Restrict)
-  subtasks  Task[]           @relation("Subtasks")
-  milestone Milestone?       @relation(fields: [milestoneId, projectId], references: [id, projectId], onDelete: Restrict)
-  sprint    Sprint?          @relation(fields: [sprintId, projectId], references: [id, projectId], onDelete: Restrict)
+  project   Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status    WorkflowStatus    @relation(fields: [statusId, projectId], references: [id, projectId], onDelete: Restrict)
+  parent    Task?             @relation("Subtasks", fields: [parentId, projectId], references: [id, projectId], onDelete: Restrict)
+  subtasks  Task[]            @relation("Subtasks")
+  milestone Milestone?        @relation(fields: [milestoneId, projectId], references: [id, projectId], onDelete: Restrict)
+  sprint    Sprint?           @relation(fields: [sprintId, projectId], references: [id, projectId], onDelete: Restrict)
   labels    TaskLabel[]
   reported  DailyReportTask[]
-  creator   User?            @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  creator   User?             @relation(fields: [creatorId], references: [id], onDelete: SetNull)
   assignees TaskAssignee[]
   comments  TaskComment[]
   activity  TaskActivity[]
-  blockedBy TaskDependency[] @relation("Blocked")
-  blocking  TaskDependency[] @relation("Blocker")
+  blockedBy TaskDependency[]  @relation("Blocked")
+  blocking  TaskDependency[]  @relation("Blocker")
 
   @@unique([projectId, number])
   @@unique([id, projectId])

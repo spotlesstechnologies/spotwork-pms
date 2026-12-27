@@ -27,4 +27,11 @@ positions would avoid the lock, but not the dependency race.
 ## Workflow
 
 Statuses and allowed moves are rows belonging to a project, copied from a default at creation, so
-changing one project's workflow will not affect another's. Editing them has no screen yet.
+changing one project's workflow will not affect another's.
+
+Managers save the whole workflow at once, with the version they started from, so two people editing
+together cannot mix their changes. Saving may move tasks out of a deleted status, but only to one with
+the same outcome (still open, done, or cancelled). So an edit never finishes or reopens a task, and
+never alters a sprint's figures. Every status must be reachable, and every open one must lead to done.
+
+*Cost:* a status holding tasks cannot change from open to done. Add a new status and move the tasks.

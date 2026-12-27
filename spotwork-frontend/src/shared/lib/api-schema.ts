@@ -719,6 +719,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/workflow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replaces the statuses and the moves between them. For project managers. */
+        post: operations["Workflow_save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/board": {
         parameters: {
             query?: never;
@@ -1628,6 +1645,8 @@ export interface components {
             name: string;
             /** @description Statuses a task may move to from here. */
             nextIds: string[];
+            /** @description Tasks in it now, finished ones included. */
+            taskCount: number;
         };
         MilestoneDto: {
             id: string;
@@ -1677,6 +1696,7 @@ export interface components {
             members: components["schemas"]["ProjectMemberDto"][];
             /** @description In board order. */
             statuses: components["schemas"]["WorkflowStatusDto"][];
+            workflowVersion: number;
             /** @description Soonest first. */
             milestones: components["schemas"]["MilestoneDto"][];
             labels: components["schemas"]["LabelDto"][];
@@ -1863,6 +1883,27 @@ export interface components {
              * @description A planned sprint that takes the unfinished tasks. Omit to return them to the backlog.
              */
             moveToSprintId?: string | null;
+        };
+        WorkflowStepDto: {
+            category: components["schemas"]["StatusCategory"];
+            /** @description The id of an existing status, or any name of your own for a new one. */
+            key: string;
+            name: string;
+            /** @description Keys of the statuses a task may move to from here. */
+            next: string[];
+        };
+        StatusReplacementDto: {
+            /** Format: uuid */
+            from: string;
+            to: string;
+        };
+        SaveWorkflowDto: {
+            /** @description The `workflowVersion` these changes were made to. */
+            version: number;
+            /** @description Every status, in board order. One left out is deleted. */
+            statuses: components["schemas"]["WorkflowStepDto"][];
+            /** @description Needed for each deleted status that still has tasks. */
+            replacements?: components["schemas"]["StatusReplacementDto"][];
         };
         CreateTaskDto: {
             type?: components["schemas"]["TaskType"];
@@ -3790,6 +3831,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BacklogDto"];
+                };
+            };
+        };
+    };
+    Workflow_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveWorkflowDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
                 };
             };
         };

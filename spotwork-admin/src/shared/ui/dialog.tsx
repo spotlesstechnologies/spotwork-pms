@@ -45,7 +45,7 @@ export function ConfirmButton({ trigger, title, description, confirm, onConfirm,
   title: string;
   description: string;
   confirm: string;
-  onConfirm: () => Promise<unknown>;
+  onConfirm: () => Promise<unknown> | void;
   variant?: 'secondary' | 'ghost';
   /** Of the confirming button. */
   tone?: 'danger' | 'primary';

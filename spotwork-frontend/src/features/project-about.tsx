@@ -13,6 +13,7 @@ import { toast } from '@/shared/ui/toast';
 import { Progress } from '@/shared/work/project-list';
 import { LabelsPanel } from './labels';
 import { useRefreshWork } from './task-form';
+import { WorkflowPanel } from './workflow';
 
 type Project = Schemas['ProjectDto'];
 const ROLES = [
@@ -63,6 +64,7 @@ export function ProjectAbout({ project: p }: { project: Project }) {
         />
       </Panel>
       <Members project={p} save={save} />
+      <WorkflowPanel project={p} />
       <LabelsPanel project={p} />
     </div>
   );

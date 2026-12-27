@@ -63,6 +63,8 @@ export class WorkflowStatusDto {
   category: StatusCategory;
   /** Statuses a task may move to from here. */
   nextIds: string[];
+  /** Tasks in it now, finished ones included. */
+  taskCount: number;
 }
 
 export class LabelDto {
@@ -99,6 +101,7 @@ export class ProjectDto extends ProjectSummaryDto {
   members: ProjectMemberDto[];
   /** In board order. */
   statuses: WorkflowStatusDto[];
+  workflowVersion: number;
   /** Soonest first. */
   milestones: MilestoneDto[];
   labels: LabelDto[];

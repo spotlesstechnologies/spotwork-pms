@@ -15,7 +15,7 @@ export function toast(text: string) {
 export function Toaster() {
   const items = useToasts((s) => s.items);
   return (
-    <div role="status" className="pointer-events-none fixed right-4 bottom-4 z-[60] grid max-w-sm gap-2">
+    <div role="status" className="pointer-events-none fixed top-20 left-1/2 z-[60] grid w-max max-w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 justify-items-center gap-2">
       {items.map((t) => (
         <p key={t.id} className="rounded-md bg-ink px-4 py-3 text-canvas shadow-lg">
           {t.text}

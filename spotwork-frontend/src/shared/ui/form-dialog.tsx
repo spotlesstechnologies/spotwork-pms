@@ -17,7 +17,7 @@ export function FormDialog({ trigger, title, description, submit, onSubmit, chil
   description?: string;
   submit: string;
   /** `data` also carries fields with several values, such as a list of checkboxes. */
-  onSubmit: (values: FormValues, data: FormData) => Promise<unknown>;
+  onSubmit: (values: FormValues, data: FormData) => Promise<unknown> | void;
   children: ReactNode;
   variant?: 'primary' | 'secondary' | 'ghost';
   label?: string;

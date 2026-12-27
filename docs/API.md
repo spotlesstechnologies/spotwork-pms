@@ -25,6 +25,9 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `VALIDATION_FAILED` | See `details` |
 | `ROLE_ABOVE_YOURS`, `OUTRANKED`, `OWN_ACCOUNT` | Escalation rules |
 | `MOVE_NOT_ALLOWED` | The project's workflow has no such step |
+| `INVALID_WORKFLOW` | The statuses or moves break a rule; the message says which |
+| `WORKFLOW_CHANGED` | Someone else saved the workflow first; read it again |
+| `STATUS_IN_USE`, `OUTCOME_FIXED` | Choose where its tasks go; tasks may not change outcome that way |
 | `WAITING`, `OPEN_SUBTASKS` | Finish other tasks first |
 | `CIRCULAR_DEPENDENCY` | Tasks would wait for each other |
 | `SPRINT_RUNNING`, `SPRINT_STARTED`, `SPRINT_NOT_STARTED`, `SPRINT_COMPLETED` | One sprint runs at a time, and a completed one is fixed |

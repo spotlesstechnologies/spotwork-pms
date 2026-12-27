@@ -10,7 +10,7 @@ See DEVELOPMENT_PROGRESS.md.
 
 In build order. Struck-through text is done:
 
-1. **Workflows and projects**: ~~statuses, members~~, workflow editor, templates, ~~milestones~~, risks, budgets.
+1. **Workflows and projects**: ~~statuses, members~~, ~~workflow editor~~, templates, ~~milestones~~, risks, budgets.
 2. **Tasks**: ~~ids such as `EAT-142`, assignees, subtasks, dependencies, comments, history~~, checklists, ~~labels~~, mentions, watchers, attachments, recurrence.
 3. **Views**: ~~list, board, calendar~~, timeline and Gantt.
 4. **Agile**: ~~backlog~~, epics, ~~sprints, points, velocity, burndown~~, releases.

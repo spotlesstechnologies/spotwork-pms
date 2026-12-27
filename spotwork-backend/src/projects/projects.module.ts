@@ -9,10 +9,20 @@ import { SprintsController } from './sprints.controller.js';
 import { SprintsService } from './sprints.service.js';
 import { ProjectTasksController, TasksController } from './tasks.controller.js';
 import { TasksService } from './tasks.service.js';
+import { WorkflowController } from './workflow.controller.js';
+import { WorkflowService } from './workflow.service.js';
 
 @Module({
   imports: [OrganisationModule],
-  controllers: [ProjectsController, PlanningController, SprintsController, ProjectTasksController, TasksController, CalendarController],
-  providers: [ProjectsService, PlanningService, PlanChange, SprintsService, TasksService],
+  controllers: [
+    ProjectsController,
+    PlanningController,
+    SprintsController,
+    WorkflowController,
+    ProjectTasksController,
+    TasksController,
+    CalendarController,
+  ],
+  providers: [ProjectsService, PlanningService, PlanChange, SprintsService, TasksService, WorkflowService],
 })
 export class ProjectsModule {}
