@@ -9,6 +9,7 @@ export type LiveEvent =
   | { type: 'read'; channelId: string }
   | { type: 'channels'; channelId: string }
   | { type: 'typing'; channelId: string; userId: string }
+  | { type: 'notification' }
   | { type: 'refresh' };
 
 interface LiveState {

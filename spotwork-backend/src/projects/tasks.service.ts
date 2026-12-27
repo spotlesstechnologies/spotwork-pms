@@ -1,14 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { isUUID } from 'class-validator';
+import { AccessService } from '../access/access.service.js';
 import type { Principal } from '../access/decorators.js';
 import { today } from '../common/company-day.js';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
 import type { Prisma, StatusCategory } from '../generated/prisma/client.js';
+import { type Notice, NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { lockProject, rightsInclude, rightsOn, visibleProjects } from './project-access.js';
 import { assertDates, toDate } from './projects.service.js';
 import type { AddCommentDto, CreateTaskDto, MoveTaskDto, PlanTaskDto, TaskCardDto, TaskDto, TaskLinkDto, TaskPageDto, TaskQuery, UpdateTaskDto } from './tasks.dto.js';
+import { followersOf } from './task-audience.js';
 import { recordSprintDay } from './sprint-days.js';
 import { CLOSED, isClosed, openTask, overdueTask } from './workflow.js';
 
@@ -48,7 +51,11 @@ interface Change {
 
 @Injectable()
 export class TasksService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly access: AccessService,
+    private readonly notifier: NotifierService,
+  ) {}
 
   async list(me: Principal, q: TaskQuery): Promise<TaskPageDto> {
     const search = q.search?.trim();
@@ -196,11 +203,12 @@ export class TasksService {
     { assigneeIds, field = 'created' }: { assigneeIds: string[]; field?: string },
   ) {
     const { projectId } = data;
-    const { nextTaskNumber } = await tx.project.update({ where: { id: projectId }, data: { nextTaskNumber: { increment: 1 } } });
+    const { nextTaskNumber, key } = await tx.project.update({ where: { id: projectId }, data: { nextTaskNumber: { increment: 1 } } });
     const { _max } = await tx.task.aggregate({ where: { statusId }, _max: { position: true } });
     const task = await tx.task.create({ data: { ...data, statusId, number: nextTaskNumber - 1, position: (_max.position ?? 0) + 1 } });
     await this.assign(tx, projectId, task.id, assigneeIds);
     await this.log(tx, by, task.id, [{ field }]);
+    await this.tellAssignees(tx, by, { ...task, key }, assigneeIds);
     return task;
   }
 
@@ -243,10 +251,12 @@ export class TasksService {
       if (task.description !== updated.description) changes.push({ field: 'description' });
       if (assigneeIds) {
         const from = await this.assigneeNames(tx, id);
+        const before = await tx.taskAssignee.findMany({ where: { taskId: id }, select: { userId: true } });
         await tx.taskAssignee.deleteMany({ where: { taskId: id } });
         await this.assign(tx, task.projectId, id, assigneeIds);
         const to = await this.assigneeNames(tx, id);
         if (from !== to) changes.push({ field: 'assignees', from, to });
+        await this.tellAssignees(tx, me, { ...task, title: updated.title }, assigneeIds.filter((a) => !before.some((b) => b.userId === a)));
       }
       if (labelIds) {
         const from = await this.labelNames(tx, id);
@@ -286,6 +296,7 @@ export class TasksService {
           { field: 'status', from: task.status.name, to: to.name },
           ...(left ? [{ field: 'sprint', from: left.name }] : []),
         ]);
+        await this.notifier.tell(tx, await followersOf(tx, this.access, id), about(me, task, (who, ref) => `${who} moved ${ref} to ${to.name}`));
         await recordSprintDay(tx, task.projectId);
       }
       const column = await tx.task.findMany({
@@ -335,13 +346,18 @@ export class TasksService {
 
   async addComment(me: Principal, id: string, { body, mentionIds = [] }: AddCommentDto): Promise<TaskDto> {
     await this.prisma.$transaction(async (tx) => {
-      const { projectId } = await this.open(tx, me, id);
+      const task = await this.open(tx, me, id);
+      const { projectId } = task;
       const named = await tx.projectMember.findMany({ where: { projectId, userId: { in: mentionIds } }, include: { user: personRefSelect } });
       if (named.length !== mentionIds.length) throw badRequest('NOT_A_MEMBER', 'Only people in this project can be mentioned.');
       const mentions = named.filter(({ userId, user: { profile: p } }) => userId !== me.userId && p && body.includes(`@${p.firstName} ${p.lastName}`));
       await tx.taskComment.create({
         data: { taskId: id, authorId: me.userId, body, mentions: { create: mentions.map(({ userId }) => ({ userId })) } },
       });
+      const mentioned = mentions.map((m) => m.userId);
+      await this.notifier.tell(tx, mentioned, { ...about(me, task, (who, ref) => `${who} mentioned you on ${ref}`), topic: 'MENTIONS' });
+      const others = (await followersOf(tx, this.access, id)).filter((u) => !mentioned.includes(u));
+      await this.notifier.tell(tx, others, about(me, task, (who, ref) => `${who} commented on ${ref}`));
     });
     return this.get(me, id);
   }
@@ -397,9 +413,9 @@ export class TasksService {
   async open(tx: Tx, me: Principal, id: string) {
     const found = await tx.task.findFirst({ where: { id, project: visibleProjects(me) }, select: { projectId: true } });
     if (!found) throw notFound('That task');
-    const { canManage } = await lockProject(tx, me, found.projectId, 'contribute');
+    const { canManage, project } = await lockProject(tx, me, found.projectId, 'contribute');
     const task = await tx.task.findUniqueOrThrow({ where: { id }, include: { status: true, milestone: true, sprint: true, epic: true, release: true } });
-    return { ...task, canManage };
+    return { ...task, canManage, key: project.key };
   }
 
   /** The last place in a sprint, or in the backlog, for a task that is still open. */
@@ -425,6 +441,10 @@ export class TasksService {
     if (!userIds.length) return;
     await this.assertAble(tx, projectId, userIds);
     await tx.taskAssignee.createMany({ data: userIds.map((userId) => ({ taskId, projectId, userId })) });
+  }
+
+  private tellAssignees(tx: Tx, by: { userId: string } | null, task: Named, userIds: string[]) {
+    return this.notifier.tell(tx, userIds, about(by, task, (who, ref) => (by ? `${who} gave you ${ref}` : `${ref} has come round again`)));
   }
 
   async assertAble(tx: Tx, projectId: string, userIds: string[]) {
@@ -469,6 +489,12 @@ export class TasksService {
     for (const change of changes) await tx.taskActivity.create({ data: { taskId, actorId: by?.userId, ...change } });
   }
 }
+
+type Named = { key: string; number: number; title: string };
+const about = (by: { userId: string } | null, { key, number, title }: Named, words: (who: string, ref: string) => string): Notice => {
+  const ref = refOf(key, number);
+  return { topic: 'TASKS', by: by?.userId, title: (who) => words(who, ref), detail: title, link: `/tasks/${ref}` };
+};
 
 const planning = (d: { points?: number | null; epicId?: string | null; releaseId?: string | null }, sprintId?: string | null) =>
   Boolean(sprintId || d.points != null || d.epicId || d.releaseId);

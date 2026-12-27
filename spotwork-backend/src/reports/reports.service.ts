@@ -6,6 +6,7 @@ import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { PageQuery } from '../common/pagination.dto.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { type Notice, NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { visibleProjects } from '../projects/project-access.js';
 import type {
@@ -42,7 +43,7 @@ const reportsWaitingFor = (me: Principal): Prisma.DailyReportWhereInput => ({
  * Who owes a report for a day: active staff with a manager to read it, on
  * working days, from their first day. Leave and holidays are not known yet.
  */
-function expected(date: Date): Prisma.UserWhereInput {
+export function expected(date: Date): Prisma.UserWhereInput {
   if (!isWorkingDay(date) || date > today()) return NOBODY;
   return {
     status: 'ACTIVE',
@@ -66,6 +67,7 @@ export class ReportsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly notifier: NotifierService,
   ) {}
 
   async mine(me: Principal, q: PageQuery): Promise<MyReportsDto> {
@@ -131,6 +133,8 @@ export class ReportsService {
         : await tx.dailyReport.create({ data: { ...text, userId: me.userId, date } });
       const tasks = (await this.tasksFor(tx, me.userId, date)).filter((t) => !dto.leaveOutTaskIds?.includes(t.taskId));
       await tx.dailyReportTask.createMany({ data: tasks.map((t, position) => ({ ...t, position, reportId: report.id })) });
+      const again = found ? ' again' : '';
+      await this.notifier.tell(tx, await this.managerOf(tx, me.userId), about(me, report, (who) => `${who} sent a daily report${again}`));
       return report.id;
     });
     return this.get(me, id);
@@ -181,6 +185,8 @@ export class ReportsService {
       if (report.status !== 'SUBMITTED') throw conflict('ALREADY_REVIEWED', 'This report has already been reviewed.');
       await tx.dailyReport.update({ where: { id }, data: { status: dto.decision, reviewerId: me.userId, reviewedAt: new Date() } });
       if (dto.comment) await tx.dailyReportComment.create({ data: { reportId: id, authorId: me.userId, body: dto.comment } });
+      const verdict = dto.decision === 'APPROVED' ? 'approved' : 'asked for changes to';
+      await this.notifier.tell(tx, [report.userId], about(me, report, (who) => `${who} ${verdict} your daily report`));
       await this.audit.record(tx, {
         action: 'report.reviewed',
         resourceType: 'daily_report',
@@ -194,8 +200,14 @@ export class ReportsService {
 
   async comment(me: Principal, id: string, body: string): Promise<ReportDto> {
     await this.prisma.$transaction(async (tx) => {
-      await this.open(tx, me, id);
+      const report = await this.open(tx, me, id);
       await tx.dailyReportComment.create({ data: { reportId: id, authorId: me.userId, body } });
+      const own = report.userId === me.userId;
+      await this.notifier.tell(
+        tx,
+        own ? [...(await this.managerOf(tx, me.userId)), report.reviewerId] : [report.userId],
+        about(me, report, (who) => `${who} commented on ${own ? 'a' : 'your'} daily report`),
+      );
     });
     return this.get(me, id);
   }
@@ -332,6 +344,11 @@ export class ReportsService {
     return Object.values(GROUP).flatMap((group) => tasks.filter((t) => t.group === group));
   }
 
+  private async managerOf(tx: Tx, userId: string) {
+    const profile = await tx.employeeProfile.findUnique({ where: { userId }, select: { managerId: true } });
+    return [profile?.managerId ?? null];
+  }
+
   /** Finds a report the caller may read, holding its lock. */
   private async open(tx: Tx, me: Principal, id: string) {
     await this.lock(tx, id);
@@ -355,6 +372,14 @@ function writableDay(day: string): Date {
   }
   return date;
 }
+
+const about = (me: Principal, report: { id: string; date: Date }, title: (who: string) => string): Notice => ({
+  topic: 'REPORTS',
+  by: me.userId,
+  title,
+  detail: new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(report.date),
+  link: `/reports/${report.id}`,
+});
 
 const toSummary = (r: Prisma.DailyReportGetPayload<object>): ReportSummaryDto => ({
   id: r.id,

@@ -126,6 +126,20 @@ erDiagram
 - A trigger on `Session` announces that one has ended, so its live connections close at once.
 - `LiveConnection` exists only while a browser is connected. It is not a history of who was online.
 
+## Notifications, implemented
+
+```mermaid
+erDiagram
+  User ||--o{ Notification : "is told"
+  User ||--o{ NotificationChoice : ""
+  User ||--o{ PushDevice : ""
+  Session ||--o{ PushDevice : "ends with"
+```
+
+- `Notification` is also the queue for emails and browser notifications (ADR 0013). Rows are deleted after 90 days.
+- `key` is unique for each person, so a reminder is given once. A link must be a path in the workspace (check).
+- The API sets each connection to UTC. The Prisma adapter sends times without a zone, so on a server set to Lagos time they were stored an hour off until this was added.
+
 ## Changing the schema
 
 1. Edit `schema.prisma`, then `npm run db:migrate:dev -- --name what_changed`.
@@ -172,6 +186,6 @@ erDiagram
 | Phase | Tables |
 |---|---|
 | Not scheduled | Portfolio, CustomField |
-| 3 | Attachment, Notification, NotificationPreference, Meeting, MeetingParticipant, Recording, Transcript, CalendarEvent, EventAttendee |
+| 3 | Attachment, Meeting, MeetingParticipant, Recording, Transcript, CalendarEvent, EventAttendee |
 | 4 | WorkSchedule, AttendanceRecord, Timesheet, TimeEntry, LeaveRequest, Holiday, PerformanceReview, Objective, KeyResult, ApprovalPolicy, ApprovalRequest, ApprovalStep |
 | 5 | Folder, Document, DocumentVersion, DocumentComment, AutomationRule, AutomationRun, Integration, AiInteraction |

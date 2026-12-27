@@ -9,5 +9,7 @@ export type LiveEvent =
   /** The caller's list of channels, or the settings or people of one, changed. */
   | { type: 'channels'; channelId: string }
   | { type: 'typing'; channelId: string; userId: string }
+  /** The caller's notifications changed. */
+  | { type: 'notification' }
   /** Something may have been missed. Ask for everything again. */
   | { type: 'refresh' };

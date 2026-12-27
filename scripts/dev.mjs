@@ -2,8 +2,8 @@
 //   node scripts/dev.mjs          development servers with live reload
 //   node scripts/dev.mjs --e2e    built applications on a fresh, disposable database
 import { spawn, spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import { appendFileSync, cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
@@ -11,7 +11,6 @@ import { parseEnv } from 'node:util';
 const root = join(import.meta.dirname, '..');
 const backend = join(root, 'spotwork-backend');
 const e2e = process.argv.includes('--e2e');
-const windows = process.platform === 'win32';
 // The test stack has its own ports, so it can run beside a development one.
 const ports = e2e ? { workspace: 3100, admin: 3101, api: 4100 } : { workspace: 3000, admin: 3001, api: 4000 };
 const url = (port) => `http://localhost:${port}`;
@@ -64,6 +63,12 @@ if (!existsSync(envFile)) {
   writeFileSync(envFile, text);
   console.log('Created spotwork-backend/.env with a new local secret.');
 }
+if (!parseEnv(readFileSync(envFile, 'utf8')).VAPID_PUBLIC_KEY) {
+  // Signs browser notifications. The last line for a name wins, so the empty ones of the example may stay.
+  const { x, y, d } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey.export({ format: 'jwk' });
+  const point = Buffer.concat([Buffer.from([4]), Buffer.from(x, 'base64url'), Buffer.from(y, 'base64url')]);
+  appendFileSync(envFile, `\nVAPID_PUBLIC_KEY=${point.toString('base64url')}\nVAPID_PRIVATE_KEY=${d}\n`);
+}
 const env = parseEnv(readFileSync(envFile, 'utf8'));
 if (e2e) {
   // Separate data and port, so end-to-end runs never touch development records.
@@ -97,8 +102,8 @@ const next = (app, port) => {
   if (e2e && !existsSync(join(cwd, '.next/standalone/server.js'))) run(cwd, 'npx next build');
   if (e2e) {
     // Exactly what the container runs.
-    const copy = windows ? 'robocopy .next\\static .next\\standalone\\.next\\static /E /NFL /NDL /NJH /NJS & exit 0' : 'cp -r .next/static .next/standalone/.next/';
-    run(cwd, copy);
+    cpSync(join(cwd, '.next/static'), join(cwd, '.next/standalone/.next/static'), { recursive: true });
+    if (existsSync(join(cwd, 'public'))) cpSync(join(cwd, 'public'), join(cwd, '.next/standalone/public'), { recursive: true });
     start(cwd, process.execPath, ['.next/standalone/server.js'], { PORT: port, HOSTNAME: '0.0.0.0', API_URL: url(ports.api) });
   } else {
     start(cwd, process.execPath, [bin, 'dev', '-p', String(port)], { API_URL: url(ports.api) });

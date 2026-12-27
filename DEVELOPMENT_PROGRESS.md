@@ -1,7 +1,7 @@
 # Development progress
 
 Updated 27 December 2026. Phases 1 and 2 of 6 are complete, apart from the items of the brief listed under
-"Left out of Phase 2". Phase 3, communication, is under way: chat is done.
+"Left out of Phase 2". Phase 3, communication, is under way: chat and notifications are done.
 
 ## Works now
 
@@ -30,6 +30,8 @@ Updated 27 December 2026. Phases 1 and 2 of 6 are complete, apart from the items
 | Daily reports | Tasks filled in automatically, late and missing reports, comments, approve or ask for changes, daily summary for leaders |
 | Chat | Public, private, project and announcement channels, direct and group messages. Threads, mentions, reactions, edits, pins, saved messages, forwarding, search, mute, do not disturb |
 | Live updates | Messages, typing, read receipts and who is online appear at once. Messages written while offline are sent once the connection is back |
+| Notifications | A bell on every page, a full list, emails and browser notifications. Each person chooses which, by topic |
+| Reminders | Tasks due tomorrow or overdue, late work to the project's owner, the day's report, and missing reports to managers |
 | Delivery figures | For the CEO and Operations, by company. Every figure opens the list it counts. Twelve weeks of tasks created, finished and still open on the Executive overview |
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
@@ -41,12 +43,12 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 32 passed |
-| Backend API and database, real PostgreSQL | 183 passed |
+| Backend API and database, real PostgreSQL | 205 passed |
 | Frontend unit, admin unit | 53 and 6 passed |
-| Browser, workspace | 22 passed |
+| Browser, workspace | 24 passed |
 | Browser, admin | 4 passed |
 | Types, lint and builds, all three | Clean |
-| `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO |
+| `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO and web-push |
 
 Every Phase 2 acceptance criterion in docs/BACKLOG.md is covered by these tests: project privacy, simultaneous board moves,
 circular dependencies, refused status changes, report privacy and review, completed sprints and releases that never change, repeating tasks that
@@ -68,6 +70,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 - **Docker images, Compose and the GitHub Actions pipelines have never been run.** Neither Docker nor a GitHub repository was available.
 - **Email over SMTP** has not been sent to a real server. Messages were written to files.
+- **Real browser notifications.** Encryption, delivery and the browser's side are each tested, but against a stand-in for the services of Google, Mozilla, Apple and Microsoft. Turn it on in Settings and have a colleague assign you a task to try the real one.
 - **Several API instances at once.** Live updates are built to pass between them through PostgreSQL, but only one instance has been run at a time.
 - No load test, screen reader review or independent security review.
 
@@ -91,7 +94,11 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Contractors and guests see only the channels they are added to.
 - Reading a channel also clears mentions inside its threads.
 - The board refreshes every 15 seconds rather than instantly.
-- Managers are not notified when a report is sent or late; they see it on Home and in Daily reports. Notifications are Phase 3.
+- Notifications are not shown in the admin portal. Administrators see theirs in the workspace.
+- On iPhones and iPads, browser notifications work only once SpotWork is added to the Home Screen. That is Apple's rule.
+- Nobody is told of new due dates, sprint changes, checklist items or being added to a channel.
+- A new device is recognised by its browser and system, so a second Windows computer with Chrome gives no warning.
+- Times recorded in a development database before this version show one hour early. Running `scripts\dev.ps1` on a computer set to Lagos time had stored them an hour off. A server set to UTC was never affected.
 - Files cannot be attached to daily reports until file storage arrives in Phase 3. Links can be pasted.
 - Reports are expected Monday to Friday from active staff who have a manager. Holidays and leave are not known until Phase 4.
 - An unsent report is lost if the page is closed. Reports can be written up to seven days late.
@@ -99,10 +106,9 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - The trends count tasks as they stand now. A task that was finished and then reopened counts as open all along.
 - Sprints cover one project, and one runs at a time. Tasks move between sprints through a menu, not by dragging.
 - A sprint does not complete itself on its last day; a manager completes it.
-- Watching a task puts it in a list. Nobody is told about changes until notifications arrive in Phase 3.
 - Repeating tasks appear within ten minutes of midnight in Lagos, and do not skip public holidays.
 - A template cannot be edited. Save a new one and delete the old. It leaves out repeating tasks.
-- People mentioned in a comment see it on Home, but are not told by email or on their phone until notifications arrive in Phase 3. Comments cannot be edited, and descriptions cannot mention anyone.
+- Comments cannot be edited, and descriptions cannot mention anyone.
 - Checklist items stay in the order they were added.
 - Budgets hold one currency each, with no exchange rates, so there is no company total. Costs are typed in, not taken from an accounting system.
 - The board loads every open task at once.
@@ -114,7 +120,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 The brief also names these for projects and tasks. None of them exists yet:
 
-- Custom fields, actual hours and time tracking (time tracking is planned with timesheets in Phase 4), reminders, escalation rules and approval requirements (Phase 4).
+- Custom fields, actual hours and time tracking (time tracking is planned with timesheets in Phase 4), escalation rules beyond the one for late tasks, and approval requirements (Phase 4).
 - Rich text. Descriptions and comments are plain text.
 - Workload, roadmap and portfolio views. The projects timeline covers part of the last two.
 - Dependencies between projects, project objectives, and grouping projects into portfolios.
@@ -123,14 +129,14 @@ The brief also names these for projects and tasks. None of them exists yet:
 
 ## Not started
 
-The rest of Phases 3 to 6: calls, meetings, notifications, calendar,
+The rest of Phases 3 to 6: calls, meetings, calendar events,
 attendance, timesheets, leave, performance, approvals, documents, automation, AI, enterprise search,
 integrations, single sign-on, exports, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. The rest of Phase 3, in this order: notifications, file storage, then calls and meetings.
+1. The rest of Phase 3, in this order: file storage, then calls and meetings.
 2. Decide which items under "Left out of Phase 2" matter before Phase 4.
 
 ## Picking this up again

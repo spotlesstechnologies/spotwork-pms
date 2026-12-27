@@ -133,6 +133,7 @@ export function applyEvent(queries: QueryClient, event: LiveEvent) {
   switch (event.type) {
     case 'refresh':
       stale(['chat']);
+      stale(['notifications', 'list']);
       resend(queries);
       break;
     case 'message':
@@ -152,6 +153,10 @@ export function applyEvent(queries: QueryClient, event: LiveEvent) {
       break;
     case 'read':
       stale(keys.channel(event.channelId));
+      break;
+    case 'notification':
+      stale(['notifications', 'list']);
+      stale(['mentions']);
       break;
     case 'typing':
       break;

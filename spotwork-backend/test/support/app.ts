@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type TestAgent from 'supertest/lib/agent.js';
 import { inject } from 'vitest';
+import webPush from 'web-push';
 import { AppModule } from '../../src/app.module.js';
 import { setupApp } from '../../src/app.setup.js';
 import { syncCatalog } from '../../src/cli/catalog-sync.js';
@@ -27,6 +28,7 @@ export async function createTestApp() {
   const url = new URL(template);
   url.pathname = `/${name}`;
 
+  const vapid = webPush.generateVAPIDKeys();
   Object.assign(process.env, {
     NODE_ENV: 'test',
     DATABASE_URL: url.href,
@@ -34,6 +36,8 @@ export async function createTestApp() {
     RATE_LIMIT_DEFAULT: '100000',
     RATE_LIMIT_AUTH: '100000',
     SMTP_URL: '',
+    VAPID_PUBLIC_KEY: vapid.publicKey,
+    VAPID_PRIVATE_KEY: vapid.privateKey,
     LOG_LEVEL: 'silent',
   });
 

@@ -127,5 +127,8 @@ export async function followProject(tx: Tx, live: LiveService, projectId: string
   await live.tell(tx, [userId, ...before.map((m) => m.userId)], { type: 'channels', channelId: channel.id });
 }
 
+/** Its page in the workspace. */
+export const chatLink = (channelId: string) => `/chat/${channelId}`;
+
 /** The same for the same people, in any order. */
 export const conversationKey = (userIds: string[]) => createHash('sha256').update([...userIds].sort().join()).digest('hex');

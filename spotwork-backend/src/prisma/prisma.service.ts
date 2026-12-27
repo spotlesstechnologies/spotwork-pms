@@ -8,7 +8,8 @@ export type Tx = Prisma.TransactionClient;
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor(@Inject(ENV) env: Env) {
-    super({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL }) });
+    // The adapter sends times without a zone, so the server must take them as UTC whatever its own setting.
+    super({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL, options: '-c timezone=UTC' }) });
   }
 
   async onModuleDestroy() {

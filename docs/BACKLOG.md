@@ -33,7 +33,7 @@ Acceptance criteria:
 ## Phase 3: Communication
 
 1. **Chat** with live updates: channels, threads, direct and group messages. Done.
-2. **Notifications**: in the app, by email and in the browser, with choices and reminders.
+2. **Notifications**: in the app, by email and in the browser, with choices and reminders. Done.
 3. **File storage** with malware scanning; attachments on tasks, reports and messages; voice notes.
 4. **Calls and meetings** with LiveKit; screen sharing; calendar events.
 

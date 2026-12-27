@@ -1,5 +1,5 @@
 // SpotWork relational schema: foundation (Phase 1), projects, tasks and daily reports (Phase 2),
-// chat and live connections (Phase 3).
+// chat, live connections and notifications (Phase 3).
 // Later phases add tables through new migrations; the full target model is in
 // docs/DATABASE.md. Rules Prisma cannot express (partial/NULLS NOT DISTINCT
 // indexes, checks, the append-only audit trigger) live in the SQL migrations.
@@ -140,39 +140,42 @@ model User {
   createdAt         DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime   @updatedAt @db.Timestamptz(3)
 
-  profile          EmployeeProfile?
-  memberships      Membership[]
-  roleAssignments  RoleAssignment[]     @relation("AssignmentHolder")
-  grantedRoles     RoleAssignment[]     @relation("AssignmentGranter")
-  sessions         Session[]
-  tokens           UserToken[]
-  directReports    EmployeeProfile[]    @relation("ReportingLine")
-  headsDepartments Department[]         @relation("DepartmentHead")
-  leadsTeams       Team[]               @relation("TeamLead")
-  ownedProjects    Project[]
-  projectMembers   ProjectMember[]
-  createdTasks     Task[]
-  taskComments     TaskComment[]
-  taskActivity     TaskActivity[]
-  dailyReports     DailyReport[]        @relation("ReportAuthor")
-  reviewedReports  DailyReport[]        @relation("ReportReviewer")
-  reportComments   DailyReportComment[]
-  mentions         CommentMention[]
-  checked          ChecklistItem[]
-  risksOwned       Risk[]               @relation("RiskOwner")
-  risksRaised      Risk[]               @relation("RiskRaiser")
-  costs            ProjectCost[]
-  watching         TaskWatcher[]
-  recurringTasks   RecurringTask[]
-  projectTemplates ProjectTemplate[]
-  channelsCreated  Channel[]
-  channelMembers   ChannelMember[]
-  messages         Message[]
-  reactions        Reaction[]
-  messageMentions  MessageMention[]
-  savedMessages    SavedMessage[]
-  chatSetting      ChatSetting?
-  liveConnections  LiveConnection[]
+  profile             EmployeeProfile?
+  memberships         Membership[]
+  roleAssignments     RoleAssignment[]     @relation("AssignmentHolder")
+  grantedRoles        RoleAssignment[]     @relation("AssignmentGranter")
+  sessions            Session[]
+  tokens              UserToken[]
+  directReports       EmployeeProfile[]    @relation("ReportingLine")
+  headsDepartments    Department[]         @relation("DepartmentHead")
+  leadsTeams          Team[]               @relation("TeamLead")
+  ownedProjects       Project[]
+  projectMembers      ProjectMember[]
+  createdTasks        Task[]
+  taskComments        TaskComment[]
+  taskActivity        TaskActivity[]
+  dailyReports        DailyReport[]        @relation("ReportAuthor")
+  reviewedReports     DailyReport[]        @relation("ReportReviewer")
+  reportComments      DailyReportComment[]
+  mentions            CommentMention[]
+  checked             ChecklistItem[]
+  risksOwned          Risk[]               @relation("RiskOwner")
+  risksRaised         Risk[]               @relation("RiskRaiser")
+  costs               ProjectCost[]
+  watching            TaskWatcher[]
+  recurringTasks      RecurringTask[]
+  projectTemplates    ProjectTemplate[]
+  channelsCreated     Channel[]
+  channelMembers      ChannelMember[]
+  messages            Message[]
+  reactions           Reaction[]
+  messageMentions     MessageMention[]
+  savedMessages       SavedMessage[]
+  chatSetting         ChatSetting?
+  liveConnections     LiveConnection[]
+  notifications       Notification[]
+  notificationChoices NotificationChoice[]
+  pushDevices         PushDevice[]
 
   @@index([status])
 }
@@ -304,7 +307,8 @@ model Session {
   revokedAt         DateTime? @db.Timestamptz(3)
   revokedReason     String?   @db.VarChar(40)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pushDevices PushDevice[]
 
   @@index([userId, revokedAt])
   @@index([expiresAt])
@@ -1171,4 +1175,72 @@ model LiveConnection {
 
   @@index([userId])
   @@index([instance])
+}
+
+enum NotificationTopic {
+  TASKS
+  MENTIONS
+  MESSAGES
+  DEADLINES
+  REPORTS
+  ANNOUNCEMENTS
+  SECURITY
+}
+
+/// One thing one person is told. Also the queue for its email and browser
+/// notification: each is due at its time, and null once it has gone or was never wanted.
+model Notification {
+  id         String            @id @default(uuid(7)) @db.Uuid
+  userId     String            @db.Uuid
+  topic      NotificationTopic
+  title      String            @db.VarChar(300)
+  detail     String            @db.VarChar(300)
+  /// A path in the workspace.
+  link       String            @db.VarChar(300)
+  /// For reminders, which must be given once only.
+  key        String?           @db.VarChar(120)
+  /// Shown in the list of notifications.
+  inApp      Boolean
+  createdAt  DateTime          @default(now()) @db.Timestamptz(3)
+  readAt     DateTime?         @db.Timestamptz(3)
+  emailAt    DateTime?         @db.Timestamptz(3)
+  emailTries Int               @default(0)
+  pushAt     DateTime?         @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([userId, id(sort: Desc)])
+  @@index([key])
+  @@index([createdAt])
+}
+
+/// Kept only for topics someone has changed. The defaults are in the code.
+model NotificationChoice {
+  userId String            @db.Uuid
+  topic  NotificationTopic
+  inApp  Boolean
+  email  Boolean
+  push   Boolean
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, topic])
+}
+
+/// A browser that agreed to show notifications, for as long as its session lasts.
+model PushDevice {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  sessionId String   @db.Uuid
+  endpoint  String   @unique @db.VarChar(1000)
+  p256dh    String   @db.VarChar(200)
+  auth      String   @db.VarChar(100)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionId])
 }

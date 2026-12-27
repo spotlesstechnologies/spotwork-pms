@@ -3,10 +3,11 @@ import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { ChannelKind, Prisma } from '../generated/prisma/client.js';
 import { LiveService } from '../live/live.service.js';
+import { NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
-import { channelInclude, channelRights, lockChannel, placesOf, readable } from './channel-access.js';
+import { channelInclude, channelRights, chatLink, lockChannel, placesOf, readable } from './channel-access.js';
 import type { FindMessagesQuery, FoundMessageListDto, MessageDto, MessageListDto, MessageQuery, SendMessageDto } from './chat.dto.js';
 
 const include = (me: Principal) =>
@@ -27,6 +28,7 @@ export class MessagesService {
     private readonly prisma: PrismaService,
     private readonly live: LiveService,
     private readonly audit: AuditService,
+    private readonly notifier: NotifierService,
   ) {}
 
   async list(me: Principal, channelId: string, q: MessageQuery): Promise<MessageListDto> {
@@ -68,7 +70,8 @@ export class MessagesService {
       if (channel.archivedAt) throw conflict('CHANNEL_ARCHIVED', 'This channel is archived.');
       if (!canPost) throw forbidden('Only the managers of this channel write in it.', 'ANNOUNCEMENTS_ONLY');
       const { threadId = null } = dto;
-      if (threadId && !(await tx.message.count({ where: { id: threadId, channelId, threadId: null, deletedAt: null } }))) {
+      const thread = threadId ? await tx.message.findFirst({ where: { id: threadId, channelId, threadId: null, deletedAt: null } }) : null;
+      if (threadId && !thread) {
         throw badRequest('INVALID_THREAD', 'That message cannot be replied to.');
       }
       const forwarded = dto.forwardId ? await this.quote(tx, me, dto.forwardId) : {};
@@ -93,11 +96,37 @@ export class MessagesService {
       });
       if (threadId) await tx.message.update({ where: { id: threadId }, data: { replyCount: { increment: 1 }, lastReplyAt: now } });
       // Whoever answers has read what came before, unless they answered in a thread.
-      else await tx.channelMember.update({ where: { channelId_userId: { channelId, userId: me.userId } }, data: { readSeq: seq } });
+      else {
+        await tx.channelMember.update({ where: { channelId_userId: { channelId, userId: me.userId } }, data: { readSeq: seq } });
+        await this.notifier.seen(tx, me.userId, chatLink(channelId));
+      }
       await this.live.tell(tx, members.map((m) => m.userId), { type: 'message', channelId, seq, threadId });
+      await this.notify(tx, me, channel, members, named.map((m) => m.userId), thread);
       return message.id;
     });
     return this.get(me, channelId, id);
+  }
+
+  /** Says who wrote and where, never what. A muted conversation is quiet unless it names someone. */
+  private async notify(
+    tx: Tx,
+    me: Principal,
+    channel: { id: string; kind: ChannelKind; name: string; announceOnly: boolean },
+    members: { userId: string; muted: boolean }[],
+    named: string[],
+    thread: { authorId: string | null } | null,
+  ) {
+    const from = { by: me.userId, link: chatLink(channel.id) };
+    const inside = channel.kind === 'CHANNEL' ? ` in ${channel.name}` : '';
+    await this.notifier.tell(tx, named, { ...from, topic: 'MENTIONS', title: (who) => `${who} mentioned you${inside || ' in a conversation'}` });
+    const others = members.filter((m) => !m.muted && !named.includes(m.userId)).map((m) => m.userId);
+    if (channel.kind !== 'CHANNEL') {
+      await this.notifier.tell(tx, others, { ...from, topic: 'MESSAGES', title: (who) => `${who} ${channel.kind === 'DIRECT' ? 'sent you a message' : 'wrote in your group conversation'}` });
+    } else if (thread) {
+      await this.notifier.tell(tx, others.filter((id) => id === thread.authorId), { ...from, topic: 'MESSAGES', title: (who) => `${who} replied to you${inside}` });
+    } else if (channel.announceOnly) {
+      await this.notifier.tell(tx, others, { ...from, topic: 'ANNOUNCEMENTS', title: (who) => `${who} posted${inside}` });
+    }
   }
 
   async edit(me: Principal, channelId: string, id: string, body: string): Promise<MessageDto> {

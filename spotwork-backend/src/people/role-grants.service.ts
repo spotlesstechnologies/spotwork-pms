@@ -6,6 +6,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { settleChannels } from '../chat/channel-access.js';
 import { badRequest, forbidden, notFound } from '../common/errors.js';
 import { LiveService } from '../live/live.service.js';
+import { NotifierService } from '../notifications/notifier.service.js';
 import { ScopeService } from '../organisation/scope.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import type { GrantRoleDto } from './employees.dto.js';
@@ -23,6 +24,7 @@ export class RoleGrantsService {
     private readonly scopes: ScopeService,
     private readonly audit: AuditService,
     private readonly live: LiveService,
+    private readonly notifier: NotifierService,
   ) {}
 
   async grant(me: Principal, userId: string, dto: GrantRoleDto) {
@@ -73,6 +75,8 @@ export class RoleGrantsService {
       },
     });
     await settleChannels(tx, this.live, userId);
+    const { name } = await tx.organisation.findUniqueOrThrow({ where: { id: scope.organisationId } });
+    await this.notifier.tell(tx, [userId], { topic: 'SECURITY', by: me.userId, title: (who) => `${who} gave you the role ${role.name}`, detail: name, link: '/settings' });
   }
 
   async revoke(me: Principal, userId: string, grantId: string) {
@@ -98,6 +102,7 @@ export class RoleGrantsService {
         organisationId: row.organisationId,
         metadata: { role: row.role.name, departmentId: row.departmentId, teamId: row.teamId },
       });
+      await this.notifier.tell(tx, [userId], { topic: 'SECURITY', by: me.userId, title: (who) => `${who} removed your role ${row.role.name}`, detail: row.organisation.name, link: '/settings' });
     });
   }
 

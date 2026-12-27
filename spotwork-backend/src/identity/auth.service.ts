@@ -2,10 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { AccessService } from '../access/access.service.js';
 import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
+import { describeDevice } from '../common/device.js';
 import { badRequest, forbidden, unauthorised } from '../common/errors.js';
 import { requestContext } from '../common/request-context.js';
 import type { ClientApp, User } from '../generated/prisma/client.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { NotifierService } from '../notifications/notifier.service.js';
+import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import type { MeDto } from './auth.dto.js';
 import { InvitationService } from './invitation.service.js';
 import { PasswordService } from './password.service.js';
@@ -13,6 +15,7 @@ import { type IssuedSession, SessionService } from './session.service.js';
 
 const MAX_FAILURES = 5;
 const LOCK_MS = 15 * 60_000;
+const IF_NOT_YOU = 'If this was not you, change your password and tell your administrator.';
 
 /** One message for every cause, so responses do not reveal which emails exist. */
 const refused = () =>
@@ -28,6 +31,7 @@ export class AuthService {
     private readonly access: AccessService,
     private readonly invitations: InvitationService,
     private readonly audit: AuditService,
+    private readonly notifier: NotifierService,
   ) {}
 
   async login(email: string, password: string, client: ClientApp): Promise<IssuedSession> {
@@ -96,6 +100,7 @@ export class AuthService {
       await tx.user.update({ where: { id: user.id }, data: { passwordHash, passwordChangedAt: new Date() } });
       await this.sessions.revoke(tx, { userId: user.id, id: { not: me.sessionId } }, 'password_changed');
       await this.audit.record(tx, { action: 'password.changed', resourceType: 'user', resourceId: user.id });
+      await this.warn(tx, user.id, 'Your password was changed', IF_NOT_YOU);
     });
   }
 
@@ -143,6 +148,7 @@ export class AuthService {
         resourceId: user.id,
         actor: user,
       });
+      if (type === 'PASSWORD_RESET') await this.warn(tx, user.id, 'Your password was reset', IF_NOT_YOU);
     });
   }
 
@@ -159,6 +165,7 @@ export class AuthService {
         where: { id: user.id },
         data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() },
       });
+      await this.warnOfNewDevice(tx, user.id);
       const session = await this.sessions.create(tx, user.id, client);
       await tx.loginAttempt.create({ data: attemptData(user.email, user.id, client, true, 'ok') });
       return session;
@@ -183,9 +190,24 @@ export class AuthService {
           resourceId: user.id,
           metadata: { reason },
         });
+        const day = new Date().toISOString().slice(0, 10);
+        await this.warn(tx, user.id, 'Your account was locked for 15 minutes', 'Someone entered a wrong password five times. If it was not you, tell your administrator.', `locked:${day}`);
       });
     }
     return this.refuse(user.email, user, client, reason);
+  }
+
+  private warn(tx: Tx, userId: string, title: string, detail: string, key?: string) {
+    return this.notifier.tell(tx, [userId], { topic: 'SECURITY', title, detail, link: '/settings', key });
+  }
+
+  /** Not for the very first sign-in, which is always from a new device. */
+  private async warnOfNewDevice(tx: Tx, userId: string) {
+    const known = await tx.session.findMany({ where: { userId }, distinct: ['userAgent'], select: { userAgent: true } });
+    const { ip, userAgent } = requestContext();
+    const device = describeDevice(userAgent);
+    if (!known.length || known.some((s) => describeDevice(s.userAgent) === device)) return;
+    await this.warn(tx, userId, `New sign-in with ${device}`, `${ip ? `From ${ip}. ` : ''}${IF_NOT_YOU}`);
   }
 
   private async refuse(email: string, user: User | null, client: ClientApp, reason: string): Promise<never> {

@@ -50,6 +50,7 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `INVALID_PLACE`, `INVALID_CHANNEL` | Choose where you work; the message says which settings clash |
 | `EMPTY_MESSAGE`, `INVALID_THREAD`, `INVALID_FORWARD` | Write something; the message replied to or forwarded is gone |
 | `TOO_MANY_REACTIONS` | 20 different reactions a message |
+| `PUSH_OFF`, `UNKNOWN_PUSH_SERVICE` | Browser notifications have no keys here; the browser uses a service SpotWork does not know |
 | `RATE_LIMITED` | Wait a minute |
 
 ## Live updates

@@ -15,9 +15,13 @@ const schema = z
     RATE_LIMIT_AUTH: z.coerce.number().int().positive().default(20),
     SMTP_URL: z.string().default(''),
     MAIL_FROM: z.string().default('SpotWork <no-reply@spotwork.local>'),
+    /** Both or neither. Without them, browsers are not sent notifications. */
+    VAPID_PUBLIC_KEY: z.string().default(''),
+    VAPID_PRIVATE_KEY: z.string().default(''),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   })
   .superRefine((env, ctx) => {
+    if (!env.VAPID_PUBLIC_KEY !== !env.VAPID_PRIVATE_KEY) ctx.addIssue({ code: 'custom', path: ['VAPID_PRIVATE_KEY'], message: 'must be set together with VAPID_PUBLIC_KEY' });
     if (env.NODE_ENV !== 'production') return;
     const check = (ok: boolean, path: string, message: string) => {
       if (!ok) ctx.addIssue({ code: 'custom', path: [path], message });

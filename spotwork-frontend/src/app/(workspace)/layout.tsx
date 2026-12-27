@@ -3,11 +3,13 @@
 import { Building2, CalendarDays, ClipboardPen, FolderKanban, House, ListChecks, MessagesSquare, Settings, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { LiveUpdates, UnreadBadge } from '@/features/chat/live-updates';
+import { NotificationBell } from '@/features/notifications/notifications';
 import { AppShell, type ShellConfig } from '@/shared/shell/app-shell';
 
 /** Later phases add their entry here when the module works, not before. */
 const config: ShellConfig = {
   accountHref: '/settings',
+  Header: NotificationBell,
   nav: [
     { href: '/', label: 'Home', icon: House },
     { href: '/chat', label: 'Chat', icon: MessagesSquare, Badge: UnreadBadge },

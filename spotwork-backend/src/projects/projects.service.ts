@@ -7,6 +7,7 @@ import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
 import { Prisma, type ProjectStatus } from '../generated/prisma/client.js';
 import { LiveService } from '../live/live.service.js';
+import { NotifierService } from '../notifications/notifier.service.js';
 import { archiveChange } from '../organisation/organisations.service.js';
 import { ScopeService } from '../organisation/scope.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
@@ -71,6 +72,7 @@ export class ProjectsService {
     private readonly scopes: ScopeService,
     private readonly audit: AuditService,
     private readonly live: LiveService,
+    private readonly notifier: NotifierService,
   ) {}
 
   async list(me: Principal, q: ProjectQuery): Promise<ProjectPageDto> {
@@ -173,6 +175,7 @@ export class ProjectsService {
       if (template) await unfold(tx, project.id, template.content as unknown as TemplateContent, dates.startDate ?? today(), me.userId);
       else await createDefaultWorkflow(tx, project.id);
       await this.record(tx, project, 'project.created', { key: project.key, name: project.name, ...(template ? { template: template.name } : {}) });
+      await this.tellOwner(tx, me, project, ownerId);
       return project.id;
     });
     return this.get(me, id);
@@ -194,6 +197,7 @@ export class ProjectsService {
         });
         if (!count) throw badRequest('NOT_A_MEMBER', 'Add that person to the project before making them its owner.');
         await followProject(tx, this.live, id, dto.ownerId, 'MANAGER');
+        if (dto.ownerId !== project.ownerId) await this.tellOwner(tx, me, project, dto.ownerId);
       }
       await tx.project.update({ where: { id }, data: { ...data, ...dates, ...archiveChange(project, archived) } });
       const { description, ...changes } = dto;
@@ -224,11 +228,16 @@ export class ProjectsService {
       } else {
         await this.assertAvailable(tx, me, userId);
         await tx.projectMember.create({ data: { projectId: id, userId, role } });
+        await this.notifier.tell(tx, [userId], { topic: 'TASKS', by: me.userId, title: (who) => `${who} added you to ${project.name}`, link: `/projects/${id}` });
       }
       await followProject(tx, this.live, id, userId, role);
       await this.record(tx, project, 'project.member_set', { key: project.key, userId, role });
     });
     return this.get(me, id);
+  }
+
+  private tellOwner(tx: Tx, me: Principal, project: { id: string; name: string }, ownerId: string) {
+    return this.notifier.tell(tx, [ownerId], { topic: 'TASKS', by: me.userId, title: (who) => `${who} made you the owner of ${project.name}`, link: `/projects/${project.id}` });
   }
 
   /** Also takes them off the project's tasks and open risks. */

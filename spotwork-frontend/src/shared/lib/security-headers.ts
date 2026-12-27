@@ -12,6 +12,7 @@ export function withSecurityHeaders(request: NextRequest): NextResponse {
     `img-src 'self' data:`,
     `font-src 'self'`,
     `connect-src 'self' ${new URL(api).origin} ${new URL(api).origin.replace(/^http/, 'ws')}${dev ? ' ws:' : ''}`,
+    `worker-src 'self'`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

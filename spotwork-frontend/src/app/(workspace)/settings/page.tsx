@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { NotificationSettings } from '@/features/notifications/settings';
 import { ProfileSettings } from '@/features/profile-settings';
 import { SecuritySettings } from '@/shared/account/security';
 import { PageHeader } from '@/shared/ui/primitives';
@@ -11,6 +12,7 @@ export default function Page() {
       <PageHeader title="Settings" />
       <div className="grid max-w-3xl gap-6">
         <ProfileSettings />
+        <NotificationSettings />
         <SecuritySettings />
       </div>
     </>

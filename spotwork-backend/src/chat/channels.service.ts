@@ -5,9 +5,10 @@ import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { GONE_AFTER, LiveService } from '../live/live.service.js';
+import { NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { lockProject } from '../projects/project-access.js';
-import { channelRights, channelsFor, conversationKey, lockChannel, openTo, placesOf, readable, staff } from './channel-access.js';
+import { channelRights, channelsFor, chatLink, conversationKey, lockChannel, openTo, placesOf, readable, staff } from './channel-access.js';
 import type {
   ChannelDto,
   ChatSettingsDto,
@@ -29,6 +30,7 @@ export class ChannelsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly live: LiveService,
+    private readonly notifier: NotifierService,
     private readonly audit: AuditService,
   ) {}
 
@@ -264,6 +266,7 @@ export class ChannelsService {
   /** Only ever moves forward. */
   async read(me: Principal, id: string, seq: number): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
+      await this.notifier.seen(tx, me.userId, chatLink(id));
       const moved = await tx.$queryRaw<{ kind: string }[]>`
         UPDATE "ChannelMember" m SET "readSeq" = LEAST(${seq}::int, c."lastSeq")
         FROM "Channel" c

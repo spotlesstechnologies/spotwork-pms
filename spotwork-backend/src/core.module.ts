@@ -6,6 +6,7 @@ import { AuditService } from './audit/audit.service.js';
 import { ENV, loadEnv } from './config/env.js';
 import { LiveService } from './live/live.service.js';
 import { MailService } from './mail/mail.service.js';
+import { NotifierService } from './notifications/notifier.service.js';
 import { PrismaService } from './prisma/prisma.service.js';
 
 /** Infrastructure every domain module may use. */
@@ -20,7 +21,8 @@ import { PrismaService } from './prisma/prisma.service.js';
     AuditService,
     MailService,
     LiveService,
+    NotifierService,
   ],
-  exports: [ENV, PrismaService, AccessService, TokenService, AuditService, MailService, LiveService],
+  exports: [ENV, PrismaService, AccessService, TokenService, AuditService, MailService, LiveService, NotifierService],
 })
 export class CoreModule {}

@@ -30,6 +30,8 @@ export interface ShellConfig {
   nav: NavItem[];
   accountHref: string;
   logoSuffix?: string;
+  /** Beside the account menu, on every page. */
+  Header?: ComponentType;
 }
 
 /** Everything behind sign-in. Children only render with a session. */
@@ -124,6 +126,7 @@ function Frame({ config, children }: { config: ShellConfig; children: ReactNode 
           </Button>
           <OrganisationSwitcher />
           <div className="flex-1" />
+          {config.Header ? <config.Header /> : null}
           <UserMenu accountHref={config.accountHref} />
         </header>
         <main id="content" className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
