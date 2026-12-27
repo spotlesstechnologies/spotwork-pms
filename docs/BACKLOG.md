@@ -46,8 +46,8 @@ Chat, notifications, files and events work. Still to do:
 
 ## Phase 4: Workforce and executive management
 
-Approval engine first, since the rest use it. Then leave, attendance, timesheets, a chart of the organisation, an Operations
-dashboard, performance reviews, exports.
+Requests and approvals, leave, attendance and timesheets work. Still to do: goals and performance reviews, analytics and exports, a chart of the
+organisation, an Operations dashboard, planning of shifts, equipment, checklists for joining and leaving, HR cases, approval gates in workflows.
 
 - Nobody can approve their own request.
 - Online presence is never an input to a performance figure.
@@ -55,7 +55,7 @@ dashboard, performance reviews, exports.
 
 ## Phase 5: Enterprise productivity
 
-Documents, wiki, notes, forms and surveys, whiteboards, goals and KPIs.
+Forms, surveys and polls work. Still to do: wiki, notes, whiteboards, documents with folders and versions, files as answers in forms.
 
 - A document is found and opened only by those it is shared with.
 

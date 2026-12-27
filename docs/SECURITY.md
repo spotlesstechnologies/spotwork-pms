@@ -13,6 +13,9 @@ What is implemented and tested, and what is not. Tests are in
 | Authorisation | At the API, by permission and scope; every route tested without a session and without permissions |
 | Private conversations | Open only to the people in them. No role, the CEO and administrators included, can read or search them (ADR 0012) |
 | Private events | Seen by the organiser and the people invited. No role opens them. Asking whether someone is free gives times, never what they are doing (ADR 0015) |
+| Requests | Seen by those taking part and by those who run requests there; confidential kinds only by those taking part. Nobody decides on their own (ADR 0017) |
+| Leave and hours | Seen by the person, their manager and HR. Colleagues see that someone is away, never why. No covert recording of any kind (ADR 0018) |
+| Answers to forms | Read by the owner and named readers only, whatever role others hold. Anonymous ones carry no name or time (ADR 0019) |
 | Live connections | Admitted with the same session check as a request; carry ids, never content; closed the moment the session ends |
 | Notifications | Never contain the words of a message or comment. Browser ones are encrypted for one browser, end with its sign-in, and go only to the known push services |
 | Warnings | Someone is told, by email too, of a sign-in from a new kind of device, a changed password, a locked account and changed roles. These cannot be turned off |

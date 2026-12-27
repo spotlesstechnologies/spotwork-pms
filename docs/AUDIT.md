@@ -9,23 +9,25 @@ missing parts are named and are not shown in the interface.
 |---|---|---|---|---|
 | 5–7 | Design system, shell, navigation | Done, after the owner's prototype | Navy sidebar in sections, white top bar, light and dark, phone layouts | Menu entries for modules that do not exist yet |
 | 8 | Home dashboard | Done but for the AI panel | Banner, five figures, projects, status ring, schedule, calendar, tasks, activity, what is coming up, quick actions, own arrangement | AI panel (Phase 6), resizing panels |
-| 9 | Create menu | Partly | Task, project, meeting, message, channel, daily report | Documents, forms, requests: no module yet |
+| 9 | Create menu | Partly | Task, project, meeting, message, channel, daily report, request, leave, form | Documents |
 | 10–11 | Organisations, roles and access | Done | Companies to any depth, departments, teams, 15 roles, custom roles, scoped and expiring grants | Time-limited access requests |
-| 12 | CEO overview | Partly | Delivery, status, trends, people, gaps, activity, drill-down | Revenue and expenses (no source connected), approvals, exports |
+| 12 | CEO overview | Partly | Delivery, status, trends, people, gaps, activity, drill-down | Revenue and expenses (no source connected), exports |
 | 13 | Head of Operations | Partly | Same delivery screens, limited to their companies | A dashboard of its own |
 | 14 | My work | Partly | Assigned, created, watched, by day and by state | Personal notes, focus time |
 | 15 | Activity centre | Partly | Activity in projects, notifications with choices | Snooze, save and archive notifications, filters by kind |
 | 16 | Projects | Partly | Members, milestones, risks, budgets, templates, health, favourites, timeline, roadmap, overview with written updates, files, discussion, workload, saved views | Portfolios, objectives, dependencies between projects |
-| 17–18 | Tasks and workflow | Partly | Subtasks, dependencies, checklists, labels, watchers, repeats, files, history, workflow editor, side panel, copies, many changed at once | Rich text, custom fields, actual hours, approval gates, escalation |
+| 17–18 | Tasks and workflow | Partly | Subtasks, dependencies, checklists, labels, watchers, repeats, files, history, workflow editor, side panel, copies, many changed at once | Rich text, custom fields, approval gates, escalation |
 | 19 | Agile centre | Partly | Backlog, sprints, points, burndown, velocity, epics, releases | Test cases, burnup, cycle and lead time, GitHub and GitLab |
 | 20–21 | Channels and chat | Partly | Public, private, project and announcement channels, threads, reactions, mentions, pins, search, voice notes, read receipts | Channel tabs, files and tasks of a channel, scheduled messages, polls |
 | 22 | Calls and meetings | Partly | A page of meetings, invitations, Join for a link to a call elsewhere | Calls in SpotWork itself. Needs a media server |
 | 23 | Calendar | Partly | Month, events, invitations, availability, repeats, reminders | Day and week views, rooms, exchange with Google and Outlook |
-| 24–28 | Documents, wiki, whiteboards, notes, forms | **Missing** but for one page | A list of every file one may open, with search | Writing documents, folders, versions, and all the rest |
+| 24–27 | Documents, wiki, whiteboards, notes | **Missing** but for one page | A list of every file one may open, with search | Writing documents, folders, versions, and all the rest |
+| 28 | Forms | Done | Forms, surveys, polls, incidents, conditions, anonymous answers, results, answers that start a request, CSV | Files as answers |
 | 29 | Directory | Partly | Search, profiles, reporting line | Chart of the organisation, skills, pictures of people |
-| 30 | Self-service | Partly | Own profile, devices, notification choices | Leave, attendance, timesheets, payslips |
+| 30 | Self-service | Partly | Own profile, devices, notification choices, leave, attendance, timesheets, requests | Payslips, equipment, checklists for new staff |
 | 31 | Daily reports | Done | Automatic task list, review, missing and late reports, summary | |
-| 32–33 | Approvals, goals and performance | **Missing** | | |
+| 32 | Approvals | Done | Kinds of request, stages, stand-ins, escalation, changes asked for, history, files | Stages side by side |
+| 33 | Goals and performance | **Missing** | | |
 | 34 | Analytics | Partly | Trends, delivery, report compliance, burndown | Report builder, exports, forecasts |
 | 35–37 | Automation, AI, integrations | **Missing** | | |
 | 38 | Search | Partly | Projects, tasks, people, files, pages and actions together; messages in Chat | Words inside files, filters |
@@ -73,9 +75,9 @@ New modules should start from these.
 | Part | Changes |
 |---|---|
 | Database | Tables for each missing module, listed at the end of docs/DATABASE.md. Additions only |
-| Backend | A module for each; an approval engine that leave, expenses and documents can share; a text index for search |
+| Backend | A module for each; a text index for search |
 | Workspace | Day and week calendar, then the new modules |
-| Administration | Approvals, exports, a page for Operations, settings for integrations |
+| Administration | Exports, a page for Operations, settings for integrations |
 
 ## Tests
 
@@ -90,6 +92,38 @@ The redesign is on its own branch, so `main` still holds the earlier version.
 2. The database may stay as it is. The update `20270108090000_home` only adds two tables, `ProjectFavourite` and `HomeLayout`,
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
+
+The three updates for requests, workforce and forms came later, so they are undone first, in this order. **This deletes every request, all leave and
+hours, and every form with its answers.** Make a copy of the database first.
+
+```sql
+BEGIN;
+DROP TABLE "FormResponse", "FormReceipt", "FormReader", "Form";
+DROP TYPE "FormKind", "FormState";
+DROP TABLE "Timesheet", "TimeEntry", "AttendanceCorrection", "ClockEntry", "LeaveAdjustment", "Leave", "LeaveType", "Holiday";
+ALTER TABLE "EmployeeProfile" DROP COLUMN "scheduleId";
+DROP TABLE "WorkSchedule";
+DELETE FROM "StoredFile" WHERE "requestId" IS NOT NULL;
+ALTER TABLE "StoredFile" DROP CONSTRAINT "StoredFile_one_place";
+ALTER TABLE "StoredFile" DROP COLUMN "requestId";
+ALTER TABLE "StoredFile" ADD CONSTRAINT "StoredFile_one_place" CHECK (num_nonnulls("taskId", "reportId", "messageId") <= 1);
+CREATE INDEX "StoredFile_unused" ON "StoredFile" ("createdAt") WHERE num_nonnulls("taskId", "reportId", "messageId") = 0;
+DROP TABLE "Delegation", "RequestEvent", "RequestStep", "WorkRequest", "RequestStage", "RequestType";
+DROP TYPE "RequestAction", "StepState", "ApproverRule", "RequestStatus", "RequestPurpose";
+DELETE FROM "Notification" WHERE "topic" IN ('APPROVALS', 'FORMS');
+DELETE FROM "NotificationChoice" WHERE "topic" IN ('APPROVALS', 'FORMS');
+ALTER TYPE "NotificationTopic" RENAME TO "NotificationTopic_old";
+CREATE TYPE "NotificationTopic" AS ENUM ('TASKS', 'MENTIONS', 'MESSAGES', 'DEADLINES', 'REPORTS', 'ANNOUNCEMENTS', 'SECURITY', 'EVENTS');
+ALTER TABLE "Notification" ALTER COLUMN "topic" TYPE "NotificationTopic" USING "topic"::text::"NotificationTopic";
+ALTER TABLE "NotificationChoice" ALTER COLUMN "topic" TYPE "NotificationTopic" USING "topic"::text::"NotificationTopic";
+DROP TYPE "NotificationTopic_old";
+DELETE FROM "RolePermission" WHERE "permissionKey" IN ('request.manage', 'workforce.manage', 'form.manage');
+DELETE FROM "Permission" WHERE "key" IN ('request.manage', 'workforce.manage', 'form.manage');
+DELETE FROM "_prisma_migrations" WHERE migration_name IN ('20270112090000_forms', '20270111090000_workforce', '20270110090000_requests');
+COMMIT;
+```
+
+Files that were attached to requests stay in storage and have to be deleted there. These steps were run on a copy, and the updates applied again after them.
 
 The update `20270109090000_saved_views_and_updates` adds two more, `SavedView` and `ProjectUpdate`. Undo the newest first; this deletes
 saved views and written project updates:

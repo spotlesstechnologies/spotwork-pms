@@ -151,9 +151,10 @@ erDiagram
   Task ||--o{ StoredFile : ""
   DailyReport ||--o{ StoredFile : ""
   Message ||--o{ StoredFile : ""
+  WorkRequest ||--o{ StoredFile : ""
 ```
 
-A file is in one of the three at most. Its contents are in storage, never in the database, so back up both.
+A file is in one of the four at most. Its contents are in storage, never in the database, so back up both.
 
 ## Calendar events, implemented
 
@@ -169,6 +170,35 @@ erDiagram
 
 One row holds a whole series; its days are worked out when read (ADR 0015). An event ends after it starts, and one of a
 department names its organisation (checks).
+
+## Requests, workforce and forms, implemented
+
+```mermaid
+erDiagram
+  Organisation ||--o{ RequestType : ""
+  RequestType ||--o{ RequestStage : "decided in"
+  RequestType |o--o{ WorkRequest : ""
+  User ||--o{ WorkRequest : asks
+  WorkRequest ||--|{ RequestStep : "given to"
+  WorkRequest ||--|{ RequestEvent : history
+  User ||--o{ Delegation : "stood in for"
+  WorkRequest ||--o| Leave : ""
+  LeaveType ||--o{ Leave : ""
+  LeaveType ||--o{ LeaveAdjustment : ""
+  User ||--o{ ClockEntry : ""
+  WorkRequest ||--o| AttendanceCorrection : ""
+  User ||--o{ TimeEntry : ""
+  Task |o--o{ TimeEntry : ""
+  WorkRequest ||--o| Timesheet : ""
+  WorkSchedule |o--o{ EmployeeProfile : ""
+  Form ||--o{ FormResponse : ""
+  Form ||--o{ FormReceipt : "answered by"
+  Form ||--o{ FormReader : ""
+```
+
+- Whether leave, a correction or a timesheet is agreed is known from its request alone, so the two never disagree.
+- Checks: a request is never given to its sender, one that waits always has an approver, leave stays in one year, a timesheet starts on a Monday, and a form that starts requests is not anonymous.
+- `FormReceipt` has no time and no link to the answer, so that an anonymous answer cannot be traced.
 
 ## Changing the schema
 
@@ -194,19 +224,12 @@ erDiagram
   Task ||--o{ TaskDependency : ""
   Task ||--o{ TaskAssignee : ""
   Task ||--o{ TaskComment : ""
-  Task ||--o{ TimeEntry : ""
   Task ||--o{ CustomFieldValue : ""
   Meeting ||--o{ MeetingParticipant : ""
   Meeting ||--o{ Recording : ""
   Recording ||--o| Transcript : ""
-  User ||--o{ AttendanceRecord : ""
-  User ||--o{ Timesheet : ""
-  Timesheet ||--o{ TimeEntry : ""
-  User ||--o{ LeaveRequest : ""
   User ||--o{ PerformanceReview : ""
   Objective ||--o{ KeyResult : ""
-  ApprovalPolicy ||--o{ ApprovalRequest : ""
-  ApprovalRequest ||--o{ ApprovalStep : ""
   Folder ||--o{ Document : ""
   Document ||--o{ DocumentVersion : ""
   AutomationRule ||--o{ AutomationRun : ""
@@ -216,5 +239,5 @@ erDiagram
 |---|---|
 | Not scheduled | Portfolio, CustomField |
 | 3 | Meeting, MeetingParticipant, Recording, Transcript |
-| 4 | WorkSchedule, AttendanceRecord, Timesheet, TimeEntry, LeaveRequest, Holiday, PerformanceReview, Objective, KeyResult, ApprovalPolicy, ApprovalRequest, ApprovalStep |
+| 4 | PerformanceReview, Objective, KeyResult |
 | 5 | Folder, Document, DocumentVersion, DocumentComment, AutomationRule, AutomationRun, Integration, AiInteraction |

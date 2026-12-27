@@ -1,6 +1,6 @@
 # Development progress
 
-Updated 27 December 2026. The phases are now those of the Unified Enterprise brief: see
+Updated 28 December 2026. The phases are now those of the Unified Enterprise brief: see
 [docs/AUDIT.md](docs/AUDIT.md) for what it asks and what exists, and [docs/BACKLOG.md](docs/BACKLOG.md) for the order.
 
 **Phase 1, the visual transformation, is built on the branch `redesign`.** The staff app follows the owner's
@@ -50,20 +50,25 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Files | On tasks, daily reports and messages: choose, drop or paste. Pictures show in chat. Only those who can see the task, report or conversation can open them |
 | Voice notes | Recorded in chat, up to ten minutes |
 | Delivery figures | For the CEO and Operations, by company. Every figure opens the list it counts. Twelve weeks of tasks created, finished and still open on the Executive overview |
+| Requests and approvals | Kinds of request with their own stages, given to the line manager, the head of department or a named person. Approve, decline or ask for changes; pass on after three days; a colleague to stand in; files and full history |
+| Leave | Ask for days or half days, see what is left, call it off, who is away. Holidays and weekends are not counted. HR sets up kinds of leave and corrects balances with a reason |
+| Attendance | Clock in and out, corrections that someone else agrees to, a view of the day for managers. Nothing is recorded that people did not enter themselves |
+| Timesheets | Hours on tasks and other work by the week, sent for approval. Approved hours can be exported for payroll as CSV |
+| Forms, surveys and polls | Eight kinds of question, conditions, templates, anonymous answers, results with charts, CSV. An answer can start a request |
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
 
-## Test results, 27 December 2026
+## Test results, 28 December 2026
 
 Run on Windows 11, Node 24.24.
 
 | Suite | Result |
 |---|---|
 | Backend unit | 36 passed |
-| Backend API and database, real PostgreSQL | 252 passed |
-| Frontend unit, admin unit | 70 and 6 passed |
-| Browser, workspace | 39 passed |
-| Browser, admin | 4 passed |
+| Backend API and database, real PostgreSQL | 289 passed |
+| Frontend unit, admin unit | 77 and 6 passed |
+| Browser, workspace | 44 passed |
+| Browser, admin | 5 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 
@@ -75,6 +80,12 @@ channel hears nothing more at once, and a message written while disconnected app
 Automated WCAG checks run inside the browser tests, on every main screen in both themes. To check
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
 The browser results are from the built applications.
+
+In the last full run two of the 44 workspace tests stopped while the computer was short of memory: a test process crashed, and the accessibility scanner
+ran out of time. Both files passed when run again.
+
+The updates for requests, workforce and forms were rehearsed on an older database with data in it. Nothing that was there changed, except that employee profiles
+gained an empty column. Undoing them, as described in docs/AUDIT.md, and applying them again was rehearsed too, and showed two gaps in those instructions, now closed.
 
 Opening tasks in a side panel first broke nine of these tests. Eight only needed the panel closed before going on; one showed a real
 fault, now fixed: Escape in the list of names in a comment closed the whole task.
@@ -101,10 +112,10 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 ## Known limits
 
-- **In the prototype but not built, so not in the menu:** attendance, forms and requests, approvals, knowledge base, whiteboards, notes,
-  self-service, personal goals and analytics, integrations, and the AI assistant.
+- **In the prototype but not built, so not in the menu:** knowledge base, whiteboards, notes,
+  personal goals and analytics, integrations, and the AI assistant.
 - The administration portal keeps its own look. The two reference pictures of the brief were not received.
-- The dashboard has no AI panel, meeting buttons or leave, and the overview shows no revenue or expenses, because nothing stands behind them yet.
+- The dashboard has no AI panel or meeting buttons, and the overview shows no revenue or expenses, because nothing stands behind them yet.
 - Panels on the dashboard can be hidden and moved, but not resized. People are shown by their initials: there are no pictures yet.
 - The search does not look inside files. Messages are searched in Chat.
 - **Sign-in is by password alone.** Multi-factor authentication was removed at the owner's request on 27 December 2026,
@@ -127,7 +138,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Changing a repeating event changes all of it. One day can be cancelled, not moved.
 - An event you decline leaves your calendar. Its page still opens from the notification, where you can change your answer.
 - People who see an event on a company calendar are not notified of it unless they are invited. Contractors see only events they are invited to.
-- There are no team calendars and no exchange with Google or Outlook calendars (Phase 5). Leave is not shown until Phase 4.
+- There are no team calendars and no exchange with Google or Outlook calendars (Phase 5).
 - Chat search shows the newest 50 matches and reads every message it may search, so it will slow down with years of messages. It then needs a text index.
 - Nobody, administrators and the CEO included, can read other people's private conversations. See docs/adr/0012-chat-and-live-updates.md.
 - Contractors and guests see only the channels they are added to.
@@ -138,7 +149,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Nobody is told of new due dates, sprint changes, checklist items or being added to a channel.
 - A new device is recognised by its browser and system, so a second Windows computer with Chrome gives no warning.
 - Times recorded in a development database before this version show one hour early. Running `scripts\dev.ps1` on a computer set to Lagos time had stored them an hour off. A server set to UTC was never affected.
-- Reports are expected Monday to Friday from active staff who have a manager. Holidays and leave are not known until Phase 4.
+- Reports are expected Monday to Friday from active staff who have a manager. Public holidays and agreed leave are left out.
 - An unsent report is lost if the page is closed. Reports can be written up to seven days late.
 - Tasks cannot be dragged to another day on the calendar, nor bars on the timeline. Clicking a bar opens a form for its dates.
 - The trends count tasks as they stand now. A task that was finished and then reopened counts as open all along.
@@ -152,13 +163,16 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - The board loads every open task at once.
 - A workflow status that holds tasks cannot change between open, finished and cancelled. Add another status and delete the old one.
 - Someone removed from a company keeps their projects until a manager removes them. Suspending or deactivating them ends all access.
+- Someone without a line manager, as the CEO usually is, cannot send a request that a line manager decides.
+- The stages of a request come one after another, never side by side. Leave does not carry over to the next year by itself.
+- Planning of shifts, equipment, checklists for joining and leaving, and HR cases do not exist. Forms cannot ask for a file.
 - The full test run needs about 2.5 GB of free memory. With less, browsers and Prisma fail to start.
 
 ## Left out of Phase 2
 
 The brief also names these for projects and tasks. None of them exists yet:
 
-- Custom fields, actual hours and time tracking (time tracking is planned with timesheets in Phase 4), escalation rules beyond the one for late tasks, and approval requirements (Phase 4).
+- Custom fields, escalation rules beyond the one for late tasks, and approval requirements in workflows.
 - Rich text. Descriptions and comments are plain text.
 - Workload, roadmap and portfolio views. The projects timeline covers part of the last two.
 - Dependencies between projects, project objectives, and grouping projects into portfolios.
@@ -166,14 +180,13 @@ The brief also names these for projects and tasks. None of them exists yet:
 
 ## Not started
 
-Calls, meetings, screen sharing,
-attendance, timesheets, leave, performance, approvals, documents, automation, AI, enterprise search,
+Calls, meetings, screen sharing, performance, documents, automation, AI, enterprise search,
 integrations, single sign-on, exports, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. Phase 2 of the new brief: the task drawer, changing many tasks at once, saved views and project overviews.
+1. Goals and performance reviews, reports and analytics; then the knowledge base, notes and whiteboards; then integrations and SpotWork AI; then getting ready to go live.
 2. Calls, meetings and screen sharing need a LiveKit media server. Windows does not allow it to run on this computer, so the
    owner must first choose where it runs: LiveKit Cloud, or a server of their own.
 
