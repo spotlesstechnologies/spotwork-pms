@@ -698,6 +698,91 @@ export interface paths {
         patch: operations["Planning_updateLabel"];
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/backlog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sprints, and the tasks to plan. */
+        get: operations["Sprints_backlog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/sprints/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One sprint, with how it stood each day. */
+        get: operations["Sprints_get"];
+        put?: never;
+        post?: never;
+        /** Only before it starts. Its tasks return to the backlog. */
+        delete: operations["Sprints_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Sprints_update"];
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/sprints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Sprints_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/sprints/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Runs from today. One sprint runs at a time in a project. */
+        post: operations["Sprints_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/sprints/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cannot be undone. Finished tasks stay with the sprint. */
+        post: operations["Sprints_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/board": {
         parameters: {
             query?: never;
@@ -792,6 +877,23 @@ export interface paths {
         put?: never;
         /** Changes status, order, or both. */
         post: operations["Tasks_move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Puts a main task in a sprint or the backlog, and in order there. Its status does not change. */
+        post: operations["Tasks_plan"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1646,6 +1748,13 @@ export interface components {
             id: string;
             name: string;
         };
+        /** @enum {string} */
+        SprintState: "PLANNED" | "ACTIVE" | "COMPLETED";
+        SprintRefDto: {
+            state: components["schemas"]["SprintState"];
+            id: string;
+            name: string;
+        };
         ProjectDto: {
             status: components["schemas"]["ProjectStatus"];
             health: components["schemas"]["ProjectHealth"];
@@ -1670,6 +1779,8 @@ export interface components {
             /** @description Soonest first. */
             milestones: components["schemas"]["MilestoneDto"][];
             labels: components["schemas"]["LabelDto"][];
+            /** @description Latest first. */
+            sprints: components["schemas"]["SprintRefDto"][];
             canManage: boolean;
             /** @description The caller may create, change and move tasks. */
             canContribute: boolean;
@@ -1712,6 +1823,28 @@ export interface components {
             colour?: components["schemas"]["LabelColour"];
             name?: string;
         };
+        SprintDto: {
+            state: components["schemas"]["SprintState"];
+            id: string;
+            name: string;
+            goal: string;
+            /** Format: date-time */
+            startDate: string;
+            /** Format: date-time */
+            endDate: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** @description What it held when it started. Null while planned. */
+            committedPoints: number | null;
+            committedTasks: number | null;
+            /** @description As they are now, or as they were when it was completed. */
+            totalPoints: number;
+            donePoints: number;
+            totalTasks: number;
+            doneTasks: number;
+            /** @description Tasks without points. Zero once completed. */
+            unestimatedTasks: number;
+        };
         /** @enum {string} */
         TaskType: "TASK" | "STORY" | "BUG";
         /** @enum {string} */
@@ -1731,6 +1864,10 @@ export interface components {
             id: string;
             name: string;
         };
+        TaskSprintDto: {
+            id: string;
+            name: string;
+        };
         TaskStatusRefDto: {
             category: components["schemas"]["StatusCategory"];
             id: string;
@@ -1746,6 +1883,10 @@ export interface components {
             assignees: components["schemas"]["PersonRefDto"][];
             milestone: components["schemas"]["TaskMilestoneDto"] | null;
             labels: components["schemas"]["TaskLabelDto"][];
+            /** @description Relative size. Always null on subtasks. */
+            points: number | null;
+            /** @description A subtask is in its main task's sprint. */
+            sprint: components["schemas"]["TaskSprintDto"] | null;
             /** @description Reference of the task this is part of. */
             parentRef: string | null;
             subtaskCount: number;
@@ -1758,6 +1899,69 @@ export interface components {
             ref: string;
             title: string;
             status: components["schemas"]["TaskStatusRefDto"];
+        };
+        BacklogDto: {
+            /** @description Running, then planned by date, then completed with the latest first. */
+            sprints: components["schemas"]["SprintDto"][];
+            /** @description Main tasks in planned order: all those in sprints that are not completed, and open ones in none. */
+            tasks: components["schemas"]["TaskCardDto"][];
+            /** @description Mean points finished over the last three completed sprints. Null without any. */
+            averagePoints: number | null;
+        };
+        SprintDayDto: {
+            /** Format: date-time */
+            date: string;
+            totalPoints: number;
+            donePoints: number;
+            totalTasks: number;
+            doneTasks: number;
+        };
+        SprintReportDto: {
+            state: components["schemas"]["SprintState"];
+            id: string;
+            name: string;
+            goal: string;
+            /** Format: date-time */
+            startDate: string;
+            /** Format: date-time */
+            endDate: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** @description What it held when it started. Null while planned. */
+            committedPoints: number | null;
+            committedTasks: number | null;
+            /** @description As they are now, or as they were when it was completed. */
+            totalPoints: number;
+            donePoints: number;
+            totalTasks: number;
+            doneTasks: number;
+            /** @description Tasks without points. Zero once completed. */
+            unestimatedTasks: number;
+            /** @description Every day from the first to the last, or to today. Empty while planned. */
+            days: components["schemas"]["SprintDayDto"][];
+            /** @description Main tasks, in planned order. Unfinished ones have left a completed sprint. */
+            tasks: components["schemas"]["TaskCardDto"][];
+        };
+        CreateSprintDto: {
+            name: string;
+            goal?: string;
+            startDate: string;
+            /** @description Its last day. A sprint lasts at most eight weeks. */
+            endDate: string;
+        };
+        UpdateSprintDto: {
+            name?: string;
+            goal?: string;
+            /** @description Fixed once it has started. */
+            startDate?: string;
+            endDate?: string;
+        };
+        CompleteSprintDto: {
+            /**
+             * Format: uuid
+             * @description A planned sprint that takes the unfinished tasks. Omit to return them to the backlog.
+             */
+            moveToSprintId?: string | null;
         };
         CreateTaskDto: {
             type?: components["schemas"]["TaskType"];
@@ -1786,6 +1990,13 @@ export interface components {
             milestoneId?: string | null;
             /** @description Labels of this project. */
             labelIds?: string[];
+            /** @description Relative size. Not for subtasks. */
+            points?: number | null;
+            /**
+             * Format: uuid
+             * @description A sprint of this project that is not completed. Not for subtasks.
+             */
+            sprintId?: string | null;
         };
         TaskLinkDto: {
             id: string;
@@ -1822,6 +2033,10 @@ export interface components {
             assignees: components["schemas"]["PersonRefDto"][];
             milestone: components["schemas"]["TaskMilestoneDto"] | null;
             labels: components["schemas"]["TaskLabelDto"][];
+            /** @description Relative size. Always null on subtasks. */
+            points: number | null;
+            /** @description A subtask is in its main task's sprint. */
+            sprint: components["schemas"]["TaskSprintDto"] | null;
             /** @description Reference of the task this is part of. */
             parentRef: string | null;
             subtaskCount: number;
@@ -1877,10 +2092,29 @@ export interface components {
             milestoneId?: string | null;
             /** @description Replaces the whole list. Labels of this project. */
             labelIds?: string[];
+            /** @description Relative size. Not for subtasks. */
+            points?: number | null;
+            /**
+             * Format: uuid
+             * @description A sprint of this project that is not completed, or null for the backlog. Not for subtasks.
+             */
+            sprintId?: string | null;
         };
         MoveTaskDto: {
             /** Format: uuid */
             statusId: string;
+            /**
+             * Format: uuid
+             * @description Place it above this task. Omit to place it last.
+             */
+            beforeId?: string | null;
+        };
+        PlanTaskDto: {
+            /**
+             * Format: uuid
+             * @description A sprint of this project that is not completed, or null for the backlog. Omit to change the order only.
+             */
+            sprintId?: string | null;
             /**
              * Format: uuid
              * @description Place it above this task. Omit to place it last.
@@ -3590,6 +3824,168 @@ export interface operations {
             };
         };
     };
+    Sprints_backlog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BacklogDto"];
+                };
+            };
+        };
+    };
+    Sprints_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SprintReportDto"];
+                };
+            };
+        };
+    };
+    Sprints_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Sprints_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSprintDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BacklogDto"];
+                };
+            };
+        };
+    };
+    Sprints_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSprintDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BacklogDto"];
+                };
+            };
+        };
+    };
+    Sprints_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BacklogDto"];
+                };
+            };
+        };
+    };
+    Sprints_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteSprintDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BacklogDto"];
+                };
+            };
+        };
+    };
     ProjectTasks_board: {
         parameters: {
             query?: never;
@@ -3647,6 +4043,8 @@ export interface operations {
                 assigneeId?: string;
                 milestoneId?: string;
                 labelId?: string;
+                /** @description Includes the subtasks of tasks in the sprint. */
+                sprintId?: string;
                 page: number;
                 pageSize: number;
                 search?: string;
@@ -3725,6 +4123,31 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["MoveTaskDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"];
+                };
+            };
+        };
+    };
+    Tasks_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanTaskDto"];
             };
         };
         responses: {

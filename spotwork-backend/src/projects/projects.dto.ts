@@ -72,6 +72,16 @@ export class LabelDto {
   colour: LabelColour;
 }
 
+export const SPRINT_STATES = ['PLANNED', 'ACTIVE', 'COMPLETED'] as const;
+export type SprintState = (typeof SPRINT_STATES)[number];
+
+export class SprintRefDto {
+  id: string;
+  name: string;
+  @ApiProperty({ enum: SPRINT_STATES, enumName: 'SprintState' })
+  state: SprintState;
+}
+
 export class MilestoneDto {
   id: string;
   name: string;
@@ -92,6 +102,8 @@ export class ProjectDto extends ProjectSummaryDto {
   /** Soonest first. */
   milestones: MilestoneDto[];
   labels: LabelDto[];
+  /** Latest first. */
+  sprints: SprintRefDto[];
   canManage: boolean;
   /** The caller may create, change and move tasks. */
   canContribute: boolean;

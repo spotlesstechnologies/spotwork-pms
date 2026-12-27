@@ -16,7 +16,7 @@ type Task = Schemas['TaskDto'];
 export const useRefreshWork = () => {
   const queries = useQueryClient();
   return () =>
-    Promise.all(['task', 'tasks', 'board', 'calendar', 'project', 'projects'].map((name) => queries.invalidateQueries({ queryKey: [name] })));
+    Promise.all(['task', 'tasks', 'board', 'backlog', 'sprint', 'calendar', 'project', 'projects'].map((name) => queries.invalidateQueries({ queryKey: [name] })));
 };
 
 export function taskBody(v: FormValues, data: FormData) {
@@ -31,12 +31,31 @@ export function taskBody(v: FormValues, data: FormData) {
     assigneeIds: data.getAll('assigneeIds'),
     milestoneId: v.milestoneId || null,
     labelIds: data.getAll('labelIds'),
+    // Subtasks have neither field: they go with their main task.
+    ...(v.points === undefined ? {} : { points: v.points ? Number(v.points) : null, sprintId: v.sprintId || null }),
   };
 }
 
-export function TaskFields({ project, task }: { project: Project; task?: Task }) {
+/** The usual rough scale. A value set elsewhere is kept. */
+export function PointsOptions({ current }: { current?: number | null }) {
+  const scale = [1, 2, 3, 5, 8, 13, 21];
+  const all = current == null || scale.includes(current) ? scale : [...scale, current].sort((a, b) => a - b);
+  return (
+    <>
+      <option value="">None</option>
+      {all.map((n) => (
+        <option key={n} value={n}>
+          {n}
+        </option>
+      ))}
+    </>
+  );
+}
+
+export function TaskFields({ project, task, subtask }: { project: Project; task?: Task; subtask?: boolean }) {
   const able = project.members.filter((m) => m.role !== 'VIEWER');
   const milestones = project.milestones.filter((m) => !m.completedAt || m.id === task?.milestone?.id);
+  const sprints = project.sprints.filter((s) => s.state !== 'COMPLETED' || s.id === task?.sprint?.id);
   return (
     <>
       <Field label="Title">
@@ -73,6 +92,25 @@ export function TaskFields({ project, task }: { project: Project; task?: Task })
         <Field label="Estimate in hours">
           <Input type="number" name="estimateHours" min={0} max={9999} step="0.25" defaultValue={task?.estimateHours ?? undefined} />
         </Field>
+        {subtask ? null : (
+          <Field label="Points" hint="Size compared with other tasks">
+            <Select name="points" defaultValue={task?.points ?? ''}>
+              <PointsOptions current={task?.points} />
+            </Select>
+          </Field>
+        )}
+        {subtask || !sprints.length ? null : (
+          <Field label="Sprint">
+            <Select name="sprintId" defaultValue={task?.sprint?.id ?? ''}>
+              <option value="">None, in the backlog</option>
+              {sprints.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
         {milestones.length ? (
           <Field label="Milestone">
             <Select name="milestoneId" defaultValue={task?.milestone?.id ?? ''}>
@@ -131,7 +169,7 @@ export function NewTask({ project, parent, trigger }: { project: Project; parent
         toast(`${task.ref} created`);
       }}
     >
-      <TaskFields project={project} />
+      <TaskFields project={project} subtask={Boolean(parent)} />
     </FormDialog>
   );
 }

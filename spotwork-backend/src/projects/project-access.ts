@@ -23,7 +23,7 @@ export function rightsOn(me: Principal, p: Omit<WithRights, 'members'> & { membe
 /**
  * Locks a visible project for the rest of the transaction, then checks the
  * caller's rights as they are now. All writes to a project take turns here.
- * 'plan' is managing its milestones and labels, which an archived project refuses.
+ * 'plan' is managing its milestones, labels and sprints, which an archived project refuses.
  */
 export async function lockProject(tx: Tx, me: Principal, id: string, need: 'manage' | 'plan' | 'contribute') {
   await tx.$queryRaw`SELECT 1 FROM "Project" WHERE "id" = ${id}::uuid FOR UPDATE`;

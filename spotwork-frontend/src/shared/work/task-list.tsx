@@ -159,15 +159,29 @@ const STATES: [TaskState, string][] = [
 export interface Plan {
   milestones: { id: string; name: string }[];
   labels: { id: string; name: string }[];
+  sprints: { id: string; name: string }[];
 }
 export interface PlanChoice {
   milestoneId: string;
   labelId: string;
+  sprintId: string;
 }
 /** Narrows one project's tasks. Shows only the filters the project has a use for. */
 export function PlanFilter({ plan, value, onChange }: { plan: Plan; value: PlanChoice; onChange: (value: PlanChoice) => void }) {
   return (
     <>
+      {plan.sprints.length ? (
+        <Field label="Sprint">
+          <Select value={value.sprintId} onChange={(e) => onChange({ ...value, sprintId: e.target.value })}>
+            <option value="">Any</option>
+            {plan.sprints.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : null}
       {plan.milestones.length ? (
         <Field label="Milestone">
           <Select value={value.milestoneId} onChange={(e) => onChange({ ...value, milestoneId: e.target.value })}>
@@ -205,13 +219,13 @@ export function TaskList({ scope, initialState = 'OPEN', caption, linked, hidePr
   hideProject?: boolean;
   /** One person's tasks, which are always assigned. */
   personal?: boolean;
-  /** The milestones and labels to filter by, for one project. */
+  /** The sprints, milestones and labels to filter by, for one project. */
   plan?: Plan;
   initialMilestoneId?: string;
 }) {
   const [state, setState] = useState<TaskState>(initialState);
   const [search, setSearch] = useState('');
-  const [choice, setChoice] = useState<PlanChoice>({ milestoneId: initialMilestoneId, labelId: '' });
+  const [choice, setChoice] = useState<PlanChoice>({ milestoneId: initialMilestoneId, labelId: '', sprintId: '' });
   const term = useDeferredValue(search.trim());
   const [paging, setPaging] = useState({ key: '', page: 1 });
   const key = JSON.stringify([scope, state, term, choice]);
@@ -223,7 +237,7 @@ export function TaskList({ scope, initialState = 'OPEN', caption, linked, hidePr
   });
   return (
     <Panel>
-      <div className="grid gap-4 border-b border-line p-5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className="flex flex-wrap gap-4 border-b border-line p-5 *:min-w-32 *:flex-1 *:first:min-w-64 *:first:flex-2">
         <Field label="Find a task">
           <Input type="search" placeholder="Words or a reference, such as EAT-4" value={search} onChange={(e) => setSearch(e.target.value)} />
         </Field>

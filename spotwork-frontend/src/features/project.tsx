@@ -12,16 +12,22 @@ import { Board } from './board';
 import { Calendar } from './calendar';
 import { Milestones } from './milestones';
 import { ProjectAbout } from './project-about';
+import { Sprints } from './sprints';
 import { NewTask } from './task-form';
 
-const VIEWS = ['board', 'list', 'calendar', 'milestones', 'about'] as const;
+const VIEWS = ['board', 'list', 'sprints', 'calendar', 'milestones', 'about'] as const;
 type View = (typeof VIEWS)[number];
-const NAMES: Record<View, string> = { board: 'Board', list: 'List', calendar: 'Calendar', milestones: 'Milestones', about: 'About and people' };
+const NAMES: Record<View, string> = { board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', milestones: 'Milestones', about: 'About and people' };
 
 export const useProject = (id: string) =>
   useQuery({ queryKey: ['project', id], queryFn: () => api<Schemas['ProjectDto']>(`/projects/${id}`) });
 
-export function Project({ id, view: requested, milestoneId }: { id: string; view?: string; milestoneId?: string }) {
+export function Project({ id, view: requested, milestoneId, sprintId }: {
+  id: string;
+  view?: string;
+  milestoneId?: string;
+  sprintId?: string;
+}) {
   const view = VIEWS.find((v) => v === requested) ?? 'board';
   const project = useProject(id);
   return (
@@ -67,7 +73,7 @@ export function Project({ id, view: requested, milestoneId }: { id: string; view
                 ))}
               </ul>
             </nav>
-            {view === 'board' ? <Board project={p} /> : null}
+            {view === 'board' ? <Board key={sprintId} project={p} sprintId={p.sprints.find((s) => s.id === sprintId)?.id} /> : null}
             {view === 'list' ? (
               <TaskList
                 key={milestoneId}
@@ -80,6 +86,7 @@ export function Project({ id, view: requested, milestoneId }: { id: string; view
                 initialMilestoneId={p.milestones.find((m) => m.id === milestoneId)?.id}
               />
             ) : null}
+            {view === 'sprints' ? <Sprints project={p} sprintId={sprintId} /> : null}
             {view === 'calendar' ? <Calendar projectId={id} /> : null}
             {view === 'milestones' ? <Milestones project={p} /> : null}
             {view === 'about' ? <ProjectAbout project={p} /> : null}

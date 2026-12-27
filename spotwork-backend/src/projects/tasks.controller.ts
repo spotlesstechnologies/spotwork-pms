@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Me, Principal } from '../access/decorators.js';
-import { AddBlockerDto, AddCommentDto, CreateTaskDto, MoveTaskDto, TaskCardDto, TaskDto, TaskPageDto, TaskQuery, UpdateTaskDto } from './tasks.dto.js';
+import { AddBlockerDto, AddCommentDto, CreateTaskDto, MoveTaskDto, PlanTaskDto, TaskCardDto, TaskDto, TaskPageDto, TaskQuery, UpdateTaskDto } from './tasks.dto.js';
 import { TasksService } from './tasks.service.js';
 
 @ApiTags('Tasks')
@@ -52,6 +52,12 @@ export class TasksController {
   @Post(':id/move') @HttpCode(200)
   move(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: MoveTaskDto): Promise<TaskDto> {
     return this.tasks.move(me, id, dto);
+  }
+
+  /** Puts a main task in a sprint or the backlog, and in order there. Its status does not change. */
+  @Post(':id/plan') @HttpCode(200)
+  plan(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: PlanTaskDto): Promise<TaskDto> {
+    return this.tasks.plan(me, id, dto);
   }
 
   @Post(':id/comments')

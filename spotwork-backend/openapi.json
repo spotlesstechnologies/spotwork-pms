@@ -1910,6 +1910,280 @@
         ]
       }
     },
+    "/api/v1/projects/{projectId}/backlog": {
+      "get": {
+        "operationId": "Sprints_backlog",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacklogDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sprints, and the tasks to plan.",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/sprints/{id}": {
+      "get": {
+        "operationId": "Sprints_get",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SprintReportDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One sprint, with how it stood each day.",
+        "tags": [
+          "Projects"
+        ]
+      },
+      "patch": {
+        "operationId": "Sprints_update",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSprintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacklogDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      },
+      "delete": {
+        "operationId": "Sprints_remove",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Only before it starts. Its tasks return to the backlog.",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/sprints": {
+      "post": {
+        "operationId": "Sprints_create",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSprintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacklogDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/sprints/{id}/start": {
+      "post": {
+        "operationId": "Sprints_start",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacklogDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Runs from today. One sprint runs at a time in a project.",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/sprints/{id}/complete": {
+      "post": {
+        "operationId": "Sprints_complete",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteSprintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacklogDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cannot be undone. Finished tasks stay with the sprint.",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
     "/api/v1/projects/{projectId}/board": {
       "get": {
         "operationId": "ProjectTasks_board",
@@ -2051,6 +2325,16 @@
             "name": "labelId",
             "required": false,
             "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sprintId",
+            "required": false,
+            "in": "query",
+            "description": "Includes the subtasks of tasks in the sprint.",
             "schema": {
               "format": "uuid",
               "type": "string"
@@ -2212,6 +2496,47 @@
           }
         },
         "summary": "Changes status, order, or both.",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/tasks/{id}/plan": {
+      "post": {
+        "operationId": "Tasks_plan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanTaskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Puts a main task in a sprint or the backlog, and in order there. Its status does not change.",
         "tags": [
           "Tasks"
         ]
@@ -5136,6 +5461,37 @@
           "name"
         ]
       },
+      "SprintState": {
+        "type": "string",
+        "enum": [
+          "PLANNED",
+          "ACTIVE",
+          "COMPLETED"
+        ]
+      },
+      "SprintRefDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SprintState"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "id",
+          "name"
+        ]
+      },
       "ProjectDto": {
         "type": "object",
         "properties": {
@@ -5229,6 +5585,13 @@
               "$ref": "#/components/schemas/LabelDto"
             }
           },
+          "sprints": {
+            "description": "Latest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SprintRefDto"
+            }
+          },
           "canManage": {
             "type": "boolean"
           },
@@ -5257,6 +5620,7 @@
           "statuses",
           "milestones",
           "labels",
+          "sprints",
           "canManage",
           "canContribute"
         ]
@@ -5404,6 +5768,82 @@
           }
         }
       },
+      "SprintDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SprintState"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "startDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "committedPoints": {
+            "type": "number",
+            "nullable": true,
+            "description": "What it held when it started. Null while planned."
+          },
+          "committedTasks": {
+            "type": "number",
+            "nullable": true
+          },
+          "totalPoints": {
+            "type": "number",
+            "description": "As they are now, or as they were when it was completed."
+          },
+          "donePoints": {
+            "type": "number"
+          },
+          "totalTasks": {
+            "type": "number"
+          },
+          "doneTasks": {
+            "type": "number"
+          },
+          "unestimatedTasks": {
+            "type": "number",
+            "description": "Tasks without points. Zero once completed."
+          }
+        },
+        "required": [
+          "state",
+          "id",
+          "name",
+          "goal",
+          "startDate",
+          "endDate",
+          "completedAt",
+          "committedPoints",
+          "committedTasks",
+          "totalPoints",
+          "donePoints",
+          "totalTasks",
+          "doneTasks",
+          "unestimatedTasks"
+        ]
+      },
       "TaskType": {
         "type": "string",
         "enum": [
@@ -5482,6 +5922,21 @@
           "name"
         ]
       },
+      "TaskSprintDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
       "TaskStatusRefDto": {
         "type": "object",
         "properties": {
@@ -5554,6 +6009,21 @@
               "$ref": "#/components/schemas/TaskLabelDto"
             }
           },
+          "points": {
+            "type": "number",
+            "nullable": true,
+            "description": "Relative size. Always null on subtasks."
+          },
+          "sprint": {
+            "nullable": true,
+            "description": "A subtask is in its main task's sprint.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskSprintDto"
+              }
+            ]
+          },
           "parentRef": {
             "type": "string",
             "nullable": true,
@@ -5595,6 +6065,8 @@
           "assignees",
           "milestone",
           "labels",
+          "points",
+          "sprint",
           "parentRef",
           "subtaskCount",
           "subtasksDone",
@@ -5605,6 +6077,213 @@
           "title",
           "status"
         ]
+      },
+      "BacklogDto": {
+        "type": "object",
+        "properties": {
+          "sprints": {
+            "description": "Running, then planned by date, then completed with the latest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SprintDto"
+            }
+          },
+          "tasks": {
+            "description": "Main tasks in planned order: all those in sprints that are not completed, and open ones in none.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCardDto"
+            }
+          },
+          "averagePoints": {
+            "type": "number",
+            "nullable": true,
+            "description": "Mean points finished over the last three completed sprints. Null without any."
+          }
+        },
+        "required": [
+          "sprints",
+          "tasks",
+          "averagePoints"
+        ]
+      },
+      "SprintDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "totalPoints": {
+            "type": "number"
+          },
+          "donePoints": {
+            "type": "number"
+          },
+          "totalTasks": {
+            "type": "number"
+          },
+          "doneTasks": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "totalPoints",
+          "donePoints",
+          "totalTasks",
+          "doneTasks"
+        ]
+      },
+      "SprintReportDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SprintState"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "startDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "completedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "committedPoints": {
+            "type": "number",
+            "nullable": true,
+            "description": "What it held when it started. Null while planned."
+          },
+          "committedTasks": {
+            "type": "number",
+            "nullable": true
+          },
+          "totalPoints": {
+            "type": "number",
+            "description": "As they are now, or as they were when it was completed."
+          },
+          "donePoints": {
+            "type": "number"
+          },
+          "totalTasks": {
+            "type": "number"
+          },
+          "doneTasks": {
+            "type": "number"
+          },
+          "unestimatedTasks": {
+            "type": "number",
+            "description": "Tasks without points. Zero once completed."
+          },
+          "days": {
+            "description": "Every day from the first to the last, or to today. Empty while planned.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SprintDayDto"
+            }
+          },
+          "tasks": {
+            "description": "Main tasks, in planned order. Unfinished ones have left a completed sprint.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCardDto"
+            }
+          }
+        },
+        "required": [
+          "state",
+          "id",
+          "name",
+          "goal",
+          "startDate",
+          "endDate",
+          "completedAt",
+          "committedPoints",
+          "committedTasks",
+          "totalPoints",
+          "donePoints",
+          "totalTasks",
+          "doneTasks",
+          "unestimatedTasks",
+          "days",
+          "tasks"
+        ]
+      },
+      "CreateSprintDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "goal": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Its last day. A sprint lasts at most eight weeks."
+          }
+        },
+        "required": [
+          "name",
+          "startDate",
+          "endDate"
+        ]
+      },
+      "UpdateSprintDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "goal": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Fixed once it has started."
+          },
+          "endDate": {
+            "type": "string"
+          }
+        }
+      },
+      "CompleteSprintDto": {
+        "type": "object",
+        "properties": {
+          "moveToSprintId": {
+            "type": "string",
+            "nullable": true,
+            "description": "A planned sprint that takes the unfinished tasks. Omit to return them to the backlog.",
+            "format": "uuid"
+          }
+        }
       },
       "CreateTaskDto": {
         "type": "object",
@@ -5681,6 +6360,19 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "points": {
+            "type": "number",
+            "nullable": true,
+            "description": "Relative size. Not for subtasks.",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "sprintId": {
+            "type": "string",
+            "nullable": true,
+            "description": "A sprint of this project that is not completed. Not for subtasks.",
+            "format": "uuid"
           }
         },
         "required": [
@@ -5835,6 +6527,21 @@
               "$ref": "#/components/schemas/TaskLabelDto"
             }
           },
+          "points": {
+            "type": "number",
+            "nullable": true,
+            "description": "Relative size. Always null on subtasks."
+          },
+          "sprint": {
+            "nullable": true,
+            "description": "A subtask is in its main task's sprint.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskSprintDto"
+              }
+            ]
+          },
           "parentRef": {
             "type": "string",
             "nullable": true,
@@ -5948,6 +6655,8 @@
           "assignees",
           "milestone",
           "labels",
+          "points",
+          "sprint",
           "parentRef",
           "subtaskCount",
           "subtasksDone",
@@ -6063,6 +6772,19 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "points": {
+            "type": "number",
+            "nullable": true,
+            "description": "Relative size. Not for subtasks.",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "sprintId": {
+            "type": "string",
+            "nullable": true,
+            "description": "A sprint of this project that is not completed, or null for the backlog. Not for subtasks.",
+            "format": "uuid"
           }
         }
       },
@@ -6083,6 +6805,23 @@
         "required": [
           "statusId"
         ]
+      },
+      "PlanTaskDto": {
+        "type": "object",
+        "properties": {
+          "sprintId": {
+            "type": "string",
+            "nullable": true,
+            "description": "A sprint of this project that is not completed, or null for the backlog. Omit to change the order only.",
+            "format": "uuid"
+          },
+          "beforeId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Place it above this task. Omit to place it last.",
+            "format": "uuid"
+          }
+        }
       },
       "AddCommentDto": {
         "type": "object",

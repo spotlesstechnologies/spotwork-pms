@@ -18,6 +18,7 @@ import type {
   ProjectQuery,
   ProjectSummaryDto,
   SetProjectMemberDto,
+  SprintState,
   UpdateProjectDto,
 } from './projects.dto.js';
 import { createDefaultWorkflow, isClosed, openTask } from './workflow.js';
@@ -36,6 +37,7 @@ const fullInclude = {
     orderBy: [{ dueDate: 'asc' }, { name: 'asc' }],
   },
   labels: { orderBy: { name: 'asc' } },
+  sprints: { orderBy: [{ startDate: 'desc' }, { id: 'desc' }] },
 } satisfies Prisma.ProjectInclude;
 type Milestone = Prisma.ProjectGetPayload<{ include: typeof fullInclude }>['milestones'][number];
 type Summary = Prisma.ProjectGetPayload<{ include: typeof summaryInclude }>;
@@ -100,6 +102,7 @@ export class ProjectsService {
       statuses: p.statuses.map((s) => ({ id: s.id, name: s.name, category: s.category, nextIds: s.next.map((n) => n.toId) })),
       milestones: p.milestones.map(toMilestone),
       labels: p.labels.map(({ id, name, colour }) => ({ id, name, colour })),
+      sprints: p.sprints.map((s) => ({ id: s.id, name: s.name, state: sprintState(s) })),
       ...rightsOn(me, p),
     };
   }
@@ -241,6 +244,9 @@ export class ProjectsService {
     return this.audit.record(tx, { action, resourceType: 'project', resourceId: p.id, organisationId: p.organisationId, metadata });
   }
 }
+
+export const sprintState = (s: { startedAt: Date | null; completedAt: Date | null }): SprintState =>
+  s.completedAt ? 'COMPLETED' : s.startedAt ? 'ACTIVE' : 'PLANNED';
 
 const ownerStays = () => conflict('OWNER_STAYS', 'Choose another owner first.');
 

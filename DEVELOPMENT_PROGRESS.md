@@ -1,7 +1,7 @@
 # Development progress
 
 Updated 27 December 2026. Phase 1 of 6 is complete. Phase 2 has begun: projects, tasks, boards,
-milestones, labels, the calendar and daily reports work.
+milestones, labels, sprints, the calendar and daily reports work.
 
 ## Works now
 
@@ -17,6 +17,7 @@ milestones, labels, the calendar and daily reports work.
 | Tasks | References such as EAT-4, type, priority, dates, estimate, several assignees, subtasks, dependencies, comments, history |
 | Board and lists | Ten-status workflow enforced by the API, drag and drop, keyboard and touch menu, search and filters, My tasks |
 | Milestones and labels | Per project, run by its managers. Progress per milestone; filters on the board and list |
+| Backlog and sprints | Ordered backlog, points, one running sprint per project, burndown, and a fixed record of each completed sprint |
 | Calendar | Month view of due dates and milestones, for one project, my work, or everything I can see. A list on phones |
 | Daily reports | Tasks filled in automatically, late and missing reports, comments, approve or ask for changes, daily summary for leaders |
 | Delivery figures | For the CEO and Operations, by company. Every figure opens the list it counts |
@@ -30,25 +31,23 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 27 passed |
-| Backend API and database, real PostgreSQL | 108 passed, 29 of them new for planning and daily reports |
-| Frontend unit, admin unit | 22 and 6 passed |
-| Browser, workspace | 10 passed |
+| Backend API and database, real PostgreSQL | 125 passed, 17 of them new for sprints |
+| Frontend unit, admin unit | 34 and 6 passed |
+| Browser, workspace | 12 passed |
 | Browser, admin | 4 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities at the end of Phase 1. No dependency has been added since |
 
 Phase 2 acceptance criteria covered by these tests so far: project privacy, simultaneous board moves,
-circular dependencies, refused status changes, report privacy and review, and dashboard figures matching their lists.
+circular dependencies, refused status changes, report privacy and review, completed sprints that never change, and dashboard figures matching their lists.
 
 Automated WCAG checks run inside the browser tests, on every main screen in both themes. To check
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
 The browser results are from the built applications.
 
-All 135 backend tests passed in one run. The browser tests ran slowly and twice exceeded a time limit: once during an
-accessibility scan, and once waiting for a page after an invitation that had in fact succeeded. Each passed when its
-suite was run again. The computer was short of memory; nothing else was found.
-
-The update was rehearsed on a test database that already held projects: nothing was lost, and repeating it is harmless.
+All 152 backend tests passed in one run. An earlier browser run failed three tests. One was a real fault, now fixed: the
+burndown chart pushed the page sideways when the window narrowed. The other two, a browser crash and an accessibility scan
+that ran out of time, happened while the computer was short of memory, and passed when both suites were run again.
 
 ## Not verified
 
@@ -77,13 +76,15 @@ The update was rehearsed on a test database that already held projects: nothing 
 - Reports are expected Monday to Friday from active staff who have a manager. Holidays and leave are not known until Phase 4.
 - An unsent report is lost if the page is closed. Reports can be written up to seven days late.
 - Tasks cannot be dragged to another day on the calendar.
+- Sprints cover one project, and one runs at a time. Tasks move between sprints through a menu, not by dragging.
+- A sprint does not complete itself on its last day; a manager completes it. Epics and releases do not exist.
 - A project's workflow cannot be edited on screen yet, and the board loads every open task at once.
 - Someone removed from a company keeps their projects until a manager removes them. Suspending or deactivating them ends all access.
 - The full test run needs about 2.5 GB of free memory. With less, browsers and Prisma fail to start.
 
 ## Not started
 
-Rest of Phase 2 (sprints, workflow editor, templates, risks, budgets, checklists, mentions, watchers,
+Rest of Phase 2 (workflow editor, templates, risks, budgets, checklists, mentions, watchers,
 timeline and Gantt views, dashboard trends) and Phases 3 to 6: chat, calls, meetings, notifications, calendar,
 attendance, timesheets, leave, performance, approvals, documents, automation, AI, enterprise search,
 integrations, single sign-on, exports, and Azure infrastructure. Order and acceptance criteria are in
@@ -91,10 +92,9 @@ integrations, single sign-on, exports, and Azure infrastructure. Order and accep
 
 ## Next steps
 
-1. Backlog, sprints, points and burndown.
-2. Administrator MFA reset, before MFA is switched back on.
-3. Workflow editor, then risks, budgets, checklists and mentions.
-4. Timeline and Gantt views, and trends on the dashboards.
+1. Administrator MFA reset, before MFA is switched back on.
+2. Workflow editor, then risks, budgets, checklists and mentions.
+3. Timeline and Gantt views, and trends on the dashboards.
 
 ## Picking this up again
 

@@ -72,6 +72,9 @@ erDiagram
   Project ||--o{ Label : has
   Label ||--o{ TaskLabel : ""
   Task ||--o{ TaskLabel : ""
+  Project ||--o{ Sprint : has
+  Sprint |o--o{ Task : plans
+  Sprint ||--o{ SprintDay : "stood at"
   User ||--o{ DailyReport : writes
   User |o--o{ DailyReport : reviews
   DailyReport ||--o{ DailyReportTask : lists
@@ -79,7 +82,8 @@ erDiagram
   DailyReport ||--o{ DailyReportComment : ""
 ```
 
-- Composite foreign keys keep a task's milestone and labels in its own project.
+- Composite foreign keys keep a task's milestone, sprint and labels in its own project.
+- One running sprint per project (partial unique index). Checks keep subtasks out of sprints and without points (ADR 0009).
 - One report per person per day. Checks refuse a review by the author, or a decision without a time.
 - `DailyReportTask` copies the task's title and group, so a report keeps saying what it said.
 
@@ -102,7 +106,6 @@ erDiagram
   Project ||--o{ ProjectMember : ""
   Project ||--o{ Risk : ""
   Project ||--o{ Epic : ""
-  Project ||--o{ Sprint : ""
   Project ||--o{ Release : ""
   Workflow ||--o{ WorkflowStatus : ""
   Workflow ||--o{ Project : governs
@@ -114,7 +117,6 @@ erDiagram
   Task ||--o{ TimeEntry : ""
   Task ||--o{ CustomFieldValue : ""
   Epic |o--o{ Task : ""
-  Sprint |o--o{ Task : ""
   Channel ||--o{ ChannelMember : ""
   Channel ||--o{ Message : ""
   Message ||--o{ Message : "thread reply"

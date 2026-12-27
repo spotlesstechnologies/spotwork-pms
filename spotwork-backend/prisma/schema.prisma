@@ -437,6 +437,7 @@ model Project {
   tasks        Task[]
   milestones   Milestone[]
   labels       Label[]
+  sprints      Sprint[]
 
   @@index([organisationId])
   @@index([departmentId])
@@ -499,6 +500,12 @@ model Task {
   position      Int
   parentId      String?      @db.Uuid
   milestoneId   String?      @db.Uuid
+  /// Main tasks only: subtasks go wherever their main task goes.
+  sprintId      String?      @db.Uuid
+  /// Order within its sprint, or within the backlog. Separate from the board.
+  rank          Int          @default(0)
+  /// Relative size, for main tasks only.
+  points        Int?
   creatorId     String?      @db.Uuid
   startDate     DateTime?    @db.Date
   dueDate       DateTime?    @db.Date
@@ -512,6 +519,7 @@ model Task {
   parent    Task?            @relation("Subtasks", fields: [parentId, projectId], references: [id, projectId], onDelete: Restrict)
   subtasks  Task[]           @relation("Subtasks")
   milestone Milestone?       @relation(fields: [milestoneId, projectId], references: [id, projectId], onDelete: Restrict)
+  sprint    Sprint?          @relation(fields: [sprintId, projectId], references: [id, projectId], onDelete: Restrict)
   labels    TaskLabel[]
   reported  DailyReportTask[]
   creator   User?            @relation(fields: [creatorId], references: [id], onDelete: SetNull)
@@ -526,6 +534,7 @@ model Task {
   @@index([statusId, position])
   @@index([parentId])
   @@index([milestoneId])
+  @@index([sprintId, rank])
   @@index([dueDate])
 }
 
@@ -602,6 +611,46 @@ model Milestone {
   @@unique([projectId, name])
   @@unique([id, projectId])
   @@index([dueDate])
+}
+
+/// Planned until started, running until completed. One runs at a time per
+/// project (a partial unique index).
+model Sprint {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  projectId       String    @db.Uuid
+  name            String    @db.VarChar(60)
+  goal            String    @default("") @db.VarChar(500)
+  /// Becomes the actual day when it starts.
+  startDate       DateTime  @db.Date
+  endDate         DateTime  @db.Date
+  startedAt       DateTime? @db.Timestamptz(3)
+  completedAt     DateTime? @db.Timestamptz(3)
+  /// What it held when it started.
+  committedPoints Int?
+  committedTasks  Int?
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+
+  project Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks   Task[]
+  days    SprintDay[]
+
+  @@unique([projectId, name])
+  @@unique([id, projectId])
+}
+
+/// How a running sprint stood when a day ended, or stands now. Written with each
+/// change, so a day without a row is the same as the day before it.
+model SprintDay {
+  sprintId    String   @db.Uuid
+  date        DateTime @db.Date
+  totalPoints Int
+  donePoints  Int
+  totalTasks  Int
+  doneTasks   Int
+
+  sprint Sprint @relation(fields: [sprintId], references: [id], onDelete: Cascade)
+
+  @@id([sprintId, date])
 }
 
 /// Names from a fixed set, so every label is legible in both themes.

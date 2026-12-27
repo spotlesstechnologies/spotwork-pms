@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { type DragEvent, useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
-import { label } from '@/shared/lib/format';
+import { label, plural } from '@/shared/lib/format';
 import { QueryView } from '@/shared/ui/data';
 import { FormError } from '@/shared/ui/form';
 import { Assignees, DueDate, Labels, PlanFilter, type PlanChoice, Priority } from '@/shared/work/task-list';
@@ -23,7 +23,7 @@ interface Move {
 
 const menuItem = 'flex h-9 cursor-pointer items-center rounded px-3 outline-none data-highlighted:bg-sunken';
 
-export function Board({ project }: { project: Schemas['ProjectDto'] }) {
+export function Board({ project, sprintId = '' }: { project: Schemas['ProjectDto']; sprintId?: string }) {
   const queries = useQueryClient();
   const key = ['board', project.id];
   const board = useQuery({
@@ -32,9 +32,11 @@ export function Board({ project }: { project: Schemas['ProjectDto'] }) {
     // Picks up colleagues' moves until live updates arrive in Phase 3.
     refetchInterval: 15_000,
   });
-  const [choice, setChoice] = useState<PlanChoice>({ milestoneId: '', labelId: '' });
+  const [choice, setChoice] = useState<PlanChoice>({ milestoneId: '', labelId: '', sprintId });
   const shown = (c: Card) =>
-    (!choice.milestoneId || c.milestone?.id === choice.milestoneId) && (!choice.labelId || c.labels.some((l) => l.id === choice.labelId));
+    (!choice.sprintId || c.sprint?.id === choice.sprintId) &&
+    (!choice.milestoneId || c.milestone?.id === choice.milestoneId) &&
+    (!choice.labelId || c.labels.some((l) => l.id === choice.labelId));
   const [dragged, setDragged] = useState<Card | null>(null);
   const [over, setOver] = useState<{ statusId: string; beforeId: string | null } | null>(null);
 
@@ -43,11 +45,11 @@ export function Board({ project }: { project: Schemas['ProjectDto'] }) {
       api(`/tasks/${card.id}/move`, { method: 'POST', body: { statusId: to.id, beforeId } }),
     onMutate: async ({ card, to, beforeId }) => {
       await queries.cancelQueries({ queryKey: key });
-      queries.setQueryData<Card[]>(key, (cards) => cards && place(cards, card.id, to, beforeId));
+      queries.setQueryData<Card[]>(key, (cards) => cards && place(cards, card.id, { status: to }, beforeId));
     },
     // After a refusal this also puts the card back where the API says it is.
     onSettled: () => {
-      for (const queryKey of [key, ['calendar'], ['tasks'], ['task'], ['project', project.id], ['projects']]) void queries.invalidateQueries({ queryKey });
+      for (const queryKey of [key, ['backlog'], ['sprint'], ['calendar'], ['tasks'], ['task'], ['project', project.id], ['projects']]) void queries.invalidateQueries({ queryKey });
     },
   });
 
@@ -75,7 +77,7 @@ export function Board({ project }: { project: Schemas['ProjectDto'] }) {
       {(cards) => (
         <div className="grid gap-4">
           <FormError error={move.error} />
-          <div className="grid gap-4 empty:hidden sm:max-w-lg sm:grid-cols-2">
+          <div className="flex max-w-2xl flex-wrap gap-4 *:min-w-32 *:flex-1 empty:hidden">
             <PlanFilter plan={project} value={choice} onChange={setChoice} />
           </div>
           <div role="region" aria-label="Board" tabIndex={0} className="relative flex items-start gap-3 overflow-x-auto pb-4">
@@ -124,8 +126,8 @@ export function Board({ project }: { project: Schemas['ProjectDto'] }) {
                           {project.canContribute ? (
                             <MoveMenu
                               card={card}
-                              statuses={project.statuses.filter((to) => to.id !== s.id && allowed(card, to))}
-                              onStatus={(to) => move.mutate({ card, to, beforeId: null })}
+                              targets={project.statuses.filter((to) => to.id !== s.id && allowed(card, to))}
+                              onTarget={(to) => move.mutate({ card, to, beforeId: null })}
                               onUp={i > 0 ? () => move.mutate({ card, to: s, beforeId: column[i - 1]!.id }) : undefined}
                               onDown={i < column.length - 1 ? () => move.mutate({ card, to: s, beforeId: column[i + 2]?.id ?? null }) : undefined}
                             />
@@ -166,6 +168,7 @@ function CardFace({ card, children }: { card: Card; children: React.ReactNode })
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">
         <Priority value={card.priority} compact />
         <DueDate task={card} />
+        {card.points === null ? null : <span>{plural(card.points, 'point')}</span>}
         {card.subtaskCount ? (
           <span className="inline-flex items-center gap-1">
             <GitBranch aria-hidden className="size-3.5" /> {card.subtasksDone}/{card.subtaskCount}
@@ -194,10 +197,10 @@ function CardFace({ card, children }: { card: Card; children: React.ReactNode })
 }
 
 /** Everything dragging does, for keyboards, touch screens and assistive technology. */
-function MoveMenu({ card, statuses, onStatus, onUp, onDown }: {
+export function MoveMenu<T extends { id: string; name: string }>({ card, targets, onTarget, onUp, onDown }: {
   card: Card;
-  statuses: Status[];
-  onStatus: (to: Status) => void;
+  targets: T[];
+  onTarget: (to: T) => void;
   onUp?: () => void;
   onDown?: () => void;
 }) {
@@ -210,10 +213,10 @@ function MoveMenu({ card, statuses, onStatus, onUp, onDown }: {
         <Menu.Content align="end" className="z-50 w-52 rounded-lg border border-line bg-raised p-1.5 shadow-xl">
           {onUp ? <Menu.Item className={menuItem} onSelect={onUp}>Move up</Menu.Item> : null}
           {onDown ? <Menu.Item className={menuItem} onSelect={onDown}>Move down</Menu.Item> : null}
-          {onUp || onDown ? <Menu.Separator className="my-1.5 h-px bg-line" /> : null}
-          {statuses.map((s) => (
-            <Menu.Item key={s.id} className={menuItem} onSelect={() => onStatus(s)}>
-              Move to {s.name}
+          {(onUp || onDown) && targets.length ? <Menu.Separator className="my-1.5 h-px bg-line" /> : null}
+          {targets.map((to) => (
+            <Menu.Item key={to.id} className={menuItem} onSelect={() => onTarget(to)}>
+              Move to {to.name}
             </Menu.Item>
           ))}
         </Menu.Content>

@@ -17,16 +17,16 @@ describe('place', () => {
   const column = (rows: typeof board, id: string) => rows.filter((c) => c.status.id === id).map((c) => c.id);
 
   it('drops a card above the one it was dropped on', () => {
-    expect(column(place(board, 'c', { id: '1' }, 'a'), '1')).toEqual(['c', 'a', 'b']);
-    const moved = place(board, 'x', { id: '1' }, 'b');
+    expect(column(place(board, 'c', { status: { id: '1' } }, 'a'), '1')).toEqual(['c', 'a', 'b']);
+    const moved = place(board, 'x', { status: { id: '1' } }, 'b');
     expect(column(moved, '1')).toEqual(['a', 'x', 'b', 'c']);
     expect(column(moved, '2')).toEqual([]);
   });
 
   it('drops a card last when it is dropped on the column, and never loses one', () => {
-    const moved = place(board, 'a', { id: '1' }, null);
+    const moved = place(board, 'a', { status: { id: '1' } }, null);
     expect(column(moved, '1')).toEqual(['b', 'c', 'a']);
     expect(moved).toHaveLength(4);
-    expect(place(board, 'missing', { id: '1' }, null)).toBe(board);
+    expect(place(board, 'missing', { status: { id: '1' } }, null)).toBe(board);
   });
 });

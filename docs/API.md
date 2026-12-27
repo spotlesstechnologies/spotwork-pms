@@ -28,6 +28,9 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `MOVE_NOT_ALLOWED` | The project's workflow has no such step |
 | `WAITING`, `OPEN_SUBTASKS` | Finish other tasks first |
 | `CIRCULAR_DEPENDENCY` | Tasks would wait for each other |
+| `SPRINT_RUNNING`, `SPRINT_STARTED`, `SPRINT_NOT_STARTED`, `SPRINT_COMPLETED` | One sprint runs at a time, and a completed one is fixed |
+| `EMPTY_SPRINT`, `SPRINT_DATES` | Add tasks, or change its dates, before starting |
+| `TASK_CLOSED`, `SUBTASK` | Only open main tasks move between sprints |
 | `PROJECT_ARCHIVED`, `OWNER_STAYS` | Restore the project, or choose another owner, first |
 | `DAY_CLOSED` | Daily reports cover today and the seven days before |
 | `REPORT_CHANGED`, `ALREADY_REVIEWED`, `REPORT_APPROVED` | Read the report again |

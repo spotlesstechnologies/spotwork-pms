@@ -60,7 +60,7 @@ function TaskPage({ task }: { task: TaskDto }) {
                 toast(`${task.ref} saved`);
               }}
             >
-              <TaskFields project={project} task={task} />
+              <TaskFields project={project} task={task} subtask={task.parentRef !== null} />
             </FormDialog>
           ) : null
         }
@@ -109,6 +109,8 @@ function TaskPage({ task }: { task: TaskDto }) {
                   ['Due', task.dueDate ? <DueDate key="d" task={task} /> : null],
                   ['Starts', task.startDate ? formatDate(task.startDate) : null],
                   ['Milestone', task.milestone?.name ?? null],
+                  ['Sprint', task.sprint?.name ?? 'None'],
+                  ...(task.parentRef ? [] : ([['Points', task.points]] as [string, ReactNode][])),
                   ['Labels', task.labels.length ? <Labels key="l" labels={task.labels} /> : 'None'],
                   ['Estimate', task.estimateHours === null ? null : plural(task.estimateHours, 'hour')],
                   ['Created', `${formatDateTime(task.createdAt)}${task.creator ? ` by ${fullName(task.creator)}` : ''}`],
@@ -277,6 +279,8 @@ const FIELDS: Record<string, string> = {
   status: 'status',
   milestone: 'milestone',
   labels: 'labels',
+  sprint: 'sprint',
+  points: 'points',
 };
 
 function describe({ field, from, to }: Schemas['TaskActivityDto']): string {

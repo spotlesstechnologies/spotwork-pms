@@ -6,6 +6,7 @@ import {
   IsDateString,
   IsEnum,
   IsIn,
+  IsInt,
   IsNumber,
   IsOptional,
   IsString,
@@ -44,6 +45,15 @@ export class TaskQuery extends PageQuery {
 
   @IsOptional() @IsUUID()
   labelId?: string;
+
+  /** Includes the subtasks of tasks in the sprint. */
+  @IsOptional() @IsUUID()
+  sprintId?: string;
+}
+
+export class TaskSprintDto {
+  id: string;
+  name: string;
 }
 
 export class TaskMilestoneDto {
@@ -91,6 +101,10 @@ export class TaskCardDto extends TaskLinkDto {
   assignees: PersonRefDto[];
   milestone: TaskMilestoneDto | null;
   labels: TaskLabelDto[];
+  /** Relative size. Always null on subtasks. */
+  points: number | null;
+  /** A subtask is in its main task's sprint. */
+  sprint: TaskSprintDto | null;
   /** Reference of the task this is part of. */
   parentRef: string | null;
   subtaskCount: number;
@@ -187,6 +201,14 @@ export class CreateTaskDto {
   /** Labels of this project. */
   @IsOptional() @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsUUID(undefined, { each: true })
   labelIds?: string[];
+
+  /** Relative size. Not for subtasks. */
+  @NullableOptional() @IsInt() @Min(0) @Max(100)
+  points?: number | null;
+
+  /** A sprint of this project that is not completed. Not for subtasks. */
+  @NullableOptional() @IsUUID()
+  sprintId?: string | null;
 }
 
 export class UpdateTaskDto {
@@ -224,6 +246,24 @@ export class UpdateTaskDto {
   /** Replaces the whole list. Labels of this project. */
   @OptionalNotNull() @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsUUID(undefined, { each: true })
   labelIds?: string[];
+
+  /** Relative size. Not for subtasks. */
+  @NullableOptional() @IsInt() @Min(0) @Max(100)
+  points?: number | null;
+
+  /** A sprint of this project that is not completed, or null for the backlog. Not for subtasks. */
+  @NullableOptional() @IsUUID()
+  sprintId?: string | null;
+}
+
+export class PlanTaskDto {
+  /** A sprint of this project that is not completed, or null for the backlog. Omit to change the order only. */
+  @NullableOptional() @IsUUID()
+  sprintId?: string | null;
+
+  /** Place it above this task. Omit to place it last. */
+  @NullableOptional() @IsUUID()
+  beforeId?: string | null;
 }
 
 export class MoveTaskDto {

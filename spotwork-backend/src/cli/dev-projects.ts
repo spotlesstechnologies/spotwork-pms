@@ -125,6 +125,7 @@ export async function seedProjects(
               projectId,
               number: index + 1,
               position: index + 1,
+              rank: t.partOf === undefined ? index + 1 : 0,
               title: t.title,
               type: t.type,
               priority: t.priority,

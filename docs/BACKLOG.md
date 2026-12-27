@@ -14,7 +14,7 @@ In build order. Struck-through text is done:
 2. **Workflows and projects**: ~~statuses, members~~, workflow editor, templates, ~~milestones~~, risks, budgets.
 3. **Tasks**: ~~ids such as `EAT-142`, assignees, subtasks, dependencies, comments, history~~, checklists, ~~labels~~, mentions, watchers, attachments, recurrence.
 4. **Views**: ~~list, board, calendar~~, timeline and Gantt.
-5. **Agile**: backlog, epics, sprints, points, velocity, burndown, releases.
+5. **Agile**: ~~backlog~~, epics, ~~sprints, points, velocity, burndown~~, releases.
 6. **Daily reports**: ~~submit, review, overdue~~. Attachments and notifications come with Phase 3.
 7. **CEO and Operations dashboards**: ~~delivery figures and drill-down~~, trends, ~~daily report summary~~.
 
@@ -24,6 +24,7 @@ Acceptance criteria:
 - Two people moving cards on one board at once never lose or duplicate a card.
 - A task cannot depend on itself through any chain.
 - A status change that the workflow does not allow is refused by the API.
+- A completed sprint's figures never change, whatever later happens to its tasks.
 - A daily report is read only by its author, their line manager, and roles covering where they mainly work. Nobody reviews their own.
 - Every figure on the CEO dashboard opens the list of records behind it, and the two agree.
 

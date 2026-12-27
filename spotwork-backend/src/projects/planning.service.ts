@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import type { Principal } from '../access/decorators.js';
-import { AuditService } from '../audit/audit.service.js';
 import { addDays, today } from '../common/company-day.js';
 import { badRequest, conflict, notFound } from '../common/errors.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import { PrismaService, type Tx } from '../prisma/prisma.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import type { CalendarDto, CalendarQuery, CreateLabelDto, CreateMilestoneDto, UpdateLabelDto, UpdateMilestoneDto } from './planning.dto.js';
-import { lockProject, visibleProjects } from './project-access.js';
+import { PlanChange } from './plan-change.js';
+import { visibleProjects } from './project-access.js';
 import { cardInclude, toCard } from './tasks.service.js';
 
 const MAX_LABELS = 50;
@@ -17,22 +17,22 @@ const MAX_CALENDAR_TASKS = 1000;
 export class PlanningService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly audit: AuditService,
+    private readonly plan: PlanChange,
   ) {}
 
   async createMilestone(me: Principal, projectId: string, dto: CreateMilestoneDto): Promise<void> {
-    await this.change(me, projectId, 'project.milestone_created', async (tx) => {
-      await this.assertFree(tx.milestone, projectId, dto.name);
+    await this.plan.run(me, projectId, 'project.milestone_created', async (tx) => {
+      await this.plan.assertFree(tx.milestone, projectId, dto.name);
       await tx.milestone.create({ data: { ...dto, dueDate: new Date(dto.dueDate), projectId } });
       return { name: dto.name, dueDate: dto.dueDate };
     });
   }
 
   async updateMilestone(me: Principal, projectId: string, id: string, dto: UpdateMilestoneDto): Promise<void> {
-    await this.change(me, projectId, 'project.milestone_updated', async (tx) => {
+    await this.plan.run(me, projectId, 'project.milestone_updated', async (tx) => {
       const found = await tx.milestone.findFirst({ where: { id, projectId } });
       if (!found) throw notFound('That milestone');
-      if (dto.name) await this.assertFree(tx.milestone, projectId, dto.name, id);
+      if (dto.name) await this.plan.assertFree(tx.milestone, projectId, dto.name, id);
       const { completed, dueDate, ...data } = dto;
       await tx.milestone.update({
         where: { id },
@@ -49,7 +49,7 @@ export class PlanningService {
 
   /** Its tasks stay in the project, without a milestone. */
   async deleteMilestone(me: Principal, projectId: string, id: string): Promise<void> {
-    await this.change(me, projectId, 'project.milestone_deleted', async (tx) => {
+    await this.plan.run(me, projectId, 'project.milestone_deleted', async (tx) => {
       const found = await tx.milestone.findFirst({ where: { id, projectId } });
       if (!found) throw notFound('That milestone');
       const { count } = await tx.task.updateMany({ where: { milestoneId: id }, data: { milestoneId: null } });
@@ -59,8 +59,8 @@ export class PlanningService {
   }
 
   async createLabel(me: Principal, projectId: string, dto: CreateLabelDto): Promise<void> {
-    await this.change(me, projectId, 'project.label_created', async (tx) => {
-      await this.assertFree(tx.label, projectId, dto.name);
+    await this.plan.run(me, projectId, 'project.label_created', async (tx) => {
+      await this.plan.assertFree(tx.label, projectId, dto.name);
       if ((await tx.label.count({ where: { projectId } })) >= MAX_LABELS) {
         throw conflict('TOO_MANY_LABELS', `A project can have ${MAX_LABELS} labels. Delete one you no longer use.`);
       }
@@ -70,10 +70,10 @@ export class PlanningService {
   }
 
   async updateLabel(me: Principal, projectId: string, id: string, dto: UpdateLabelDto): Promise<void> {
-    await this.change(me, projectId, 'project.label_updated', async (tx) => {
+    await this.plan.run(me, projectId, 'project.label_updated', async (tx) => {
       const found = await tx.label.findFirst({ where: { id, projectId } });
       if (!found) throw notFound('That label');
-      if (dto.name) await this.assertFree(tx.label, projectId, dto.name, id);
+      if (dto.name) await this.plan.assertFree(tx.label, projectId, dto.name, id);
       await tx.label.update({ where: { id }, data: dto });
       return { name: found.name, changes: { ...dto } };
     });
@@ -81,7 +81,7 @@ export class PlanningService {
 
   /** Also takes it off every task. */
   async deleteLabel(me: Principal, projectId: string, id: string): Promise<void> {
-    await this.change(me, projectId, 'project.label_deleted', async (tx) => {
+    await this.plan.run(me, projectId, 'project.label_deleted', async (tx) => {
       const found = await tx.label.findFirst({ where: { id, projectId } });
       if (!found) throw notFound('That label');
       await tx.label.delete({ where: { id } });
@@ -135,20 +135,5 @@ export class PlanningService {
       })),
       truncated: tasks.length > MAX_CALENDAR_TASKS,
     };
-  }
-
-  /** Runs one change under the project's lock and records it. */
-  private async change(me: Principal, projectId: string, action: string, work: (tx: Tx) => Promise<Prisma.InputJsonObject>) {
-    await this.prisma.$transaction(async (tx) => {
-      const { project } = await lockProject(tx, me, projectId, 'plan');
-      const metadata = { key: project.key, ...(await work(tx)) };
-      await this.audit.record(tx, { action, resourceType: 'project', resourceId: projectId, organisationId: project.organisationId, metadata });
-    });
-  }
-
-  /** "Design" and "design" would look like the same thing. Safe under the project's lock. */
-  private async assertFree(table: Tx['milestone'] | Tx['label'], projectId: string, name: string, except?: string) {
-    const count = (table as Tx['label']).count({ where: { projectId, name: { equals: name, mode: 'insensitive' }, id: { not: except } } });
-    if (await count) throw conflict('ALREADY_EXISTS', 'This project already has one with that name.');
   }
 }
