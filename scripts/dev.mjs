@@ -53,7 +53,13 @@ async function waitFor(port, what) {
 }
 
 for (const app of ['spotwork-backend', 'spotwork-frontend', 'spotwork-admin']) {
-  if (!existsSync(join(root, app, 'node_modules'))) run(join(root, app), 'npm ci');
+  // An update may add packages, so what was installed is compared with what is asked for now.
+  const wanted = readFileSync(join(root, app, 'package-lock.json'), 'utf8');
+  const installed = join(root, app, 'node_modules/.spotwork-lock.json');
+  if (existsSync(installed) && readFileSync(installed, 'utf8') === wanted) continue;
+  console.log(`Installing the packages of ${app}. This can take a few minutes.`);
+  run(join(root, app), 'npm ci --no-audit --no-fund');
+  writeFileSync(installed, wanted);
 }
 
 const envFile = join(backend, '.env');
