@@ -11,8 +11,9 @@ export type FormValues = Record<string, string>;
  * A form in a dialog. Uses the browser's own validation, and shows what the API
  * says when it refuses. Stays open until the action succeeds.
  */
-export function FormDialog({ trigger, title, description, submit, onSubmit, children, variant = 'secondary', label }: {
-  trigger: ReactNode;
+export function FormDialog({ trigger, title, description, submit, onSubmit, children, variant = 'secondary', label, open: controlled, onOpenChange }: {
+  /** The button that opens it. Leave out when `open` is given. */
+  trigger?: ReactNode;
   title: string;
   description?: string;
   submit: string;
@@ -21,8 +22,16 @@ export function FormDialog({ trigger, title, description, submit, onSubmit, chil
   children: ReactNode;
   variant?: 'primary' | 'secondary' | 'ghost';
   label?: string;
+  /** For a dialog opened from somewhere else. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const open = controlled ?? own;
+  const setOpen = (next: boolean) => {
+    setOwn(next);
+    onOpenChange?.(next);
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
@@ -43,9 +52,11 @@ export function FormDialog({ trigger, title, description, submit, onSubmit, chil
   }
   return (
     <>
-      <Button size={variant === 'primary' ? 'md' : 'sm'} variant={variant} aria-label={label} onClick={() => { setError(null); setOpen(true); }}>
-        {trigger}
-      </Button>
+      {controlled === undefined ? (
+        <Button size={variant === 'primary' ? 'md' : 'sm'} variant={variant} aria-label={label} onClick={() => { setError(null); setOpen(true); }}>
+          {trigger}
+        </Button>
+      ) : null}
       <Dialog open={open} onOpenChange={setOpen} title={title} description={description}>
         <form className="grid gap-4" onSubmit={(e) => void handle(e)}>
           <FormError error={error} />

@@ -16,7 +16,7 @@ type Task = Schemas['TaskDto'];
 export const useRefreshWork = () => {
   const queries = useQueryClient();
   return () =>
-    Promise.all(['task', 'tasks', 'board', 'backlog', 'sprint', 'calendar', 'project', 'projects', 'risks', 'budget', 'mentions'].map((name) => queries.invalidateQueries({ queryKey: [name] })));
+    Promise.all(['task', 'tasks', 'board', 'backlog', 'sprint', 'calendar', 'project', 'projects', 'risks', 'budget', 'mentions', 'timeline'].map((name) => queries.invalidateQueries({ queryKey: [name] })));
 };
 
 export function taskBody(v: FormValues, data: FormData) {

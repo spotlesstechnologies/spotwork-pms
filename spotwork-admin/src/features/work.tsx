@@ -6,25 +6,28 @@ import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { EmptyState } from '@/shared/ui/data';
 import { PageHeader } from '@/shared/ui/primitives';
 import { type Health, ProjectList, type ProjectState } from '@/shared/work/project-list';
+import { PortfolioTimeline, ViewSwitch } from '@/shared/work/timeline';
 import { RiskList, type RiskRating } from '@/shared/work/risk-list';
 import { TaskList, type TaskState } from '@/shared/work/task-list';
 import { Delivery } from './delivery';
 
-export function Projects({ state, health }: { state?: ProjectState; health?: Health }) {
+const VIEWS = [{ name: 'List', href: '/projects' }, { name: 'Timeline', href: '/projects?view=timeline' }];
+
+export function Projects({ state, health, timeline }: { state?: ProjectState; health?: Health; timeline?: boolean }) {
   const organisationId = useOrganisationFilter();
   return (
     <>
-      <PageHeader title="Projects" description="Every project you oversee. Choose one to see its tasks. Changes are made in the workspace." />
+      <PageHeader title="Projects" description="Every project you oversee. Choose one to see its tasks. Changes are made in the workspace." actions={<ViewSwitch views={VIEWS} current={timeline ? 'Timeline' : 'List'} />} />
       <div className="grid gap-6">
         <Delivery />
-        <ProjectList
+        {timeline ? <PortfolioTimeline organisationId={organisationId} href={(p) => `/tasks?projectId=${p.id}`} /> : <ProjectList
           key={`${state}|${health}`}
           organisationId={organisationId}
           href={(p) => `/tasks?projectId=${p.id}`}
           initialState={state}
           initialHealth={health}
           empty={<EmptyState title="There are no open projects here." />}
-        />
+        />}
       </div>
     </>
   );

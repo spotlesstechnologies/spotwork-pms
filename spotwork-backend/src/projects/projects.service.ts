@@ -89,6 +89,22 @@ export class ProjectsService {
     return { items: rows.map((p) => toSummary(p, counts.get(p.id))), total, page: q.page, pageSize: q.pageSize };
   }
 
+  /** Soonest to start first. */
+  async open(me: Principal, organisationId: string | undefined, take: number): Promise<{ rows: ProjectSummaryDto[]; total: number }> {
+    const where: Prisma.ProjectWhereInput = { AND: [visibleProjects(me), STATE.OPEN, { organisationId }] };
+    const [total, rows] = await Promise.all([
+      this.prisma.project.count({ where }),
+      this.prisma.project.findMany({
+        where,
+        include: summaryInclude,
+        orderBy: [{ startDate: { sort: 'asc', nulls: 'last' } }, { dueDate: { sort: 'asc', nulls: 'last' } }, { name: 'asc' }],
+        take,
+      }),
+    ]);
+    const counts = await this.countTasks(rows.map((p) => p.id));
+    return { rows: rows.map((p) => toSummary(p, counts.get(p.id))), total };
+  }
+
   async get(me: Principal, id: string): Promise<ProjectDto> {
     const p = await this.prisma.project.findFirst({ where: { AND: [{ id }, visibleProjects(me)] }, include: fullInclude });
     if (!p) throw notFound('That project');

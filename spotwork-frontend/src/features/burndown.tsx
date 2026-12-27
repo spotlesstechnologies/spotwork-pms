@@ -3,8 +3,9 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import type { Schemas } from '@/shared/lib/api';
 import { formatDate, formatDay, shiftDay } from '@/shared/lib/format';
+import { ticks } from '@/shared/lib/ticks';
 import { Table } from '@/shared/ui/data';
-import { evenPace, ticks } from './sprint-math';
+import { evenPace } from './sprint-math';
 
 const HEIGHT = 240;
 const EDGE = { top: 24, right: 16, bottom: 28, left: 36 };

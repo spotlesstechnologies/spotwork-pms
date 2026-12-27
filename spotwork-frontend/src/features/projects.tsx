@@ -12,14 +12,17 @@ import { Field, Input, Select, Textarea } from '@/shared/ui/form';
 import { FormDialog, given } from '@/shared/ui/form-dialog';
 import { PageHeader } from '@/shared/ui/primitives';
 import { ProjectList } from '@/shared/work/project-list';
+import { PortfolioTimeline, ViewSwitch } from '@/shared/work/timeline';
 
-export function Projects() {
+const VIEWS = [{ name: 'List', href: '/projects' }, { name: 'Timeline', href: '/projects?view=timeline' }];
+
+export function Projects({ timeline }: { timeline?: boolean }) {
   const organisationId = useOrganisationFilter();
   const mayCreate = useCan()('project.create');
   return (
     <>
-      <PageHeader title="Projects" description="Projects you take part in or oversee." actions={mayCreate ? <NewProject /> : null} />
-      <ProjectList
+      <PageHeader title="Projects" description="Projects you take part in or oversee." actions={<><ViewSwitch views={VIEWS} current={timeline ? 'Timeline' : 'List'} />{mayCreate ? <NewProject /> : null}</>} />
+      {timeline ? <PortfolioTimeline organisationId={organisationId} href={(p) => `/projects/${p.id}?view=timeline`} /> : <ProjectList
         organisationId={organisationId}
         href={(p) => `/projects/${p.id}`}
         empty={
@@ -27,7 +30,7 @@ export function Projects() {
             {mayCreate ? 'Create one to get started.' : 'A project manager can add you to one.'}
           </EmptyState>
         }
-      />
+      />}
     </>
   );
 }

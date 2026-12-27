@@ -48,7 +48,14 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
 
   await expect(page.getByRole('heading', { name: 'Executive overview' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'People by organisation' })).toContainText('SpotEat');
+  await expect(page.getByRole('img', { name: /Tasks open at the end of each week/ })).toBeVisible();
   await expectAccessible(page, 'ad-overview');
+  // The last point of the trend is the figure above it.
+  await page.getByText('Show as a table').click();
+  const openNow = await page.locator('dl > div').filter({ hasText: 'Open tasks' }).getByRole('link').innerText();
+  await expect(page.getByRole('table', { name: 'Tasks by week' }).getByRole('row').last().getByRole('cell').last()).toHaveText(String(parseInt(openNow)));
+  await page.getByRole('img', { name: /Tasks open at the end of each week/ }).scrollIntoViewIfNeeded();
+  await expectAccessible(page, 'ad-trends');
 
   // Each delivery figure opens exactly the records it counts.
   for (const [name, noun] of [['Open projects', 'project'], ['At risk', 'project'], ['Open tasks', 'task'], ['Overdue tasks', 'task'], ['Tasks nobody has', 'task'], ['High risks', 'risk']] as const) {

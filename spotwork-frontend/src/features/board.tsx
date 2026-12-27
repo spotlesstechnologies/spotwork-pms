@@ -49,7 +49,7 @@ export function Board({ project, sprintId = '' }: { project: Schemas['ProjectDto
     },
     // After a refusal this also puts the card back where the API says it is.
     onSettled: () => {
-      for (const queryKey of [key, ['backlog'], ['sprint'], ['calendar'], ['tasks'], ['task'], ['project', project.id], ['projects']]) void queries.invalidateQueries({ queryKey });
+      for (const queryKey of [key, ['backlog'], ['sprint'], ['calendar'], ['timeline'], ['tasks'], ['task'], ['project', project.id], ['projects']]) void queries.invalidateQueries({ queryKey });
     },
   });
 

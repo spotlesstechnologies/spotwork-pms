@@ -489,6 +489,56 @@ export interface paths {
         patch: operations["Roles_update"];
         trace?: never;
     };
+    "/api/v1/projects/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open projects the caller can see, with their milestones. */
+        get: operations["Timeline_portfolio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tasks created, finished and open, week by week, in projects that are not archived. */
+        get: operations["Timeline_trends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Timeline_project"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -1723,13 +1773,148 @@ export interface components {
             permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review")[];
         };
         /** @enum {string} */
-        ProjectHealth: "ON_TRACK" | "AT_RISK" | "OFF_TRACK";
-        /** @enum {string} */
         ProjectStatus: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
+        /** @enum {string} */
+        ProjectHealth: "ON_TRACK" | "AT_RISK" | "OFF_TRACK";
+        TimelineMilestoneDto: {
+            id: string;
+            name: string;
+            /** Format: date-time */
+            dueDate: string;
+            completed: boolean;
+            overdue: boolean;
+        };
         ProjectOrganisationDto: {
             id: string;
             name: string;
             colour: string;
+        };
+        TimelineProjectDto: {
+            status: components["schemas"]["ProjectStatus"];
+            health: components["schemas"]["ProjectHealth"];
+            milestones: components["schemas"]["TimelineMilestoneDto"][];
+            id: string;
+            key: string;
+            name: string;
+            organisation: components["schemas"]["ProjectOrganisationDto"];
+            departmentName: string | null;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            startDate: string | null;
+            /** Format: date-time */
+            dueDate: string | null;
+            archived: boolean;
+            openTasks: number;
+            doneTasks: number;
+            overdueTasks: number;
+        };
+        PortfolioTimelineDto: {
+            /** @description Open projects, soonest to start first. */
+            items: components["schemas"]["TimelineProjectDto"][];
+            /** @description All of them, though at most 200 are listed. */
+            total: number;
+        };
+        TrendWeekDto: {
+            /**
+             * Format: date-time
+             * @description A Monday.
+             */
+            start: string;
+            /**
+             * Format: date-time
+             * @description The Sunday after. In the last week, today.
+             */
+            end: string;
+            created: number;
+            /** @description Completed, not cancelled. */
+            finished: number;
+            /** @description Still open when the week ended. */
+            open: number;
+        };
+        TrendsDto: {
+            /** @description Twelve weeks, the last of which is not over yet. */
+            weeks: components["schemas"]["TrendWeekDto"][];
+        };
+        /** @enum {string} */
+        TaskType: "TASK" | "STORY" | "BUG";
+        /** @enum {string} */
+        TaskPriority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+        TaskProjectDto: {
+            id: string;
+            key: string;
+            name: string;
+            colour: string;
+        };
+        TaskMilestoneDto: {
+            id: string;
+            name: string;
+        };
+        /** @enum {string} */
+        LabelColour: "TEAL" | "BLUE" | "VIOLET" | "PINK" | "RED" | "ORANGE" | "YELLOW" | "GREEN" | "GREY";
+        TaskLabelDto: {
+            colour: components["schemas"]["LabelColour"];
+            id: string;
+            name: string;
+        };
+        TaskSprintDto: {
+            id: string;
+            name: string;
+        };
+        /** @enum {string} */
+        StatusCategory: "BACKLOG" | "TODO" | "ACTIVE" | "DONE" | "CANCELLED";
+        TaskStatusRefDto: {
+            category: components["schemas"]["StatusCategory"];
+            id: string;
+            name: string;
+        };
+        TimelineTaskDto: {
+            type: components["schemas"]["TaskType"];
+            priority: components["schemas"]["TaskPriority"];
+            /** Format: date-time */
+            startDate: string | null;
+            /** @description Ids of tasks that must be finished first. Some may not be on the timeline. */
+            blockedByIds: string[];
+            project: components["schemas"]["TaskProjectDto"];
+            /** Format: date-time */
+            dueDate: string | null;
+            overdue: boolean;
+            assignees: components["schemas"]["PersonRefDto"][];
+            milestone: components["schemas"]["TaskMilestoneDto"] | null;
+            labels: components["schemas"]["TaskLabelDto"][];
+            /** @description Relative size. Always null on subtasks. */
+            points: number | null;
+            /** @description A subtask is in its main task's sprint. */
+            sprint: components["schemas"]["TaskSprintDto"] | null;
+            /** @description Reference of the task this is part of. */
+            parentRef: string | null;
+            subtaskCount: number;
+            subtasksDone: number;
+            commentCount: number;
+            checklistCount: number;
+            checklistDone: number;
+            /** @description Something it depends on is unfinished. */
+            waiting: boolean;
+            id: string;
+            /** @description Such as EAT-142. */
+            ref: string;
+            title: string;
+            status: components["schemas"]["TaskStatusRefDto"];
+        };
+        TimelineSprintDto: {
+            id: string;
+            name: string;
+            /** Format: date-time */
+            startDate: string;
+            /** Format: date-time */
+            endDate: string;
+        };
+        ProjectTimelineDto: {
+            /** @description Open tasks, dated or not, and dated ones finished in the last 90 days. Never cancelled ones. */
+            tasks: components["schemas"]["TimelineTaskDto"][];
+            milestones: components["schemas"]["TimelineMilestoneDto"][];
+            sprints: components["schemas"]["TimelineSprintDto"][];
+            /** @description There were more tasks than one timeline shows. */
+            truncated: boolean;
         };
         ProjectSummaryDto: {
             status: components["schemas"]["ProjectStatus"];
@@ -1803,8 +1988,6 @@ export interface components {
             lastName: string;
             jobTitle: string;
         };
-        /** @enum {string} */
-        StatusCategory: "BACKLOG" | "TODO" | "ACTIVE" | "DONE" | "CANCELLED";
         WorkflowStatusDto: {
             category: components["schemas"]["StatusCategory"];
             id: string;
@@ -1827,8 +2010,6 @@ export interface components {
             doneTasks: number;
             overdueTasks: number;
         };
-        /** @enum {string} */
-        LabelColour: "TEAL" | "BLUE" | "VIOLET" | "PINK" | "RED" | "ORANGE" | "YELLOW" | "GREEN" | "GREY";
         LabelDto: {
             colour: components["schemas"]["LabelColour"];
             id: string;
@@ -1931,34 +2112,6 @@ export interface components {
             doneTasks: number;
             /** @description Tasks without points. Zero once completed. */
             unestimatedTasks: number;
-        };
-        /** @enum {string} */
-        TaskType: "TASK" | "STORY" | "BUG";
-        /** @enum {string} */
-        TaskPriority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
-        TaskProjectDto: {
-            id: string;
-            key: string;
-            name: string;
-            colour: string;
-        };
-        TaskMilestoneDto: {
-            id: string;
-            name: string;
-        };
-        TaskLabelDto: {
-            colour: components["schemas"]["LabelColour"];
-            id: string;
-            name: string;
-        };
-        TaskSprintDto: {
-            id: string;
-            name: string;
-        };
-        TaskStatusRefDto: {
-            category: components["schemas"]["StatusCategory"];
-            id: string;
-            name: string;
         };
         TaskCardDto: {
             type: components["schemas"]["TaskType"];
@@ -3676,6 +3829,76 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    Timeline_portfolio: {
+        parameters: {
+            query?: {
+                organisationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioTimelineDto"];
+                };
+            };
+        };
+    };
+    Timeline_trends: {
+        parameters: {
+            query?: {
+                organisationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendsDto"];
+                };
+            };
+            /** @description Requires project.read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Timeline_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTimelineDto"];
+                };
             };
         };
     };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { evenPace, suggestSprint, ticks, timeLeft } from './sprint-math';
+import { ticks } from '@/shared/lib/ticks';
+import { evenPace, suggestSprint, timeLeft } from './sprint-math';
 
 describe('evenPace', () => {
   it('falls on working days and rests at the weekend', () => {

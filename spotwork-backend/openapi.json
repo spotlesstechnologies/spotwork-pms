@@ -1270,6 +1270,103 @@
         ]
       }
     },
+    "/api/v1/projects/timeline": {
+      "get": {
+        "operationId": "Timeline_portfolio",
+        "parameters": [
+          {
+            "name": "organisationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioTimelineDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Open projects the caller can see, with their milestones.",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/trends": {
+      "get": {
+        "operationId": "Timeline_trends",
+        "parameters": [
+          {
+            "name": "organisationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires project.read"
+          }
+        },
+        "summary": "Tasks created, finished and open, week by week, in projects that are not archived.",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{projectId}/timeline": {
+      "get": {
+        "operationId": "Timeline_project",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectTimelineDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
     "/api/v1/projects": {
       "get": {
         "operationId": "Projects_list",
@@ -5452,14 +5549,6 @@
           }
         }
       },
-      "ProjectHealth": {
-        "type": "string",
-        "enum": [
-          "ON_TRACK",
-          "AT_RISK",
-          "OFF_TRACK"
-        ]
-      },
       "ProjectStatus": {
         "type": "string",
         "enum": [
@@ -5468,6 +5557,42 @@
           "ON_HOLD",
           "COMPLETED",
           "CANCELLED"
+        ]
+      },
+      "ProjectHealth": {
+        "type": "string",
+        "enum": [
+          "ON_TRACK",
+          "AT_RISK",
+          "OFF_TRACK"
+        ]
+      },
+      "TimelineMilestoneDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dueDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "overdue": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "dueDate",
+          "completed",
+          "overdue"
         ]
       },
       "ProjectOrganisationDto": {
@@ -5487,6 +5612,502 @@
           "id",
           "name",
           "colour"
+        ]
+      },
+      "TimelineProjectDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectStatus"
+              }
+            ]
+          },
+          "health": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectHealth"
+              }
+            ]
+          },
+          "milestones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineMilestoneDto"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organisation": {
+            "$ref": "#/components/schemas/ProjectOrganisationDto"
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "owner": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "startDate": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "dueDate": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "openTasks": {
+            "type": "number"
+          },
+          "doneTasks": {
+            "type": "number"
+          },
+          "overdueTasks": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "health",
+          "milestones",
+          "id",
+          "key",
+          "name",
+          "organisation",
+          "departmentName",
+          "owner",
+          "startDate",
+          "dueDate",
+          "archived",
+          "openTasks",
+          "doneTasks",
+          "overdueTasks"
+        ]
+      },
+      "PortfolioTimelineDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Open projects, soonest to start first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineProjectDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "All of them, though at most 200 are listed."
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "TrendWeekDto": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "format": "date-time",
+            "type": "string",
+            "description": "A Monday."
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The Sunday after. In the last week, today."
+          },
+          "created": {
+            "type": "number"
+          },
+          "finished": {
+            "type": "number",
+            "description": "Completed, not cancelled."
+          },
+          "open": {
+            "type": "number",
+            "description": "Still open when the week ended."
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "created",
+          "finished",
+          "open"
+        ]
+      },
+      "TrendsDto": {
+        "type": "object",
+        "properties": {
+          "weeks": {
+            "description": "Twelve weeks, the last of which is not over yet.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrendWeekDto"
+            }
+          }
+        },
+        "required": [
+          "weeks"
+        ]
+      },
+      "TaskType": {
+        "type": "string",
+        "enum": [
+          "TASK",
+          "STORY",
+          "BUG"
+        ]
+      },
+      "TaskPriority": {
+        "type": "string",
+        "enum": [
+          "LOW",
+          "MEDIUM",
+          "HIGH",
+          "URGENT"
+        ]
+      },
+      "TaskProjectDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "colour": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "colour"
+        ]
+      },
+      "TaskMilestoneDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "LabelColour": {
+        "type": "string",
+        "enum": [
+          "TEAL",
+          "BLUE",
+          "VIOLET",
+          "PINK",
+          "RED",
+          "ORANGE",
+          "YELLOW",
+          "GREEN",
+          "GREY"
+        ]
+      },
+      "TaskLabelDto": {
+        "type": "object",
+        "properties": {
+          "colour": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LabelColour"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "colour",
+          "id",
+          "name"
+        ]
+      },
+      "TaskSprintDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "StatusCategory": {
+        "type": "string",
+        "enum": [
+          "BACKLOG",
+          "TODO",
+          "ACTIVE",
+          "DONE",
+          "CANCELLED"
+        ]
+      },
+      "TaskStatusRefDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatusCategory"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "id",
+          "name"
+        ]
+      },
+      "TimelineTaskDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskType"
+              }
+            ]
+          },
+          "priority": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskPriority"
+              }
+            ]
+          },
+          "startDate": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "blockedByIds": {
+            "description": "Ids of tasks that must be finished first. Some may not be on the timeline.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "project": {
+            "$ref": "#/components/schemas/TaskProjectDto"
+          },
+          "dueDate": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonRefDto"
+            }
+          },
+          "milestone": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskMilestoneDto"
+              }
+            ]
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskLabelDto"
+            }
+          },
+          "points": {
+            "type": "number",
+            "nullable": true,
+            "description": "Relative size. Always null on subtasks."
+          },
+          "sprint": {
+            "nullable": true,
+            "description": "A subtask is in its main task's sprint.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskSprintDto"
+              }
+            ]
+          },
+          "parentRef": {
+            "type": "string",
+            "nullable": true,
+            "description": "Reference of the task this is part of."
+          },
+          "subtaskCount": {
+            "type": "number"
+          },
+          "subtasksDone": {
+            "type": "number"
+          },
+          "commentCount": {
+            "type": "number"
+          },
+          "checklistCount": {
+            "type": "number"
+          },
+          "checklistDone": {
+            "type": "number"
+          },
+          "waiting": {
+            "type": "boolean",
+            "description": "Something it depends on is unfinished."
+          },
+          "id": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string",
+            "description": "Such as EAT-142."
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TaskStatusRefDto"
+          }
+        },
+        "required": [
+          "type",
+          "priority",
+          "startDate",
+          "blockedByIds",
+          "project",
+          "dueDate",
+          "overdue",
+          "assignees",
+          "milestone",
+          "labels",
+          "points",
+          "sprint",
+          "parentRef",
+          "subtaskCount",
+          "subtasksDone",
+          "commentCount",
+          "checklistCount",
+          "checklistDone",
+          "waiting",
+          "id",
+          "ref",
+          "title",
+          "status"
+        ]
+      },
+      "TimelineSprintDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endDate": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "startDate",
+          "endDate"
+        ]
+      },
+      "ProjectTimelineDto": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "description": "Open tasks, dated or not, and dated ones finished in the last 90 days. Never cancelled ones.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineTaskDto"
+            }
+          },
+          "milestones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineMilestoneDto"
+            }
+          },
+          "sprints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineSprintDto"
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "There were more tasks than one timeline shows."
+          }
+        },
+        "required": [
+          "tasks",
+          "milestones",
+          "sprints",
+          "truncated"
         ]
       },
       "ProjectSummaryDto": {
@@ -5774,16 +6395,6 @@
           "jobTitle"
         ]
       },
-      "StatusCategory": {
-        "type": "string",
-        "enum": [
-          "BACKLOG",
-          "TODO",
-          "ACTIVE",
-          "DONE",
-          "CANCELLED"
-        ]
-      },
       "WorkflowStatusDto": {
         "type": "object",
         "properties": {
@@ -5864,20 +6475,6 @@
           "openTasks",
           "doneTasks",
           "overdueTasks"
-        ]
-      },
-      "LabelColour": {
-        "type": "string",
-        "enum": [
-          "TEAL",
-          "BLUE",
-          "VIOLET",
-          "PINK",
-          "RED",
-          "ORANGE",
-          "YELLOW",
-          "GREEN",
-          "GREY"
         ]
       },
       "LabelDto": {
@@ -6288,122 +6885,6 @@
           "totalTasks",
           "doneTasks",
           "unestimatedTasks"
-        ]
-      },
-      "TaskType": {
-        "type": "string",
-        "enum": [
-          "TASK",
-          "STORY",
-          "BUG"
-        ]
-      },
-      "TaskPriority": {
-        "type": "string",
-        "enum": [
-          "LOW",
-          "MEDIUM",
-          "HIGH",
-          "URGENT"
-        ]
-      },
-      "TaskProjectDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "key": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "colour": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "key",
-          "name",
-          "colour"
-        ]
-      },
-      "TaskMilestoneDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "TaskLabelDto": {
-        "type": "object",
-        "properties": {
-          "colour": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LabelColour"
-              }
-            ]
-          },
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "colour",
-          "id",
-          "name"
-        ]
-      },
-      "TaskSprintDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "TaskStatusRefDto": {
-        "type": "object",
-        "properties": {
-          "category": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StatusCategory"
-              }
-            ]
-          },
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "category",
-          "id",
-          "name"
         ]
       },
       "TaskCardDto": {

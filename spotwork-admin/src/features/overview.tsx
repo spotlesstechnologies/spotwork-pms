@@ -8,6 +8,7 @@ import { label, plural } from '@/shared/lib/format';
 import { QueryView, Table } from '@/shared/ui/data';
 import { OrgName, PageHeader, Panel } from '@/shared/ui/primitives';
 import { Delivery } from './delivery';
+import { Trends } from './trends';
 
 export function Overview() {
   const overview = useQuery({
@@ -33,6 +34,7 @@ export function Overview() {
           return (
             <div className="grid gap-6">
               <Delivery />
+              <Trends />
               <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
                 <Panel title="Workforce">
                   <div className="p-5">

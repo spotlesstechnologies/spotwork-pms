@@ -1,7 +1,7 @@
 # Development progress
 
 Updated 27 December 2026. Phase 1 of 6 is complete. Phase 2 has begun: projects, tasks, boards,
-milestones, labels, sprints, the calendar and daily reports work.
+milestones, labels, sprints, the calendar, timelines and daily reports work.
 
 ## Works now
 
@@ -22,8 +22,9 @@ milestones, labels, sprints, the calendar and daily reports work.
 | Risks and budgets | Risks by likelihood and impact, with an owner and review date, and a list across projects for leaders. Budget and costs, for managers only |
 | Backlog and sprints | Ordered backlog, points, one running sprint per project, burndown, and a fixed record of each completed sprint |
 | Calendar | Month view of due dates and milestones, for one project, my work, or everything I can see. A list on phones |
+| Timeline | Bars for tasks and milestones with the lines between tasks that wait for each other, and one chart of every open project. Each has a table behind it |
 | Daily reports | Tasks filled in automatically, late and missing reports, comments, approve or ask for changes, daily summary for leaders |
-| Delivery figures | For the CEO and Operations, by company. Every figure opens the list it counts |
+| Delivery figures | For the CEO and Operations, by company. Every figure opens the list it counts. Twelve weeks of tasks created, finished and still open on the Executive overview |
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
 
@@ -34,9 +35,9 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 28 passed |
-| Backend API and database, real PostgreSQL | 146 passed |
-| Frontend unit, admin unit | 42 and 6 passed |
-| Browser, workspace | 16 passed |
+| Backend API and database, real PostgreSQL | 155 passed |
+| Frontend unit, admin unit | 48 and 6 passed |
+| Browser, workspace | 18 passed |
 | Browser, admin | 4 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities at the end of Phase 1. No dependency has been added since |
@@ -80,7 +81,8 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Files cannot be attached to daily reports until file storage arrives in Phase 3. Links can be pasted.
 - Reports are expected Monday to Friday from active staff who have a manager. Holidays and leave are not known until Phase 4.
 - An unsent report is lost if the page is closed. Reports can be written up to seven days late.
-- Tasks cannot be dragged to another day on the calendar.
+- Tasks cannot be dragged to another day on the calendar, nor bars on the timeline. Clicking a bar opens a form for its dates.
+- The trends count tasks as they stand now. A task that was finished and then reopened counts as open all along.
 - Sprints cover one project, and one runs at a time. Tasks move between sprints through a menu, not by dragging.
 - A sprint does not complete itself on its last day; a manager completes it. Epics and releases do not exist.
 - People mentioned in a comment see it on Home, but are not told by email or on their phone until notifications arrive in Phase 3. Comments cannot be edited, and descriptions cannot mention anyone.
@@ -93,15 +95,15 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 ## Not started
 
-Rest of Phase 2 (templates, watchers,
-timeline and Gantt views, dashboard trends) and Phases 3 to 6: chat, calls, meetings, notifications, calendar,
+Rest of Phase 2 (templates, watchers, epics, releases and repeating tasks) and Phases 3 to 6: chat, calls, meetings, notifications, calendar,
 attendance, timesheets, leave, performance, approvals, documents, automation, AI, enterprise search,
 integrations, single sign-on, exports, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. Timeline and Gantt views, and trends on the dashboards.
+1. Project templates, watchers, epics, releases and repeating tasks, which complete Phase 2.
+2. Phase 3: chat, notifications, file storage, calls and meetings.
 
 ## Picking this up again
 

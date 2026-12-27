@@ -14,12 +14,15 @@ import { SprintsController } from './sprints.controller.js';
 import { SprintsService } from './sprints.service.js';
 import { ProjectTasksController, TasksController } from './tasks.controller.js';
 import { TasksService } from './tasks.service.js';
+import { TimelineController } from './timeline.controller.js';
+import { TimelineService } from './timeline.service.js';
 import { WorkflowController } from './workflow.controller.js';
 import { WorkflowService } from './workflow.service.js';
 
 @Module({
   imports: [OrganisationModule],
   controllers: [
+    TimelineController,
     ProjectsController,
     PlanningController,
     SprintsController,
@@ -30,6 +33,6 @@ import { WorkflowService } from './workflow.service.js';
     TasksController,
     CalendarController,
   ],
-  providers: [ProjectsService, PlanningService, PlanChange, SprintsService, TasksService, TaskNotesService, WorkflowService, RisksService, BudgetService],
+  providers: [ProjectsService, PlanningService, PlanChange, SprintsService, TasksService, TaskNotesService, WorkflowService, RisksService, BudgetService, TimelineService],
 })
 export class ProjectsModule {}

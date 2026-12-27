@@ -16,11 +16,12 @@ import { ProjectAbout } from './project-about';
 import { Risks } from './risks';
 import { Sprints } from './sprints';
 import { NewTask } from './task-form';
+import { Timeline } from './timeline';
 import { Workflow } from './workflow';
 
-const VIEWS = ['board', 'list', 'sprints', 'calendar', 'milestones', 'risks', 'budget', 'about'] as const;
+const VIEWS = ['board', 'list', 'sprints', 'calendar', 'timeline', 'milestones', 'risks', 'budget', 'about'] as const;
 type View = (typeof VIEWS)[number];
-const NAMES: Record<View, string> = { board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', milestones: 'Milestones', risks: 'Risks', budget: 'Budget', about: 'About and people' };
+const NAMES: Record<View, string> = { board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', timeline: 'Timeline', milestones: 'Milestones', risks: 'Risks', budget: 'Budget', about: 'About and people' };
 
 export const useProject = (id: string) =>
   useQuery({ queryKey: ['project', id], queryFn: () => api<Schemas['ProjectDto']>(`/projects/${id}`) });
@@ -94,6 +95,7 @@ export function Project({ id, view: requested, milestoneId, sprintId }: {
             ) : null}
             {view === 'sprints' ? <Sprints project={p} sprintId={sprintId} /> : null}
             {view === 'calendar' ? <Calendar projectId={id} /> : null}
+            {view === 'timeline' ? <Timeline project={p} /> : null}
             {view === 'milestones' ? <Milestones project={p} /> : null}
             {view === 'risks' ? <Risks project={p} /> : null}
             {view === 'budget' ? <Budget project={p} /> : null}
