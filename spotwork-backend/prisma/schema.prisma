@@ -79,6 +79,7 @@ model Organisation {
   channels         Channel[]
   events           CalendarEvent[]
   requestTypes     RequestType[]
+  forms            Form[]
 
   @@index([parentId])
 }
@@ -101,6 +102,7 @@ model Department {
   projects        Project[]
   channels        Channel[]
   events          CalendarEvent[]
+  forms           Form[]
 
   @@unique([organisationId, name])
   /// Target of composite foreign keys that keep children in the same organisation.
@@ -202,6 +204,10 @@ model User {
   corrections         AttendanceCorrection[]
   timeEntries         TimeEntry[]
   timesheets          Timesheet[]
+  formsOwned          Form[]
+  formsRead           FormReader[]
+  formReceipts        FormReceipt[]
+  formResponses       FormResponse[]
 
   @@index([status])
 }
@@ -1280,6 +1286,7 @@ enum NotificationTopic {
   ANNOUNCEMENTS
   EVENTS
   APPROVALS
+  FORMS
   SECURITY
 }
 
@@ -1433,6 +1440,7 @@ model RequestType {
   organisation Organisation   @relation(fields: [organisationId], references: [id], onDelete: Restrict)
   stages       RequestStage[]
   requests     WorkRequest[]
+  forms        Form[]
 
   @@unique([organisationId, name])
 }
@@ -1477,16 +1485,17 @@ model WorkRequest {
   waitingSince DateTime       @default(now()) @db.Timestamptz(3)
   decidedAt    DateTime?      @db.Timestamptz(3)
 
-  type       RequestType?          @relation(fields: [typeId], references: [id], onDelete: Restrict)
-  requester  User                  @relation("Requester", fields: [requesterId], references: [id], onDelete: Restrict)
-  approver   User?                 @relation("CurrentApprover", fields: [approverId], references: [id], onDelete: Restrict)
-  task       Task?                 @relation(fields: [taskId], references: [id], onDelete: SetNull)
-  steps      RequestStep[]
-  events     RequestEvent[]
-  files      StoredFile[]
-  leave      Leave?
-  correction AttendanceCorrection?
-  timesheet  Timesheet?
+  type         RequestType?          @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  requester    User                  @relation("Requester", fields: [requesterId], references: [id], onDelete: Restrict)
+  approver     User?                 @relation("CurrentApprover", fields: [approverId], references: [id], onDelete: Restrict)
+  task         Task?                 @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  steps        RequestStep[]
+  events       RequestEvent[]
+  files        StoredFile[]
+  leave        Leave?
+  formResponse FormResponse?
+  correction   AttendanceCorrection?
+  timesheet    Timesheet?
 
   @@index([requesterId, status])
   @@index([approverId])
@@ -1696,6 +1705,99 @@ model Timesheet {
 
   @@unique([userId, weekStart])
   @@index([weekStart])
+}
+
+enum FormKind {
+  FORM
+  SURVEY
+  POLL
+  REQUEST
+  INCIDENT
+}
+
+enum FormState {
+  DRAFT
+  OPEN
+  CLOSED
+}
+
+/// Questions for the people of an organisation, and of those beneath it.
+model Form {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organisationId String    @db.Uuid
+  /// Null for every department.
+  departmentId   String?   @db.Uuid
+  ownerId        String?   @db.Uuid
+  title          String    @db.VarChar(160)
+  intro          String    @default("") @db.VarChar(2000)
+  kind           FormKind
+  state          FormState @default(DRAFT)
+  /// See src/forms/questions.ts. Settled by the first answer.
+  questions      Json
+  anonymous      Boolean   @default(false)
+  oncePerPerson  Boolean   @default(false)
+  /// To everyone who answered, without names.
+  showResults    Boolean   @default(false)
+  closesOn       DateTime? @db.Date
+  /// Each answer becomes a request of this kind.
+  requestTypeId  String?   @db.Uuid
+  openedAt       DateTime? @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation   @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?    @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  owner        User?          @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  requestType  RequestType?   @relation(fields: [requestTypeId], references: [id], onDelete: SetNull)
+  readers      FormReader[]
+  receipts     FormReceipt[]
+  responses    FormResponse[]
+
+  @@index([organisationId, state])
+  @@index([departmentId])
+  @@index([ownerId])
+  @@index([requestTypeId])
+}
+
+/// Reads the answers besides the owner.
+model FormReader {
+  formId String @db.Uuid
+  userId String @db.Uuid
+
+  form Form @relation(fields: [formId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([formId, userId])
+  @@index([userId])
+}
+
+/// That someone answered. Has no time and no link to the answer on purpose, or an anonymous one could be traced.
+model FormReceipt {
+  formId String @db.Uuid
+  userId String @db.Uuid
+
+  form Form @relation(fields: [formId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([formId, userId])
+  @@index([userId])
+}
+
+model FormResponse {
+  /// Random, because an id that grows with time would say when.
+  id          String    @id @default(uuid(4)) @db.Uuid
+  formId      String    @db.Uuid
+  /// These three are empty when the form is anonymous.
+  userId      String?   @db.Uuid
+  submittedAt DateTime? @db.Timestamptz(3)
+  requestId   String?   @unique @db.Uuid
+  answers     Json
+
+  form    Form         @relation(fields: [formId], references: [id], onDelete: Restrict)
+  user    User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  request WorkRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+
+  @@index([formId])
+  @@index([userId])
 }
 
 enum EventReply {

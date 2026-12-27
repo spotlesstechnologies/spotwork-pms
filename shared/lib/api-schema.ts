@@ -2458,6 +2458,151 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Forms_list"];
+        put?: never;
+        post: operations["Forms_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forms/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Forms_templates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Forms_get"];
+        put?: never;
+        post?: never;
+        delete: operations["Forms_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Forms_update"];
+        trace?: never;
+    };
+    "/api/v1/forms/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Forms_copy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forms/{id}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Forms_changeState"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forms/{id}/take-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** For a form whose owner has left the company. */
+        post: operations["Forms_takeOver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forms/{id}/responses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Forms_responses"];
+        put?: never;
+        post: operations["Forms_answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forms/{id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Forms_results"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forms/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Forms_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat/channels": {
         parameters: {
             query?: never;
@@ -3510,12 +3655,12 @@ export interface components {
             organisationId: string;
             name: string;
             description: string;
-            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "channel.manage")[];
+            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "form.manage" | "channel.manage")[];
         };
         UpdateRoleDto: {
             name?: string;
             description?: string;
-            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "channel.manage")[];
+            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "form.manage" | "channel.manage")[];
         };
         /** @enum {string} */
         ProjectStatus: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
@@ -5398,6 +5543,189 @@ export interface components {
             scheduleId?: string | null;
         };
         /** @enum {string} */
+        FormKind: "FORM" | "SURVEY" | "POLL" | "REQUEST" | "INCIDENT";
+        /** @enum {string} */
+        FormState: "DRAFT" | "OPEN" | "CLOSED";
+        FormSummaryDto: {
+            kind: components["schemas"]["FormKind"];
+            state: components["schemas"]["FormState"];
+            id: string;
+            title: string;
+            organisationName: string;
+            departmentName: string | null;
+            anonymous: boolean;
+            /** Format: date-time */
+            closesOn: string | null;
+            /** @description The caller has answered it. Only known for forms that are answered once. */
+            answered: boolean;
+            canAnswer: boolean;
+            canSeeAnswers: boolean;
+            /** @description Null for those who may not see the answers. */
+            responses: number | null;
+        };
+        FormPageDto: {
+            items: components["schemas"]["FormSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        FormTemplateDto: {
+            kind: components["schemas"]["FormKind"];
+            key: string;
+            title: string;
+            intro: string;
+            questionCount: number;
+        };
+        FormTypeRefDto: {
+            id: string;
+            name: string;
+        };
+        FormTemplateListDto: {
+            items: components["schemas"]["FormTemplateDto"][];
+            total: number;
+            /** @description Kinds of request that an answer can become. */
+            requestTypes: components["schemas"]["FormTypeRefDto"][];
+        };
+        CreateFormDto: {
+            kind: components["schemas"]["FormKind"];
+            title: string;
+            /**
+             * Format: uuid
+             * @description For everyone who works here or beneath it.
+             */
+            organisationId: string;
+            /** Format: uuid */
+            departmentId?: string | null;
+            /** @description Starts with the questions of a template. */
+            template?: string;
+        };
+        /** @enum {string} */
+        QuestionType: "TEXT" | "LONG_TEXT" | "CHOICE" | "CHOICES" | "YES_NO" | "RATING" | "NUMBER" | "DATE";
+        QuestionConditionDto: {
+            /** @description An earlier question with answers to choose from. */
+            questionId: string;
+            /** @description Asked when any of these was chosen. */
+            answers: string[];
+        };
+        QuestionDto: {
+            type: components["schemas"]["QuestionType"];
+            /** @description Chosen by whoever writes the form, and kept when a question is moved or reworded. */
+            id: string;
+            label: string;
+            hint: string;
+            required: boolean;
+            /** @description For CHOICE and CHOICES. */
+            options: string[];
+            showIf: components["schemas"]["QuestionConditionDto"] | null;
+        };
+        FormDto: {
+            kind: components["schemas"]["FormKind"];
+            state: components["schemas"]["FormState"];
+            id: string;
+            title: string;
+            organisationName: string;
+            departmentName: string | null;
+            anonymous: boolean;
+            /** Format: date-time */
+            closesOn: string | null;
+            /** @description The caller has answered it. Only known for forms that are answered once. */
+            answered: boolean;
+            canAnswer: boolean;
+            canSeeAnswers: boolean;
+            /** @description Null for those who may not see the answers. */
+            responses: number | null;
+            intro: string;
+            organisationId: string;
+            departmentId: string | null;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            /** @description Besides the owner, who else reads the answers. */
+            readers: components["schemas"]["PersonRefDto"][];
+            /** @description One answer from each person. */
+            oncePerPerson: boolean;
+            /** @description Everyone who answered sees how others did, without names. */
+            showResults: boolean;
+            /** @description Each answer becomes a request of this kind. */
+            requestType: components["schemas"]["FormTypeRefDto"] | null;
+            questions: components["schemas"]["QuestionDto"][];
+            /** @description The owner, or whoever runs forms where it belongs. */
+            canEdit: boolean;
+            /** @description Alone decides who learns what was answered. */
+            isOwner: boolean;
+            /** @description Only until the first answer, so that every answer is to the same questions. */
+            canEditQuestions: boolean;
+            canSeeResults: boolean;
+        };
+        UpdateFormDto: {
+            title?: string;
+            intro?: string;
+            questions?: components["schemas"]["QuestionDto"][];
+            /** @description Cannot change once it has been open: people answered on the strength of it. */
+            anonymous?: boolean;
+            oncePerPerson?: boolean;
+            showResults?: boolean;
+            /** @description The last day on which it can be answered. */
+            closesOn?: string | null;
+            /**
+             * Format: uuid
+             * @description Like showResults and readerIds, only by the owner.
+             */
+            requestTypeId?: string | null;
+            readerIds?: string[];
+        };
+        ChangeFormStateDto: {
+            /** @enum {string} */
+            state: "OPEN" | "CLOSED";
+            /** @description Tells everyone it is for that it is open. */
+            tell?: boolean;
+        };
+        AnswerFormDto: {
+            /** @description By the id of the question. Text, a number, a date such as 2027-01-31, or a list of the answers chosen. */
+            answers: {
+                [key: string]: string | number | string[];
+            };
+        };
+        AnsweredDto: {
+            /** @description The request it became. */
+            requestId: string | null;
+        };
+        FormResponseDto: {
+            answers: {
+                [key: string]: string | number | string[];
+            };
+            id: string;
+            /** @description Null when the form is anonymous. */
+            person: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            submittedAt: string | null;
+            requestId: string | null;
+        };
+        FormResponsePageDto: {
+            items: components["schemas"]["FormResponseDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        AnswerCountDto: {
+            answer: string;
+            count: number;
+        };
+        QuestionResultDto: {
+            questionId: string;
+            answered: number;
+            counts: components["schemas"]["AnswerCountDto"][];
+            average: number | null;
+            lowest: number | null;
+            highest: number | null;
+            /** @description The latest 100 written answers, without names. Only for those who may read the answers. */
+            texts: string[];
+        };
+        FormResultsDto: {
+            responses: number;
+            /** @description An anonymous form shows nothing until this many have answered. Null when it shows now. */
+            shownFrom: number | null;
+            questions: components["schemas"]["QuestionResultDto"][];
+        };
+        /** @enum {string} */
         ChannelKind: "CHANNEL" | "GROUP" | "DIRECT";
         ConversationDto: {
             kind: components["schemas"]["ChannelKind"];
@@ -5630,7 +5958,7 @@ export interface components {
             on: boolean;
         };
         /** @enum {string} */
-        NotificationTopic: "TASKS" | "MENTIONS" | "MESSAGES" | "DEADLINES" | "REPORTS" | "ANNOUNCEMENTS" | "EVENTS" | "APPROVALS" | "SECURITY";
+        NotificationTopic: "TASKS" | "MENTIONS" | "MESSAGES" | "DEADLINES" | "REPORTS" | "ANNOUNCEMENTS" | "EVENTS" | "APPROVALS" | "FORMS" | "SECURITY";
         NotificationDto: {
             topic: components["schemas"]["NotificationTopic"];
             id: string;
@@ -10344,6 +10672,325 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    Forms_list: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+                /** @description TO_ANSWER: open, and not answered yet by the caller. MANAGED: those whose answers the caller may read. */
+                view: "to_answer" | "managed" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormPageDto"];
+                };
+            };
+        };
+    };
+    Forms_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFormDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormDto"];
+                };
+            };
+            /** @description Requires form.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Forms_templates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormTemplateListDto"];
+                };
+            };
+            /** @description Requires form.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Forms_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormDto"];
+                };
+            };
+        };
+    };
+    Forms_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Forms_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFormDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormDto"];
+                };
+            };
+        };
+    };
+    Forms_copy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormDto"];
+                };
+            };
+            /** @description Requires form.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Forms_changeState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeFormStateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormDto"];
+                };
+            };
+        };
+    };
+    Forms_takeOver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormDto"];
+                };
+            };
+            /** @description Requires form.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Forms_responses: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormResponsePageDto"];
+                };
+            };
+        };
+    };
+    Forms_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerFormDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnsweredDto"];
+                };
+            };
+        };
+    };
+    Forms_results: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormResultsDto"];
+                };
+            };
+        };
+    };
+    Forms_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
             };
         };
     };

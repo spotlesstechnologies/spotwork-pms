@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Building2, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, RefreshCw, Settings, Stamp, Users, Video } from 'lucide-react';
+import { Activity, Building2, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FileQuestion, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, RefreshCw, Settings, Stamp, Users, Video } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LiveUpdates, UnreadBadge, useUnread } from '@/features/chat/live-updates';
@@ -8,6 +8,7 @@ import { Presence, PresenceMenu } from '@/features/chat/presence';
 import { CreateDialogs, CreateMenu, useCreations } from '@/features/create';
 import { Favourites } from '@/features/favourites';
 import { OpenTasksBadge } from '@/features/my-tasks';
+import { FormsBadge } from '@/features/forms';
 import { RequestsBadge } from '@/features/requests';
 import { TaskDrawer } from '@/features/task-drawer';
 import { NotificationBell } from '@/features/notifications/notifications';
@@ -81,6 +82,20 @@ const config: ShellConfig = {
         { href: '/requests?view=mine', label: 'Sent by me' },
         { href: '/requests?view=decided', label: 'Decided by me' },
         { href: '/requests?view=all', label: 'All' },
+      ],
+    },
+    {
+      section: 'Workforce',
+      href: '/forms',
+      label: 'Forms & Surveys',
+      icon: FileQuestion,
+      Badge: FormsBadge,
+      key: 'f',
+      viewsOnPage: true,
+      views: [
+        { href: '/forms', label: 'To answer' },
+        { href: '/forms?view=managed', label: 'Made here' },
+        { href: '/forms?view=all', label: 'All' },
       ],
     },
     {

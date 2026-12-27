@@ -28,6 +28,7 @@ export const PERMISSIONS = {
   'report.review': ['Reports', 'Read and review the daily reports of people who mainly work here'],
   'request.manage': ['Requests', 'Set up kinds of request, and see and pass on the requests of people who mainly work here. Confidential ones stay private'],
   'workforce.manage': ['Workforce', 'See and look after the leave, attendance and timesheets of people who mainly work here. For the whole company: also kinds of leave, holidays and hours of work'],
+  'form.manage': ['Forms', 'Create forms, surveys and polls for the people here. Answers are read only by the owner of a form and the readers they name'],
   'channel.manage': ['Communication', 'Create announcements and company-wide channels, manage public channels, and keep company calendars. Private conversations stay private'],
 } as const satisfies Record<string, readonly [category: string, description: string]>;
 
@@ -39,7 +40,7 @@ export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
  * comparing rank, so HR can still appoint and manage a project manager without
  * being able to open every project, read every report or address everyone.
  */
-export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication', 'Requests', 'Workforce'].includes(PERMISSIONS[key][0]);
+export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication', 'Requests', 'Workforce', 'Forms'].includes(PERMISSIONS[key][0]);
 const DELIVERY = PERMISSION_KEYS.filter((k) => isDelivery(k) && k !== 'request.manage' && k !== 'workforce.manage');
 
 const DIRECTORY: PermissionKey[] = ['organisation.read', 'department.read', 'team.read', 'employee.read'];
@@ -95,6 +96,7 @@ export const SYSTEM_ROLES: SystemRole[] = [
       'role.assign',
       'request.manage',
       'workforce.manage',
+      'form.manage',
     ],
   },
   {
