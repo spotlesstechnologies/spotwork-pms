@@ -63,7 +63,7 @@ test('pictures, documents and voice notes reach a colleague in chat', async ({ p
   await expect(waiting.getByRole('alert')).toContainText('Programs and scripts cannot be shared here');
   await expect(waiting.getByRole('listitem').filter({ hasText: 'Launch poster.png' })).toContainText('KB');
   await page.getByRole('button', { name: 'Leave out setup.exe' }).click();
-  await drop(page, '[aria-label="Messages"]', 'Captions.txt', 'Fresh meals, one tap away.');
+  await drop(page, '[role=log]', 'Captions.txt', 'Fresh meals, one tap away.');
   await expect(waiting.getByRole('listitem')).toHaveCount(2);
   await expectAccessible(page, 'ws-chat-adding');
   await box.fill('The poster and its captions');

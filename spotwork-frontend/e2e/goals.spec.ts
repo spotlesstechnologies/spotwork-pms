@@ -48,7 +48,7 @@ test('a manager starts from a template, repeats a task and sends out a release',
       await page.getByRole('button', { name: 'Done', exact: true }).click();
       await expect(page.getByText('changed the status from In Progress to Done')).toBeVisible();
     }
-    await page.getByRole('link', { name: 'Welcome Mama Ngozi' }).click();
+    await page.getByRole('main').getByRole('link', { name: 'Welcome Mama Ngozi' }).click();
   }
 
   await view('Epics and releases').click();
@@ -60,9 +60,9 @@ test('a manager starts from a template, repeats a task and sends out a release',
   await expect(page.getByRole('list', { name: 'Releases' })).toContainText('Released');
   await expect(page.getByRole('button', { name: 'Delete 1.0', exact: true })).toHaveCount(0);
   await expectAccessible(page, 'ws-goals');
-  await page.getByRole('link', { name: 'See tasks of 1.1' }).click();
-  await expect(page.getByRole('link', { name: 'Train the kitchen team' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Sign the agreement' })).toHaveCount(0);
+  await page.getByRole('main').getByRole('link', { name: 'See tasks of 1.1' }).click();
+  await expect(page.getByRole('main').getByRole('link', { name: 'Train the kitchen team' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: 'Sign the agreement' })).toHaveCount(0);
 
   await view('About and people').click();
   await page.getByRole('button', { name: 'Add repeating task' }).click();
@@ -112,11 +112,11 @@ test('someone can watch a task that is not theirs', async ({ page }) => {
   await page.getByRole('button', { name: 'Watch', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Stop watching' })).toBeVisible();
   await expectAccessible(page, 'ws-watching');
-  await page.getByRole('link', { name: 'My tasks', exact: true }).click();
+  await page.getByRole('link', { name: 'My work', exact: true }).click();
   await page.getByRole('link', { name: 'Watching', exact: true }).click();
-  await expect(page.getByRole('link', { name: title })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: title })).toBeVisible();
   await expectAccessible(page, 'ws-watched');
-  await page.getByRole('link', { name: title }).click();
+  await page.getByRole('main').getByRole('link', { name: title }).click();
   await page.getByRole('button', { name: 'Stop watching' }).click();
   await expect(page.getByRole('button', { name: 'Watch', exact: true })).toBeVisible();
   noErrors();

@@ -14,7 +14,7 @@ export function Person({ id }: { id: string }) {
   return (
     <>
       <Link href="/people" className="mb-4 inline-block text-sm font-medium text-primary underline">
-        All people
+        All employees
       </Link>
       <QueryView query={person}>
         {(p) => (

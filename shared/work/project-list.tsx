@@ -2,9 +2,10 @@
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { type ReactNode, useDeferredValue, useState } from 'react';
+import { type ComponentType, type ReactNode, useDeferredValue, useState } from 'react';
 import { api, type Schemas } from '../lib/api';
 import { formatDate, fullName, label } from '../lib/format';
+import { cn } from '../lib/cn';
 import { EmptyState, Pager, QueryView, Table } from '../ui/data';
 import { Field, Input, Select } from '../ui/form';
 import { Badge, OrgName, Panel, statusTone } from '../ui/primitives';
@@ -13,7 +14,10 @@ type Project = Schemas['ProjectSummaryDto'];
 export type ProjectState = 'OPEN' | 'CLOSED' | 'ARCHIVED';
 export type Health = Schemas['ProjectHealth'];
 
-export function Progress({ project }: { project: Pick<Project, 'openTasks' | 'doneTasks' | 'overdueTasks'> }) {
+const BAR = { ON_TRACK: 'bg-(--work-completed)', AT_RISK: 'bg-(--work-pending)', OFF_TRACK: 'bg-bad' };
+
+/** Finished tasks as a share of all that were not cancelled. The bar takes the colour of the health named beside it. */
+export function Progress({ project }: { project: Pick<Project, 'openTasks' | 'doneTasks' | 'overdueTasks'> & { health?: Health } }) {
   const total = project.openTasks + project.doneTasks;
   if (!total) return <span className="text-muted">No tasks yet</span>;
   return (
@@ -23,15 +27,18 @@ export function Progress({ project }: { project: Pick<Project, 'openTasks' | 'do
         {project.overdueTasks ? <span className="font-semibold text-bad">, {project.overdueTasks} overdue</span> : null}
       </span>
       <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-sunken">
-        <span className="block h-full bg-primary" style={{ width: `${(project.doneTasks / total) * 100}%` }} />
+        <span className={cn('block h-full rounded-full', project.health ? BAR[project.health] : 'bg-primary')} style={{ width: `${(project.doneTasks / total) * 100}%` }} />
       </span>
     </span>
   );
 }
 
 /** A searchable, paged list. Remount it with a new `key` to start from different filters. */
-export function ProjectList({ organisationId, href, initialState = 'OPEN', initialHealth = '', empty }: {
+export function ProjectList({ organisationId, only, href, initialState = 'OPEN', initialHealth = '', empty, Mark }: {
   organisationId: string;
+  only?: { mine?: boolean; favourite?: boolean };
+  /** Something to do with a project, before its name. */
+  Mark?: ComponentType<{ project: Project }>;
   /** Where a project's name leads. */
   href: (project: Project) => string;
   initialState?: ProjectState;
@@ -43,11 +50,11 @@ export function ProjectList({ organisationId, href, initialState = 'OPEN', initi
   const [search, setSearch] = useState('');
   const term = useDeferredValue(search.trim());
   const [paging, setPaging] = useState({ key: '', page: 1 });
-  const key = [organisationId, state, health, term].join('|');
+  const key = JSON.stringify([organisationId, only, state, health, term]);
   const page = paging.key === key ? paging.page : 1;
   const projects = useQuery({
-    queryKey: ['projects', { organisationId, state, health, term, page }],
-    queryFn: () => api<Schemas['ProjectPageDto']>('/projects', { query: { organisationId, state, health, search: term, page } }),
+    queryKey: ['projects', { organisationId, ...only, state, health, term, page }],
+    queryFn: () => api<Schemas['ProjectPageDto']>('/projects', { query: { organisationId, ...only, state, health, search: term, page } }),
     placeholderData: keepPreviousData,
   });
   return (
@@ -82,10 +89,15 @@ export function ProjectList({ organisationId, href, initialState = 'OPEN', initi
                 {data.items.map((p) => (
                   <tr key={p.id}>
                     <td className="min-w-52">
-                      <span className="block text-sm text-muted">{p.key}</span>
-                      <Link href={href(p)} className="font-medium hover:underline">
-                        {p.name}
-                      </Link>
+                      <div className="flex items-center gap-1.5">
+                        {Mark ? <Mark project={p} /> : null}
+                        <div>
+                          <span className="block text-sm text-muted">{p.key}</span>
+                          <Link href={href(p)} className="font-medium hover:underline">
+                            {p.name}
+                          </Link>
+                        </div>
+                      </div>
                     </td>
                     <td className="whitespace-nowrap">
                       <OrgName org={p.organisation} />

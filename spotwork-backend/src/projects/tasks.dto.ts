@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayUnique,
@@ -24,6 +24,52 @@ import { FileDto } from '../files/files.dto.js';
 import { LabelColour, StatusCategory, TaskPriority, TaskType } from '../generated/prisma/client.js';
 import { NullableOptional, OptionalNotNull, Trim } from '../organisation/organisation.dto.js';
 
+export const TASK_STATES = ['OPEN', 'OVERDUE', 'UNASSIGNED', 'CLOSED', 'DUE_TODAY', 'UPCOMING', 'KEPT', 'COMPLETED', 'IN_PROGRESS', 'PENDING', 'BLOCKED'] as const;
+export type TaskState = (typeof TASK_STATES)[number];
+const GROUPS = ['COMPLETED', 'IN_PROGRESS', 'PENDING', 'BLOCKED'] as const;
+
+export class TaskSummaryQuery {
+  @IsOptional() @IsUUID()
+  organisationId?: string;
+
+  @IsOptional() @IsUUID()
+  assigneeId?: string;
+}
+
+export class TaskGroupCountDto {
+  @ApiProperty({ enum: GROUPS, enumName: 'TaskGroup' })
+  group: (typeof GROUPS)[number];
+  count: number;
+}
+
+export class TaskSummaryDto {
+  /** Each task is in one group. Groups without tasks are left out. */
+  items: TaskGroupCountDto[];
+  /** The sum of the groups. Cancelled tasks are not counted. */
+  total: number;
+  overdue: number;
+  dueToday: number;
+  /** In the last seven days, and in the seven before. */
+  completedLately: number;
+  completedBefore: number;
+  createdLately: number;
+}
+
+export class WorkActivityQuery {
+  @IsOptional() @IsUUID()
+  organisationId?: string;
+
+  /** Only what happened to this person's tasks. */
+  @IsOptional() @IsUUID()
+  assigneeId?: string;
+
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(20)
+  page: number = 1;
+
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(50)
+  pageSize: number = 25;
+}
+
 export class TaskQuery extends PageQuery {
   @IsOptional() @IsUUID()
   organisationId?: string;
@@ -34,10 +80,16 @@ export class TaskQuery extends PageQuery {
   @IsOptional() @IsUUID()
   assigneeId?: string;
 
-  /** OVERDUE and UNASSIGNED cover open tasks only. Omit for every task. */
-  @ApiProperty({ enum: ['OPEN', 'OVERDUE', 'UNASSIGNED', 'CLOSED'], required: false })
-  @IsOptional() @IsIn(['OPEN', 'OVERDUE', 'UNASSIGNED', 'CLOSED'])
-  state?: 'OPEN' | 'OVERDUE' | 'UNASSIGNED' | 'CLOSED';
+  @IsOptional() @IsUUID()
+  creatorId?: string;
+
+  /**
+   * COMPLETED, IN_PROGRESS, PENDING and BLOCKED never overlap, and together make KEPT: all but cancelled tasks.
+   * OVERDUE, UNASSIGNED, DUE_TODAY and UPCOMING (the seven days after today) cover open tasks only. Omit for every task.
+   */
+  @ApiProperty({ enum: TASK_STATES, enumName: 'TaskState', required: false })
+  @IsOptional() @IsIn(TASK_STATES)
+  state?: TaskState;
 
   @ApiProperty({ enum: TaskPriority, enumName: 'TaskPriority', required: false })
   @IsOptional() @IsEnum(TaskPriority)
@@ -175,6 +227,24 @@ export class TaskActivityDto {
   from: string | null;
   to: string | null;
   createdAt: Date;
+}
+
+export class WorkActivityDto extends TaskActivityDto {
+  /** As in a task's history, or "comment", when `to` is the start of it. */
+  declare field: string;
+  taskRef: string;
+  taskTitle: string;
+  projectName: string;
+  /** The task was moved to a finished status. */
+  finished: boolean;
+}
+
+export class WorkActivityPageDto {
+  /** Newest first. */
+  items: WorkActivityDto[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 export class TaskFileDto extends FileDto {

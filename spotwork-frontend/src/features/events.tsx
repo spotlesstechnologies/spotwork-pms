@@ -36,6 +36,9 @@ const REMIND: [minutes: number, name: string][] = [
   [1440, 'A day before'],
 ];
 
+const isLink = (place: string) => /^https:\/\/\S+$/.test(place);
+const shortMonth = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
+
 export const eventsBetween = (from: string, to: string) => ({
   queryKey: ['events', { from, to }],
   queryFn: () => api<Schemas['EventListDto']>('/events', { query: { from, to } }),
@@ -64,13 +67,14 @@ function bodyOf(v: FormValues, data: FormData) {
   };
 }
 
-export function NewEvent() {
+export function NewEvent(opened: { open?: boolean; onOpenChange?: (open: boolean) => void }) {
   const refresh = useRefreshEvents();
   const router = useRouter();
   const keeps = useCan()('channel.manage');
   const places = usePlaces();
   return (
     <FormDialog
+      {...opened}
       trigger="New event"
       variant="primary"
       title="New event"
@@ -253,7 +257,7 @@ function EventView({ event: e }: { event: Event }) {
     toast(done);
   };
   const reply = useMutation({ mutationFn: (to: 'YES' | 'NO' | 'MAYBE') => change('/reply', 'POST', { reply: to }, 'Your answer was sent') });
-  const link = /^https:\/\/\S+$/.test(e.place);
+  const link = isLink(e.place);
   return (
     <>
       <p className="mb-4 text-sm">
@@ -377,7 +381,7 @@ export function ComingUp() {
   const today = companyToday();
   const events = useQuery(eventsBetween(today, shiftDay(today, 7)));
   return (
-    <Panel title="Coming up" actions={<Link href="/calendar" className="text-sm font-medium text-primary underline">Calendar</Link>}>
+    <Panel title="Coming up" actions={<Link href="/calendar" className="text-sm font-medium text-primary underline-offset-2 hover:underline">Calendar</Link>}>
       <QueryView query={events} rows={3}>
         {({ items }) => {
           // A repeating event is shown once, at its next time, so that it cannot crowd out the rest.
@@ -385,14 +389,25 @@ export function ComingUp() {
           return ahead.length ? (
             <ul className="divide-y divide-line">
               {ahead.slice(0, 5).map((e) => (
-                <li key={`${e.id}${e.day}`} className="px-5 py-3">
-                  <Link href={`/calendar/${e.id}`} className="font-medium break-words hover:underline">
-                    {e.title}
-                  </Link>
-                  <span className="block text-sm text-muted">
-                    {whenOf(e)}
-                    {e.reply === 'WAITING' ? '. Waiting for your answer' : ''}
+                <li key={`${e.id}${e.day}`} className="flex gap-3 px-5 py-3">
+                  <span aria-hidden className="grid size-11 shrink-0 place-content-center rounded-lg bg-primary-soft text-center text-primary dark:text-ink">
+                    <span className="text-xs leading-none">{shortMonth.format(new Date(e.day))}</span>
+                    <span className="text-lg leading-tight font-bold">{Number(e.day.slice(8, 10))}</span>
                   </span>
+                  <div className="min-w-0">
+                    <Link href={`/calendar/${e.id}`} className="font-medium break-words hover:underline">
+                      {e.title}
+                    </Link>
+                    <span className="block text-sm text-muted">
+                      {whenOf(e)}
+                      {e.reply === 'WAITING' ? '. Waiting for your answer' : ''}
+                    </span>
+                    {isLink(e.place) ? (
+                      <a href={e.place} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary underline">
+                        Open its link<span className="sr-only"> for {e.title}, in a new tab</span>
+                      </a>
+                    ) : null}
+                  </div>
                 </li>
               ))}
               {ahead.length > 5 ? <li className="px-5 py-3 text-sm text-muted">And {plural(ahead.length - 5, 'more event')} this week</li> : null}

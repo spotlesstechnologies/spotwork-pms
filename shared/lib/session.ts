@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, currentClient, type Schemas, setAccessToken } from './api';
+import { forgetVisits } from './recent';
 
 export type Me = Schemas['MeDto'];
 
@@ -46,6 +47,7 @@ export function useSessionActions() {
     signOut: async () => {
       await api('/auth/logout', { method: 'POST', body: { client: currentClient() }, anonymous: true });
       setAccessToken(null);
+      forgetVisits();
       queries.clear();
       // A full load drops everything this person's session left in memory.
       window.location.assign('/sign-in');

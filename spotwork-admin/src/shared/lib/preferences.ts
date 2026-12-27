@@ -8,10 +8,16 @@ export type Theme = 'system' | 'light' | 'dark';
 interface Preferences {
   theme: Theme;
   sidebarCollapsed: boolean;
+  /** Single letters that do something, for those who want them. */
+  shortcuts: boolean;
   /** Limits lists to one organisation; empty means all the person can see. */
   organisationId: string;
+  /** Whose work Home shows. Null until the person chooses. */
+  homeMine: boolean | null;
+  setHomeMine: (mine: boolean) => void;
   setTheme: (theme: Theme) => void;
   toggleSidebar: () => void;
+  setShortcuts: (on: boolean) => void;
   setOrganisation: (id: string) => void;
 }
 
@@ -22,12 +28,16 @@ export const usePreferences = create<Preferences>()(
     (set) => ({
       theme: 'system',
       sidebarCollapsed: false,
+      shortcuts: true,
       organisationId: '',
+      homeMine: null,
+      setHomeMine: (homeMine) => set({ homeMine }),
       setTheme: (theme) => {
         set({ theme });
         applyTheme(theme);
       },
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+      setShortcuts: (shortcuts) => set({ shortcuts }),
       setOrganisation: (organisationId) => set({ organisationId }),
     }),
     // Read after mounting, so the first client render matches the server's.

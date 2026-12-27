@@ -1,80 +1,109 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/inter';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
  * Colour roles, not colour names: components never use raw values. Every text
- * and surface pair below meets WCAG AA (4.5:1) in both themes.
+ * and surface pair below meets WCAG AA (4.5:1) in both themes. Where the brand
+ * palette does not (its muted grey on the page background, and its status colours
+ * as text), the next darker step of the same colour is used.
  */
 :root {
   color-scheme: light;
-  --canvas: #f2f5f6;
+  --canvas: #f1f5f9;
   --surface: #ffffff;
   --raised: #ffffff;
-  --sunken: #e9eef0;
-  --ink: #14232b;
-  --muted: #51636c;
-  --line: #d5dee1;
-  --control: #7f9199;
-  --primary: #0f5c6e;
-  --primary-hover: #0b4856;
+  --sunken: #eef2f7;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --control: #7c8aa0;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
   --on-primary: #ffffff;
-  --primary-soft: #dcecef;
-  --good: #1b6b43;
-  --good-soft: #dff1e6;
-  --warn: #7d4e00;
-  --warn-soft: #fbedcf;
-  --bad: #ab2320;
-  --bad-soft: #fbe4e2;
-  --nav: #ffffff;
-  --nav-ink: #14232b;
-  --nav-muted: #51636c;
-  --nav-active: #dcecef;
-  --nav-line: #d5dee1;
-  --spot: #f0a202;
+  --primary-soft: #eff6ff;
+  --good: #15803d;
+  --good-soft: #f0fdf4;
+  --warn: #92400e;
+  --warn-soft: #fef3c7;
+  --bad: #b91c1c;
+  --bad-soft: #fef2f2;
+  --violet: #6d28d9;
+  --violet-soft: #f5f3ff;
+  /* The sidebar and top bar are dark in both themes. */
+  --nav: #0f172a;
+  --nav-ink: #ffffff;
+  --nav-muted: #e2e8f0;
+  --nav-active: #2563eb;
+  --nav-line: #24324d;
+  --nav-field: #1a2742;
+  --bar: #1e3a8a;
+  --bar-hover: #2b4aa3;
+  --bar-line: #3f5cb0;
+  --banner-from: #0b1428;
+  --banner-to: #1d4ed8;
+  --spot: #fbbf24;
+  /* Status of work, for charts. Never text, and always named beside the mark. */
+  --work-completed: #16a34a;
+  --work-pending: #f59e0b;
+  --work-progress: #2563eb;
+  --work-blocked: #ea580c;
   /* Chart series. Told apart with every kind of colour vision, on this surface. */
-  --series-1: #0086a3;
+  --series-1: #2563eb;
   --series-2: #d9730d;
+  --shade: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 3px rgb(15 23 42 / 0.05);
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #0d1417;
-  --surface: #141e22;
-  --raised: #1b282d;
-  --sunken: #0a1012;
-  --ink: #e5ecee;
-  --muted: #9fb1b8;
-  --line: #28363c;
-  --control: #6b7f87;
-  --primary: #6cc0d2;
-  --primary-hover: #8bd0df;
-  --on-primary: #06222a;
-  --primary-soft: #16343c;
-  --good: #7fd0a2;
-  --good-soft: #14301f;
-  --warn: #f0c05a;
-  --warn-soft: #35270a;
-  --bad: #ff9c94;
-  --bad-soft: #3c1816;
-  --nav: #141e22;
-  --nav-ink: #e5ecee;
-  --nav-muted: #9fb1b8;
-  --nav-active: #16343c;
-  --nav-line: #28363c;
-  --series-1: #2f9db3;
+  --canvas: #0a1120;
+  --surface: #111a2e;
+  --raised: #17223a;
+  --sunken: #1a2640;
+  --ink: #e6ecf5;
+  --muted: #a5b4ca;
+  --line: #25324c;
+  --control: #6d7f9c;
+  --primary: #7db0ff;
+  --primary-hover: #a3c8ff;
+  --on-primary: #0b1428;
+  --primary-soft: #1b2f57;
+  --good: #7fd8a0;
+  --good-soft: #12301f;
+  --warn: #f5c661;
+  --warn-soft: #362809;
+  --bad: #ffa19a;
+  --bad-soft: #3d1a1c;
+  --violet: #c4b0ff;
+  --violet-soft: #2a2150;
+  --nav: #0b1326;
+  --bar: #14254a;
+  --bar-hover: #20366a;
+  --bar-line: #2f4778;
+  --work-completed: #15803d;
+  --work-pending: #cf8a00;
+  --work-progress: #3b82f6;
+  --work-blocked: #e25d1f;
+  --series-1: #3b82f6;
+  --shade: none;
 }
-/* The administration portal is unmistakable: its navigation is always dark. */
+/* The administration portal is unmistakable: navy throughout, with gold for where you are. */
 [data-app='admin'] {
-  --nav: #0c2a33;
-  --nav-ink: #eef5f6;
-  --nav-muted: #a9c0c7;
-  --nav-active: #1a4450;
-  --nav-line: #1d3f4a;
+  --nav: #0b1428;
+  --nav-active: #1b2c52;
+  --bar: #0b1428;
+  --bar-hover: #1b2c52;
+  --bar-line: #24324d;
+  --banner-to: #14254a;
 }
 
 @theme inline {
-  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.8rem;
+  --text-2xl: 1.7rem;
+  --radius-md: 7px;
+  --radius-lg: 11px;
+  --shadow-card: var(--shade);
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
@@ -93,11 +122,15 @@
   --color-warn-soft: var(--warn-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
   --color-nav: var(--nav);
   --color-nav-ink: var(--nav-ink);
   --color-nav-muted: var(--nav-muted);
   --color-nav-active: var(--nav-active);
   --color-nav-line: var(--nav-line);
+  --color-bar: var(--bar);
+  --color-bar-line: var(--bar-line);
   --color-spot: var(--spot);
   --color-series-1: var(--series-1);
   --color-series-2: var(--series-2);
@@ -106,9 +139,12 @@
 @layer base {
   html {
     font-size: 15px;
+    /* Below the top bar, which stays in place. */
+    scroll-padding-top: 5rem;
   }
   body {
     @apply bg-canvas font-sans text-ink antialiased;
+    font-size: 14px;
   }
   h1,
   h2,
@@ -116,7 +152,7 @@
     text-wrap: balance;
   }
   :focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--focus, var(--primary));
     outline-offset: 2px;
   }
   button:not(:disabled),
@@ -131,4 +167,33 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Ordinary controls inside the sidebar and top bar take their colours. */
+@utility on-nav {
+  color-scheme: dark;
+  --ink: var(--nav-ink);
+  --muted: var(--nav-muted);
+  --surface: var(--nav-field);
+  --sunken: #24355a;
+  --control: #6d7f9c;
+  --focus: var(--spot);
+}
+@utility on-bar {
+  color-scheme: dark;
+  --ink: #ffffff;
+  --muted: #dbe5f7;
+  --surface: var(--bar);
+  --sunken: var(--bar-hover);
+  --control: var(--bar-line);
+  --focus: var(--spot);
+}
+/* Blue shapes behind the greeting. White text stays above 4.5:1 everywhere on it. */
+@utility banner {
+  color: #ffffff;
+  --focus: var(--spot);
+  background:
+    radial-gradient(28rem 14rem at 88% -20%, rgb(59 130 246 / 0.45), transparent 70%),
+    radial-gradient(22rem 12rem at 68% 130%, rgb(79 70 229 / 0.5), transparent 70%),
+    linear-gradient(100deg, var(--banner-from), #14254a 45%, var(--banner-to));
 }

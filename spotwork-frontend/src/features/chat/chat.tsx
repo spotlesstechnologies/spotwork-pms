@@ -1,7 +1,7 @@
 'use client';
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { BellOff, Bookmark, Hash, Lock, Megaphone, Plus, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -14,9 +14,9 @@ import { Attachments } from '@/shared/ui/files';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { Input, Select } from '@/shared/ui/form';
 import { Avatar, Button, buttonStyles } from '@/shared/ui/primitives';
-import { toast } from '@/shared/ui/toast';
 import { type Conversation, useConversations } from './data';
 import { authorOf, Body } from './message';
+import { useQuiet } from './presence';
 import { BrowseChannels, NewChannel, NewConversation } from './start';
 
 const menuItem = 'flex h-9 cursor-pointer items-center gap-3 rounded px-3 outline-none data-highlighted:bg-sunken [&_svg]:size-4';
@@ -26,7 +26,7 @@ export function ChatFrame({ children }: { children: ReactNode }) {
   const path = usePathname();
   const inside = path !== '/chat';
   return (
-    <div className="flex h-[calc(100dvh-7.75rem)] min-h-96 overflow-hidden rounded-lg border border-line bg-surface">
+    <div className="flex h-[calc(100dvh-7.1rem)] min-h-96 overflow-hidden rounded-lg border border-line bg-surface">
       <Sidebar current={path.split('/')[2]} hiddenOnPhone={inside} />
       <div className={cn('flex min-w-0 flex-1 flex-col', !inside && 'max-lg:hidden')}>{children}</div>
     </div>
@@ -152,17 +152,7 @@ function Face({ conversation: c }: { conversation: Conversation }) {
 
 /** Do not disturb. Others see until when. */
 function Quiet() {
-  const queries = useQueryClient();
-  const settings = useQuery({ queryKey: ['chat', 'settings'], queryFn: () => api<Schemas['ChatSettingsDto']>('/chat/settings/mine'), refetchInterval: 60_000 });
-  const until = settings.data?.quietUntil;
-  const choose = async (minutes: number | null) => {
-    try {
-      queries.setQueryData(['chat', 'settings'], await api<Schemas['ChatSettingsDto']>('/chat/settings/mine', { method: 'PATCH', body: { quietMinutes: minutes } }));
-      toast(minutes ? 'Colleagues can see that you do not want to be disturbed' : 'Do not disturb is off');
-    } catch {
-      toast('That could not be changed. Try again.');
-    }
-  };
+  const { until, choose } = useQuiet();
   return (
     <div className="border-t border-line p-3">
       {until ? (

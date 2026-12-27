@@ -44,6 +44,7 @@ const TONES = {
   warn: 'bg-warn-soft text-warn',
   bad: 'bg-bad-soft text-bad',
   primary: 'bg-primary-soft text-primary dark:text-ink',
+  violet: 'bg-violet-soft text-violet',
 };
 export type Tone = keyof typeof TONES;
 
@@ -103,31 +104,39 @@ export function Avatar({ person, className }: { person: { firstName: string; las
   );
 }
 
-export function Logo({ suffix }: { suffix?: string }) {
+export function Logo({ suffix, tagline }: { suffix?: string; tagline?: string }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <svg viewBox="0 0 28 28" className="size-7 shrink-0" aria-hidden>
         <circle cx="12" cy="15" r="9.5" fill="none" stroke="currentColor" strokeWidth="3.5" />
         <circle cx="21" cy="7" r="5.5" fill="var(--spot)" />
       </svg>
-      <span className="text-lg leading-none font-bold tracking-tight">
-        SpotWork{suffix ? <span className="font-medium opacity-75"> {suffix}</span> : null}
+      <span className="grid gap-1 whitespace-nowrap">
+        <span className="text-lg leading-none font-bold tracking-tight">
+          SpotWork{suffix ? <span className="font-medium opacity-80"> {suffix}</span> : null}
+        </span>
+        {tagline ? <span className="text-xs leading-none opacity-80">{tagline}</span> : null}
       </span>
     </span>
   );
 }
 
-export function Panel({ title, actions, children, className }: {
+export function Panel({ title, note, actions, children, className }: {
   title?: string;
+  /** Said more quietly after the title. */
+  note?: string;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section className={cn('min-w-0 rounded-lg border border-line bg-surface', className)}>
+    <section className={cn('min-w-0 rounded-lg border border-line bg-surface shadow-card', className)}>
       {title ? (
         <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-2.5">
-          <h2 className="font-semibold">{title}</h2>
+          <h2 className="font-semibold">
+            {title}
+            {note ? <span className="ml-2 text-sm font-normal text-muted">{note}</span> : null}
+          </h2>
           {actions}
         </header>
       ) : null}
@@ -143,7 +152,7 @@ export function PageHeader({ title, description, actions }: { title: ReactNode; 
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         {description ? <p className="mt-1 max-w-prose text-muted">{description}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {actions ? <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
   );
 }

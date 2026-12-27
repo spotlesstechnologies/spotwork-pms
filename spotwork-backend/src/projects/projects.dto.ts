@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsBoolean, IsDateString, IsEnum, IsIn, IsOptional, IsString, IsUUID, Length, Matches, MaxLength } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { PageQuery } from '../common/pagination.dto.js';
 import { PersonRefDto } from '../common/person.dto.js';
 import { LabelColour, ProjectHealth, ProjectRole, ProjectStatus, StatusCategory } from '../generated/prisma/client.js';
@@ -17,6 +18,19 @@ export class ProjectQuery extends PageQuery {
   @ApiProperty({ enum: ProjectHealth, enumName: 'ProjectHealth', required: false })
   @IsOptional() @IsEnum(ProjectHealth)
   health?: ProjectHealth;
+
+  /** Only projects the caller takes part in, leaving out those a role lets them see. */
+  @IsOptional() @Transform(({ value }) => value === true || value === 'true') @IsBoolean()
+  mine?: boolean;
+
+  /** Only the caller's favourites. */
+  @IsOptional() @Transform(({ value }) => value === true || value === 'true') @IsBoolean()
+  favourite?: boolean;
+}
+
+export class SetFavouriteDto {
+  @IsBoolean()
+  favourite: boolean;
 }
 
 export class ProjectOrganisationDto {
@@ -29,6 +43,8 @@ export class ProjectSummaryDto {
   id: string;
   key: string;
   name: string;
+  /** Start of its description. */
+  about: string;
   organisation: ProjectOrganisationDto;
   departmentName: string | null;
   owner: PersonRefDto | null;

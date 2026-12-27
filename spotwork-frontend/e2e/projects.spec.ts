@@ -15,7 +15,7 @@ test('a project manager plans a project, and a colleague works on it', async ({ 
 
   await page.getByRole('button', { name: 'New project' }).click();
   await page.getByLabel('Name', { exact: true }).fill('Fleet upkeep');
-  await expect(page.getByLabel('Key')).toHaveValue('FLEE');
+  await expect(page.getByLabel('Key', { exact: true })).toHaveValue('FLEE');
   await page.getByLabel('Belongs to').selectOption({ label: 'SpotRide, whole organisation' });
   await page.getByLabel('Starts').fill('2027-03-01');
   await page.getByLabel('Due').fill('2027-01-01');
@@ -63,7 +63,8 @@ test('a project manager plans a project, and a colleague works on it', async ({ 
   // The colleague finds the work, does it, and says so.
   const colleague = await (await browser.newContext()).newPage();
   await signIn(colleague, 'emeka');
-  await colleague.getByRole('link', { name: 'My tasks' }).click();
+  await colleague.getByRole('link', { name: 'My work', exact: true }).click();
+  await expect(colleague.getByRole('heading', { name: 'My work', level: 1 })).toBeVisible();
   await expect(colleague.getByRole('link', { name: 'Check documents within one day' })).toBeVisible();
   await expectAccessible(colleague, 'ws-my-tasks');
   await colleague.getByRole('link', { name: 'Inspect the brakes' }).click();

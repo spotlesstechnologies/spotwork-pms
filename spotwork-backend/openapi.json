@@ -358,6 +358,56 @@
         ]
       }
     },
+    "/api/v1/home/layout": {
+      "get": {
+        "operationId": "Home_layout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeLayoutDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Home"
+        ]
+      },
+      "patch": {
+        "operationId": "Home_arrange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HomeLayoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeLayoutDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Home"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "Auth_login",
@@ -1760,6 +1810,24 @@
             }
           },
           {
+            "name": "mine",
+            "required": false,
+            "in": "query",
+            "description": "Only projects the caller takes part in, leaving out those a role lets them see.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "favourite",
+            "required": false,
+            "in": "query",
+            "description": "Only the caller's favourites.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "page",
             "required": true,
             "in": "query",
@@ -1935,6 +2003,39 @@
                 }
               }
             }
+          }
+        },
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{id}/favourite": {
+      "post": {
+        "operationId": "Projects_setFavourite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFavouriteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
           }
         },
         "tags": [
@@ -3610,15 +3711,9 @@
             "name": "state",
             "required": false,
             "in": "query",
-            "description": "OVERDUE and UNASSIGNED cover open tasks only. Omit for every task.",
+            "description": "COMPLETED, IN_PROGRESS, PENDING and BLOCKED never overlap, and together make KEPT: all but cancelled tasks.\nOVERDUE, UNASSIGNED, DUE_TODAY and UPCOMING (the seven days after today) cover open tasks only. Omit for every task.",
             "schema": {
-              "type": "string",
-              "enum": [
-                "OPEN",
-                "OVERDUE",
-                "UNASSIGNED",
-                "CLOSED"
-              ]
+              "$ref": "#/components/schemas/TaskState"
             }
           },
           {
@@ -3649,6 +3744,15 @@
           },
           {
             "name": "assigneeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "creatorId",
             "required": false,
             "in": "query",
             "schema": {
@@ -3755,6 +3859,110 @@
           }
         },
         "summary": "Soonest due first, across projects that are not archived.",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/tasks/summary": {
+      "get": {
+        "operationId": "Tasks_summary",
+        "parameters": [
+          {
+            "name": "organisationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "assigneeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/tasks/activity": {
+      "get": {
+        "operationId": "Tasks_activity",
+        "parameters": [
+          {
+            "name": "organisationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "assigneeId",
+            "required": false,
+            "in": "query",
+            "description": "Only what happened to this person's tasks.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 20,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkActivityPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What happened lately in the caller's projects.",
         "tags": [
           "Tasks"
         ]
@@ -6817,6 +7025,32 @@
           "createdAt"
         ]
       },
+      "HomeLayoutDto": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "description": "Panels in the order chosen. Those not named keep their usual place, after these.",
+            "uniqueItems": true,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hidden": {
+            "uniqueItems": true,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "order",
+          "hidden"
+        ]
+      },
       "ClientApp": {
         "type": "string",
         "enum": [
@@ -8324,6 +8558,10 @@
           "name": {
             "type": "string"
           },
+          "about": {
+            "type": "string",
+            "description": "Start of its description."
+          },
           "organisation": {
             "$ref": "#/components/schemas/ProjectOrganisationDto"
           },
@@ -8370,6 +8608,7 @@
           "id",
           "key",
           "name",
+          "about",
           "organisation",
           "departmentName",
           "owner",
@@ -8865,6 +9104,10 @@
           "name": {
             "type": "string"
           },
+          "about": {
+            "type": "string",
+            "description": "Start of its description."
+          },
           "organisation": {
             "$ref": "#/components/schemas/ProjectOrganisationDto"
           },
@@ -8910,6 +9153,7 @@
           "id",
           "key",
           "name",
+          "about",
           "organisation",
           "departmentName",
           "owner",
@@ -9377,6 +9621,10 @@
           "name": {
             "type": "string"
           },
+          "about": {
+            "type": "string",
+            "description": "Start of its description."
+          },
           "organisation": {
             "$ref": "#/components/schemas/ProjectOrganisationDto"
           },
@@ -9487,6 +9735,7 @@
           "id",
           "key",
           "name",
+          "about",
           "organisation",
           "departmentName",
           "owner",
@@ -9553,6 +9802,17 @@
             "type": "boolean"
           }
         }
+      },
+      "SetFavouriteDto": {
+        "type": "object",
+        "properties": {
+          "favourite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "favourite"
+        ]
       },
       "SetProjectMemberDto": {
         "type": "object",
@@ -11586,6 +11846,22 @@
           "canEdit"
         ]
       },
+      "TaskState": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "OVERDUE",
+          "UNASSIGNED",
+          "CLOSED",
+          "DUE_TODAY",
+          "UPCOMING",
+          "KEPT",
+          "COMPLETED",
+          "IN_PROGRESS",
+          "PENDING",
+          "BLOCKED"
+        ]
+      },
       "TaskPageDto": {
         "type": "object",
         "properties": {
@@ -11593,6 +11869,160 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TaskCardDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "TaskGroup": {
+        "type": "string",
+        "enum": [
+          "COMPLETED",
+          "IN_PROGRESS",
+          "PENDING",
+          "BLOCKED"
+        ]
+      },
+      "TaskGroupCountDto": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskGroup"
+              }
+            ]
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "group",
+          "count"
+        ]
+      },
+      "TaskSummaryDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Each task is in one group. Groups without tasks are left out.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskGroupCountDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "The sum of the groups. Cancelled tasks are not counted."
+          },
+          "overdue": {
+            "type": "number"
+          },
+          "dueToday": {
+            "type": "number"
+          },
+          "completedLately": {
+            "type": "number",
+            "description": "In the last seven days, and in the seven before."
+          },
+          "completedBefore": {
+            "type": "number"
+          },
+          "createdLately": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "overdue",
+          "dueToday",
+          "completedLately",
+          "completedBefore",
+          "createdLately"
+        ]
+      },
+      "WorkActivityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "actor": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "field": {
+            "type": "string",
+            "description": "As in a task's history, or \"comment\", when `to` is the start of it."
+          },
+          "from": {
+            "type": "string",
+            "nullable": true
+          },
+          "to": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "taskRef": {
+            "type": "string"
+          },
+          "taskTitle": {
+            "type": "string"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "finished": {
+            "type": "boolean",
+            "description": "The task was moved to a finished status."
+          }
+        },
+        "required": [
+          "id",
+          "actor",
+          "field",
+          "from",
+          "to",
+          "createdAt",
+          "taskRef",
+          "taskTitle",
+          "projectName",
+          "finished"
+        ]
+      },
+      "WorkActivityPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkActivityDto"
             }
           },
           "total": {

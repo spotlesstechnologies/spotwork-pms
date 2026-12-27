@@ -181,6 +181,8 @@ model User {
   events              CalendarEvent[]
   invitations         EventInvitation[]
   files               StoredFile[]
+  favouriteProjects   ProjectFavourite[]
+  homeLayout          HomeLayout?
 
   @@index([status])
 }
@@ -440,9 +442,9 @@ model Project {
   createdAt       DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime      @updatedAt @db.Timestamptz(3)
 
-  organisation Organisation     @relation(fields: [organisationId], references: [id], onDelete: Restrict)
-  department   Department?      @relation(fields: [departmentId, organisationId], references: [id, organisationId], onDelete: Restrict)
-  owner        User             @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  organisation Organisation       @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?        @relation(fields: [departmentId, organisationId], references: [id, organisationId], onDelete: Restrict)
+  owner        User               @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   members      ProjectMember[]
   statuses     WorkflowStatus[]
   tasks        Task[]
@@ -455,10 +457,33 @@ model Project {
   releases     Release[]
   recurring    RecurringTask[]
   channel      Channel?
+  favourites   ProjectFavourite[]
 
   @@index([organisationId])
   @@index([departmentId])
   @@index([ownerId])
+}
+
+/// A project someone keeps at hand. It gives no access by itself.
+model ProjectFavourite {
+  userId    String   @db.Uuid
+  projectId String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([userId, projectId])
+  @@index([projectId])
+}
+
+/// How someone arranged their Home page. Panels it does not name take their usual place.
+model HomeLayout {
+  userId String   @id @db.Uuid
+  order  String[] @db.VarChar(20)
+  hidden String[] @db.VarChar(20)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model ProjectMember {

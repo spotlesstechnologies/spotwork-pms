@@ -7,7 +7,7 @@ test('a manager plans with milestones, labels and the calendar', async ({ page }
   const noErrors = watchForErrors(page);
   await signIn(page, 'chidi');
   await page.getByRole('link', { name: 'Projects', exact: true }).click();
-  await page.getByRole('link', { name: 'Checkout refresh' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Checkout refresh' }).click();
   const view = (name: string) => page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name });
   const dialog = page.getByRole('dialog');
 
@@ -47,7 +47,7 @@ test('a manager plans with milestones, labels and the calendar', async ({ page }
 
   await view('Calendar').click();
   await expect(page.getByRole('link', { name: 'Milestone: Store approval' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Send the store listing/ })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: /Send the store listing/ })).toBeVisible();
   await expectAccessible(page, 'ws-project-calendar');
   const spilling = await page.locator('td').evaluateAll((cells) => cells.filter((c) => c.scrollWidth > c.clientWidth).length);
   expect(spilling, 'days whose entries spill over their edge').toBe(0);
@@ -57,10 +57,10 @@ test('a manager plans with milestones, labels and the calendar', async ({ page }
   await page.getByRole('link', { name: 'See tasks of Store approval' }).click();
   await expect(page.getByLabel('Milestone', { exact: true })).toHaveValue(/.+/);
   await expect(page.getByRole('status').filter({ hasText: /^1 task$/ })).toBeVisible();
-  await page.getByRole('link', { name: 'Send the store listing' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Send the store listing' }).click();
   await expect(page.getByRole('list', { name: 'Labels' })).toContainText('App store');
 
-  await page.getByRole('link', { name: 'Checkout refresh' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Checkout refresh' }).click();
   await view('Milestones').click();
   await page.getByRole('button', { name: 'Complete Store approval' }).click();
   await expect(dialog.getByText('It still has open tasks. They stay open.')).toBeVisible();
@@ -70,9 +70,9 @@ test('a manager plans with milestones, labels and the calendar', async ({ page }
   // The calendar across projects.
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Calendar' }).click();
   await expect(page.getByRole('link', { name: 'Milestone: Store approval (done)' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Send the store listing/ })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: /Send the store listing/ })).toBeVisible();
   await expectAccessible(page, 'ws-calendar');
-  const month = page.getByRole('heading', { level: 2 });
+  const month = page.getByRole('main').getByRole('heading', { level: 2 });
   const now = await month.innerText();
   await page.getByRole('button', { name: 'Next month' }).click();
   await expect(month).not.toHaveText(now);
@@ -84,7 +84,7 @@ test('a manager plans with milestones, labels and the calendar', async ({ page }
 test('a member uses milestones and labels but cannot change them, and has an agenda on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await signIn(page, 'kelechi');
-  await expect(page.getByRole('heading', { name: 'Hello, Kelechi' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Good \w+, Kelechi$/ })).toBeVisible();
   await page.goto('/calendar');
   const tomorrow = page.getByRole('link', { name: /Collect feedback from ten partner restaurants/ });
   // The task is due tomorrow, which may be next month.
@@ -94,7 +94,7 @@ test('a member uses milestones and labels but cannot change them, and has an age
   await expect(page.getByRole('table')).toHaveCount(0);
   await tomorrow.click();
   await expect(page.getByRole('heading', { name: 'Collect feedback from ten partner restaurants' })).toBeVisible();
-  await page.getByRole('link', { name: 'Checkout refresh' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Checkout refresh' }).click();
   await page.getByRole('link', { name: 'Milestones' }).click();
   await expect(page.getByRole('heading', { name: 'Public launch' })).toBeVisible();
   await expect(page.getByRole('button', { name: /milestone|Public launch/i })).toHaveCount(0);

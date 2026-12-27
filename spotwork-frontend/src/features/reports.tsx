@@ -1,9 +1,10 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ClipboardList } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, type ReactNode, useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
 import { companyToday, formatDateTime, formatDay, fullName, latestWorkingDay, plural, shiftDay } from '@/shared/lib/format';
@@ -279,54 +280,28 @@ function Waiting() {
   );
 }
 
-/** For Home: what this person owes, and what waits for them. */
-export function ReportReminder() {
-  const mine = useMyReports(1, 1);
-  const link = 'font-medium text-primary underline';
+/** For Home: what this person owes, and what waits for them. Nothing at all when that is nothing. */
+export function ReportStrip({ phone }: { phone: boolean }) {
+  const m = useMyReports(1, 1).data;
+  const latest = m?.items[0];
+  const link = 'font-semibold underline underline-offset-2';
+  const due: [string, ReactNode][] = [];
+  if (latest?.status === 'CHANGES_REQUESTED') {
+    due.push(['changes', <>Changes were requested to <Link href={`/reports/${latest.id}`} className={link}>your report for {formatDay(latest.date)}</Link></>]);
+  }
+  if (m?.dueToday) due.push(['today', <Link key="l" href="/reports" className={link}>Write today&apos;s report</Link>]);
+  if (m?.missing.length) due.push(['missing', <Link key="l" href={mineHref(m.missing[0]!.slice(0, 10))} className={link}>{plural(m.missing.length, 'earlier report')} not sent</Link>]);
+  if (m?.waiting) due.push(['waiting', <Link key="l" href="/reports?view=team" className={link}>{plural(m.waiting, 'report')} waiting for your review</Link>]);
+  if (!phone) due.push(['phone', <Link key="l" href="/settings" className={link}>Add a phone number</Link>]);
+  if (!due.length) return null;
   return (
-    <Panel title="Daily report">
-      <QueryView query={mine} rows={2}>
-        {(m) => {
-          const latest = m.items[0];
-          return (
-            <ul className="grid gap-3 p-5">
-              {latest?.status === 'CHANGES_REQUESTED' ? (
-                <li>
-                  Changes were requested to{' '}
-                  <Link href={`/reports/${latest.id}`} className={link}>
-                    your report for {formatDay(latest.date)}
-                  </Link>
-                </li>
-              ) : null}
-              <li>
-                {m.dueToday ? (
-                  <Link href="/reports" className={link}>
-                    Write today&apos;s report
-                  </Link>
-                ) : latest?.date.slice(0, 10) === companyToday() ? (
-                  "You have sent today's report."
-                ) : (
-                  'Nothing is due today.'
-                )}
-              </li>
-              {m.missing.length ? (
-                <li>
-                  <Link href={mineHref(m.missing[0]!.slice(0, 10))} className={link}>
-                    {plural(m.missing.length, 'earlier report')} not sent
-                  </Link>
-                </li>
-              ) : null}
-              {m.waiting ? (
-                <li>
-                  <Link href="/reports?view=team" className={link}>
-                    {plural(m.waiting, 'report')} waiting for your review
-                  </Link>
-                </li>
-              ) : null}
-            </ul>
-          );
-        }}
-      </QueryView>
-    </Panel>
+    <section aria-label="To do" className="flex flex-wrap items-center gap-x-7 gap-y-2 rounded-lg border border-line bg-surface px-5 py-3 shadow-card">
+      <ClipboardList aria-hidden className="size-5 text-primary" />
+      <ul className="contents">
+        {due.map(([key, what]) => (
+          <li key={key}>{what}</li>
+        ))}
+      </ul>
+    </section>
   );
 }

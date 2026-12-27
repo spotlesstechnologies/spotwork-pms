@@ -289,13 +289,13 @@ export function PortfolioTimeline({ organisationId, href }: { organisationId: st
 /** Links between two ways of showing the same projects. */
 export function ViewSwitch({ views, current }: { views: { name: string; href: string }[]; current: string }) {
   return (
-    <nav aria-label="View" className="flex gap-1 rounded-md border border-control p-0.5 text-sm">
+    <nav aria-label="View" className="flex max-w-full gap-1 overflow-x-auto rounded-md border border-control bg-surface p-0.5 text-sm">
       {views.map((v) => (
         <Link
           key={v.name}
           href={v.href}
           aria-current={v.name === current ? 'page' : undefined}
-          className={cn('rounded px-3 py-1 font-medium', v.name === current ? 'bg-primary-soft' : 'text-muted hover:text-ink')}
+          className={cn('rounded px-3 py-1 font-medium whitespace-nowrap -outline-offset-2!', v.name === current ? 'bg-primary text-on-primary' : 'text-muted hover:text-ink')}
         >
           {v.name}
         </Link>

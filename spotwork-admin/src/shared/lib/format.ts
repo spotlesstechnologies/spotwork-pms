@@ -14,6 +14,15 @@ export function latestWorkingDay(day = companyToday()): string {
 }
 /** For calendar dates such as a start date, which have no time zone. */
 export const formatDate = (iso: string) => dateOnly.format(new Date(iso));
+const ago = new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' });
+/** How long ago, such as "5 minutes ago" or "yesterday". The date itself after a week. */
+export function sinceThen(iso: string, now = Date.now()): string {
+  const minutes = Math.round((Date.parse(iso) - now) / 60_000);
+  if (minutes > -1) return 'just now';
+  if (minutes > -60) return ago.format(minutes, 'minute');
+  if (minutes > -24 * 60) return ago.format(Math.round(minutes / 60), 'hour');
+  return minutes > -7 * 24 * 60 ? ago.format(Math.round(minutes / 1440), 'day') : formatDate(iso);
+}
 export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 export const formatSize = (bytes: number) =>
   bytes < 1000 ? plural(bytes, 'byte') : bytes < 1_000_000 ? `${Math.round(bytes / 1024)} KB` : `${Number((bytes / 1024 / 1024).toFixed(1))} MB`;

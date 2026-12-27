@@ -45,6 +45,8 @@ test('a member plans on the timeline, and sees when work would start too soon', 
   for (const zoom of ['Weeks', 'Quarters']) {
     await page.getByLabel('Zoom').selectOption({ label: zoom });
     await expect(chart.getByRole('button', { name: /^EAT-1 / })).toBeInViewport();
+    // Scrolled half under the top bar, a control would be measured as smaller than it is.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await expectAccessible(page, `ws-timeline-${zoom.toLowerCase()}`);
   }
   noErrors();

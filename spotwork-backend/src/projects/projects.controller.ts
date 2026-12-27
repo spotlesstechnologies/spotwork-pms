@@ -8,6 +8,7 @@ import {
   ProjectDto,
   ProjectPageDto,
   ProjectQuery,
+  SetFavouriteDto,
   SetProjectMemberDto,
   UpdateProjectDto,
 } from './projects.dto.js';
@@ -46,6 +47,11 @@ export class ProjectsController {
   @Patch(':id')
   update(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProjectDto): Promise<ProjectDto> {
     return this.projects.update(me, id, dto);
+  }
+
+  @Post(':id/favourite') @HttpCode(204)
+  async setFavourite(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: SetFavouriteDto): Promise<void> {
+    await this.projects.setFavourite(me, id, dto.favourite);
   }
 
   @Post(':id/members') @HttpCode(200)

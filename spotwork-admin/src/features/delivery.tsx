@@ -1,53 +1,57 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { CalendarClock, CircleAlert, CircleDashed, FolderKanban, ListChecks, OctagonAlert, TriangleAlert, Users } from 'lucide-react';
 import Link from 'next/link';
+import type { ComponentProps } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { label } from '@/shared/lib/format';
 import { usePreferences } from '@/shared/lib/preferences';
 import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { EmptyState, QueryView, Table } from '@/shared/ui/data';
 import { OrgName, Panel } from '@/shared/ui/primitives';
+import { StatCard } from '@/shared/work/summary';
 
-/** Every figure links to the list it counts. Both follow the organisation switcher. */
-export function Delivery() {
+function useDelivery() {
   const organisationId = useOrganisationFilter();
-  const chooseOrganisation = usePreferences((s) => s.setOrganisation);
-  const delivery = useQuery({
+  return useQuery({
     queryKey: ['projects', 'delivery', { organisationId }],
     queryFn: () => api<Schemas['DeliverySummaryDto']>('/projects/delivery', { query: { organisationId } }),
   });
+}
+
+/** Every figure opens the list it counts. All but the number of people follow the organisation switcher. */
+export function Figures({ people }: { people?: { count: number; joined: number } }) {
+  const { data: d, isError } = useDelivery();
+  const of = (n: number | undefined) => (isError && !d ? null : n);
+  const health = (h: Schemas['ProjectHealth']) => of(d && (d.byHealth.find((x) => x.health === h)?.count ?? 0));
+  const cards: ComponentProps<typeof StatCard>[] = [
+    { name: 'Open projects', value: of(d?.openProjects), href: '/projects?state=OPEN', icon: FolderKanban, tone: 'violet' },
+    { name: label('AT_RISK'), value: health('AT_RISK'), href: '/projects?state=OPEN&health=AT_RISK', icon: TriangleAlert, tone: 'warn', note: 'Open projects' },
+    { name: label('OFF_TRACK'), value: health('OFF_TRACK'), href: '/projects?state=OPEN&health=OFF_TRACK', icon: OctagonAlert, tone: 'bad', note: 'Open projects' },
+    { name: 'Open tasks', value: of(d?.openTasks), href: '/tasks?state=OPEN', icon: ListChecks },
+    { name: 'Overdue tasks', value: of(d?.overdueTasks), href: '/tasks?state=OVERDUE', icon: CalendarClock, tone: 'bad' },
+    { name: 'Tasks nobody has', value: of(d?.unassignedTasks), href: '/tasks?state=UNASSIGNED', icon: CircleDashed, tone: 'neutral' },
+    { name: 'High risks', value: of(d?.highRisks), href: '/risks?level=HIGH', icon: CircleAlert, tone: 'warn' },
+    ...(people ? [{ name: 'Employees', value: people.count, href: '/employees', icon: Users, tone: 'good' as const, note: `${people.joined} joined in the last 30 days` }] : []),
+  ];
   return (
-    <Panel title="Delivery">
-      <QueryView query={delivery} rows={3}>
-        {(d) => {
-          if (!d.byOrganisation.length) return <EmptyState title="There are no projects here yet." />;
-          const health = (h: Schemas['ProjectHealth']) => d.byHealth.find((x) => x.health === h)?.count ?? 0;
-          const figures: [string, number, string][] = [
-            ['Open projects', d.openProjects, '/projects?state=OPEN'],
-            [label('AT_RISK'), health('AT_RISK'), '/projects?state=OPEN&health=AT_RISK'],
-            [label('OFF_TRACK'), health('OFF_TRACK'), '/projects?state=OPEN&health=OFF_TRACK'],
-            ['Open tasks', d.openTasks, '/tasks?state=OPEN'],
-            ['Overdue tasks', d.overdueTasks, '/tasks?state=OVERDUE'],
-            ['Tasks nobody has', d.unassignedTasks, '/tasks?state=UNASSIGNED'],
-            ['High risks', d.highRisks, '/risks?level=HIGH'],
-          ];
-          const cell = 'font-medium text-primary underline tabular-nums';
-          return (
-            <>
-              <dl className="grid grid-cols-2 gap-px border-b border-line bg-line sm:grid-cols-3 lg:grid-cols-4">
-                {figures.map(([name, value, href]) => (
-                  <div key={name} className="flex flex-col bg-surface px-5 py-4">
-                    <dt className="text-sm text-muted">{name}</dt>
-                    <dd>
-                      <Link href={href} className="text-2xl font-bold tabular-nums hover:underline">
-                        {value}
-                        <span className="sr-only">, open the list</span>
-                      </Link>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+    <section aria-label="Figures" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {cards.map((c) => (
+        <StatCard key={c.name} {...c} />
+      ))}
+    </section>
+  );
+}
+
+export function DeliveryByOrganisation() {
+  const chooseOrganisation = usePreferences((s) => s.setOrganisation);
+  const cell = 'font-medium text-primary underline tabular-nums';
+  return (
+    <Panel title="Delivery by organisation">
+      <QueryView query={useDelivery()} rows={3}>
+        {(d) =>
+          d.byOrganisation.length ? (
               <Table caption="Delivery by organisation" head={['Organisation', 'Open projects', 'Open tasks', 'Overdue tasks']}>
                 {d.byOrganisation.map((o) => {
                   const only = () => chooseOrganisation(o.id);
@@ -78,9 +82,10 @@ export function Delivery() {
                   );
                 })}
               </Table>
-            </>
-          );
-        }}
+          ) : (
+            <EmptyState title="There are no projects here yet." />
+          )
+        }
       </QueryView>
     </Panel>
   );

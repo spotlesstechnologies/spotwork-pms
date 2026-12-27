@@ -3,10 +3,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { type KeyboardEvent, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
-import { companyToday, formatDay } from '@/shared/lib/format';
+import { companyToday, formatDay, plural, shiftDay } from '@/shared/lib/format';
 import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { Dialog } from '@/shared/ui/dialog';
@@ -51,17 +52,131 @@ export function CalendarPage() {
   );
 }
 
+const entriesOf = (work: Schemas['CalendarDto'], events: Schemas['EventDto'][]): Entry[] => [
+  ...work.milestones.map((item) => ({ kind: 'milestone' as const, day: item.dueDate.slice(0, 10), item })),
+  ...events.flatMap((item) => daysOf(item).map((day) => ({ kind: 'event' as const, day, item }))),
+  ...work.tasks.map((item) => ({ kind: 'task' as const, day: item.dueDate!.slice(0, 10), item })),
+];
+const useWork = (query: { projectId?: string; organisationId?: string; mine?: boolean; from: string; to: string }) =>
+  useQuery({ queryKey: ['calendar', query], queryFn: () => api<Schemas['CalendarDto']>('/calendar', { query }), placeholderData: keepPreviousData });
+
+/** A month at a glance. The arrow keys move between days; the chosen day is listed below. */
+export function MiniCalendar({ organisationId, mine }: { organisationId: string; mine: boolean }) {
+  const today = companyToday();
+  const [day, setDay] = useState(today);
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const grid = useRef<HTMLTableSectionElement>(null);
+  const weeks = weeksOf(month);
+  const range = { from: weeks[0]![0]!, to: weeks.at(-1)![6]! };
+  const work = useWork({ organisationId, mine, ...range });
+  const events = useQuery({ ...eventsBetween(range.from, range.to), placeholderData: keepPreviousData });
+  const title = monthName.format(new Date(`${month}-01`));
+  const goTo = (next: string) => {
+    setDay(next);
+    setMonth(next.slice(0, 7));
+  };
+  const turn = (by: number) => {
+    const next = shiftMonth(month, by);
+    goTo(today.startsWith(next) ? today : `${next}-01`);
+  };
+  const press = (event: KeyboardEvent) => {
+    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+    if (!by) return;
+    event.preventDefault();
+    flushSync(() => goTo(shiftDay(day, by)));
+    grid.current?.querySelector<HTMLElement>('[aria-pressed=true]')?.focus();
+  };
+  return (
+    <Panel
+      title="Calendar"
+      actions={
+        <Link href="/calendar" className="text-sm font-medium text-primary underline-offset-2 hover:underline">
+          Open
+        </Link>
+      }
+    >
+      <QueryView query={work} rows={5}>
+        {(data) => {
+          const entries = entriesOf(data, events.data?.items ?? []);
+          const on = (d: string) => entries.filter((e) => e.day === d);
+          const chosen = on(day);
+          return (
+            <div className="p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <Button variant="ghost" size="icon" className="size-8" aria-label="Previous month" onClick={() => turn(-1)}>
+                  <ChevronLeft aria-hidden />
+                </Button>
+                <h3 className="text-sm font-semibold" aria-live="polite">
+                  {title}
+                </h3>
+                <Button variant="ghost" size="icon" className="size-8" aria-label="Next month" onClick={() => turn(1)}>
+                  <ChevronRight aria-hidden />
+                </Button>
+              </div>
+              <table className="w-full table-fixed text-center">
+                <caption className="sr-only">{title}</caption>
+                <thead>
+                  <tr>
+                    {WEEKDAYS.map((name) => (
+                      <th key={name} scope="col" className="pb-1 text-xs font-medium text-muted">
+                        <abbr title={name} className="no-underline">
+                          {name.slice(0, 2)}
+                        </abbr>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody ref={grid} onKeyDown={press}>
+                  {weeks.map((week) => (
+                    <tr key={week[0]}>
+                      {week.map((d) => {
+                        const n = on(d).length;
+                        return (
+                          <td key={d} className="p-0.5">
+                            <button
+                              type="button"
+                              tabIndex={d === day ? 0 : -1}
+                              aria-pressed={d === day}
+                              aria-current={d === today ? 'date' : undefined}
+                              aria-label={`${formatDay(d)}${n ? `, ${plural(n, 'entry', 'entries')}` : ''}`}
+                              onClick={() => goTo(d)}
+                              className={cn(
+                                'relative mx-auto flex size-8 items-center justify-center rounded-full text-sm tabular-nums',
+                                d === day ? 'bg-primary font-semibold text-on-primary' : d === today ? 'font-bold text-primary ring-1 ring-primary' : 'hover:bg-sunken',
+                                d !== day && !d.startsWith(month) && 'text-muted',
+                              )}
+                            >
+                              {Number(d.slice(8))}
+                              {n ? <span aria-hidden className={cn('absolute bottom-0.5 size-1 rounded-full', d === day ? 'bg-on-primary' : 'bg-(--work-blocked)')} /> : null}
+                            </button>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="mt-3 border-t border-line pt-3">
+                <h3 className="text-sm font-semibold">{day === today ? 'Today' : formatDay(day)}</h3>
+                {events.isError ? <p className="mt-1 text-sm text-bad">Events could not be loaded.</p> : null}
+                {chosen.length ? <Agenda entries={chosen.slice(0, 4)} showProject={false} /> : <p className="mt-1 text-sm text-muted">Nothing on this day.</p>}
+                {chosen.length > 4 ? <p className="mt-1.5 text-sm text-muted">And {chosen.length - 4} more</p> : null}
+              </div>
+            </div>
+          );
+        }}
+      </QueryView>
+    </Panel>
+  );
+}
+
 export function Calendar({ projectId, organisationId, mine, withEvents = false }: { projectId?: string; organisationId?: string; mine?: boolean; withEvents?: boolean }) {
   const today = companyToday();
   const [month, setMonth] = useState(today.slice(0, 7));
   const [openDay, setOpenDay] = useState<string | null>(null);
   const weeks = weeksOf(month);
   const range = { from: weeks[0]![0]!, to: weeks.at(-1)![6]! };
-  const calendar = useQuery({
-    queryKey: ['calendar', { projectId, organisationId, mine, ...range }],
-    queryFn: () => api<Schemas['CalendarDto']>('/calendar', { query: { projectId, organisationId, mine, ...range } }),
-    placeholderData: keepPreviousData,
-  });
+  const calendar = useWork({ projectId, organisationId, mine, ...range });
   const events = useQuery({ ...eventsBetween(range.from, range.to), enabled: withEvents, placeholderData: keepPreviousData });
   const title = monthName.format(new Date(`${month}-01`));
   return (
@@ -82,11 +197,7 @@ export function Calendar({ projectId, organisationId, mine, withEvents = false }
       </div>
       <QueryView query={calendar} rows={6}>
         {(data) => {
-          const entries: Entry[] = [
-            ...data.milestones.map((item) => ({ kind: 'milestone' as const, day: item.dueDate.slice(0, 10), item })),
-            ...(events.data?.items ?? []).flatMap((item) => daysOf(item).map((day) => ({ kind: 'event' as const, day, item }))),
-            ...data.tasks.map((item) => ({ kind: 'task' as const, day: item.dueDate!.slice(0, 10), item })),
-          ];
+          const entries = entriesOf(data, events.data?.items ?? []);
           const on = (day: string) => entries.filter((e) => e.day === day);
           const busy = weeks.flat().filter((d) => d.startsWith(month) && on(d).length);
           return (

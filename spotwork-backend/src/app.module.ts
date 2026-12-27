@@ -11,6 +11,7 @@ import { ENV, type Env } from './config/env.js';
 import { CoreModule } from './core.module.js';
 import { EventsModule } from './events/events.module.js';
 import { FilesModule } from './files/files.module.js';
+import { HomeModule } from './home/home.module.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { InsightsModule } from './insights/insights.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
@@ -41,6 +42,7 @@ import { SystemModule } from './system/system.module.js';
     }),
     EventsModule,
     FilesModule,
+    HomeModule,
     IdentityModule,
     OrganisationModule,
     PeopleModule,

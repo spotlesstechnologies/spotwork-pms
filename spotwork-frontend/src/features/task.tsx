@@ -6,11 +6,13 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { formatDate, formatDateTime, fullName, label, plural } from '@/shared/lib/format';
+import { useVisit } from '@/shared/lib/recent';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { Field, FormError, Input } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Button, Facts, PageHeader, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
+import { actorOf, describe } from '@/shared/work/history';
 import { DueDate, Labels, Priority, TaskStatus } from '@/shared/work/task-list';
 import { Checklist } from './checklist';
 import { Comments, useSeeMentions } from './comments';
@@ -26,6 +28,7 @@ export function Task({ taskRef }: { taskRef: string }) {
 }
 
 function TaskPage({ task }: { task: TaskDto }) {
+  useVisit(`/tasks/${task.ref}`, `${task.ref} ${task.title}`);
   const project = useProject(task.project.id).data;
   const refresh = useRefreshWork();
   useSeeMentions(task);
@@ -232,49 +235,13 @@ function Dependencies({ task }: { task: TaskDto }) {
   );
 }
 
-const FIELDS: Record<string, string> = {
-  title: 'title',
-  type: 'type',
-  priority: 'priority',
-  startDate: 'start date',
-  dueDate: 'due date',
-  estimate: 'estimate',
-  assignees: 'assigned people',
-  status: 'status',
-  milestone: 'milestone',
-  labels: 'labels',
-  sprint: 'sprint',
-  epic: 'epic',
-  release: 'release',
-  points: 'points',
-};
-
-function describe({ field, from, to }: Schemas['TaskActivityDto']): string {
-  const word = (v: string) => (field === 'startDate' || field === 'dueDate' ? formatDate(v) : field === 'estimate' ? plural(Number(v), 'hour') : label(v));
-  if (field === 'created') return 'created the task';
-  if (field === 'recurring') return 'added this repeating task';
-  if (field === 'description') return 'changed the description';
-  if (field === 'commentDeleted') return 'deleted a comment';
-  if (field === 'blockedBy') return to ? `made it wait for ${to}` : `stopped it waiting for ${from}`;
-  if (field === 'file') return to ? `added the file ${to}` : `removed the file ${from}`;
-  if (field === 'checklistDone') return `ticked off “${to}”`;
-  if (field === 'checklistReopened') return `unticked “${to}”`;
-  if (field === 'checklist') {
-    if (from && to) return `changed “${from}” to “${to}” in the checklist`;
-    return to ? `added “${to}” to the checklist` : `removed “${from}” from the checklist`;
-  }
-  const name = FIELDS[field] ?? field;
-  if (!to) return `cleared the ${name}`;
-  return from ? `changed the ${name} from ${word(from)} to ${word(to)}` : `set the ${name} to ${word(to)}`;
-}
-
 function History({ task }: { task: TaskDto }) {
   return (
     <Panel title="History">
       <ol className="grid gap-2.5 p-5 text-sm">
         {task.activity.map((a) => (
           <li key={a.id}>
-            <span className="font-medium">{a.field === 'recurring' ? 'SpotWork' : a.actor ? fullName(a.actor) : 'A former colleague'}</span> {describe(a)}{' '}
+            <span className="font-medium">{actorOf(a)}</span> {describe(a)}{' '}
             <span className="text-muted">{formatDateTime(a.createdAt)}</span>
           </li>
         ))}

@@ -136,6 +136,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/home/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Home_layout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["Home_arrange"];
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -720,6 +736,22 @@ export interface paths {
         patch: operations["Projects_update"];
         trace?: never;
     };
+    "/api/v1/projects/{id}/favourite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Projects_setFavourite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{id}/members": {
         parameters: {
             query?: never;
@@ -1222,6 +1254,39 @@ export interface paths {
         };
         /** Soonest due first, across projects that are not archived. */
         get: operations["Tasks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Tasks_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What happened lately in the caller's projects. */
+        get: operations["Tasks_activity"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2306,6 +2371,11 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        HomeLayoutDto: {
+            /** @description Panels in the order chosen. Those not named keep their usual place, after these. */
+            order: string[];
+            hidden: string[];
+        };
         /** @enum {string} */
         ClientApp: "WORKSPACE" | "ADMIN";
         LoginDto: {
@@ -2680,6 +2750,8 @@ export interface components {
             id: string;
             key: string;
             name: string;
+            /** @description Start of its description. */
+            about: string;
             organisation: components["schemas"]["ProjectOrganisationDto"];
             departmentName: string | null;
             owner: components["schemas"]["PersonRefDto"] | null;
@@ -2817,6 +2889,8 @@ export interface components {
             id: string;
             key: string;
             name: string;
+            /** @description Start of its description. */
+            about: string;
             organisation: components["schemas"]["ProjectOrganisationDto"];
             departmentName: string | null;
             owner: components["schemas"]["PersonRefDto"] | null;
@@ -2953,6 +3027,8 @@ export interface components {
             id: string;
             key: string;
             name: string;
+            /** @description Start of its description. */
+            about: string;
             organisation: components["schemas"]["ProjectOrganisationDto"];
             departmentName: string | null;
             owner: components["schemas"]["PersonRefDto"] | null;
@@ -2997,6 +3073,9 @@ export interface components {
             startDate?: string | null;
             dueDate?: string | null;
             archived?: boolean;
+        };
+        SetFavouriteDto: {
+            favourite: boolean;
         };
         SetProjectMemberDto: {
             role: components["schemas"]["ProjectRole"];
@@ -3530,8 +3609,50 @@ export interface components {
             repeats: boolean;
             canEdit: boolean;
         };
+        /** @enum {string} */
+        TaskState: "OPEN" | "OVERDUE" | "UNASSIGNED" | "CLOSED" | "DUE_TODAY" | "UPCOMING" | "KEPT" | "COMPLETED" | "IN_PROGRESS" | "PENDING" | "BLOCKED";
         TaskPageDto: {
             items: components["schemas"]["TaskCardDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        /** @enum {string} */
+        TaskGroup: "COMPLETED" | "IN_PROGRESS" | "PENDING" | "BLOCKED";
+        TaskGroupCountDto: {
+            group: components["schemas"]["TaskGroup"];
+            count: number;
+        };
+        TaskSummaryDto: {
+            /** @description Each task is in one group. Groups without tasks are left out. */
+            items: components["schemas"]["TaskGroupCountDto"][];
+            /** @description The sum of the groups. Cancelled tasks are not counted. */
+            total: number;
+            overdue: number;
+            dueToday: number;
+            /** @description In the last seven days, and in the seven before. */
+            completedLately: number;
+            completedBefore: number;
+            createdLately: number;
+        };
+        WorkActivityDto: {
+            id: string;
+            actor: components["schemas"]["PersonRefDto"] | null;
+            /** @description As in a task's history, or "comment", when `to` is the start of it. */
+            field: string;
+            from: string | null;
+            to: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            taskRef: string;
+            taskTitle: string;
+            projectName: string;
+            /** @description The task was moved to a finished status. */
+            finished: boolean;
+        };
+        WorkActivityPageDto: {
+            /** @description Newest first. */
+            items: components["schemas"]["WorkActivityDto"][];
             total: number;
             page: number;
             pageSize: number;
@@ -4445,6 +4566,48 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    Home_layout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeLayoutDto"];
+                };
+            };
+        };
+    };
+    Home_arrange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HomeLayoutDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeLayoutDto"];
                 };
             };
         };
@@ -5515,6 +5678,10 @@ export interface operations {
                 state?: "OPEN" | "CLOSED" | "ARCHIVED";
                 health?: components["schemas"]["ProjectHealth"];
                 organisationId?: string;
+                /** @description Only projects the caller takes part in, leaving out those a role lets them see. */
+                mine?: boolean;
+                /** @description Only the caller's favourites. */
+                favourite?: boolean;
                 page: number;
                 pageSize: number;
                 search?: string;
@@ -5636,6 +5803,29 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProjectDto"];
                 };
+            };
+        };
+    };
+    Projects_setFavourite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetFavouriteDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6638,12 +6828,16 @@ export interface operations {
     Tasks_list: {
         parameters: {
             query: {
-                /** @description OVERDUE and UNASSIGNED cover open tasks only. Omit for every task. */
-                state?: "OPEN" | "OVERDUE" | "UNASSIGNED" | "CLOSED";
+                /**
+                 * @description COMPLETED, IN_PROGRESS, PENDING and BLOCKED never overlap, and together make KEPT: all but cancelled tasks.
+                 *     OVERDUE, UNASSIGNED, DUE_TODAY and UPCOMING (the seven days after today) cover open tasks only. Omit for every task.
+                 */
+                state?: components["schemas"]["TaskState"];
                 priority?: components["schemas"]["TaskPriority"];
                 organisationId?: string;
                 projectId?: string;
                 assigneeId?: string;
+                creatorId?: string;
                 milestoneId?: string;
                 labelId?: string;
                 /** @description Includes the subtasks of tasks in the sprint. The same goes for epics and releases. */
@@ -6668,6 +6862,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskPageDto"];
+                };
+            };
+        };
+    };
+    Tasks_summary: {
+        parameters: {
+            query?: {
+                organisationId?: string;
+                assigneeId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskSummaryDto"];
+                };
+            };
+        };
+    };
+    Tasks_activity: {
+        parameters: {
+            query: {
+                organisationId?: string;
+                /** @description Only what happened to this person's tasks. */
+                assigneeId?: string;
+                page: number;
+                pageSize: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkActivityPageDto"];
                 };
             };
         };

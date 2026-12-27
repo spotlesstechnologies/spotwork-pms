@@ -180,8 +180,17 @@ export function TaskFields({ project, task, subtask }: { project: Project; task?
   );
 }
 
-export function NewTask({ project, parent, trigger }: { project: Project; parent?: Task; trigger?: ReactNode }) {
+export function useCreateTask() {
   const refresh = useRefreshWork();
+  return async (projectId: string, values: FormValues, data: FormData, parentId?: string) => {
+    const task = await api<Task>(`/projects/${projectId}/tasks`, { method: 'POST', body: { ...taskBody(values, data), ...(parentId ? { parentId } : {}) } });
+    await refresh();
+    return task;
+  };
+}
+
+export function NewTask({ project, parent, trigger }: { project: Project; parent?: Task; trigger?: ReactNode }) {
+  const create = useCreateTask();
   return (
     <FormDialog
       variant={parent ? 'secondary' : 'primary'}
@@ -189,11 +198,7 @@ export function NewTask({ project, parent, trigger }: { project: Project; parent
       title={parent ? `Add a subtask to ${parent.ref}` : 'Create a task'}
       submit={parent ? 'Add subtask' : 'Create task'}
       onSubmit={async (values, data) => {
-        const task = await api<Task>(`/projects/${project.id}/tasks`, {
-          method: 'POST',
-          body: { ...taskBody(values, data), ...(parent ? { parentId: parent.id } : {}) },
-        });
-        await refresh();
+        const task = await create(project.id, values, data, parent?.id);
         toast(`${task.ref} created`);
       }}
     >

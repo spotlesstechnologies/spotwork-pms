@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { AccessService } from '../access/access.service.js';
 import type { Principal } from '../access/decorators.js';
-import { today } from '../common/company-day.js';
+import { addDays, DAY, today } from '../common/company-day.js';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
 import { filesInclude, toFile } from '../files/files.dto.js';
@@ -11,10 +11,10 @@ import { type Notice, NotifierService } from '../notifications/notifier.service.
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { lockProject, rightsInclude, rightsOn, visibleProjects } from './project-access.js';
 import { assertDates, toDate } from './projects.service.js';
-import type { AddCommentDto, CreateTaskDto, MoveTaskDto, PlanTaskDto, TaskCardDto, TaskDto, TaskLinkDto, TaskPageDto, TaskQuery, UpdateTaskDto } from './tasks.dto.js';
+import type { AddCommentDto, CreateTaskDto, MoveTaskDto, PlanTaskDto, TaskCardDto, TaskDto, TaskLinkDto, TaskPageDto, TaskQuery, TaskSummaryDto, TaskSummaryQuery, UpdateTaskDto, WorkActivityPageDto, WorkActivityQuery } from './tasks.dto.js';
 import { followersOf } from './task-audience.js';
 import { recordSprintDay } from './sprint-days.js';
-import { CLOSED, isClosed, openTask, overdueTask } from './workflow.js';
+import { CLOSED, isClosed, openTask, overdueTask, TASK_GROUPS, type TaskGroup } from './workflow.js';
 
 const status = { select: { id: true, name: true, category: true } } as const;
 const named = { select: { id: true, name: true } } as const;
@@ -37,11 +37,22 @@ export const cardInclude = {
 } satisfies Prisma.TaskInclude;
 type Card = Prisma.TaskGetPayload<{ include: typeof cardInclude }>;
 
+const keptTask: Prisma.TaskWhereInput = { status: { category: { not: 'CANCELLED' } } };
+/** Small corrections stay in the task's own history. */
+const NOTEWORTHY = ['created', 'recurring', 'status', 'assignees', 'dueDate', 'priority', 'milestone', 'sprint', 'release', 'file', 'blockedBy'];
+
 const STATE: Record<NonNullable<TaskQuery['state']>, () => Prisma.TaskWhereInput> = {
   OPEN: () => openTask,
   OVERDUE: overdueTask,
   UNASSIGNED: () => ({ ...openTask, assignees: { none: {} } }),
   CLOSED: () => ({ status: { category: { in: CLOSED } } }),
+  DUE_TODAY: () => ({ ...openTask, dueDate: today() }),
+  UPCOMING: () => ({ ...openTask, dueDate: { gt: today(), lte: addDays(today(), 7) } }),
+  KEPT: () => keptTask,
+  COMPLETED: () => TASK_GROUPS.COMPLETED,
+  IN_PROGRESS: () => TASK_GROUPS.IN_PROGRESS,
+  PENDING: () => TASK_GROUPS.PENDING,
+  BLOCKED: () => TASK_GROUPS.BLOCKED,
 };
 
 interface Change {
@@ -71,6 +82,7 @@ export class TasksService {
         q.watching ? { watchers: { some: { userId: me.userId } } } : {},
         q.labelId ? { labels: { some: { labelId: q.labelId } } } : {},
         q.assigneeId ? { assignees: { some: { userId: q.assigneeId } } } : {},
+        { creatorId: q.creatorId },
         q.state ? STATE[q.state]() : {},
         ref ?? (search ? { title: { contains: search, mode: 'insensitive' } } : {}),
       ],
@@ -86,6 +98,68 @@ export class TasksService {
       }),
     ]);
     return { items: rows.map(toCard), total, page: q.page, pageSize: q.pageSize };
+  }
+
+  /** The tasks of open and finished projects the caller can see. The same ones as `list`, so each figure matches its list. */
+  private within(me: Principal, q: TaskSummaryQuery): Prisma.TaskWhereInput {
+    return {
+      project: { AND: [visibleProjects(me), { archivedAt: null, organisationId: q.organisationId }] },
+      ...(q.assigneeId ? { assignees: { some: { userId: q.assigneeId } } } : {}),
+    };
+  }
+
+  async summary(me: Principal, q: TaskSummaryQuery): Promise<TaskSummaryDto> {
+    const count = (where: Prisma.TaskWhereInput) => this.prisma.task.count({ where: { AND: [this.within(me, q), where] } });
+    const groups = Object.keys(TASK_GROUPS) as TaskGroup[];
+    const ago = (days: number) => new Date(Date.now() - days * DAY);
+    const [overdue, dueToday, completedLately, completedBefore, createdLately, ...counts] = await this.prisma.$transaction([
+      count(overdueTask()),
+      count(STATE.DUE_TODAY()),
+      count({ ...TASK_GROUPS.COMPLETED, completedAt: { gte: ago(7) } }),
+      count({ ...TASK_GROUPS.COMPLETED, completedAt: { gte: ago(14), lt: ago(7) } }),
+      count({ ...keptTask, createdAt: { gte: ago(7) } }),
+      ...groups.map((g) => count(TASK_GROUPS[g])),
+    ], { isolationLevel: 'RepeatableRead' });
+    const items = groups.map((group, i) => ({ group, count: counts[i]! })).filter((g) => g.count);
+    return { items, total: items.reduce((sum, g) => sum + g.count, 0), overdue, dueToday, completedLately, completedBefore, createdLately };
+  }
+
+  /** What happened in the caller's projects, comments included. */
+  async activity(me: Principal, q: WorkActivityQuery): Promise<WorkActivityPageDto> {
+    const task = this.within(me, q);
+    const changes = { field: { in: NOTEWORTHY }, task };
+    // Two tables make one list, so as many rows of each as the page could need.
+    const take = q.page * q.pageSize;
+    const about = {
+      select: { number: true, title: true, project: { select: { key: true, name: true, statuses: { where: { category: 'DONE' }, select: { name: true } } } } },
+    } satisfies Prisma.TaskDefaultArgs;
+    const [moves, comments, changed, commented] = await Promise.all([
+      this.prisma.taskActivity.findMany({ where: changes, include: { actor: personRefSelect, task: about }, orderBy: { id: 'desc' }, take }),
+      this.prisma.taskComment.findMany({ where: { task }, include: { author: personRefSelect, task: about }, orderBy: { id: 'desc' }, take }),
+      this.prisma.taskActivity.count({ where: changes }),
+      this.prisma.taskComment.count({ where: { task } }),
+    ]);
+    const all = [
+      ...moves.map((m) => ({ ...m, person: m.actor })),
+      ...comments.map((c) => ({ ...c, person: c.author, field: 'comment', from: null, to: c.body.length > 140 ? `${c.body.slice(0, 139)}…` : c.body })),
+    ].sort((x, y) => y.createdAt.getTime() - x.createdAt.getTime() || (x.id < y.id ? 1 : -1));
+    return {
+      items: all.slice(take - q.pageSize, take).map((a) => ({
+        id: a.id,
+        actor: toPersonRef(a.person),
+        field: a.field,
+        from: a.from,
+        to: a.to,
+        createdAt: a.createdAt,
+        taskRef: `${a.task.project.key}-${a.task.number}`,
+        taskTitle: a.task.title,
+        projectName: a.task.project.name,
+        finished: a.field === 'status' && a.task.project.statuses.some((s) => s.name === a.to),
+      })),
+      total: changed + commented,
+      page: q.page,
+      pageSize: q.pageSize,
+    };
   }
 
   async board(me: Principal, projectId: string): Promise<TaskCardDto[]> {

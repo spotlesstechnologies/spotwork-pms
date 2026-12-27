@@ -17,8 +17,7 @@ import {
   TaskPageDto,
   TaskQuery,
   UpdateChecklistItemDto,
-  UpdateTaskDto,
-} from './tasks.dto.js';
+  UpdateTaskDto, TaskSummaryDto, TaskSummaryQuery, WorkActivityPageDto, WorkActivityQuery } from './tasks.dto.js';
 import { TasksService } from './tasks.service.js';
 
 @ApiTags('Tasks')
@@ -55,6 +54,17 @@ export class TasksController {
   @Get()
   list(@Me() me: Principal, @Query() query: TaskQuery): Promise<TaskPageDto> {
     return this.tasks.list(me, query);
+  }
+
+  @Get('summary')
+  summary(@Me() me: Principal, @Query() query: TaskSummaryQuery): Promise<TaskSummaryDto> {
+    return this.tasks.summary(me, query);
+  }
+
+  /** What happened lately in the caller's projects. */
+  @Get('activity')
+  activity(@Me() me: Principal, @Query() query: WorkActivityQuery): Promise<WorkActivityPageDto> {
+    return this.tasks.activity(me, query);
   }
 
   /** Comments that name the caller, newest first, in projects they can still see. */

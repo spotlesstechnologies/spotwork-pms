@@ -10,6 +10,7 @@ import { formatDate, fullName, label } from '../lib/format';
 import { EmptyState, Pager, QueryView, Table } from '../ui/data';
 import { Field, Input, Select } from '../ui/form';
 import { Avatar, Badge, Panel, Spot, type Tone } from '../ui/primitives';
+import type { TaskState } from './task-states';
 
 type Card = Schemas['TaskCardDto'];
 
@@ -147,12 +148,18 @@ export function TaskTable({ tasks, caption, linked, hideProject, brief }: {
   );
 }
 
-export type TaskState = 'OPEN' | 'OVERDUE' | 'UNASSIGNED' | 'CLOSED' | '';
 const STATES: [TaskState, string][] = [
   ['OPEN', 'Open'],
+  ['DUE_TODAY', 'Due today'],
   ['OVERDUE', 'Overdue'],
+  ['UPCOMING', 'Due in the next week'],
   ['UNASSIGNED', 'Not assigned'],
+  ['IN_PROGRESS', 'In progress'],
+  ['PENDING', 'Pending'],
+  ['BLOCKED', 'Blocked'],
+  ['COMPLETED', 'Completed'],
   ['CLOSED', 'Finished or cancelled'],
+  ['KEPT', 'All but cancelled'],
   ['', 'All'],
 ];
 
@@ -198,7 +205,7 @@ export function PlanFilter({ plan, value, onChange }: { plan: Plan; value: PlanC
 
 /** A searchable, paged list. Remount it with a new `key` to start from a different state. */
 export function TaskList({ scope, initialState = 'OPEN', caption, linked, hideProject, personal, plan, initial }: {
-  scope: { projectId?: string; assigneeId?: string; organisationId?: string; watching?: boolean };
+  scope: { projectId?: string; assigneeId?: string; creatorId?: string; organisationId?: string; watching?: boolean };
   initialState?: TaskState;
   caption: string;
   linked?: boolean;

@@ -26,7 +26,7 @@ export function People() {
 
   return (
     <>
-      <PageHeader title="People" description="Colleagues in the organisations you work with." />
+      <PageHeader title="Employees" description="Colleagues in the organisations you work with." />
       <Panel>
         <div className="border-b border-line p-5">
           <Field label="Find someone" className="max-w-md">
@@ -37,7 +37,7 @@ export function People() {
           {(data) =>
             data.items.length ? (
               <>
-                <Table caption="People" head={['Name', 'Organisation', 'Department and team', 'Works']}>
+                <Table caption="Employees" head={['Name', 'Organisation', 'Department and team', 'Works']}>
                   {data.items.map((p) => {
                     const at = p.memberships[0];
                     return (

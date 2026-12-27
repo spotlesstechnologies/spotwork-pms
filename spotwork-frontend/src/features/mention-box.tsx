@@ -1,6 +1,7 @@
 'use client';
 
 import { type KeyboardEvent, type Ref, useId, useImperativeHandle, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { cn } from '@/shared/lib/cn';
 import { fullName, plural } from '@/shared/lib/format';
 import type { Schemas } from '@/shared/lib/api';
@@ -41,14 +42,14 @@ export function MentionBox({ people, value, onChange, maxLength, onEnter, above,
   const accept = (person: Person) => {
     if (!at) return;
     const name = `@${fullName(person)} `;
-    onChange(value.slice(0, at.start) + name + value.slice(caret));
     const end = at.start + name.length;
-    setCaret(end);
-    // After React has written the new text.
-    requestAnimationFrame(() => {
-      box.current?.focus();
-      box.current?.setSelectionRange(end, end);
+    // The text is written at once, so that a letter typed straight after lands behind the name.
+    flushSync(() => {
+      onChange(value.slice(0, at.start) + name + value.slice(caret));
+      setCaret(end);
     });
+    box.current?.focus();
+    box.current?.setSelectionRange(end, end);
   };
   const keys = (event: KeyboardEvent) => {
     // Enter also confirms a word in languages that are typed in steps.

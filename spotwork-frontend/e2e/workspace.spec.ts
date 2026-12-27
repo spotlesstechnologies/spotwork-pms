@@ -17,11 +17,11 @@ test('a signed-out visitor is sent to sign in, then back to where they were goin
 test('an employee sees their own organisation only', async ({ page }) => {
   const noErrors = watchForErrors(page);
   await signIn(page, 'kelechi');
-  await expect(page.getByRole('heading', { name: 'Hello, Kelechi' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Good \w+, Kelechi$/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Reporting line' })).toBeVisible();
   await expectAccessible(page, 'ws-home');
 
-  await page.getByRole('link', { name: 'People', exact: true }).click();
+  await page.getByRole('link', { name: 'Employees', exact: true }).click();
   await expect(page.getByText('6 people')).toBeVisible();
   await expect(page.getByRole('link', { name: /Chidi Okafor/ })).toBeVisible();
   await expect(page.getByText('SpotRide')).toHaveCount(0);
@@ -58,7 +58,7 @@ test('someone can update their profile, and the session survives a reload', asyn
 
 test('the theme and navigation work from the keyboard and are remembered', async ({ page }) => {
   await signIn(page, 'musa');
-  await expect(page.getByRole('heading', { name: 'Hello, Musa' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Good \w+, Musa$/ })).toBeVisible();
   await page.getByRole('button', { name: /account menu/ }).focus();
   await page.keyboard.press('Enter');
   await page.getByRole('menuitemradio', { name: 'Dark' }).press('Enter');

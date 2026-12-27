@@ -83,6 +83,8 @@ export class ProjectsService {
         q.state ? STATE[q.state] : { archivedAt: null },
         { organisationId: q.organisationId, health: q.health },
         q.search ? { OR: [{ name: match }, { key: match }] } : {},
+        q.mine ? { members: { some: { userId: me.userId } } } : {},
+        q.favourite ? { favourites: { some: { userId: me.userId } } } : {},
       ],
     };
     const [total, rows] = await Promise.all([
@@ -207,6 +209,17 @@ export class ProjectsService {
       });
     });
     return this.get(me, id);
+  }
+
+  /** For the caller alone, so it is neither audited nor told to anyone. */
+  async setFavourite(me: Principal, projectId: string, favourite: boolean): Promise<void> {
+    const key = { userId: me.userId, projectId };
+    if (!favourite) {
+      await this.prisma.projectFavourite.deleteMany({ where: key });
+      return;
+    }
+    if (!(await this.prisma.project.count({ where: { AND: [{ id: projectId }, visibleProjects(me)] } }))) throw notFound('That project');
+    await this.prisma.projectFavourite.createMany({ data: [key], skipDuplicates: true });
   }
 
   /** Adds someone, or changes what they may do. */
@@ -350,6 +363,7 @@ function toSummary(p: Summary, counts?: Counts): ProjectSummaryDto {
     id: p.id,
     key: p.key,
     name: p.name,
+    about: p.description.length > 160 ? `${p.description.slice(0, 159)}…` : p.description,
     organisation: { id: p.organisation.id, name: p.organisation.name, colour: p.organisation.colour },
     departmentName: p.department?.name ?? null,
     owner: toPersonRef(p.owner),

@@ -23,12 +23,16 @@ export function LiveUpdates() {
 }
 
 /** Unread messages everywhere. Muted channels count only when they name the reader. */
-export function UnreadBadge({ collapsed }: { collapsed: boolean }) {
+export function useUnread() {
   const { data } = useConversations();
-  const n = data?.items.reduce((sum, c) => sum + (c.archived ? 0 : c.muted ? c.mentions : c.unread), 0) ?? 0;
+  return data?.items.reduce((sum, c) => sum + (c.archived ? 0 : c.muted ? c.mentions : c.unread), 0) ?? 0;
+}
+
+export function UnreadBadge({ collapsed }: { collapsed: boolean }) {
+  const n = useUnread();
   if (!n) return null;
   return (
-    <span className={cn('ml-auto rounded-full bg-primary px-2 py-0.5 text-xs leading-4 font-bold text-on-primary', collapsed && 'lg:absolute lg:top-0 lg:right-0 lg:px-1.5')}>
+    <span className={cn('ml-auto rounded-full bg-spot px-2 py-0.5 text-xs leading-4 font-bold text-nav', collapsed && 'lg:absolute lg:top-0 lg:right-0 lg:px-1.5')}>
       {n > 99 ? '99+' : n}
       <span className="sr-only"> unread</span>
     </span>

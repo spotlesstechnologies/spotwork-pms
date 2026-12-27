@@ -5,12 +5,14 @@ import Link from 'next/link';
 import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
 import { label } from '@/shared/lib/format';
+import { useVisit } from '@/shared/lib/recent';
 import { QueryView } from '@/shared/ui/data';
 import { Badge, Notice, OrgName, PageHeader, statusTone } from '@/shared/ui/primitives';
 import { TaskList } from '@/shared/work/task-list';
 import { Board } from './board';
 import { Budget } from './budget';
 import { Calendar } from './calendar';
+import { FavouriteButton } from './favourites';
 import { Goals } from './goals';
 import { Milestones } from './milestones';
 import { ProjectAbout } from './project-about';
@@ -38,6 +40,7 @@ export function Project({ id, view: requested, milestoneId, sprintId, epicId, re
   // Reached from About, which stays marked as the current view.
   const workflow = requested === 'workflow';
   const project = useProject(id);
+  useVisit(`/projects/${id}`, project.data?.name);
   const views = VIEWS.filter((v) => v !== 'budget' || project.data?.canManage);
   const view = workflow ? 'about' : (views.find((v) => v === requested) ?? 'board');
   return (
@@ -58,7 +61,7 @@ export function Project({ id, view: requested, milestoneId, sprintId, epicId, re
                   <Badge tone={statusTone(p.health)}>{label(p.health)}</Badge>
                 </span>
               }
-              actions={p.canContribute ? <NewTask project={p} /> : null}
+              actions={<><FavouriteButton project={p} />{p.canContribute ? <NewTask project={p} /> : null}</>}
             />
             {p.archived ? (
               <div className="mb-5">

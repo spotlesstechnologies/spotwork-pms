@@ -52,17 +52,20 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await expectAccessible(page, 'ad-overview');
   // The last point of the trend is the figure above it.
   await page.getByText('Show as a table').click();
-  const openNow = await page.locator('dl > div').filter({ hasText: 'Open tasks' }).getByRole('link').innerText();
-  await expect(page.getByRole('table', { name: 'Tasks by week' }).getByRole('row').last().getByRole('cell').last()).toHaveText(String(parseInt(openNow)));
+  const figure = (name: string) => page.getByRole('region', { name: 'Figures' }).getByRole('link', { name: new RegExp(`^${name}`) });
+  const shown = async (name: string) => parseInt((await figure(name).innerText()).match(/\d+/)![0]);
+  await expect(figure('Open tasks')).toContainText(/\d/);
+  const openNow = await shown('Open tasks');
+  await expect(page.getByRole('table', { name: 'Tasks by week' }).getByRole('row').last().getByRole('cell').last()).toHaveText(String(openNow));
   await page.getByRole('img', { name: /Tasks open at the end of each week/ }).scrollIntoViewIfNeeded();
   await expectAccessible(page, 'ad-trends');
 
   // Each delivery figure opens exactly the records it counts.
   for (const [name, noun] of [['Open projects', 'project'], ['At risk', 'project'], ['Open tasks', 'task'], ['Overdue tasks', 'task'], ['Tasks nobody has', 'task'], ['High risks', 'risk']] as const) {
-    const figure = page.locator('dl > div').filter({ hasText: name }).getByRole('link');
-    const count = parseInt(await figure.innerText());
+    await expect(figure(name)).toContainText(/\d/);
+    const count = await shown(name);
     expect(count, name).toBeGreaterThan(0);
-    await figure.click();
+    await figure(name).click();
     await expect(page.getByRole('status').filter({ hasText: new RegExp(`^${count} ${noun}s?$`) }), name).toBeVisible();
     await page.getByRole('link', { name: 'Executive overview' }).click();
   }
@@ -134,7 +137,7 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await guest.getByLabel('Work email').fill(email);
   await guest.getByLabel('Password').fill('granite-willow-compass-7');
   await guest.getByRole('button', { name: 'Sign in' }).click();
-  await expect(guest.getByRole('heading', { name: 'Hello, Efe' })).toBeVisible();
+  await expect(guest.getByRole('heading', { name: /^Good \w+, Efe$/ })).toBeVisible();
 
   // Suspending takes effect on the very next request the person makes.
   await page.reload();
@@ -142,7 +145,7 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await page.getByLabel('Reason').fill('Security review');
   await page.getByRole('dialog').getByRole('button', { name: 'Suspend' }).click();
   await expect(page.getByText('Suspended', { exact: true })).toBeVisible();
-  await guest.getByRole('link', { name: 'People', exact: true }).click();
+  await guest.getByRole('link', { name: 'Employees', exact: true }).click();
   await expect(guest).toHaveURL(/\/sign-in/);
 
   await open(page, 'Audit log', 'Audit log');
