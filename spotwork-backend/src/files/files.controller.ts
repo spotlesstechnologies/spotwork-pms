@@ -3,7 +3,7 @@ import { ApiBody, ApiConsumes, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { Me, Principal } from '../access/decorators.js';
 import { AppError } from '../common/errors.js';
-import { FileDto, FileLimitsDto, UploadQuery } from './files.dto.js';
+import { DocumentPageDto, DocumentQuery, FileDto, FileLimitsDto, UploadQuery } from './files.dto.js';
 import { FilesService } from './files.service.js';
 
 const BINARY = 'application/octet-stream';
@@ -24,6 +24,12 @@ const takeIn = (req: Request, most: number) =>
 @Controller('files')
 export class FilesController {
   constructor(private readonly files: FilesService) {}
+
+  /** Every file in use that the caller could open where it is. Voice notes are left out. */
+  @Get()
+  list(@Me() me: Principal, @Query() query: DocumentQuery): Promise<DocumentPageDto> {
+    return this.files.list(me, query);
+  }
 
   @Get('limits')
   limits(): FileLimitsDto {

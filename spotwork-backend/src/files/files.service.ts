@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { type Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { Principal } from '../access/decorators.js';
-import { placesOf, readable } from '../chat/channel-access.js';
+import { chatLink, placesOf, readable } from '../chat/channel-access.js';
+import { personRefSelect } from '../common/person.dto.js';
 import { AppError, badRequest, conflict, notFound } from '../common/errors.js';
 import { ENV, type Env } from '../config/env.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -15,7 +16,7 @@ import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { visibleProjects } from '../projects/project-access.js';
 import { overseen } from '../reports/report-access.js';
 import { cleanName, kindOf, mayBeKept } from './file-kinds.js';
-import { type FileDto, fileInclude, toFile, type UploadQuery } from './files.dto.js';
+import { type DocumentPageDto, type DocumentQuery, type FileDto, fileInclude, toFile, type UploadQuery } from './files.dto.js';
 import { ScannerService } from './scanner.service.js';
 import { STORAGE, type Storage } from './storage.js';
 
@@ -98,17 +99,60 @@ export class FilesService implements OnApplicationBootstrap, OnModuleDestroy {
     }
   }
 
+  /** Where a file is used, for those who can see that place. An organisation narrows it to what belongs there. */
+  private async places(me: Principal, organisationId?: string): Promise<Prisma.StoredFileWhereInput[]> {
+    return [
+      { task: { project: { AND: [visibleProjects(me), { organisationId }] } } },
+      { report: { OR: [{ userId: me.userId }, { user: overseen(me) }], ...(organisationId ? { user: { memberships: { some: { organisationId } } } } : {}) } },
+      { message: { deletedAt: null, channel: { AND: [readable(me.userId, await placesOf(this.prisma, me.userId)), { organisationId }] } } },
+    ];
+  }
+
+  async list(me: Principal, { page, pageSize, search, organisationId }: DocumentQuery): Promise<DocumentPageDto> {
+    const where: Prisma.StoredFileWhereInput = {
+      seconds: null,
+      name: search ? { contains: search, mode: 'insensitive' } : undefined,
+      OR: await this.places(me, organisationId),
+    };
+    const [rows, total] = await Promise.all([
+      this.prisma.storedFile.findMany({
+        where,
+        include: {
+          ...fileInclude,
+          task: { select: { number: true, title: true, project: { select: { key: true } } } },
+          report: { select: { id: true, user: personRefSelect } },
+          message: { select: { channel: { select: { id: true, name: true, members: { where: { userId: { not: me.userId } }, select: { user: personRefSelect }, take: 4 } } } } },
+        },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.storedFile.count({ where }),
+    ]);
+    const nameOf = (u: { profile: { firstName: string; lastName: string } | null }) => (u.profile ? `${u.profile.firstName} ${u.profile.lastName}` : 'a former colleague');
+    return {
+      items: rows.map((f) => {
+        const channel = f.message?.channel;
+        const ref = f.task && `${f.task.project.key}-${f.task.number}`;
+        const place = f.task
+          ? { place: `${ref}, ${f.task.title}`, link: `/tasks/${ref}` }
+          : f.report
+            ? { place: `Daily report, ${nameOf(f.report.user)}`, link: `/reports/${f.report.id}` }
+            : { place: channel!.name || channel!.members.map((m) => nameOf(m.user)).join(', ') || 'A conversation', link: chatLink(channel!.id) };
+        return { ...toFile(f), ...place };
+      }),
+      total,
+      page,
+      pageSize,
+    };
+  }
+
   /** Whoever can see the task, report or message can open its files, checked anew each time. */
   async open(me: Principal, id: string) {
     const file = await this.prisma.storedFile.findFirst({
       where: {
         id,
-        OR: [
-          { uploadedById: me.userId, ...UNUSED },
-          { task: { project: visibleProjects(me) } },
-          { report: { OR: [{ userId: me.userId }, { user: overseen(me) }] } },
-          { message: { deletedAt: null, channel: readable(me.userId, await placesOf(this.prisma, me.userId)) } },
-        ],
+        OR: [{ uploadedById: me.userId, ...UNUSED }, ...(await this.places(me))],
       },
     });
     if (!file) throw notFound('That file');

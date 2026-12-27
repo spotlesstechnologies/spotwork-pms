@@ -3,7 +3,7 @@
 The digital workplace for Spotless Technologies Ltd and its companies: SpotEat, SpotRide,
 Spot OS and SpotCloud.
 
-**Status: Phases 1 (foundation) and 2 (projects) are complete, and Phase 3 (communication) is under way.** Working now:
+**Status: the interface, projects and most of communication are in place.** Working now:
 accounts, organisations, staff records, roles, security, audit, projects, tasks, boards, sprints, calendar, daily reports, chat, notifications and files.
 Calls, meetings and the rest are planned, not built. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md).
 
@@ -57,5 +57,5 @@ Browser tests need a freshly started `--e2e` stack, because they add records. It
 ## Documentation
 
 [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [API](docs/API.md) ·
-[Security](docs/SECURITY.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Backlog](docs/BACKLOG.md) ·
+[Security](docs/SECURITY.md) · [Audit against the brief](docs/AUDIT.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Backlog](docs/BACKLOG.md) ·
 [Decisions](docs/adr)

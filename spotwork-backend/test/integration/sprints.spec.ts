@@ -86,6 +86,24 @@ describe('access to sprints', () => {
   });
 });
 
+describe('sprints across projects', () => {
+  it('lists those running and planned in projects the caller can see', async () => {
+    const list = async (who: Caller, query = '') => (await who.get(`/projects/sprints${query}`).expect(200)).body;
+    const mine = await list(seun);
+    expect(mine.items.filter((s: any) => s.project.id === eat).map((s: any) => [s.name, s.state])).toEqual([['Sprint 2', 'ACTIVE'], ['Sprint 3', 'PLANNED']]);
+    expect(mine.total).toBe(mine.items.length);
+    expect((await list(bola)).items.some((s: any) => s.project.id === eat)).toBe(false);
+    const a = await setUp();
+    await a.sprint('Later', 20, 30);
+    const states = (await list(ceo)).items.map((s: any) => s.state);
+    expect(states).toContain('ACTIVE');
+    expect(states.lastIndexOf('ACTIVE')).toBeLessThan(states.indexOf('PLANNED'));
+    const os = (await list(ceo, `?organisationId=${t.seed.organisations.get('spot-os')}`)).items;
+    expect(os.map((s: any) => s.name)).toContain('Later');
+    expect(os.some((s: any) => s.project.id === eat)).toBe(false);
+  });
+});
+
 describe('the backlog', () => {
   it('keeps the order people give it', async () => {
     const p = await setUp();

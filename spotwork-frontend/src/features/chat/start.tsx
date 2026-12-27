@@ -34,15 +34,15 @@ function useOpenConversation() {
 }
 
 /** Direct messages with one person. Not shown to someone about themselves. */
-export function MessageButton({ userId }: { userId: string }) {
+export function MessageButton({ userId, name }: { userId: string; /** Where there are several. */ name?: string }) {
   const me = useMe();
   const open = useOpenConversation();
   const start = useMutation({ mutationFn: () => open(api<Channel>('/chat/conversations', { method: 'POST', body: { userIds: [userId] } })) });
   if (userId === me.id) return null;
   return (
     <div className="grid justify-items-end gap-2">
-      <Button variant="secondary" busy={start.isPending} onClick={() => start.mutate()}>
-        <MessageSquare aria-hidden /> Message
+      <Button variant={name ? 'primary' : 'secondary'} size={name ? 'sm' : 'md'} busy={start.isPending} onClick={() => start.mutate()}>
+        <MessageSquare aria-hidden /> Message{name ? <span className="sr-only"> {name}</span> : null}
       </Button>
       <FormError error={start.error} />
     </div>

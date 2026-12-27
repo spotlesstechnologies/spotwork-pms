@@ -1,29 +1,27 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, CalendarClock, CircleCheckBig, FolderKanban, ListChecks, LoaderCircle, SlidersHorizontal } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarDays, CircleCheckBig, FolderOpen, Layers, RefreshCw, SlidersHorizontal, TriangleAlert } from 'lucide-react';
+import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
 import { companyToday, formatDay, plural } from '@/shared/lib/format';
 import { usePreferences } from '@/shared/lib/preferences';
 import { useCan, useMe } from '@/shared/lib/session';
-import { weekNumber } from '@/shared/lib/share';
-import { useOrganisationFilter, useOrganisations } from '@/shared/shell/app-shell';
+import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { Loading } from '@/shared/ui/data';
 import { Checkbox } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
-import { Button } from '@/shared/ui/primitives';
+import { Avatar, Button } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { groupCount, StatCard, useTaskSummary, WorkStatus } from '@/shared/work/summary';
-import { MiniCalendar } from './calendar';
+import { MiniCalendar, SchedulePanel } from './calendar';
 import { MentionsPanel } from './comments';
 import { ComingUp } from './events';
 import { arranged, type Layout, moved, type PanelName, PANELS } from './home-layout';
-import { ActionsPanel, ActivityPanel, homeProjects, LinePanel, MyTasksPanel, PlacesPanel, ProjectsPanel, projectsHref, type Scope, TeamPanel } from './home-panels';
+import { ActionsPanel, ActivityPanel, homeProjects, LinePanel, More, MyTasksPanel, PlacesPanel, ProjectsPanel, projectsHref, type Scope, TeamPanel } from './home-panels';
 import { ReportStrip } from './reports';
-
-const greeting = (hour = new Date().getHours()) => (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening');
 
 export function Home() {
   const me = useMe();
@@ -41,7 +39,8 @@ export function Home() {
   const tasks = { organisationId, assigneeId: mine ? me.id : undefined };
   const panel: Record<PanelName, () => ReactNode> = {
     projects: () => <ProjectsPanel scope={scope} />,
-    status: () => <WorkStatus title="Tasks by status" note={mine ? 'Mine' : 'Everyone'} scope={tasks} href={(g) => tasksHref(scope, g)} />,
+    status: () => <WorkStatus title="Task Overview" note={mine ? undefined : 'Everyone'} actions={<More href={mine ? '/tasks' : '/tasks?view=all'}>Tasks</More>} scope={tasks} href={(g) => tasksHref(scope, g)} />,
+    schedule: () => <SchedulePanel organisationId={organisationId} />,
     calendar: () => <MiniCalendar organisationId={organisationId} mine={mine} />,
     tasks: () => <MyTasksPanel organisationId={organisationId} />,
     activity: () => <ActivityPanel scope={scope} />,
@@ -53,16 +52,16 @@ export function Home() {
     team: () => <TeamPanel />,
   };
   return (
-    <div className="grid gap-5">
-      <Banner
-        mine={mine}
-        onMine={setMine}
-        customise={saved ? <Customise layout={saved} names={arranged(saved).filter(mayShow)} /> : null}
-      />
-      <ReportStrip phone={Boolean(me.phone)} />
+    <div className="grid gap-3.5">
+      <Banner />
+      <div className="flex flex-wrap items-center justify-end gap-2.5">
+        <ReportStrip phone={Boolean(me.phone)} />
+        <WhoseWork mine={mine} onMine={setMine} />
+        {saved ? <Customise layout={saved} names={arranged(saved).filter(mayShow)} /> : null}
+      </div>
       <Figures scope={scope} />
       {saved ? (
-        <div className="grid grid-flow-dense grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-12">
+        <div className="grid grid-flow-dense grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.93fr)]">
           {arranged(saved)
             .filter((name) => mayShow(name) && !saved.hidden.includes(name))
             .map((name) => (
@@ -78,40 +77,43 @@ export function Home() {
   );
 }
 
-function Banner({ mine, onMine, customise }: { mine: boolean; onMine: (mine: boolean) => void; customise: ReactNode }) {
+function Banner() {
   const me = useMe();
-  const today = companyToday();
-  const organisationId = useOrganisationFilter();
-  const chosen = useOrganisations().data?.find((o) => o.id === organisationId)?.name;
-  const place = chosen ?? me.memberships[0]?.organisation.name;
   return (
-    <section aria-label="Welcome" className="banner flex flex-wrap items-end justify-between gap-x-8 gap-y-5 rounded-lg px-6 py-6 sm:px-7">
-      <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight">
-          {greeting()}, {me.firstName}
-        </h1>
-        <p className="mt-1">{[me.jobTitle, place].filter(Boolean).join(', ')}</p>
-        <p className="mt-3 text-sm">
-          {formatDay(today)}. Week {weekNumber(today)}, quarter {Math.ceil(Number(today.slice(5, 7)) / 3)}.
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Whose work" className="flex rounded-md border border-white/45 bg-black/20 p-0.5 text-sm">
-          {[true, false].map((value) => (
-            <button
-              key={String(value)}
-              type="button"
-              aria-pressed={mine === value}
-              onClick={() => onMine(value)}
-              className={cn('min-h-8 rounded px-3 font-medium', mine === value ? 'bg-white text-[#0f172a]' : 'hover:bg-white/10')}
-            >
-              {value ? 'My work' : 'All I can see'}
-            </button>
-          ))}
+    <section aria-label="Welcome" className="banner flex min-h-28 flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-lg px-4 py-4 shadow-md sm:px-6">
+      <div className="flex min-w-0 items-center gap-4">
+        <Avatar person={me} className="size-14 bg-[#e9f1ff] text-xl text-[#18449d] ring-4 ring-white/15 max-sm:hidden dark:text-[#18449d]" />
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight">Welcome, {me.firstName}!</h1>
+          <p className="mt-0.5 text-sm">Here’s your work summary for today.</p>
         </div>
-        {customise}
       </div>
+      <Link href="/calendar" className="flex items-center gap-3 rounded-lg border border-white/25 bg-[#0b2f80]/50 px-3.5 py-2.5 hover:bg-[#0b2f80]/80 max-lg:hidden">
+        <CalendarDays aria-hidden className="size-7" />
+        <span className="grid leading-snug">
+          <strong className="font-semibold">{formatDay(companyToday())}</strong>
+          <span className="text-xs">My calendar</span>
+        </span>
+      </Link>
     </section>
+  );
+}
+
+function WhoseWork({ mine, onMine }: { mine: boolean; onMine: (mine: boolean) => void }) {
+  return (
+    <div role="group" aria-label="Whose work" className="flex rounded-md border border-line bg-surface p-0.5 text-sm shadow-card">
+      {[true, false].map((value) => (
+        <button
+          key={String(value)}
+          type="button"
+          aria-pressed={mine === value}
+          onClick={() => onMine(value)}
+          className={cn('min-h-7 rounded-md px-2.5 font-medium', mine === value ? 'bg-primary text-on-primary' : 'text-muted hover:text-ink')}
+        >
+          {value ? 'My work' : 'All I can see'}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -126,12 +128,12 @@ function Figures({ scope }: { scope: Scope }) {
   const s = summary.data;
   const of = (n: number | undefined) => (summary.isError && !s ? null : n);
   return (
-    <section aria-label="Figures" className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
-      <StatCard name="Open projects" value={projects.isError && !projects.data ? null : projects.data?.total} href={projectsHref(scope)} icon={FolderKanban} tone="violet" note={mine ? 'That you take part in' : 'That you can see'} />
-      <StatCard name="Tasks" value={of(s?.total)} href={tasksHref(scope, 'KEPT')} icon={ListChecks} note={s && `${s.createdLately} added in the last 7 days`} />
-      <StatCard name="Completed" value={of(groupCount(s, 'COMPLETED'))} href={tasksHref(scope, 'COMPLETED')} icon={CircleCheckBig} tone="good" note={s && `${s.completedLately} in the last 7 days, ${s.completedBefore} the week before`} />
-      <StatCard name="In progress" value={of(groupCount(s, 'IN_PROGRESS'))} href={tasksHref(scope, 'IN_PROGRESS')} icon={LoaderCircle} tone="warn" note={s && `${plural(s.dueToday, 'task')} due today`} />
-      <StatCard name="Overdue" value={of(s?.overdue)} href={tasksHref(scope, 'OVERDUE')} icon={CalendarClock} tone="bad" note={s && (s.overdue ? 'Past the day they were due' : 'Nothing is late')} />
+    <section aria-label="Figures" className="grid grid-cols-2 gap-3 max-md:*:last:col-span-2 md:grid-cols-3 lg:grid-cols-5">
+      <StatCard name={mine ? 'My Tasks' : 'All Tasks'} value={of(s?.total)} href={tasksHref(scope, 'KEPT')} icon={FolderOpen} note={s && `${s.createdLately} new this week`} />
+      <StatCard name="Active Projects" value={projects.isError && !projects.data ? null : projects.data?.total} href={projectsHref(scope)} icon={Layers} tone="violet" note={mine ? 'You take part in' : 'You can see'} />
+      <StatCard name="In Progress" value={of(groupCount(s, 'IN_PROGRESS'))} href={tasksHref(scope, 'IN_PROGRESS')} icon={RefreshCw} note={s && `${plural(s.dueToday, 'task')} due today`} />
+      <StatCard name="Completed" value={of(groupCount(s, 'COMPLETED'))} href={tasksHref(scope, 'COMPLETED')} icon={CircleCheckBig} tone="good" note={s && `${s.completedLately} this week`} />
+      <StatCard name="Overdue" value={of(s?.overdue)} href={tasksHref(scope, 'OVERDUE')} icon={TriangleAlert} tone="bad" note={s && (s.overdue ? 'Needs attention' : 'Nothing is late')} />
     </section>
   );
 }
@@ -149,7 +151,9 @@ function Customise({ layout, names }: { layout: Layout; names: PanelName[] }) {
   return (
     <>
       <Button
-        className="border border-white/45 bg-black/20 text-white hover:bg-white/10"
+        variant="secondary"
+        size="sm"
+        className="h-8.5 border-line shadow-card"
         onClick={() => {
           start(names, layout.hidden);
           setOpen(true);
@@ -160,13 +164,13 @@ function Customise({ layout, names }: { layout: Layout; names: PanelName[] }) {
       <FormDialog
         open={open}
         onOpenChange={setOpen}
-        title="Customise Home"
-        description="Choose what is shown, and in which order. Only your own Home changes."
+        title="Customise the dashboard"
+        description="Choose what is shown, and in which order. Only your own dashboard changes."
         submit="Save"
         onSubmit={async () => {
           const saved = await api<Schemas['HomeLayoutDto']>('/home/layout', { method: 'PATCH', body: { order, hidden } });
           queries.setQueryData(['home', 'layout'], saved);
-          toast('Home was changed');
+          toast('Your dashboard was changed');
         }}
       >
         <ul aria-label="Panels" className="divide-y divide-line rounded-md border border-line">

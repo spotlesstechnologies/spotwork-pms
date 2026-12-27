@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsInt, IsOptional, IsString, IsUUID, Length, Max, Min } from 'class-validator';
+import { PageQuery } from '../common/pagination.dto.js';
 import { type PersonRefDto, personRefSelect, toPersonRef } from '../common/person.dto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
@@ -16,6 +17,26 @@ export class FileDto {
   scanned: boolean;
   uploadedBy: PersonRefDto | null;
   createdAt: Date;
+}
+
+export class DocumentDto extends FileDto {
+  /** The task, conversation or report it was added to. */
+  place: string;
+  /** Its page in the workspace. */
+  link: string;
+}
+
+export class DocumentPageDto {
+  /** Newest first. */
+  items: DocumentDto[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export class DocumentQuery extends PageQuery {
+  @IsOptional() @IsUUID()
+  organisationId?: string;
 }
 
 export class FileLimitsDto {

@@ -9,7 +9,7 @@ test('every figure on Home opens exactly the list it counts, for one person and 
   const noErrors = watchForErrors(page);
   await signIn(page, 'chidi');
   for (const whose of ['My work', 'All I can see']) {
-    for (const [name, noun] of [['Open projects', 'project'], ['Tasks', 'task'], ['Completed', 'task'], ['In progress', 'task'], ['Overdue', 'task']] as const) {
+    for (const [name, noun] of [['Active Projects', 'project'], ['(My|All) Tasks', 'task'], ['Completed', 'task'], ['In Progress', 'task'], ['Overdue', 'task']] as const) {
       await page.getByRole('group', { name: 'Whose work' }).getByRole('button', { name: whose }).click();
       const figure = page.getByRole('region', { name: 'Figures' }).getByRole('link', { name: new RegExp(`^${name}`) });
       await expect(figure).toContainText(/\d/);
@@ -17,7 +17,7 @@ test('every figure on Home opens exactly the list it counts, for one person and 
       await figure.click();
       if (n) await count(page, noun, n);
       else await expect(page.getByText(/^No (tasks|projects) match\.$/)).toBeVisible();
-      await nav(page).getByRole('link', { name: 'Home' }).click();
+      await nav(page).getByRole('link', { name: 'Dashboard' }).click();
     }
   }
   // The parts of the ring add up to the whole, and lead to their tasks.
@@ -37,15 +37,15 @@ test('every figure on Home opens exactly the list it counts, for one person and 
 test('someone arranges their Home, and finds it so on another computer', async ({ page, browser }) => {
   await signIn(page, 'folake');
   await page.getByRole('button', { name: 'Customise' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Customise Home' });
-  await dialog.getByRole('checkbox', { name: 'Where you work' }).uncheck();
-  await dialog.getByRole('button', { name: 'Move Tasks by status up' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Customise the dashboard' });
+  await dialog.getByRole('checkbox', { name: 'Where You Work' }).uncheck();
+  await dialog.getByRole('button', { name: 'Move Task Overview up' }).click();
   await expectAccessible(page, 'ws-customise');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toBeHidden();
   const elsewhere = await (await browser.newContext()).newPage();
   await signIn(elsewhere, 'folake');
-  await expect(elsewhere.getByRole('main').getByRole('heading', { level: 2 }).first()).toHaveText(/^Tasks by status/);
+  await expect(elsewhere.getByRole('main').getByRole('heading', { level: 2 }).first()).toHaveText(/^Task Overview/);
   await expect(elsewhere.getByRole('heading', { name: 'Where you work' })).toHaveCount(0);
 });
 
@@ -91,7 +91,7 @@ test('a task is created from anywhere, finished from Home, and seen in the activ
   await dialog.getByRole('button', { name: 'Create task' }).click();
   await expect(dialog).toBeHidden();
 
-  await page.getByRole('group', { name: 'Which tasks' }).getByRole('button', { name: 'Today' }).click();
+  await page.getByLabel('Which tasks').selectOption({ label: 'Today' });
   const mine = page.getByRole('list', { name: 'My tasks' });
   const row = mine.getByRole('listitem').filter({ hasText: 'Order the printed menus' });
   await expect(row).toBeVisible();
@@ -117,7 +117,7 @@ test('a favourite project stays in the navigation, and letters can be switched o
   await star.click();
   await expect(star).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('region', { name: 'Favourites' }).getByRole('link', { name })).toBeVisible();
-  await nav(page).getByRole('link', { name: 'Favourites' }).click();
+  await page.getByRole('navigation', { name: 'View' }).getByRole('link', { name: 'Favourites' }).click();
   await count(page, 'project', 1);
   await expectAccessible(page, 'ws-favourites');
 

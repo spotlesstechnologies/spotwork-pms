@@ -162,6 +162,39 @@ describe('files on a task', () => {
   });
 });
 
+describe('the list of documents', () => {
+  it('holds what someone could open where it is, says where, and nothing else', async () => {
+    const { id: taskId, number, title, project } = await task();
+    const { who: zainab, id } = await send('zainab', 'supplier-list.txt');
+    const list = async (name: string, query = 'search=SUPPLIER') => (await (await t.as(name)).get(`/files?${query}`).expect(200)).body;
+    // Not used yet, so not even its owner finds it.
+    expect((await list('zainab')).total).toBe(0);
+    await zainab.post(`/tasks/${taskId}/files`, { fileIds: [id] }).expect(201);
+    const ref = `${project.key}-${number}`;
+    for (const name of ['zainab', 'chidi']) {
+      expect((await list(name)).items).toEqual([expect.objectContaining({ id, name: 'supplier-list.txt', place: `${ref}, ${title}`, link: `/tasks/${ref}` })]);
+    }
+    expect((await list('ibrahim')).total).toBe(0);
+    expect((await list('zainab', `search=supplier&organisationId=${project.organisationId}`)).total).toBe(1);
+    expect((await list('zainab', `search=supplier&organisationId=${randomUUID()}`)).total).toBe(0);
+  });
+
+  it('keeps what is sent in a conversation to the people in it, and leaves out voice notes', async () => {
+    const zainab = await t.as('zainab');
+    const { body: talk } = await zainab.post('/chat/conversations', { userIds: [t.userId('chidi')] }).expect(200);
+    const { id } = await send('zainab', 'private-offer.txt');
+    const { body: note } = await zainab.upload('private-note.ogg', OGG, '&seconds=3').expect(201);
+    await zainab.post(`/chat/channels/${talk.id}/messages`, { body: 'Here', fileIds: [id, note.id], clientId: randomUUID() }).expect(201);
+    const names = async (name: string) => (await (await t.as(name)).get('/files?search=private-').expect(200)).body.items.map((f: { name: string }) => f.name);
+    expect(await names('zainab')).toEqual(['private-offer.txt']);
+    expect(await names('chidi')).toEqual(['private-offer.txt']);
+    const [found] = (await (await t.as('chidi')).get('/files?search=private-').expect(200)).body.items;
+    expect(found).toMatchObject({ place: expect.stringMatching(/^Zainab /), link: `/chat/${talk.id}` });
+    // Not even the CEO, nor an administrator.
+    for (const name of ['adaeze', 'tunde', 'seun']) expect(await names(name)).toEqual([]);
+  });
+});
+
 describe('files on a report', () => {
   it('follow the report: its author, their manager, and nobody beside them', async () => {
     const day = new Date(Date.now() + 3_600_000).toISOString().slice(0, 10);

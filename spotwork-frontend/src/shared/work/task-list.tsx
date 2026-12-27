@@ -14,7 +14,7 @@ import type { TaskState } from './task-states';
 
 type Card = Schemas['TaskCardDto'];
 
-const CATEGORY_TONE: Record<Schemas['StatusCategory'], Tone> = {
+export const CATEGORY_TONE: Record<Schemas['StatusCategory'], Tone> = {
   BACKLOG: 'neutral',
   TODO: 'neutral',
   ACTIVE: 'primary',
@@ -26,14 +26,15 @@ export const TaskStatus = ({ status }: { status: Schemas['TaskStatusRefDto'] }) 
 );
 
 const PRIORITY = { LOW: ArrowDown, MEDIUM: Equal, HIGH: ArrowUp, URGENT: ChevronsUp };
+const PRIORITY_TONE = { LOW: 'good', MEDIUM: 'warn', HIGH: 'bad', URGENT: 'bad' } as const;
 export function Priority({ value, compact }: { value: Schemas['TaskPriority']; compact?: boolean }) {
   const Icon = PRIORITY[value];
-  const strong = value === 'HIGH' || value === 'URGENT';
   return (
-    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap', strong ? 'text-bad' : 'text-muted')}>
-      <Icon aria-hidden className="size-4 shrink-0" />
-      <span className={compact ? 'sr-only' : ''}>{compact ? `${label(value)} priority` : label(value)}</span>
-    </span>
+    <Badge tone={PRIORITY_TONE[value]}>
+      <Icon aria-hidden />
+      {label(value)}
+      {compact ? <span className="sr-only"> priority</span> : null}
+    </Badge>
   );
 }
 
@@ -79,7 +80,7 @@ export function Assignees({ people }: { people: Card['assignees'] }) {
     <span className="inline-flex items-center -space-x-1.5">
       {people.slice(0, 4).map((p) => (
         <span key={p.id} title={fullName(p)}>
-          <Avatar person={p} className="size-7 text-xs ring-2 ring-surface" />
+          <Avatar person={p} tinted className="size-7 text-xs ring-2 ring-surface" />
         </span>
       ))}
       <span className="sr-only">{people.map(fullName).join(', ')}</span>
@@ -163,6 +164,8 @@ const STATES: [TaskState, string][] = [
   ['', 'All'],
 ];
 
+const TABS = ['KEPT', 'OPEN', 'DUE_TODAY', 'IN_PROGRESS', 'COMPLETED', 'OVERDUE', 'BLOCKED'];
+
 export interface Plan {
   milestones: { id: string; name: string }[];
   labels: { id: string; name: string }[];
@@ -230,7 +233,20 @@ export function TaskList({ scope, initialState = 'OPEN', caption, linked, hidePr
   });
   return (
     <Panel>
-      <div className="flex flex-wrap gap-4 border-b border-line p-5 *:min-w-32 *:flex-1 *:first:min-w-64 *:first:flex-2">
+      <div role="group" aria-label="Tasks shown" className="flex gap-1 overflow-x-auto border-b border-line px-3">
+        {STATES.filter(([value]) => TABS.includes(value)).sort((a, b) => TABS.indexOf(a[0]) - TABS.indexOf(b[0])).map(([value, text]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={state === value}
+            onClick={() => setState(value)}
+            className={cn('border-b-2 px-2.5 py-3 text-sm font-semibold whitespace-nowrap -outline-offset-2!', state === value ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-ink')}
+          >
+            {value === 'KEPT' ? 'All' : text}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-3 border-b border-line p-4 *:min-w-32 *:flex-1 *:first:min-w-64 *:first:flex-2">
         <Field label="Find a task">
           <Input type="search" placeholder="Words or a reference, such as EAT-4" value={search} onChange={(e) => setSearch(e.target.value)} />
         </Field>

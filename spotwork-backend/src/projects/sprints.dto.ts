@@ -3,7 +3,7 @@ import { IsOptional, IsString, IsUUID, Length, MaxLength } from 'class-validator
 import { IsDay } from '../common/company-day.js';
 import { NullableOptional, OptionalNotNull, Trim } from '../organisation/organisation.dto.js';
 import { SPRINT_STATES, type SprintState } from './projects.dto.js';
-import { TaskCardDto } from './tasks.dto.js';
+import { TaskCardDto, TaskProjectDto } from './tasks.dto.js';
 
 /** Points and tasks count main tasks that are not cancelled. */
 export class SprintDto {
@@ -41,6 +41,16 @@ export class SprintReportDto extends SprintDto {
   days: SprintDayDto[];
   /** Main tasks, in planned order. Unfinished ones have left a completed sprint. */
   tasks: TaskCardDto[];
+}
+
+export class ProjectSprintDto extends SprintDto {
+  project: TaskProjectDto;
+}
+
+export class SprintListDto {
+  /** Running ones first, then planned ones by date. */
+  items: ProjectSprintDto[];
+  total: number;
 }
 
 export class BacklogDto {

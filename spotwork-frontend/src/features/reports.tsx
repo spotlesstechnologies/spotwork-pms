@@ -295,8 +295,8 @@ export function ReportStrip({ phone }: { phone: boolean }) {
   if (!phone) due.push(['phone', <Link key="l" href="/settings" className={link}>Add a phone number</Link>]);
   if (!due.length) return null;
   return (
-    <section aria-label="To do" className="flex flex-wrap items-center gap-x-7 gap-y-2 rounded-lg border border-line bg-surface px-5 py-3 shadow-card">
-      <ClipboardList aria-hidden className="size-5 text-primary" />
+    <section aria-label="To do" className="flex min-w-64 flex-1 flex-wrap items-center gap-x-6 gap-y-1.5 rounded-md border border-line bg-surface px-4 py-1.5 text-sm shadow-card">
+      <ClipboardList aria-hidden className="size-4.5 text-primary" />
       <ul className="contents">
         {due.map(([key, what]) => (
           <li key={key}>{what}</li>

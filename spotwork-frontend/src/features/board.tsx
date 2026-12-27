@@ -10,7 +10,8 @@ import { cn } from '@/shared/lib/cn';
 import { label, plural } from '@/shared/lib/format';
 import { QueryView } from '@/shared/ui/data';
 import { FormError } from '@/shared/ui/form';
-import { ANY, Assignees, DueDate, Labels, PlanFilter, type PlanChoice, Priority } from '@/shared/work/task-list';
+import { Badge } from '@/shared/ui/primitives';
+import { ANY, Assignees, CATEGORY_TONE, DueDate, Labels, PlanFilter, type PlanChoice, Priority } from '@/shared/work/task-list';
 import { place } from './board-order';
 
 type Card = Schemas['TaskCardDto'];
@@ -99,7 +100,9 @@ export function Board({ project, sprintId = '' }: { project: Schemas['ProjectDto
                   )}
                 >
                   <h2 className="flex items-center justify-between px-2 py-1.5 text-sm font-semibold">
-                    <span id={`status-${s.id}`}>{s.name}</span>
+                    <span id={`status-${s.id}`}>
+                      <Badge tone={CATEGORY_TONE[s.category]}>{s.name}</Badge>
+                    </span>
                     <span className="font-medium text-muted tabular-nums">
                       {column.length}
                       <span className="sr-only"> tasks</span>
@@ -118,7 +121,7 @@ export function Board({ project, sprintId = '' }: { project: Schemas['ProjectDto
                         onDragEnd={end}
                         onDragOver={(e) => hover(e, s, card.id)}
                         className={cn(
-                          'relative rounded-md border border-line bg-surface p-3',
+                          'relative rounded-md border border-line bg-surface p-3 shadow-card',
                           project.canContribute && 'cursor-grab',
                           dragged?.id === card.id && 'opacity-50',
                           target && over.beforeId === card.id && dragged?.id !== card.id && 'border-t-2 border-t-primary',

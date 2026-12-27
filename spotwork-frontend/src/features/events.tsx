@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ExternalLink, Video } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -11,7 +12,7 @@ import { EmptyState, QueryView } from '@/shared/ui/data';
 import { ConfirmButton } from '@/shared/ui/dialog';
 import { Checkbox, Field, FormError, Input, Select, Textarea } from '@/shared/ui/form';
 import { FormDialog, type FormValues } from '@/shared/ui/form-dialog';
-import { Badge, Button, Facts, Notice, PageHeader, Panel, type Tone } from '@/shared/ui/primitives';
+import { Badge, Button, buttonStyles, Facts, Notice, PageHeader, Panel, type Tone } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { PeopleChoice, usePlaces } from './chat/start';
 import { clockThere, dayThere, elsewhere, fromThere, whenOf } from './event-time';
@@ -37,7 +38,6 @@ const REMIND: [minutes: number, name: string][] = [
 ];
 
 const isLink = (place: string) => /^https:\/\/\S+$/.test(place);
-const shortMonth = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
 
 export const eventsBetween = (from: string, to: string) => ({
   queryKey: ['events', { from, to }],
@@ -67,7 +67,7 @@ function bodyOf(v: FormValues, data: FormData) {
   };
 }
 
-export function NewEvent(opened: { open?: boolean; onOpenChange?: (open: boolean) => void }) {
+export function NewEvent({ trigger = 'New event', ...opened }: { trigger?: string; open?: boolean; onOpenChange?: (open: boolean) => void }) {
   const refresh = useRefreshEvents();
   const router = useRouter();
   const keeps = useCan()('channel.manage');
@@ -75,7 +75,7 @@ export function NewEvent(opened: { open?: boolean; onOpenChange?: (open: boolean
   return (
     <FormDialog
       {...opened}
-      trigger="New event"
+      trigger={trigger}
       variant="primary"
       title="New event"
       description="Only you and the people you invite can see it, unless you put it on a company calendar."
@@ -376,47 +376,92 @@ function EventView({ event: e }: { event: Event }) {
   );
 }
 
-/** For Home: what is in the calendar today and in the week after. */
+/** At a time, and not over. One that repeats is shown once, at its next time, so that it cannot crowd out the rest. */
+const meetingsIn = (items: Schemas['EventDto'][]) =>
+  items.filter((e) => !e.allDay && Date.parse(e.end) > Date.now()).filter((e, i, all) => all.findIndex((x) => x.id === e.id) === i);
+
+/** "Join" is a link its organiser gave, to whatever service they use. Without one there is nothing to press. */
+function MeetingRow({ event: e }: { event: Schemas['EventDto'] }) {
+  return (
+    <li className="flex items-center gap-2.5 px-4 py-2.5">
+      <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary dark:text-ink">
+        <Video className="size-4.5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <Link href={`/calendar/${e.id}`} className="block text-sm font-semibold break-words hover:underline">
+          {e.title}
+        </Link>
+        <p className="text-xs break-words text-muted">
+          {whenOf(e)}
+          {e.place && !isLink(e.place) ? `. ${e.place}` : ''}
+          {e.reply === 'WAITING' ? '. Waiting for your answer' : ''}
+        </p>
+      </div>
+      {isLink(e.place) ? (
+        <a href={e.place} target="_blank" rel="noopener noreferrer" className={buttonStyles({ size: 'sm' })}>
+          Join<span className="sr-only"> {e.title}, in a new tab</span>
+        </a>
+      ) : null}
+    </li>
+  );
+}
+
+/** For the dashboard: meetings today and in the week after. */
 export function ComingUp() {
   const today = companyToday();
   const events = useQuery(eventsBetween(today, shiftDay(today, 7)));
   return (
-    <Panel title="Coming up" actions={<Link href="/calendar" className="text-sm font-medium text-primary underline-offset-2 hover:underline">Calendar</Link>}>
+    <Panel title="Upcoming Meetings" icon={Video} actions={<Link href="/meetings" className="text-sm font-semibold text-primary underline-offset-2 hover:underline">View all <span aria-hidden>→</span></Link>}>
       <QueryView query={events} rows={3}>
         {({ items }) => {
-          // A repeating event is shown once, at its next time, so that it cannot crowd out the rest.
-          const ahead = items.filter((e) => Date.parse(e.end) > Date.now()).filter((e, i, all) => all.findIndex((x) => x.id === e.id) === i);
+          const ahead = meetingsIn(items);
           return ahead.length ? (
-            <ul className="divide-y divide-line">
-              {ahead.slice(0, 5).map((e) => (
-                <li key={`${e.id}${e.day}`} className="flex gap-3 px-5 py-3">
-                  <span aria-hidden className="grid size-11 shrink-0 place-content-center rounded-lg bg-primary-soft text-center text-primary dark:text-ink">
-                    <span className="text-xs leading-none">{shortMonth.format(new Date(e.day))}</span>
-                    <span className="text-lg leading-tight font-bold">{Number(e.day.slice(8, 10))}</span>
-                  </span>
-                  <div className="min-w-0">
-                    <Link href={`/calendar/${e.id}`} className="font-medium break-words hover:underline">
-                      {e.title}
-                    </Link>
-                    <span className="block text-sm text-muted">
-                      {whenOf(e)}
-                      {e.reply === 'WAITING' ? '. Waiting for your answer' : ''}
-                    </span>
-                    {isLink(e.place) ? (
-                      <a href={e.place} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary underline">
-                        Open its link<span className="sr-only"> for {e.title}, in a new tab</span>
-                      </a>
-                    ) : null}
-                  </div>
-                </li>
+            <ul className="divide-y divide-line py-1">
+              {ahead.slice(0, 4).map((e) => (
+                <MeetingRow key={e.id} event={e} />
               ))}
-              {ahead.length > 5 ? <li className="px-5 py-3 text-sm text-muted">And {plural(ahead.length - 5, 'more event')} this week</li> : null}
+              {ahead.length > 4 ? <li className="px-4 py-2.5 text-xs text-muted">And {plural(ahead.length - 4, 'more meeting')} this week</li> : null}
             </ul>
           ) : (
-            <EmptyState title="Nothing in the next week." />
+            <EmptyState title="No meetings in the next week." />
           );
         }}
       </QueryView>
     </Panel>
+  );
+}
+
+const AHEAD = 60;
+export function Meetings() {
+  const today = companyToday();
+  const events = useQuery(eventsBetween(today, shiftDay(today, AHEAD)));
+  return (
+    <>
+      <PageHeader title="Meetings" description="Schedule your meetings, answer invitations and join them." actions={<NewEvent trigger="Schedule meeting" />} />
+      <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <Panel title="Upcoming Meetings" icon={Video}>
+          <QueryView query={events} rows={5}>
+            {({ items }) => {
+              const ahead = meetingsIn(items);
+              return ahead.length ? (
+                <ul aria-label="Upcoming meetings" className="divide-y divide-line py-1">
+                  {ahead.map((e) => (
+                    <MeetingRow key={e.id} event={e} />
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState title={`No meetings in the next ${AHEAD} days.`}>Schedule one, and invite the people who should come.</EmptyState>
+              );
+            }}
+          </QueryView>
+        </Panel>
+        <Panel title="How to hold a call" icon={ExternalLink}>
+          <div className="grid gap-3 p-4 text-sm">
+            <p>SpotWork does not hold calls itself yet. Put the link of your Teams, Meet or Zoom call under “Where” when you schedule a meeting, and everyone invited gets a Join button.</p>
+            <p className="text-muted">A meeting without a link shows its room or address instead.</p>
+          </div>
+        </Panel>
+      </div>
+    </>
   );
 }

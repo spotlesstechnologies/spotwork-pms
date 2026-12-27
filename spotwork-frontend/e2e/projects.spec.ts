@@ -33,7 +33,7 @@ test('a project manager plans a project, and a colleague works on it', async ({ 
   await expect(page.getByRole('cell', { name: 'Emeka Duru', exact: true })).toBeVisible();
   await expectAccessible(page, 'ws-project-about');
 
-  await page.getByRole('link', { name: 'Board' }).click();
+  await page.getByRole('link', { name: 'Board', exact: true }).click();
   for (const title of ['Inspect the brakes', 'Order new tyres']) {
     await page.getByRole('button', { name: 'New task' }).click();
     await page.getByLabel('Title').fill(title);
@@ -63,7 +63,7 @@ test('a project manager plans a project, and a colleague works on it', async ({ 
   // The colleague finds the work, does it, and says so.
   const colleague = await (await browser.newContext()).newPage();
   await signIn(colleague, 'emeka');
-  await colleague.getByRole('link', { name: 'My work', exact: true }).click();
+  await colleague.getByRole('link', { name: /^My Work/ }).click();
   await expect(colleague.getByRole('heading', { name: 'My work', level: 1 })).toBeVisible();
   await expect(colleague.getByRole('link', { name: 'Check documents within one day' })).toBeVisible();
   await expectAccessible(colleague, 'ws-my-tasks');

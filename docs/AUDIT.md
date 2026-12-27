@@ -7,53 +7,53 @@ missing parts are named and are not shown in the interface.
 
 | § | Area | State | Works | Missing |
 |---|---|---|---|---|
-| 5–7 | Design system, shell, navigation | Done, picture not compared | Navy sidebar with views that open, blue top bar, light and dark, phone layouts | Menu entries for modules that do not exist yet |
-| 8 | Home dashboard | Done but for the AI panel | Banner, five figures, projects, status ring, calendar, tasks, activity, what is coming up, quick actions, own arrangement | AI panel (Phase 6), resizing panels |
-| 9 | Create menu | Partly | Task, project, event, message, channel, daily report | Meetings, documents, forms, requests: no module yet |
+| 5–7 | Design system, shell, navigation | Done, after the owner's prototype | Navy sidebar in sections, white top bar, light and dark, phone layouts | Menu entries for modules that do not exist yet |
+| 8 | Home dashboard | Done but for the AI panel | Banner, five figures, projects, status ring, schedule, calendar, tasks, activity, what is coming up, quick actions, own arrangement | AI panel (Phase 6), resizing panels |
+| 9 | Create menu | Partly | Task, project, meeting, message, channel, daily report | Documents, forms, requests: no module yet |
 | 10–11 | Organisations, roles and access | Done | Companies to any depth, departments, teams, 15 roles, custom roles, scoped and expiring grants | Time-limited access requests |
 | 12 | CEO overview | Partly | Delivery, status, trends, people, gaps, activity, drill-down | Revenue and expenses (no source connected), approvals, exports |
 | 13 | Head of Operations | Partly | Same delivery screens, limited to their companies | A dashboard of its own, workload |
 | 14 | My work | Partly | Assigned, created, watched, by day and by state | Personal notes, focus time, workload |
 | 15 | Activity centre | Partly | Activity in projects, notifications with choices | Snooze, save and archive notifications, filters by kind |
-| 16 | Projects | Partly | Members, milestones, risks, budgets, templates, health, favourites, timeline | Portfolios, objectives, dependencies between projects, workload, files and discussion tabs, saved views, bulk changes |
+| 16 | Projects | Partly | Members, milestones, risks, budgets, templates, health, favourites, timeline, roadmap | Portfolios, objectives, dependencies between projects, workload, files and discussion tabs, saved views, bulk changes |
 | 17–18 | Tasks and workflow | Partly | Subtasks, dependencies, checklists, labels, watchers, repeats, files, history, workflow editor | Rich text, custom fields, actual hours, bulk editing, duplication, a side drawer, approval gates, escalation |
 | 19 | Agile centre | Partly | Backlog, sprints, points, burndown, velocity, epics, releases | Test cases, burnup, cycle and lead time, GitHub and GitLab |
 | 20–21 | Channels and chat | Partly | Public, private, project and announcement channels, threads, reactions, mentions, pins, search, voice notes, read receipts | Channel tabs, files and tasks of a channel, scheduled messages, polls |
-| 22 | Calls and meetings | **Missing** | | Everything. Needs a media server |
+| 22 | Calls and meetings | Partly | A page of meetings, invitations, Join for a link to a call elsewhere | Calls in SpotWork itself. Needs a media server |
 | 23 | Calendar | Partly | Month, events, invitations, availability, repeats, reminders | Day and week views, rooms, exchange with Google and Outlook |
-| 24–28 | Documents, wiki, whiteboards, notes, forms | **Missing** | | |
+| 24–28 | Documents, wiki, whiteboards, notes, forms | **Missing** but for one page | A list of every file one may open, with search | Writing documents, folders, versions, and all the rest |
 | 29 | Directory | Partly | Search, profiles, reporting line | Chart of the organisation, skills, pictures of people |
 | 30 | Self-service | Partly | Own profile, devices, notification choices | Leave, attendance, timesheets, payslips |
 | 31 | Daily reports | Done | Automatic task list, review, missing and late reports, summary | |
 | 32–33 | Approvals, goals and performance | **Missing** | | |
 | 34 | Analytics | Partly | Trends, delivery, report compliance, burndown | Report builder, exports, forecasts |
 | 35–37 | Automation, AI, integrations | **Missing** | | |
-| 38 | Search | Partly | Projects, tasks, people, pages and actions together; messages in Chat | Files and documents, filters |
+| 38 | Search | Partly | Projects, tasks, people, files, pages and actions together; messages in Chat | Words inside files, filters |
 | 39 | Notifications | Done | In the app, email, browser, by topic | |
 | 40–41 | Personalisation, shortcuts | Partly | Theme, Home arrangement, favourites, recent, shortcuts that can be switched off | Text size, language, choosing own shortcuts |
 | 44–45 | Administration and security | Partly | Audit log, sessions, health, scoped access | Multi-factor sign-in (removed at the owner's request), single sign-on, retention |
 
 ## Elements that did nothing
 
-None were found: each entry in the menu opens a working page, and each button acts. Modules that do not
+None are known: every entry in the menu opens a working page, and the browser tests use the main controls of each. Modules that do not
 exist are left out, not shown as empty pages.
 
 ## Differences from the design brief, before and after
 
 | Before | Now |
 |---|---|
-| Petrol ink and white sidebar | Navy sidebar and royal blue bar; navy and gold for administration |
-| Eleven plain links | Links with views beneath them, favourites, recently opened |
+| Petrol ink and white sidebar | Navy sidebar and white bar; navy and gold for administration |
+| Eleven plain links | Links in four sections, favourites, recently opened |
 | No search across SpotWork | `Ctrl K` finds records, pages and actions |
 | Things created only on their own page | One Create menu, quick actions, and keys |
 | "Hello" and a list of tasks | The full dashboard of section 8 without the AI panel |
-| Content at most 1,100 px wide | Up to 1,600 px, with twelve columns |
+| Content about 1,100 px wide | Up to 1,600 px, in three columns |
 
-**The two reference pictures were not received.** The work follows the written design. Comparing
-it with the pictures is still to be done.
+**The two reference pictures were not received.** The staff app follows the owner's prototype page instead, and the administration
+portal the written design.
 
-Two listed colours were made a step darker because, as listed, they fail the contrast the brief also asks for: `#64748B` for quiet
-text is `#475569`, and green, amber and red used as text are darker than the same colours in charts.
+Some colours were made a step darker because, as listed, they fail the contrast the brief also asks for: quiet text,
+green, amber and red used as text are darker than the same colours in charts.
 
 ## Known technical issues
 

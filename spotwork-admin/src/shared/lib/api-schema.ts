@@ -86,6 +86,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every file in use that the caller could open where it is. Voice notes are left out. */
+        get: operations["Files_list"];
+        put?: never;
+        /** The body is the file itself. Then add its id to a task, report or message, within a day. */
+        post: operations["Files_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/limits": {
         parameters: {
             query?: never;
@@ -96,23 +114,6 @@ export interface paths {
         get: operations["Files_limits"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/files": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** The body is the file itself. Then add its id to a task, report or message, within a day. */
-        post: operations["Files_upload"];
         delete?: never;
         options?: never;
         head?: never;
@@ -646,6 +647,23 @@ export interface paths {
         };
         /** Open projects the caller can see, with their milestones. */
         get: operations["Timeline_portfolio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/sprints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sprints running or planned, across projects. */
+        get: operations["Timeline_current"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2353,6 +2371,32 @@ export interface components {
             /** @enum {string} */
             reply: "YES" | "NO" | "MAYBE";
         };
+        DocumentDto: {
+            /** @description The task, conversation or report it was added to. */
+            place: string;
+            /** @description Its page in the workspace. */
+            link: string;
+            id: string;
+            name: string;
+            /** @description In bytes. */
+            size: number;
+            /** @description Found from its contents. Only images, voice notes and PDFs are told apart. */
+            mime: string;
+            /** @description The length of a voice note. Null for any other file. */
+            seconds: number | null;
+            /** @description Checked for viruses. False only where no scanner is set up. */
+            scanned: boolean;
+            uploadedBy: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        DocumentPageDto: {
+            /** @description Newest first. */
+            items: components["schemas"]["DocumentDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
         FileLimitsDto: {
             maxBytes: number;
         };
@@ -2770,6 +2814,42 @@ export interface components {
             /** @description All of them, though at most 200 are listed. */
             total: number;
         };
+        /** @enum {string} */
+        SprintState: "PLANNED" | "ACTIVE" | "COMPLETED";
+        TaskProjectDto: {
+            id: string;
+            key: string;
+            name: string;
+            colour: string;
+        };
+        ProjectSprintDto: {
+            state: components["schemas"]["SprintState"];
+            project: components["schemas"]["TaskProjectDto"];
+            id: string;
+            name: string;
+            goal: string;
+            /** Format: date-time */
+            startDate: string;
+            /** Format: date-time */
+            endDate: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** @description What it held when it started. Null while planned. */
+            committedPoints: number | null;
+            committedTasks: number | null;
+            /** @description As they are now, or as they were when it was completed. */
+            totalPoints: number;
+            donePoints: number;
+            totalTasks: number;
+            doneTasks: number;
+            /** @description Tasks without points. Zero once completed. */
+            unestimatedTasks: number;
+        };
+        SprintListDto: {
+            /** @description Running ones first, then planned ones by date. */
+            items: components["schemas"]["ProjectSprintDto"][];
+            total: number;
+        };
         TrendWeekDto: {
             /**
              * Format: date-time
@@ -2795,12 +2875,6 @@ export interface components {
         TaskType: "TASK" | "STORY" | "BUG";
         /** @enum {string} */
         TaskPriority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
-        TaskProjectDto: {
-            id: string;
-            key: string;
-            name: string;
-            colour: string;
-        };
         TaskMilestoneDto: {
             id: string;
             name: string;
@@ -2989,8 +3063,6 @@ export interface components {
             id: string;
             name: string;
         };
-        /** @enum {string} */
-        SprintState: "PLANNED" | "ACTIVE" | "COMPLETED";
         SprintRefDto: {
             state: components["schemas"]["SprintState"];
             id: string;
@@ -4503,9 +4575,14 @@ export interface operations {
             };
         };
     };
-    Files_limits: {
+    Files_list: {
         parameters: {
-            query?: never;
+            query: {
+                organisationId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -4517,7 +4594,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FileLimitsDto"];
+                    "application/json": components["schemas"]["DocumentPageDto"];
                 };
             };
         };
@@ -4545,6 +4622,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FileDto"];
+                };
+            };
+        };
+    };
+    Files_limits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileLimitsDto"];
                 };
             };
         };
@@ -5618,6 +5714,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortfolioTimelineDto"];
+                };
+            };
+        };
+    };
+    Timeline_current: {
+        parameters: {
+            query?: {
+                organisationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SprintListDto"];
                 };
             };
         };

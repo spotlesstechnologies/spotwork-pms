@@ -36,6 +36,7 @@ export function Projects({ view }: { view: ProjectsView }) {
         key={view}
         organisationId={organisationId}
         only={ONLY[view]}
+        cards
         Mark={FavouriteButton}
         href={(p) => `/projects/${p.id}`}
         empty={
@@ -45,6 +46,16 @@ export function Projects({ view }: { view: ProjectsView }) {
         }
       />}
       {view === 'timeline' ? null : <TemplatesPanel />}
+    </>
+  );
+}
+
+export function Roadmap() {
+  const organisationId = useOrganisationFilter();
+  return (
+    <>
+      <PageHeader title="Roadmap" description="Open projects and their milestones, from start to finish." />
+      <PortfolioTimeline organisationId={organisationId} href={(p) => `/projects/${p.id}?view=timeline`} />
     </>
   );
 }

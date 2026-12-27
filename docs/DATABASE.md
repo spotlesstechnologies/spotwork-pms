@@ -65,6 +65,8 @@ erDiagram
 - Circular dependencies are refused by the API under the project's lock (ADR 0007), not by a constraint.
 - A task is overdue when its due date is before today in Lagos, and it is still open.
 
+- `ProjectFavourite` holds each person's starred projects. `HomeLayout` holds the order and the hidden panels of their Home.
+
 ## Planning and daily reports, implemented
 
 ```mermaid

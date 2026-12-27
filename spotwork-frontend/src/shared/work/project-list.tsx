@@ -8,13 +8,70 @@ import { formatDate, fullName, label } from '../lib/format';
 import { cn } from '../lib/cn';
 import { EmptyState, Pager, QueryView, Table } from '../ui/data';
 import { Field, Input, Select } from '../ui/form';
-import { Badge, OrgName, Panel, statusTone } from '../ui/primitives';
+import { Badge, OrgName, Panel, pick, statusTone } from '../ui/primitives';
 
 type Project = Schemas['ProjectSummaryDto'];
 export type ProjectState = 'OPEN' | 'CLOSED' | 'ARCHIVED';
 export type Health = Schemas['ProjectHealth'];
 
 const BAR = { ON_TRACK: 'bg-(--work-completed)', AT_RISK: 'bg-(--work-pending)', OFF_TRACK: 'bg-bad' };
+
+/** White letters stay readable on every one of these. */
+const TILES = ['#7a4bd6', '#14719f', '#b45309', '#2262ea', '#0b7a53', '#be3455'];
+export const tileColour = (project: { key: string }) => pick(TILES, project.key);
+/** What marks a project wherever it is listed. */
+export function ProjectTile({ project, className }: { project: { key: string }; className?: string }) {
+  return (
+    <span aria-hidden className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white', className)} style={{ backgroundColor: tileColour(project) }}>
+      {project.key.slice(0, 3)}
+    </span>
+  );
+}
+/** The share of a project's tasks that are finished. Null when it has none. */
+export const shareDone = (p: Pick<Project, 'openTasks' | 'doneTasks'>) => (p.openTasks + p.doneTasks ? Math.round((p.doneTasks / (p.openTasks + p.doneTasks)) * 100) : null);
+export function ProjectBar({ project, className }: { project: Pick<Project, 'key' | 'openTasks' | 'doneTasks'>; className?: string }) {
+  return (
+    <span aria-hidden className={cn('block h-2 min-w-5 overflow-hidden rounded-full bg-sunken', className)}>
+      <span className="block h-full rounded-full" style={{ width: `${shareDone(project) ?? 0}%`, backgroundColor: tileColour(project) }} />
+    </span>
+  );
+}
+
+function ProjectCards({ items, href, Mark }: { items: Project[]; href: (project: Project) => string; Mark?: ComponentType<{ project: Project }> }) {
+  return (
+    <ul aria-label="Projects" className="grid gap-3.5 border-t border-line bg-canvas p-3.5 sm:grid-cols-2 xl:grid-cols-3">
+      {items.map((p) => (
+        <li key={p.id} className="flex min-w-0 flex-col rounded-lg border border-line bg-surface p-4 shadow-card">
+          <div className="flex items-center gap-2">
+            <ProjectTile project={p} />
+            <span className="mr-auto text-xs text-muted">{p.key}</span>
+            <Badge tone={p.status === 'ACTIVE' ? 'primary' : 'neutral'}>{label(p.status)}</Badge>
+            {Mark ? <Mark project={p} /> : null}
+          </div>
+          <h2 className="mt-3 text-base font-semibold tracking-tight">
+            <Link href={href(p)} className="hover:text-primary hover:underline">
+              {p.name}
+            </Link>
+          </h2>
+          <p className="mt-1 mb-4 line-clamp-2 min-h-9 text-sm text-muted">{[p.about, p.organisation.name, p.departmentName].filter(Boolean).join(' · ')}</p>
+          <p className="mt-auto flex items-center justify-between text-sm">
+            <span className="text-muted">Project progress</span>
+            <strong className="font-semibold tabular-nums">{shareDone(p) === null ? 'No tasks yet' : `${shareDone(p)}%`}</strong>
+          </p>
+          <ProjectBar project={p} className="mt-2" />
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-line pt-3 text-xs text-muted">
+            <span>
+              {p.doneTasks} of {p.openTasks + p.doneTasks} tasks done
+              {p.overdueTasks ? <span className="font-semibold text-bad">, {p.overdueTasks} overdue</span> : null}
+            </span>
+            <Badge tone={statusTone(p.health)}>{label(p.health)}</Badge>
+          </div>
+          <p className="mt-2 text-xs text-muted">{[p.owner && `Led by ${fullName(p.owner)}`, p.dueDate && `due ${formatDate(p.dueDate)}`].filter(Boolean).join(', ')}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** Finished tasks as a share of all that were not cancelled. The bar takes the colour of the health named beside it. */
 export function Progress({ project }: { project: Pick<Project, 'openTasks' | 'doneTasks' | 'overdueTasks'> & { health?: Health } }) {
@@ -34,7 +91,7 @@ export function Progress({ project }: { project: Pick<Project, 'openTasks' | 'do
 }
 
 /** A searchable, paged list. Remount it with a new `key` to start from different filters. */
-export function ProjectList({ organisationId, only, href, initialState = 'OPEN', initialHealth = '', empty, Mark }: {
+export function ProjectList({ organisationId, only, href, initialState = 'OPEN', initialHealth = '', empty, Mark, cards }: {
   organisationId: string;
   only?: { mine?: boolean; favourite?: boolean };
   /** Something to do with a project, before its name. */
@@ -44,6 +101,8 @@ export function ProjectList({ organisationId, only, href, initialState = 'OPEN',
   initialState?: ProjectState;
   initialHealth?: Health | '';
   empty: ReactNode;
+  /** Cards in place of a table. */
+  cards?: boolean;
 }) {
   const [state, setState] = useState<ProjectState>(initialState);
   const [health, setHealth] = useState<Health | ''>(initialHealth);
@@ -85,7 +144,7 @@ export function ProjectList({ organisationId, only, href, initialState = 'OPEN',
         {(data) =>
           data.items.length ? (
             <>
-              <Table caption="Projects" head={['Project', 'Organisation', 'Owner', 'Stage', 'Health', 'Progress', 'Due']}>
+              {cards ? <ProjectCards items={data.items} href={href} Mark={Mark} /> : <Table caption="Projects" head={['Project', 'Organisation', 'Owner', 'Stage', 'Health', 'Progress', 'Due']}>
                 {data.items.map((p) => (
                   <tr key={p.id}>
                     <td className="min-w-52">
@@ -114,7 +173,7 @@ export function ProjectList({ organisationId, only, href, initialState = 'OPEN',
                     <td className="whitespace-nowrap">{p.dueDate ? formatDate(p.dueDate) : null}</td>
                   </tr>
                 ))}
-              </Table>
+              </Table>}
               <Pager {...data} noun={['project', 'projects']} onPage={(n) => setPaging({ key, page: n })} />
             </>
           ) : term || health || state !== 'OPEN' ? (

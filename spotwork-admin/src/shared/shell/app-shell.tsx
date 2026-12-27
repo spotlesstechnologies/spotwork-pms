@@ -4,7 +4,7 @@ import * as Menu from '@radix-ui/react-dropdown-menu';
 import { ChevronDown, LogOut, Menu as MenuIcon, Monitor, Moon, Sun, UserCog } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { type ComponentType, type ReactNode, useEffect, useState } from 'react';
 import { cn } from '../lib/cn';
 import { fullName } from '../lib/format';
@@ -14,7 +14,7 @@ import { ErrorState, Loading } from '../ui/data';
 import { Avatar, Button } from '../ui/primitives';
 import { type Command, GlobalSearch, type RecordLinks } from './search';
 import { Help, type Shortcut, useShortcuts } from './shortcuts';
-import { type NavItem, Sidebar } from './sidebar';
+import { type NavItem, openItem, Sidebar } from './sidebar';
 
 export { useOrganisationFilter, useOrganisations } from './organisation';
 
@@ -26,6 +26,9 @@ export interface ShellConfig {
   nav: NavItem[];
   accountHref: string;
   logoSuffix?: string;
+  tagline?: string;
+  /** What the way back is called above every page, such as "Workspace". Without it there is none. */
+  home?: string;
   /** Beside the account menu, on every page. */
   Header?: ComponentType;
   /** Below the navigation. */
@@ -71,6 +74,7 @@ function Frame({ config, children }: { config: ShellConfig; children: ReactNode 
   const [helping, setHelping] = useState(false);
   const me = useMe();
   const items = config.nav.filter((i) => !i.permission || me.permissions.includes(i.permission));
+  const here = openItem(items, usePathname(), useSearchParams());
   // The same function for as long as the page is open, as hooks need.
   const useActions = config.useActions ?? none;
   const actions = useActions();
@@ -102,7 +106,7 @@ function Frame({ config, children }: { config: ShellConfig; children: ReactNode 
         Skip to content
       </a>
       {mobileOpen ? <div aria-hidden className="fixed inset-0 z-20 bg-black/45 lg:hidden" onClick={() => setMobileOpen(false)} /> : null}
-      <Sidebar items={items} suffix={config.logoSuffix} Extra={config.SidebarExtra} shown={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <Sidebar items={items} suffix={config.logoSuffix} tagline={config.tagline} Extra={config.SidebarExtra} shown={mobileOpen} onClose={() => setMobileOpen(false)} />
       <div className="min-w-0 flex-1">
         <header className="on-bar sticky top-0 z-10 flex h-16 items-center gap-2 border-b border-bar-line bg-bar px-3 text-ink sm:gap-3 sm:px-6">
           <Button
@@ -124,7 +128,20 @@ function Frame({ config, children }: { config: ShellConfig; children: ReactNode 
             <UserMenu config={config} />
           </div>
         </header>
-        <main id="content" className="mx-auto max-w-[106rem] px-4 py-6 sm:px-6">
+        <main id="content" className="mx-auto max-w-[115rem] px-3.5 pt-4 pb-8 sm:px-6 sm:pt-5">
+          {config.home && here && here.href !== '/' ? (
+            <nav aria-label="Breadcrumb" className="mb-2.5 text-xs text-muted">
+              <ol className="flex items-center gap-1.5">
+                <li>
+                  <Link href="/" className="hover:text-primary hover:underline">
+                    {config.home}
+                  </Link>
+                </li>
+                <li aria-hidden>›</li>
+                <li>{here.label}</li>
+              </ol>
+            </nav>
+          ) : null}
           {children}
         </main>
       </div>

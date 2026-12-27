@@ -11,38 +11,48 @@
  */
 :root {
   color-scheme: light;
-  --canvas: #f1f5f9;
+  --canvas: #f2f5fa;
   --surface: #ffffff;
   --raised: #ffffff;
-  --sunken: #eef2f7;
-  --ink: #0f172a;
-  --muted: #475569;
-  --line: #e2e8f0;
+  --sunken: #eef2f8;
+  --ink: #18233c;
+  --muted: #5a6780;
+  --line: #e3e8f1;
   --control: #7c8aa0;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
+  --primary: #2262ea;
+  --primary-hover: #1553d5;
   --on-primary: #ffffff;
-  --primary-soft: #eff6ff;
-  --good: #15803d;
-  --good-soft: #f0fdf4;
-  --warn: #92400e;
-  --warn-soft: #fef3c7;
-  --bad: #b91c1c;
-  --bad-soft: #fef2f2;
-  --violet: #6d28d9;
-  --violet-soft: #f5f3ff;
-  /* The sidebar and top bar are dark in both themes. */
-  --nav: #0f172a;
+  --primary-soft: #e8f0ff;
+  --good: #087b51;
+  --good-soft: #dcf7ea;
+  --warn: #8f5a03;
+  --warn-soft: #fff2dc;
+  --bad: #c02642;
+  --bad-soft: #ffebef;
+  --violet: #7440c4;
+  --violet-soft: #f0e8ff;
+  /* The sidebar is dark in both themes. */
+  --nav: #0a1938;
+  --nav-fill: linear-gradient(170deg, #07142d 0%, #0a1938 75%, #0c2148 100%);
   --nav-ink: #ffffff;
-  --nav-muted: #e2e8f0;
-  --nav-active: #2563eb;
-  --nav-line: #24324d;
-  --nav-field: #1a2742;
-  --bar: #1e3a8a;
-  --bar-hover: #2b4aa3;
-  --bar-line: #3f5cb0;
-  --banner-from: #0b1428;
-  --banner-to: #1d4ed8;
+  --nav-muted: #d2dced;
+  --nav-title: #94a6c6;
+  --nav-active: #1f69ee;
+  --nav-badge: #234586;
+  --nav-line: #34476a;
+  --nav-field: #0f2347;
+  /* The top bar is white by day in the workspace, and dark in the portal. */
+  --bar-scheme: light;
+  --bar: #ffffff;
+  --bar-ink: #18233c;
+  --bar-muted: #56647e;
+  --bar-hover: #edf3ff;
+  --bar-field: #f5f7fb;
+  --bar-line: #e3e8f1;
+  --bar-focus: #2262ea;
+  --banner-fill: linear-gradient(110deg, #0b214e 0%, #1345ab 59%, #2165e6 100%);
+  /* White numbers stand on this. */
+  --alert: #d92d4a;
   --spot: #fbbf24;
   /* Status of work, for charts. Never text, and always named beside the mark. */
   --work-completed: #16a34a;
@@ -56,18 +66,18 @@
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #0a1120;
-  --surface: #111a2e;
-  --raised: #17223a;
-  --sunken: #1a2640;
-  --ink: #e6ecf5;
-  --muted: #a5b4ca;
-  --line: #25324c;
+  --canvas: #101d31;
+  --surface: #17263e;
+  --raised: #1d2e49;
+  --sunken: #223550;
+  --ink: #edf3ff;
+  --muted: #a5b4cb;
+  --line: #30425b;
   --control: #6d7f9c;
   --primary: #7db0ff;
   --primary-hover: #a3c8ff;
   --on-primary: #0b1428;
-  --primary-soft: #1b2f57;
+  --primary-soft: #223f73;
   --good: #7fd8a0;
   --good-soft: #12301f;
   --warn: #f5c661;
@@ -76,10 +86,14 @@
   --bad-soft: #3d1a1c;
   --violet: #c4b0ff;
   --violet-soft: #2a2150;
-  --nav: #0b1326;
-  --bar: #14254a;
-  --bar-hover: #20366a;
-  --bar-line: #2f4778;
+  --bar-scheme: dark;
+  --bar: #17263e;
+  --bar-ink: #edf3ff;
+  --bar-muted: #b6c4d9;
+  --bar-hover: #223550;
+  --bar-field: #223550;
+  --bar-line: #30425b;
+  --bar-focus: #7db0ff;
   --work-completed: #15803d;
   --work-pending: #cf8a00;
   --work-progress: #3b82f6;
@@ -90,19 +104,25 @@
 /* The administration portal is unmistakable: navy throughout, with gold for where you are. */
 [data-app='admin'] {
   --nav: #0b1428;
+  --nav-fill: none;
   --nav-active: #1b2c52;
+  --bar-scheme: dark;
   --bar: #0b1428;
+  --bar-ink: #ffffff;
+  --bar-muted: #dbe5f7;
   --bar-hover: #1b2c52;
-  --bar-line: #24324d;
-  --banner-to: #14254a;
+  --bar-field: #0b1428;
+  --bar-line: #2f4166;
+  --bar-focus: var(--spot);
+  --banner-fill: linear-gradient(100deg, #0b1428, #14254a);
 }
 
 @theme inline {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --text-xs: 0.8rem;
   --text-2xl: 1.7rem;
-  --radius-md: 7px;
-  --radius-lg: 11px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --shadow-card: var(--shade);
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -127,7 +147,11 @@
   --color-nav: var(--nav);
   --color-nav-ink: var(--nav-ink);
   --color-nav-muted: var(--nav-muted);
+  --color-nav-title: var(--nav-title);
+  --color-nav-badge: var(--nav-badge);
   --color-nav-active: var(--nav-active);
+  --color-alert: var(--alert);
+  --color-bar-field: var(--bar-field);
   --color-nav-line: var(--nav-line);
   --color-bar: var(--bar);
   --color-bar-line: var(--bar-line);
@@ -172,6 +196,7 @@
 /* Ordinary controls inside the sidebar and top bar take their colours. */
 @utility on-nav {
   color-scheme: dark;
+  background-image: var(--nav-fill);
   --ink: var(--nav-ink);
   --muted: var(--nav-muted);
   --surface: var(--nav-field);
@@ -180,20 +205,39 @@
   --focus: var(--spot);
 }
 @utility on-bar {
-  color-scheme: dark;
-  --ink: #ffffff;
-  --muted: #dbe5f7;
+  color-scheme: var(--bar-scheme);
+  --ink: var(--bar-ink);
+  --muted: var(--bar-muted);
   --surface: var(--bar);
   --sunken: var(--bar-hover);
   --control: var(--bar-line);
-  --focus: var(--spot);
+  --focus: var(--bar-focus);
 }
-/* Blue shapes behind the greeting. White text stays above 4.5:1 everywhere on it. */
+/* Outlines only, so that white text stays above 4.5:1 everywhere on it. */
 @utility banner {
   color: #ffffff;
   --focus: var(--spot);
-  background:
-    radial-gradient(28rem 14rem at 88% -20%, rgb(59 130 246 / 0.45), transparent 70%),
-    radial-gradient(22rem 12rem at 68% 130%, rgb(79 70 229 / 0.5), transparent 70%),
-    linear-gradient(100deg, var(--banner-from), #14254a 45%, var(--banner-to));
+  background: var(--banner-fill);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    right: 50px;
+    top: -80px;
+    width: 450px;
+    height: 170px;
+    border: 1px solid rgb(255 255 255 / 0.15);
+    border-radius: 95px;
+    transform: rotate(-29deg);
+  }
+  &::after {
+    right: -90px;
+    top: 18px;
+    border-radius: 50px;
+    transform: rotate(-31deg);
+  }
 }

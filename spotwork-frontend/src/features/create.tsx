@@ -2,7 +2,7 @@
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarPlus, ClipboardPen, FolderPlus, Hash, ListPlus, type LucideIcon, MessageSquarePlus, Plus } from 'lucide-react';
+import { ChevronDown, ClipboardPen, FolderPlus, Hash, type LucideIcon, MessageSquarePlus, Plus, Video } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { create } from 'zustand';
@@ -13,7 +13,7 @@ import { menuBox, menuItem } from '@/shared/shell/app-shell';
 import { Loading } from '@/shared/ui/data';
 import { Field, Select } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
-import { buttonStyles, Notice } from '@/shared/ui/primitives';
+import { Button, buttonStyles, Notice } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { NewChannel, NewConversation } from './chat/start';
 import { NewEvent } from './events';
@@ -37,21 +37,27 @@ export function useCreations(): Creation[] {
   const router = useRouter();
   const open = (kind: Kind) => () => useOpened.setState({ kind });
   return [
-    { name: 'New task', icon: ListPlus, keys: 'c t', start: open('task') },
+    { name: 'New task', icon: Plus, keys: 'c t', start: open('task') },
+    { name: 'Schedule meeting', icon: Video, keys: 'c e', start: open('event') },
+    { name: 'Submit report', icon: ClipboardPen, keys: 'c r', start: () => router.push('/reports') },
     ...(can('project.create') ? [{ name: 'New project', icon: FolderPlus, keys: 'c p', start: open('project') }] : []),
-    { name: 'New event', icon: CalendarPlus, keys: 'c e', start: open('event') },
     ...(can('employee.read') ? [{ name: 'New message', icon: MessageSquarePlus, keys: 'c m', start: open('message') }] : []),
     { name: 'New channel', icon: Hash, start: open('channel') },
-    { name: 'Daily report', icon: ClipboardPen, keys: 'c r', start: () => router.push('/reports') },
   ];
 }
+
+export const NewTaskButton = () => (
+  <Button onClick={() => useOpened.setState({ kind: 'task' })}>
+    <Plus aria-hidden /> New task
+  </Button>
+);
 
 export function CreateMenu() {
   const creations = useCreations();
   return (
     <Menu.Root modal={false}>
-      <Menu.Trigger className={cn(buttonStyles(), 'border border-bar-line max-sm:size-10 max-sm:px-0')}>
-        <Plus aria-hidden /> <span className="max-sm:sr-only">Create</span>
+      <Menu.Trigger className={cn(buttonStyles(), 'max-sm:size-10 max-sm:px-0')}>
+        <Plus aria-hidden /> <span className="max-sm:sr-only">Create</span> <ChevronDown aria-hidden className="max-sm:hidden" />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content align="end" sideOffset={6} className={cn(menuBox, 'w-56')} onCloseAutoFocus={(e) => (useOpened.getState().kind ? e.preventDefault() : undefined)}>

@@ -13,6 +13,6 @@ describe('the order of Home', () => {
   it('moves one place, and stops at the ends', () => {
     expect(moved(usual, 'status', -1).slice(0, 2)).toEqual(['status', 'projects']);
     expect(moved(usual, 'projects', -1)).toEqual(usual);
-    expect(moved(usual, 'team', 1)).toEqual(usual);
+    expect(moved(usual, 'places', 1)).toEqual(usual);
   });
 });

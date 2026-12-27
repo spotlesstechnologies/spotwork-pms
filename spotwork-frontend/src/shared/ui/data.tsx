@@ -61,15 +61,15 @@ export function Table({ caption, head, children }: { caption: string; head: stri
       <table className="w-full border-collapse text-left">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-line">
+          <tr className="border-b border-line bg-canvas">
             {head.map((h) => (
-              <th key={h} scope="col" className="px-5 py-2.5 text-sm font-medium whitespace-nowrap text-muted">
+              <th key={h} scope="col" className="px-4 py-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-muted uppercase">
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="[&>tr]:border-b [&>tr]:border-line [&>tr:last-child]:border-0 [&_td]:px-5 [&_td]:py-3 [&_td]:align-middle">
+        <tbody className="[&>tr]:border-b [&>tr]:border-line [&>tr:last-child]:border-0 [&>tr:hover]:bg-canvas [&_td]:px-4 [&_td]:py-3 [&_td]:align-middle">
           {children}
         </tbody>
       </table>

@@ -69,6 +69,30 @@ export function FileList({ files, label, canRemove, onRemove, removing }: {
   );
 }
 
+/** One file on its own, with where it belongs. */
+export function FileCard({ file: f, children }: { file: StoredFile; children: ReactNode }) {
+  const saving = useSave();
+  return (
+    <article className="flex min-w-0 flex-col rounded-lg border border-line bg-surface p-4 shadow-card">
+      <span className="flex size-10 items-center justify-center rounded-lg bg-primary-soft [&_svg]:text-primary dark:[&_svg]:text-ink">
+        <Kind mime={f.mime} />
+      </span>
+      <h2 className="mt-3 text-sm font-semibold break-words">{f.name}</h2>
+      <div className="mt-1 mb-3.5 grid gap-0.5 text-xs text-muted">
+        {children}
+        <p>
+          {about(f)}
+          {f.uploadedBy ? `. Added by ${fullName(f.uploadedBy)}` : ''}
+        </p>
+      </div>
+      <Button variant="secondary" size="sm" className="mt-auto self-start" busy={saving.isPending} onClick={() => saving.mutate(f)}>
+        <Download aria-hidden /> Download<span className="sr-only"> {f.name}</span>
+      </Button>
+      <FormError error={saving.error} />
+    </article>
+  );
+}
+
 /** Files sent with a message: pictures are shown, voice notes play, the rest can be downloaded. */
 export function Attachments({ files }: { files: StoredFile[] }) {
   if (!files.length) return null;

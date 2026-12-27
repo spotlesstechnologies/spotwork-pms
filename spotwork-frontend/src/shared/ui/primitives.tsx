@@ -1,14 +1,14 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ComponentType, ReactNode } from 'react';
 import { cn } from '../lib/cn';
 
 export const buttonStyles = cva(
-  'inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-colors disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         primary: 'bg-primary text-on-primary hover:bg-primary-hover',
-        secondary: 'border border-control bg-surface text-ink hover:bg-sunken',
+        secondary: 'border border-control bg-surface text-ink hover:border-primary hover:bg-sunken',
         ghost: 'text-ink hover:bg-sunken',
         danger: 'bg-bad text-surface hover:opacity-90',
       },
@@ -50,7 +50,7 @@ export type Tone = keyof typeof TONES;
 
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
   return (
-    <span className={cn('inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold whitespace-nowrap', TONES[tone])}>
+    <span className={cn('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0', TONES[tone])}>
       {children}
     </span>
   );
@@ -89,12 +89,28 @@ export function OrgName({ org }: { org: { name: string; colour: string } }) {
   );
 }
 
-export function Avatar({ person, className }: { person: { firstName: string; lastName: string }; className?: string }) {
+const TINTS = [
+  'bg-primary-soft text-primary dark:text-ink',
+  'bg-violet-soft text-violet',
+  'bg-good-soft text-good',
+  'bg-warn-soft text-warn',
+  'bg-bad-soft text-bad',
+];
+/** The same for the same words, on every page. */
+export const pick = <T,>(from: readonly T[], words: string): T => from[[...words].reduce((n, c) => (n * 31 + c.codePointAt(0)!) % 9973, 7) % from.length]!;
+
+export function Avatar({ person, tinted, className }: {
+  person: { firstName: string; lastName: string };
+  /** A colour of their own, where several people are shown together. */
+  tinted?: boolean;
+  className?: string;
+}) {
   return (
     <span
       aria-hidden
       className={cn(
-        'inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary dark:text-ink',
+        'inline-flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold',
+        tinted ? pick(TINTS, `${person.firstName} ${person.lastName}`) : TINTS[0],
         className,
       )}
     >
@@ -107,12 +123,19 @@ export function Avatar({ person, className }: { person: { firstName: string; las
 export function Logo({ suffix, tagline }: { suffix?: string; tagline?: string }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <svg viewBox="0 0 28 28" className="size-7 shrink-0" aria-hidden>
-        <circle cx="12" cy="15" r="9.5" fill="none" stroke="currentColor" strokeWidth="3.5" />
-        <circle cx="21" cy="7" r="5.5" fill="var(--spot)" />
+      <svg viewBox="0 0 42 42" className="size-10 shrink-0 rounded-xl" aria-hidden>
+        <defs>
+          <linearGradient id="spotwork-mark" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#24a0ff" />
+            <stop offset="0.6" stopColor="#1c57fd" />
+            <stop offset="1" stopColor="#8c5dfc" />
+          </linearGradient>
+        </defs>
+        <rect width="42" height="42" rx="12" fill="url(#spotwork-mark)" />
+        <path d="M29 13.5c-2-2.300-5-3.500-8-3.500-4.600 0-7.500 2.200-7.500 5.500 0 6.800 13 4 13 9.800 0 3-3 5-7 5-3.300 0-6.200-1.200-8.200-3.500" fill="none" stroke="#fff" strokeWidth="4.800" strokeLinecap="round" transform="skewX(-8) translate(2.500 1)" />
       </svg>
       <span className="grid gap-1 whitespace-nowrap">
-        <span className="text-lg leading-none font-bold tracking-tight">
+        <span className="text-xl leading-none font-bold tracking-tight">
           SpotWork{suffix ? <span className="font-medium opacity-80"> {suffix}</span> : null}
         </span>
         {tagline ? <span className="text-xs leading-none opacity-80">{tagline}</span> : null}
@@ -121,8 +144,9 @@ export function Logo({ suffix, tagline }: { suffix?: string; tagline?: string })
   );
 }
 
-export function Panel({ title, note, actions, children, className }: {
+export function Panel({ title, icon: Icon, note, actions, children, className }: {
   title?: string;
+  icon?: ComponentType<{ className?: string }>;
   /** Said more quietly after the title. */
   note?: string;
   actions?: ReactNode;
@@ -132,8 +156,9 @@ export function Panel({ title, note, actions, children, className }: {
   return (
     <section className={cn('min-w-0 rounded-lg border border-line bg-surface shadow-card', className)}>
       {title ? (
-        <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-2.5">
-          <h2 className="font-semibold">
+        <header className="flex min-h-13 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-line px-4 py-2.5">
+          <h2 className="text-base font-semibold tracking-tight">
+            {Icon ? <Icon aria-hidden className="mr-2 inline size-4.5 align-[-0.2em] text-muted" /> : null}
             {title}
             {note ? <span className="ml-2 text-sm font-normal text-muted">{note}</span> : null}
           </h2>
@@ -147,7 +172,7 @@ export function Panel({ title, note, actions, children, className }: {
 
 export function PageHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         {description ? <p className="mt-1 max-w-prose text-muted">{description}</p> : null}

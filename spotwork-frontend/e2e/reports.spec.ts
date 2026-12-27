@@ -11,7 +11,7 @@ test('someone reports on their day, and their manager sends it back once and the
   const noErrors = watchForErrors(page);
   await signIn(page, 'seun');
   await expect(page.getByRole('link', { name: /earlier reports? not sent/ })).toBeVisible();
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Daily reports' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Daily Work Reports' }).click();
   await expect(page.getByRole('navigation', { name: 'Report views' })).toHaveCount(0);
   await page.getByRole('link', { name: formatDay(owed) }).click();
   await expect(page.getByRole('heading', { name: `Report for ${formatDay(owed)}` })).toBeVisible();
@@ -42,7 +42,7 @@ test('someone reports on their day, and their manager sends it back once and the
   await manager.getByRole('dialog').getByRole('button', { name: 'Send' }).click();
   await expect(manager.getByText('Changes requested', { exact: true }).first()).toBeVisible();
 
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Daily reports' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Daily Work Reports' }).click();
   await page.goto(`/reports?date=${owed}`);
   await expect(page.getByText('Amara Nwosu asked for changes: Who can give you the account?')).toBeVisible();
   await expect(page.getByLabel('What did you get done?')).toHaveValue('Fixed the address form.');

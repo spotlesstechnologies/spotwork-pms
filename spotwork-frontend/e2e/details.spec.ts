@@ -54,7 +54,7 @@ test('a comment reaches the person it mentions, and a checklist is worked throug
   // Home quotes the comment too, so wait for the task itself.
   await expect(colleague.getByRole('heading', { name: 'Welcome the new partners', level: 1 })).toBeVisible();
   await expect(colleague.getByText('Thanks @Ibrahim Musa for the photos.')).toBeVisible();
-  await colleague.getByRole('link', { name: 'Home', exact: true }).click();
+  await colleague.getByRole('link', { name: 'Dashboard', exact: true }).click();
   await expect(colleague.getByRole('heading', { name: 'Mentions', exact: true })).toBeVisible();
   noErrors();
 });

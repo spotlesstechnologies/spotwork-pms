@@ -1,16 +1,17 @@
-/** The panels of Home in their usual order, and how many of twelve columns each takes on a wide screen. */
+/** The panels of the dashboard in their usual order, and the room each takes on a wide screen, which has three columns. */
 export const PANELS = [
-  ['projects', 'Projects', 'xl:col-span-5'],
-  ['status', 'Tasks by status', 'xl:col-span-4'],
-  ['calendar', 'Calendar', 'xl:col-span-3'],
-  ['tasks', 'My tasks', 'xl:col-span-5'],
-  ['activity', 'Recent activity', 'xl:col-span-4'],
-  ['meetings', 'Coming up', 'xl:col-span-3'],
-  ['actions', 'Quick actions', 'xl:col-span-5'],
-  ['mentions', 'Mentions', 'xl:col-span-4'],
-  ['line', 'Reporting line', 'xl:col-span-3'],
-  ['places', 'Where you work', 'xl:col-span-5'],
-  ['team', 'Your team', 'xl:col-span-7'],
+  ['projects', 'Projects', ''],
+  ['status', 'Task Overview', ''],
+  ['schedule', 'My Schedule', ''],
+  ['tasks', 'My Tasks', ''],
+  ['activity', 'Recent Activity', ''],
+  ['meetings', 'Upcoming Meetings', ''],
+  ['actions', 'Quick Actions', 'md:col-span-2'],
+  ['mentions', 'Mentions', ''],
+  ['team', 'Your Team', 'xl:col-span-2'],
+  ['calendar', 'Calendar', ''],
+  ['line', 'Reporting Line', ''],
+  ['places', 'Where You Work', ''],
 ] as const;
 export type PanelName = (typeof PANELS)[number][0];
 export interface Layout {

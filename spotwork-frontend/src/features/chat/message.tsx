@@ -73,11 +73,12 @@ export function Message({ message: m, channel, compact, inThread, highlighted, f
   const flag = (what: 'pin' | 'save', on: boolean, done: string) => run(act(queries, channel.id, m.id, what, { on }).then(() => toast(done)));
   const writes = channel.joined && !channel.archived;
   const by = authorOf(m);
+  const mine = m.author?.id === me.id;
 
   return (
     <li id={`message-${m.id}`} tabIndex={-1} className={cn('group relative flex gap-3 px-4 hover:bg-sunken/50 focus-within:bg-sunken/50', compact ? 'py-0.5' : 'pt-2.5 pb-1', highlighted && 'bg-primary-soft hover:bg-primary-soft')}>
-      <div className="w-9 shrink-0">{compact || !m.author ? null : <Avatar person={m.author} />}</div>
-      <div className="min-w-0 flex-1">
+      <div className="w-9 shrink-0">{compact || !m.author || mine ? null : <Avatar person={m.author} tinted />}</div>
+      <div className={cn('flex min-w-0 flex-1 flex-col items-start', mine && 'items-end')}>
         <p className={cn('text-sm', compact && 'sr-only')}>
           <span className="font-semibold">{by}</span>{' '}
           <time dateTime={m.createdAt} title={formatDateTime(m.createdAt)} className="text-muted">
@@ -88,10 +89,16 @@ export function Message({ message: m, channel, compact, inThread, highlighted, f
         {m.deleted ? (
           <p className="text-muted italic">This message was deleted.</p>
         ) : open === 'edit' ? (
-          <Edit message={m} onSave={(body) => editMessage(queries, channel.id, m.id, body)} onClose={() => setOpen(null)} />
+          <div className="w-full">
+            <Edit message={m} onSave={(body) => editMessage(queries, channel.id, m.id, body)} onClose={() => setOpen(null)} />
+          </div>
         ) : (
           <>
-            {m.body ? <Body message={m} /> : null}
+            {m.body ? (
+              <div className={cn('mt-0.5 max-w-[85%] rounded-xl px-3 py-2', mine ? 'rounded-tr-none bg-primary-soft' : 'rounded-tl-none bg-sunken')}>
+                <Body message={m} />
+              </div>
+            ) : null}
             {m.forwarded ? (
               <blockquote className="mt-1 border-l-2 border-control pl-3">
                 <p className="text-sm text-muted">Forwarded from {m.forwarded.authorName}</p>

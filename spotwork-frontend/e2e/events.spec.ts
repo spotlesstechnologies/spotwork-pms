@@ -39,9 +39,9 @@ test('an event is planned, answered, and cancelled for one day and then altogeth
 
   // The invitation appears by itself on a calendar that was already open, and on Home, once. It is answered on its page.
   await expect(b.getByRole('table').getByRole('link', { name: /Fleet review \(waiting for your answer\)/ }).first()).toBeVisible();
-  await nav(b).getByRole('link', { name: 'Home' }).click();
-  await expect(b.getByRole('heading', { name: /^Good \w+, Emeka$/ })).toBeVisible();
-  await b.getByRole('link', { name: 'Fleet review' }).click();
+  await nav(b).getByRole('link', { name: 'Dashboard' }).click();
+  await expect(b.getByRole('heading', { name: 'Welcome, Emeka!' })).toBeVisible();
+  await b.getByRole('link', { name: 'Fleet review' }).first().click();
   await expect(b.getByRole('heading', { name: 'Fleet review', level: 1 })).toBeVisible();
   await expect(b.getByRole('button', { name: 'Cancel event' })).toHaveCount(0);
   await b.getByRole('group', { name: 'Your answer' }).getByRole('button', { name: 'Yes' }).click();

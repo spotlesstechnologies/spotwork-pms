@@ -8,7 +8,7 @@ import { PlanChange } from './plan-change.js';
 import { visibleProjects } from './project-access.js';
 import { sprintState } from './projects.service.js';
 import { type Measure, measure, NOTHING, recordSprintDay, runningSprint } from './sprint-days.js';
-import type { BacklogDto, CreateSprintDto, SprintDayDto, SprintDto, SprintReportDto, UpdateSprintDto } from './sprints.dto.js';
+import type { BacklogDto, CreateSprintDto, SprintDayDto, SprintDto, SprintListDto, SprintReportDto, UpdateSprintDto } from './sprints.dto.js';
 import { cardInclude, toCard } from './tasks.service.js';
 import { CLOSED, openTask } from './workflow.js';
 
@@ -56,6 +56,20 @@ export class SprintsService {
       tasks: tasks.map(toCard),
       averagePoints: recent.length ? Math.round(recent.reduce((n, s) => n + s.donePoints, 0) / recent.length) : null,
     };
+  }
+
+  /** Running and planned, in every open project the caller can see. */
+  async current(me: Principal, organisationId?: string): Promise<SprintListDto> {
+    const rows = await this.prisma.sprint.findMany({
+      where: { completedAt: null, project: { AND: [visibleProjects(me), { organisationId, archivedAt: null }] } },
+      include: { ...withDays, project: { select: { id: true, key: true, name: true, organisation: { select: { colour: true } } } } },
+      orderBy: [{ startDate: 'asc' }, { id: 'asc' }],
+    });
+    const now = await measure(this.prisma, rows.map((s) => s.id));
+    const items = rows
+      .map(({ project: { organisation, ...project }, ...s }) => ({ ...toSprint(s, now.get(s.id)), project: { ...project, colour: organisation.colour } }))
+      .sort((a, b) => ORDER[a.state] - ORDER[b.state]);
+    return { items, total: items.length };
   }
 
   async get(me: Principal, projectId: string, id: string): Promise<SprintReportDto> {

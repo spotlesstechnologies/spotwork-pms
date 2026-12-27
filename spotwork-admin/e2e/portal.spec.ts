@@ -137,7 +137,7 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await guest.getByLabel('Work email').fill(email);
   await guest.getByLabel('Password').fill('granite-willow-compass-7');
   await guest.getByRole('button', { name: 'Sign in' }).click();
-  await expect(guest.getByRole('heading', { name: /^Good \w+, Efe$/ })).toBeVisible();
+  await expect(guest.getByRole('heading', { name: 'Welcome, Efe!' })).toBeVisible();
 
   // Suspending takes effect on the very next request the person makes.
   await page.reload();

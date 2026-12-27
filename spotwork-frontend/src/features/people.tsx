@@ -1,14 +1,15 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useDeferredValue, useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
-import { label } from '@/shared/lib/format';
+import { fullName, label } from '@/shared/lib/format';
 import { useOrganisationFilter } from '@/shared/shell/app-shell';
-import { EmptyState, Pager, QueryView, Table } from '@/shared/ui/data';
+import { EmptyState, Pager, QueryView } from '@/shared/ui/data';
 import { Field, Input } from '@/shared/ui/form';
-import { OrgName, PageHeader, Panel } from '@/shared/ui/primitives';
-import { PersonLink } from './person-link';
+import { Avatar, OrgName, PageHeader, Panel } from '@/shared/ui/primitives';
+import { MessageButton } from './chat/start';
 
 export function People() {
   const organisationId = useOrganisationFilter();
@@ -37,21 +38,29 @@ export function People() {
           {(data) =>
             data.items.length ? (
               <>
-                <Table caption="Employees" head={['Name', 'Organisation', 'Department and team', 'Works']}>
+                <ul aria-label="Employees" className="grid gap-3.5 bg-canvas p-3.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                   {data.items.map((p) => {
                     const at = p.memberships[0];
                     return (
-                      <tr key={p.id}>
-                        <td className="min-w-60">
-                          <PersonLink person={p} />
-                        </td>
-                        <td className="whitespace-nowrap">{at ? <OrgName org={at.organisation} /> : null}</td>
-                        <td>{[at?.department?.name, at?.team?.name].filter(Boolean).join(', ') || 'Whole organisation'}</td>
-                        <td className="whitespace-nowrap">{label(p.workMode)}</td>
-                      </tr>
+                      <li key={p.id} className="flex min-w-0 flex-col items-center rounded-lg border border-line bg-surface p-4 text-center shadow-card">
+                        <Avatar person={p} tinted className="size-14 text-xl" />
+                        <h2 className="mt-2.5 max-w-full text-base font-semibold tracking-tight break-words">
+                          <Link href={`/people/${p.id}`} className="hover:text-primary hover:underline">
+                            {fullName(p)}
+                          </Link>
+                        </h2>
+                        <p className="text-sm">{p.jobTitle}</p>
+                        <p className="mt-1 text-xs text-muted">{[at?.department?.name, at?.team?.name].filter(Boolean).join(', ') || 'Whole organisation'}</p>
+                        <p className="mt-1 mb-3.5 text-xs text-muted">
+                          {at ? <OrgName org={at.organisation} /> : null} · {label(p.workMode)}
+                        </p>
+                        <div className="mt-auto">
+                          <MessageButton userId={p.id} name={fullName(p)} />
+                        </div>
+                      </li>
                     );
                   })}
-                </Table>
+                </ul>
                 <Pager {...data} noun={['person', 'people']} onPage={(n) => setPaging({ key, page: n })} />
               </>
             ) : (

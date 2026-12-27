@@ -84,7 +84,7 @@ test('a manager plans with milestones, labels and the calendar', async ({ page }
 test('a member uses milestones and labels but cannot change them, and has an agenda on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await signIn(page, 'kelechi');
-  await expect(page.getByRole('heading', { name: /^Good \w+, Kelechi$/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome, Kelechi!' })).toBeVisible();
   await page.goto('/calendar');
   const tomorrow = page.getByRole('link', { name: /Collect feedback from ten partner restaurants/ });
   // The task is due tomorrow, which may be next month.

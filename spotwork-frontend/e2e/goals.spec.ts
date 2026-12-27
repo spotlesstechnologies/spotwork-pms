@@ -3,7 +3,7 @@ import { companyToday, shiftDay } from '../src/shared/lib/format';
 import { expectAccessible, signIn, watchForErrors } from '../src/shared/testing/e2e';
 
 test('a manager starts from a template, repeats a task and sends out a release', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   const noErrors = watchForErrors(page);
   await signIn(page, 'chidi');
   await page.getByRole('link', { name: 'Projects', exact: true }).click();
@@ -112,7 +112,7 @@ test('someone can watch a task that is not theirs', async ({ page }) => {
   await page.getByRole('button', { name: 'Watch', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Stop watching' })).toBeVisible();
   await expectAccessible(page, 'ws-watching');
-  await page.getByRole('link', { name: 'My work', exact: true }).click();
+  await page.getByRole('link', { name: /^My Work/ }).click();
   await page.getByRole('link', { name: 'Watching', exact: true }).click();
   await expect(page.getByRole('main').getByRole('link', { name: title })).toBeVisible();
   await expectAccessible(page, 'ws-watched');

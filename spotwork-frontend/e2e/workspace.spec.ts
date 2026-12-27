@@ -15,9 +15,11 @@ test('a signed-out visitor is sent to sign in, then back to where they were goin
 });
 
 test('an employee sees their own organisation only', async ({ page }) => {
+  // Four pages, each checked in both themes.
+  test.setTimeout(60_000);
   const noErrors = watchForErrors(page);
   await signIn(page, 'kelechi');
-  await expect(page.getByRole('heading', { name: /^Good \w+, Kelechi$/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome, Kelechi!' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Reporting line' })).toBeVisible();
   await expectAccessible(page, 'ws-home');
 
@@ -58,7 +60,7 @@ test('someone can update their profile, and the session survives a reload', asyn
 
 test('the theme and navigation work from the keyboard and are remembered', async ({ page }) => {
   await signIn(page, 'musa');
-  await expect(page.getByRole('heading', { name: /^Good \w+, Musa$/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome, Musa!' })).toBeVisible();
   await page.getByRole('button', { name: /account menu/ }).focus();
   await page.keyboard.press('Enter');
   await page.getByRole('menuitemradio', { name: 'Dark' }).press('Enter');

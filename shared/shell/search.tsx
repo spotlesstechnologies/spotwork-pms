@@ -2,7 +2,7 @@
 
 import * as Radix from '@radix-ui/react-dialog';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowRight, FolderKanban, ListChecks, type LucideIcon, Search as SearchIcon, UserRound } from 'lucide-react';
+import { ArrowRight, FileText, FolderKanban, ListChecks, type LucideIcon, Search as SearchIcon, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { type KeyboardEvent, type ReactNode, useDeferredValue, useEffect, useId, useState } from 'react';
 import { api, type Schemas } from '../lib/api';
@@ -22,6 +22,7 @@ export interface RecordLinks {
   project?: (p: Schemas['ProjectSummaryDto']) => string;
   task?: (t: Schemas['TaskCardDto']) => string;
   person?: (p: Schemas['EmployeeSummaryDto']) => string;
+  file?: (f: Schemas['DocumentDto']) => string;
 }
 
 /** Asks the same lists as the pages do, so nothing is found here that could not be opened there. */
@@ -36,15 +37,17 @@ function useRecords(term: string, links: RecordLinks) {
   const projects = useQuery(ask<Schemas['ProjectPageDto']>('projects', Boolean(links.project)));
   const tasks = useQuery(ask<Schemas['TaskPageDto']>('tasks', Boolean(links.task)));
   const persons = useQuery(ask<Schemas['EmployeePageDto']>('employees', people && Boolean(links.person)));
+  const files = useQuery(ask<Schemas['DocumentPageDto']>('files', Boolean(links.file)));
   const shown = term.length > 1;
   const groups: [string, Command[]][] = shown
     ? [
         ['Projects', (projects.data?.items ?? []).map((p) => ({ name: p.name, detail: `${p.key}, ${p.organisation.name}`, icon: FolderKanban, href: links.project!(p) }))],
         ['Tasks', (tasks.data?.items ?? []).map((t) => ({ name: t.title, detail: `${t.ref}, ${t.status.name}`, icon: ListChecks, href: links.task!(t) }))],
         ['People', (persons.data?.items ?? []).map((p) => ({ name: fullName(p), detail: p.jobTitle, icon: UserRound, href: links.person!(p) }))],
+        ['Files', (files.data?.items ?? []).map((f) => ({ name: f.name, detail: f.place, icon: FileText, href: links.file!(f) }))],
       ]
     : [];
-  const all = [projects, tasks, persons];
+  const all = [projects, tasks, persons, files];
   return { groups, busy: all.some((q) => q.isFetching), failed: shown && all.some((q) => q.isError) };
 }
 
@@ -66,9 +69,9 @@ export function GlobalSearch({ commands, links, open, onOpenChange }: {
   }, [onOpenChange]);
   return (
     <Radix.Root open={open} onOpenChange={onOpenChange}>
-      <Radix.Trigger className="flex h-10 min-w-0 items-center gap-2.5 rounded-md border border-bar-line px-3 text-left text-muted hover:bg-sunken max-sm:w-10 sm:w-full sm:max-w-md">
+      <Radix.Trigger className="flex h-10 min-w-0 items-center gap-2.5 rounded-md border border-bar-line bg-bar-field px-3 text-left text-muted hover:bg-sunken max-sm:w-10 sm:w-full sm:max-w-xl">
         <SearchIcon aria-hidden className="size-4 shrink-0" />
-        <span className="truncate max-sm:sr-only">Search SpotWork</span>
+        <span className="truncate max-sm:sr-only">{links.file ? 'Search projects, tasks, files, people' : 'Search SpotWork'}</span>
         <kbd aria-hidden className="ml-auto rounded border border-bar-line px-1.5 py-0.5 font-sans text-xs max-sm:hidden">
           Ctrl K
         </kbd>
@@ -144,7 +147,7 @@ function Palette({ commands, links, onDone }: { commands: Command[]; links: Reco
           aria-autocomplete="list"
           autoComplete="off"
           maxLength={100}
-          placeholder="Projects, tasks, people, pages"
+          placeholder={links.file ? 'Projects, tasks, files, people, pages' : 'Projects, tasks, people, pages'}
           className="h-14 w-full bg-transparent text-base outline-none placeholder:text-muted"
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -164,7 +167,7 @@ function Palette({ commands, links, onDone }: { commands: Command[]; links: Reco
                 const Icon = c.icon ?? ArrowRight;
                 return (
                   <div
-                    key={`${c.name}${c.href ?? ''}`}
+                    key={`${n}${c.name}`}
                     id={`${id}-${n}`}
                     role="option"
                     aria-selected={n === at}

@@ -1,9 +1,9 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ArrowUpRight, type LucideIcon } from 'lucide-react';
+import { ChartPie, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { api, type Schemas } from '../lib/api';
 import { cn } from '../lib/cn';
 import { plural } from '../lib/format';
@@ -40,18 +40,17 @@ export function StatCard({ name, value, note, href, icon: Icon, tone = 'primary'
   tone?: Tone;
 }) {
   return (
-    <Link href={href} className="group relative flex min-w-0 items-center gap-3.5 rounded-lg border border-line bg-surface p-3.5 sm:p-4 shadow-card hover:border-primary">
-      <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-lg max-sm:hidden', ICON[tone])}>
+    <Link href={href} className="flex min-w-0 items-center gap-3 rounded-lg border border-line bg-surface px-3 py-3.5 shadow-card hover:border-primary">
+      <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-xl', ICON[tone])}>
         <Icon aria-hidden className="size-5" />
       </span>
       <span className="grid min-w-0">
-        <span className="truncate text-sm font-medium text-muted">{name}</span>
+        <span className="truncate text-xs font-semibold text-muted">{name}</span>
         <span className="text-2xl leading-tight font-bold tracking-tight tabular-nums">
           {value === undefined ? <span className="my-1.5 block h-5 w-10 animate-pulse rounded bg-sunken"><span className="sr-only">Loading</span></span> : value === null ? <span className="text-base font-medium">Not available</span> : value.toLocaleString('en-GB')}
         </span>
         {note ? <span className="text-xs text-muted">{note}</span> : null}
       </span>
-      <ArrowUpRight aria-hidden className="absolute top-3 right-3 size-4 text-muted opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" />
     </Link>
   );
 }
@@ -67,9 +66,10 @@ const AROUND = 2 * Math.PI * RADIUS;
 const GAP = 3;
 
 /** Each task counts once. The names and numbers beside the ring say everything the ring does. */
-export function WorkStatus({ title, note, scope, href }: {
+export function WorkStatus({ title, note, actions, scope, href }: {
   title: string;
   note?: string;
+  actions?: ReactNode;
   scope: { organisationId?: string; assigneeId?: string };
   /** The list with only the tasks of one group. */
   href: (group: Group) => string;
@@ -77,7 +77,7 @@ export function WorkStatus({ title, note, scope, href }: {
   const summary = useTaskSummary(scope);
   const [over, setOver] = useState<Group | null>(null);
   return (
-    <Panel title={title} note={note}>
+    <Panel title={title} icon={ChartPie} note={note} actions={actions}>
       <QueryView query={summary} rows={4}>
         {(s) => {
           if (!s.total) return <EmptyState title="There are no tasks to show yet." />;
@@ -93,8 +93,8 @@ export function WorkStatus({ title, note, scope, href }: {
           const alone = parts.filter((p) => p.count).length === 1;
           const shown = parts.find((p) => p.group === over);
           return (
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4 p-5">
-              <div className="relative size-40 shrink-0">
+            <div className="flex min-h-48 flex-wrap items-center justify-center gap-x-3 gap-y-4 p-4">
+              <div className="relative size-34 shrink-0">
                 <svg viewBox="0 0 140 140" className="size-full -rotate-90" role="img" aria-label={`${plural(s.total, 'task')}: ${parts.map((p) => `${p.name.toLowerCase()} ${p.count}`).join(', ')}.`}>
                   {parts.map((p) =>
                     p.count ? (
@@ -119,19 +119,19 @@ export function WorkStatus({ title, note, scope, href }: {
                   <span className="text-xs text-muted">{shown ? shown.name : s.total === 1 ? 'task' : 'tasks'}</span>
                 </p>
               </div>
-              <ul aria-label="Tasks by status" className="grid min-w-44 flex-1 gap-0.5">
+              <ul aria-label="Tasks by status" className="grid min-w-36 flex-1 gap-0.5">
                 {parts.map((p) => (
                   <li key={p.group}>
                     <Link
                       href={href(p.group)}
-                      className={cn('flex min-h-9 items-center gap-2.5 rounded-md px-2 text-sm hover:bg-sunken', over === p.group && 'bg-sunken')}
+                      className={cn('flex min-h-8 items-center gap-2 rounded-md px-1.5 text-sm whitespace-nowrap hover:bg-sunken', over === p.group && 'bg-sunken')}
                       onPointerEnter={() => setOver(p.group)}
                       onPointerLeave={() => setOver(null)}
                     >
-                      <span aria-hidden className={cn('size-2.5 shrink-0 rounded-sm', p.swatch)} />
+                      <span aria-hidden className={cn('size-2.5 shrink-0 rounded-full', p.swatch)} />
                       <span className="flex-1">{p.name}</span>
                       <span className="font-semibold tabular-nums">{p.count}</span>
-                      <span className="w-10 text-right text-muted tabular-nums">{p.share}%</span>
+                      <span className="w-10 text-right text-muted tabular-nums xl:max-2xl:sr-only">{p.share}%</span>
                     </Link>
                   </li>
                 ))}

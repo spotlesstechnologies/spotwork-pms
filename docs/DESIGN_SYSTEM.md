@@ -2,9 +2,11 @@
 
 Source: `shared/`. Tokens are in `shared/styles.css`, components in `shared/ui`, the frame around every page in `shared/shell`.
 
-- **Identity**: navy sidebar, royal blue top bar, white panels on pale grey, Inter. The amber spot of the mark returns
-  only for counts that want attention. Each organisation has its own coloured **spot** beside its name.
-- **Two applications, one language**: administration is navy throughout, with gold for the page you are on, so nobody
+- **Identity**: follows the owner's prototype of the staff app: navy sidebar, white top bar, blue banner, white cards on pale grey,
+  Inter. Some of its colours were darkened slightly until text on them met 4.5:1. Counts that want attention are white on red.
+  Each organisation has its own coloured **spot** beside its name.
+- **Nothing in the prototype's sample data is used.** Every name, figure and percentage comes from the API.
+- **Two applications, one language**: administration is navy throughout, its top bar included, with gold for the page you are on, so nobody
   mistakes it for the workspace.
 - **Colour roles, never raw values**: `ink`, `muted`, `surface`, `primary`, `good`, `warn`, `bad`. Inside the sidebar and the bar,
   `on-nav` and `on-bar` give the same components colours that suit them.

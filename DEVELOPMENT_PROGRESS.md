@@ -1,12 +1,21 @@
 # Development progress
 
-Updated 27 December 2026. Phases 1 and 2 of 6 are complete, apart from the items of the brief listed under
-"Left out of Phase 2". Phase 3, communication, is under way: chat, notifications, file storage and calendar events are done.
+Updated 27 December 2026. The phases are now those of the Unified Enterprise brief: see
+[docs/AUDIT.md](docs/AUDIT.md) for what it asks and what exists, and [docs/BACKLOG.md](docs/BACKLOG.md) for the order.
+
+**Phase 1, the visual transformation, is built on the branch `redesign`.** The staff app follows the owner's
+prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. The earlier version is on `main`. Earlier work, described below by the older phase numbers, is all kept.
 
 ## Works now
 
 | Area | Delivered |
 |---|---|
+| Dashboard | Welcome, five figures that open their lists, projects with progress, tasks by status, schedule, calendar, own tasks, activity, what is coming up, quick actions. My work or everything I can see. Each person chooses the panels and their order |
+| Getting around | Navy sidebar with views, favourites and recently opened; search for records, pages and actions with `Ctrl K`; one Create menu; keyboard shortcuts that can be switched off |
+| Boards, Sprints, Roadmap | One page each across all projects: the board of a chosen project, running and planned sprints with progress, and the timeline of projects and milestones |
+| Meetings | The next 60 days, scheduling, answers, and Join when the organiser gave a link to a call elsewhere. SpotWork holds no calls itself |
+| Documents | Every file a person may open, from tasks, conversations and reports, with search. Files of direct messages are listed only for the people in them |
+| Activity | What changed in the projects a person can see, by everyone or in their own tasks |
 | Accounts | Email invitations, sign-in, password reset and change, device list, sign-out |
 | Organisations | Parent, subsidiaries, brands to any depth; departments; teams; archive and restore |
 | People | Directory with search, profiles, several positions per person, reporting lines, invite, edit, suspend, reactivate, deactivate |
@@ -15,7 +24,7 @@ Updated 27 December 2026. Phases 1 and 2 of 6 are complete, apart from the items
 | Security | Sign-in attempts, live sessions, forced sign-out, append-only audit log, system health |
 | Projects | Create, people with manager, member or viewer rights, owner, stage, health, dates, archive |
 | Tasks | References such as EAT-4, type, priority, dates, estimate, several assignees, subtasks, dependencies, comments, history |
-| Board and lists | Ten-status workflow enforced by the API, drag and drop, keyboard and touch menu, search and filters, My tasks |
+| Board and lists | Ten-status workflow enforced by the API, drag and drop, keyboard and touch menu, search and filters, My work |
 | Workflow editor | Managers add, rename, reorder and delete statuses, and choose the moves allowed. Tasks in a deleted status move with it |
 | Milestones and labels | Per project, run by its managers. Progress per milestone; filters on the board and list |
 | Checklists and mentions | Steps inside a task, with who ticked them. Typing @ in a comment names someone in the project, who sees it on Home |
@@ -46,9 +55,9 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 36 passed |
-| Backend API and database, real PostgreSQL | 233 passed |
-| Frontend unit, admin unit | 58 and 6 passed |
-| Browser, workspace | 27 passed |
+| Backend API and database, real PostgreSQL | 240 passed |
+| Frontend unit, admin unit | 68 and 6 passed |
+| Browser, workspace | 36 passed |
 | Browser, admin | 4 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
@@ -82,6 +91,12 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 ## Known limits
 
+- **In the prototype but not built, so not in the menu:** attendance, forms and requests, approvals, knowledge base, whiteboards, notes,
+  self-service, personal goals and analytics, integrations, and the AI assistant.
+- The administration portal keeps its own look. The two reference pictures of the brief were not received.
+- The dashboard has no AI panel, meeting buttons or leave, and the overview shows no revenue or expenses, because nothing stands behind them yet.
+- Panels on the dashboard can be hidden and moved, but not resized. People are shown by their initials: there are no pictures yet.
+- The search does not look inside files. Messages are searched in Chat.
 - **Sign-in is by password alone.** Multi-factor authentication was removed at the owner's request on 27 December 2026,
   though the brief asks for it. See docs/SECURITY.md for what that means before real staff data goes in.
 - The primary navigation shows only finished modules, so most sections of the brief are absent.
@@ -141,16 +156,16 @@ The brief also names these for projects and tasks. None of them exists yet:
 
 ## Not started
 
-The rest of Phases 3 to 6: calls, meetings, screen sharing,
+Calls, meetings, screen sharing,
 attendance, timesheets, leave, performance, approvals, documents, automation, AI, enterprise search,
 integrations, single sign-on, exports, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. The rest of Phase 3: calls, meetings and screen sharing. They need a LiveKit media server. Windows does not allow
-   it to run on this computer, so the owner must first choose where it runs: LiveKit Cloud, or a server of their own.
-2. Decide which items under "Left out of Phase 2" matter before Phase 4.
+1. Phase 2 of the new brief: the task drawer, changing many tasks at once, saved views and project overviews.
+2. Calls, meetings and screen sharing need a LiveKit media server. Windows does not allow it to run on this computer, so the
+   owner must first choose where it runs: LiveKit Cloud, or a server of their own.
 
 ## Picking this up again
 

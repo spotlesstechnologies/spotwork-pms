@@ -1,13 +1,14 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import Link from 'next/link';
 import { type KeyboardEvent, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
 import { companyToday, formatDay, plural, shiftDay } from '@/shared/lib/format';
+import { useMe } from '@/shared/lib/session';
 import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { Dialog } from '@/shared/ui/dialog';
@@ -59,6 +60,61 @@ const entriesOf = (work: Schemas['CalendarDto'], events: Schemas['EventDto'][]):
 ];
 const useWork = (query: { projectId?: string; organisationId?: string; mine?: boolean; from: string; to: string }) =>
   useQuery({ queryKey: ['calendar', query], queryFn: () => api<Schemas['CalendarDto']>('/calendar', { query }), placeholderData: keepPreviousData });
+
+const EDGE = { event: 'border-l-(--work-progress)', milestone: 'border-l-violet', task: 'border-l-(--work-pending)' };
+
+/** What comes next for one person: events, tasks on the day they are due, and milestones of their projects. */
+export function SchedulePanel({ organisationId }: { organisationId: string }) {
+  const me = useMe();
+  const today = companyToday();
+  const to = shiftDay(today, 7);
+  const work = useWork({ organisationId, mine: true, from: today, to });
+  const events = useQuery(eventsBetween(today, to));
+  return (
+    <Panel
+      title="My Schedule"
+      icon={CalendarDays}
+      actions={
+        <Link href="/calendar" className="text-sm font-semibold text-primary underline-offset-2 hover:underline">
+          Calendar <span aria-hidden>→</span>
+        </Link>
+      }
+    >
+      <QueryView query={work} rows={4}>
+        {(data) => {
+          const ahead = entriesOf(data, events.data?.items ?? [])
+            .filter((e) => e.day >= today && (e.kind === 'event' ? Date.parse(e.item.end) > Date.now() : e.kind === 'milestone' ? !e.item.completed : e.item.status.category !== 'DONE'))
+            .sort((a, b) => a.day.localeCompare(b.day) || Number(b.kind === 'event') - Number(a.kind === 'event'))
+            // Something that repeats or lasts for days is shown once.
+            .filter((e, i, all) => all.findIndex((x) => x.item.id === e.item.id) === i);
+          return ahead.length ? (
+            <ul aria-label={`Schedule of ${me.firstName}`} className="grid grid-cols-1 gap-2 p-4">
+              {ahead.slice(0, 4).map((e) => {
+                const [name, href] =
+                  e.kind === 'event' ? [e.item.title, `/calendar/${e.item.id}`] : e.kind === 'milestone' ? [e.item.name, `/projects/${e.item.project.id}?view=milestones`] : [e.item.title, `/tasks/${e.item.ref}`];
+                const when = e.day === today ? 'Today' : formatDay(e.day);
+                return (
+                  <li key={keyOf(e)} className={cn('rounded-md border-l-3 bg-canvas px-3 py-2', EDGE[e.kind])}>
+                    <Link href={href} className="block truncate text-sm font-semibold hover:underline">
+                      {name}
+                    </Link>
+                    <p className="text-xs text-muted">
+                      {when}
+                      {e.kind === 'event' ? (e.item.allDay ? ', all day' : `, ${clockThere(e.item.start)}`) : e.kind === 'milestone' ? ', milestone' : ', task due'}
+                    </p>
+                  </li>
+                );
+              })}
+              {ahead.length > 4 ? <li className="text-xs text-muted">And {ahead.length - 4} more this week</li> : null}
+            </ul>
+          ) : (
+            <EmptyState title="Nothing in the next week." />
+          );
+        }}
+      </QueryView>
+    </Panel>
+  );
+}
 
 /** A month at a glance. The arrow keys move between days; the chosen day is listed below. */
 export function MiniCalendar({ organisationId, mine }: { organisationId: string; mine: boolean }) {

@@ -2,10 +2,13 @@
 
 import { useMe } from '@/shared/lib/session';
 import { useOrganisationFilter } from '@/shared/shell/app-shell';
+import { groupCount, useTaskSummary } from '@/shared/work/summary';
 import { PageHeader } from '@/shared/ui/primitives';
 import { TaskList } from '@/shared/work/task-list';
 import type { TaskState } from '@/shared/work/task-states';
 import { ViewSwitch } from '@/shared/work/timeline';
+import { NavCount } from './chat/live-updates';
+import { NewTaskButton } from './create';
 
 export type TasksView = 'mine' | 'created' | 'watching' | 'all';
 const VIEWS: Record<TasksView, { name: string; href: string; about: string }> = {
@@ -15,13 +18,19 @@ const VIEWS: Record<TasksView, { name: string; href: string; about: string }> = 
   all: { name: 'All', href: '/tasks?view=all', about: 'Every task in the projects you can see.' },
 };
 
+/** What is assigned to someone and not finished, beside the way to it. */
+export function OpenTasksBadge({ collapsed }: { collapsed: boolean }) {
+  const summary = useTaskSummary({ assigneeId: useMe().id }).data;
+  return <NavCount n={summary ? summary.total - groupCount(summary, 'COMPLETED')! : 0} of="open" collapsed={collapsed} />;
+}
+
 export function MyTasks({ view, state }: { view: TasksView; state?: TaskState }) {
   const me = useMe();
   const organisationId = useOrganisationFilter();
   const whose = { mine: { assigneeId: me.id }, created: { creatorId: me.id }, watching: { watching: true }, all: {} }[view];
   return (
     <>
-      <PageHeader title="My work" description={VIEWS[view].about} actions={<ViewSwitch views={Object.values(VIEWS)} current={VIEWS[view].name} />} />
+      <PageHeader title={view === 'all' ? 'Tasks' : 'My Work'} description={VIEWS[view].about} actions={<><ViewSwitch views={Object.values(VIEWS)} current={VIEWS[view].name} /><NewTaskButton /></>} />
       <TaskList key={`${view}|${state}`} scope={{ ...whose, organisationId }} initialState={state} caption={VIEWS[view].name} linked personal={view === 'mine'} />
     </>
   );

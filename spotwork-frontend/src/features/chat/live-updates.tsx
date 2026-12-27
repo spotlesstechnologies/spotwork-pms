@@ -28,13 +28,15 @@ export function useUnread() {
   return data?.items.reduce((sum, c) => sum + (c.archived ? 0 : c.muted ? c.mentions : c.unread), 0) ?? 0;
 }
 
-export function UnreadBadge({ collapsed }: { collapsed: boolean }) {
-  const n = useUnread();
+export const UnreadBadge = ({ collapsed }: { collapsed: boolean }) => <NavCount n={useUnread()} of="unread" collapsed={collapsed} />;
+
+/** A number at the end of an entry in the navigation. */
+export function NavCount({ n, of, collapsed }: { n: number; of: string; collapsed: boolean }) {
   if (!n) return null;
   return (
-    <span className={cn('ml-auto rounded-full bg-spot px-2 py-0.5 text-xs leading-4 font-bold text-nav', collapsed && 'lg:absolute lg:top-0 lg:right-0 lg:px-1.5')}>
+    <span className={cn('ml-auto rounded-full bg-nav-badge px-2 text-xs leading-5 font-semibold text-white', collapsed && 'lg:absolute lg:top-0 lg:right-0 lg:px-1.5 lg:leading-4')}>
       {n > 99 ? '99+' : n}
-      <span className="sr-only"> unread</span>
+      <span className="sr-only"> {of}</span>
     </span>
   );
 }
