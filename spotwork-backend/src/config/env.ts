@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-const bool = z.enum(['true', 'false']).transform((v) => v === 'true');
 const origin = z.url().transform((v) => new URL(v).origin);
 
 const schema = z
@@ -11,10 +10,6 @@ const schema = z
     WORKSPACE_URL: origin.default('http://localhost:3000'),
     ADMIN_URL: origin.default('http://localhost:3001'),
     JWT_SECRET: z.string().min(32),
-    DATA_ENCRYPTION_KEY: z
-      .string()
-      .refine((v) => Buffer.from(v, 'base64').length === 32, 'must be 32 bytes, base64 encoded'),
-    REQUIRE_MFA_FOR_PRIVILEGED: bool.default(true),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
     RATE_LIMIT_DEFAULT: z.coerce.number().int().positive().default(300),
     RATE_LIMIT_AUTH: z.coerce.number().int().positive().default(20),
@@ -28,7 +23,6 @@ const schema = z
       if (!ok) ctx.addIssue({ code: 'custom', path: [path], message });
     };
     check(env.SMTP_URL !== '', 'SMTP_URL', 'is required in production');
-    check(env.REQUIRE_MFA_FOR_PRIVILEGED, 'REQUIRE_MFA_FOR_PRIVILEGED', 'must be true in production');
     check(env.WORKSPACE_URL.startsWith('https://'), 'WORKSPACE_URL', 'must use https in production');
     check(env.ADMIN_URL.startsWith('https://'), 'ADMIN_URL', 'must use https in production');
   });

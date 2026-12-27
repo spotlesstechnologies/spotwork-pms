@@ -4,7 +4,7 @@ NestJS API with PostgreSQL through Prisma. Structure and rules: [../docs/ARCHITE
 
 ```sh
 npm ci
-cp .env.example .env     # then fill in the two secrets, as the file explains
+cp .env.example .env     # then fill in JWT_SECRET, as the file explains
 npm run generate
 npm run db:local         # PostgreSQL without Docker; leave it running
 npm run db:migrate && npm run build && npm run db:seed:dev
@@ -21,7 +21,7 @@ npm run dev
 
 ## A new environment
 
-1. Provide the variables in `.env.example`. Production refuses to start without HTTPS origins, SMTP and MFA enforcement.
+1. Provide the variables in `.env.example`. Production refuses to start without HTTPS origins and SMTP.
 2. Run the `migrate` image. It applies migrations and the role catalogue.
 3. Create the parent company and invite its owner, once. It refuses if any account exists:
 
@@ -31,5 +31,3 @@ npm run dev
    ```
 
 4. Start the `runtime` image. Probe `/api/v1/health/live` and `/api/v1/health/ready`.
-
-Losing `DATA_ENCRYPTION_KEY` makes every enrolled authenticator unusable. Back it up separately from the database.

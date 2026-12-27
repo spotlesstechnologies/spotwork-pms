@@ -20,15 +20,6 @@ export class LoginDto extends ClientDto {
   password: string;
 }
 
-export class MfaVerifyDto {
-  @IsString() @MaxLength(1000)
-  challengeToken: string;
-
-  /** Six digits from an authenticator app, or a recovery code. */
-  @IsString() @Length(6, 24)
-  code: string;
-}
-
 export class ForgotPasswordDto {
   @NormaliseEmail() @IsEmail() @MaxLength(254)
   email: string;
@@ -52,43 +43,10 @@ export class ChangePasswordDto {
   newPassword: string;
 }
 
-export class ConfirmPasswordDto {
-  @IsString() @Length(1, 128)
-  password: string;
-}
-
-export class MfaCodeDto {
-  @IsString() @Length(6, 24)
-  code: string;
-}
-
-export class MfaDisableDto extends ConfirmPasswordDto {
-  @IsString() @Length(6, 24)
-  code: string;
-}
-
-export class LoginResultDto {
-  @ApiProperty({ enum: ['authenticated', 'mfa_required'] })
-  status: 'authenticated' | 'mfa_required';
-  accessToken?: string;
-  /** Lifetime of the access token, in seconds. */
-  expiresIn?: number;
-  challengeToken?: string;
-}
-
 export class AccessTokenDto {
   accessToken: string;
+  /** Lifetime of the access token, in seconds. */
   expiresIn: number;
-}
-
-export class MfaSetupDto {
-  secret: string;
-  /** PNG data URL. */
-  qrCode: string;
-}
-
-export class RecoveryCodesDto {
-  recoveryCodes: string[];
 }
 
 export class InvitationDto {
@@ -123,11 +81,8 @@ export class MeDto {
   phone: string | null;
   timezone: string;
   memberships: MembershipDto[];
-  /** Usable permissions in any scope. For navigation; the API enforces the real scope. */
+  /** Permissions held in any scope. For navigation; the API enforces the real scope. */
   permissions: string[];
-  mfaEnabled: boolean;
-  /** Some permissions are withheld until this session passes MFA. */
-  mfaSetupRequired: boolean;
 }
 
 export class SessionDto {

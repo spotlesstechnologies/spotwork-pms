@@ -28,7 +28,7 @@ storage (3), BullMQ workers (4), an AI provider (5).
 
 | Module | Folder | Owns |
 |---|---|---|
-| Identity | `src/identity` | Sign-in, sessions, MFA, passwords, emailed links |
+| Identity | `src/identity` | Sign-in, sessions, passwords, emailed links |
 | Organisation | `src/organisation` | Organisations, departments, teams |
 | People | `src/people` | Employee records, positions, roles, role grants |
 | Projects | `src/projects` | Projects, members, workflows, milestones, labels, sprints, tasks, board, calendar, delivery figures |
@@ -59,7 +59,6 @@ organisation beneath it), a department, or a team. `AccessContext`
 one resource, `...Where()` filters for lists.
 
 - Something you may not see answers 404; something you see but may not change, 403.
-- **Privileged** permissions are withheld until the session has passed MFA.
 - **No escalation**: you can grant or remove a role only if you hold all of its
   permissions over at least that scope. Nobody changes their own roles or status,
   or manages someone holding permissions they lack.

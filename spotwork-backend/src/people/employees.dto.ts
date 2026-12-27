@@ -172,7 +172,6 @@ export class EmployeeDetailsDto {
   employmentType: EmploymentType;
   startDate: Date | null;
   timezone: string;
-  mfaEnabled: boolean;
   lastLoginAt: Date | null;
   createdAt: Date;
   roles: RoleGrantDto[];

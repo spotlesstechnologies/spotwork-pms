@@ -31,8 +31,6 @@ export async function createTestApp() {
     NODE_ENV: 'test',
     DATABASE_URL: url.href,
     JWT_SECRET: randomBytes(48).toString('base64'),
-    DATA_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
-    REQUIRE_MFA_FOR_PRIVILEGED: 'true',
     RATE_LIMIT_DEFAULT: '100000',
     RATE_LIMIT_AUTH: '100000',
     SMTP_URL: '',
@@ -56,11 +54,10 @@ export async function createTestApp() {
     userId: (firstName: string) => seed.users.get(firstName)!,
     roleId: async (key: string) => (await prisma.role.findFirstOrThrow({ where: { key, isSystem: true } })).id,
     /** A caller with a live session. Sign-in itself is covered by auth.spec.ts. */
-    as: async (firstName: string, options: { mfa?: boolean; client?: ClientApp } = {}) => {
-      const { mfa = true, client = 'ADMIN' } = options;
+    as: async (firstName: string, client: ClientApp = 'ADMIN') => {
       const { accessToken } = await app
         .get(SessionService)
-        .create(prisma, seed.users.get(firstName)!, client, mfa);
+        .create(prisma, seed.users.get(firstName)!, client);
       const call = (method: 'get' | 'post' | 'patch' | 'delete') => (path: string, body?: object) => {
         const req = http()[method](`/api/v1${path}`).set('Authorization', `Bearer ${accessToken}`);
         return body ? req.send(body) : req;

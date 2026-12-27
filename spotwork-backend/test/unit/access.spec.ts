@@ -14,7 +14,7 @@ const grant = (permissions: PermissionKey[], over: Partial<Grant> & Scope): Gran
   includeDescendants: false,
   ...over,
 });
-const context = (grants: Grant[], allowPrivileged = true) => new AccessContext(grants, { allowPrivileged });
+const context = (grants: Grant[]) => new AccessContext(grants);
 
 describe('AccessContext', () => {
   it('does not inherit into child organisations unless the grant says so', () => {
@@ -49,13 +49,6 @@ describe('AccessContext', () => {
     expect(context([grant(['role.manage'], { ...root, includeDescendants: true })]).can('role.manage', wholeTree)).toBe(true);
   });
 
-  it('withholds privileged permissions without MFA', () => {
-    const ctx = context([grant(['employee.read', 'role.assign'], root)], false);
-    expect(ctx.permissions).toEqual(['employee.read']);
-    expect(ctx.can('role.assign', root)).toBe(false);
-    expect([...ctx.withheld]).toEqual(['role.assign']);
-  });
-
   it('matches nothing when a permission is not held', () => {
     expect(context([]).userWhere('employee.read')).toEqual({ id: { in: [] } });
   });
@@ -85,21 +78,19 @@ describe('environment', () => {
   const valid = {
     DATABASE_URL: 'postgresql://x',
     JWT_SECRET: 'x'.repeat(32),
-    DATA_ENCRYPTION_KEY: Buffer.alloc(32).toString('base64'),
   };
 
   it('refuses unsafe production settings', () => {
     expect(() => loadEnv({ ...valid, NODE_ENV: 'production' })).toThrow(/SMTP_URL[\s\S]*WORKSPACE_URL/);
-    expect(() =>
-      loadEnv({
-        ...valid,
-        NODE_ENV: 'production',
-        SMTP_URL: 'smtp://mail',
-        WORKSPACE_URL: 'https://work.example',
-        ADMIN_URL: 'https://admin.example',
-        REQUIRE_MFA_FOR_PRIVILEGED: 'false',
-      }),
-    ).toThrow('REQUIRE_MFA_FOR_PRIVILEGED');
+    const production = {
+      ...valid,
+      NODE_ENV: 'production',
+      SMTP_URL: 'smtp://mail',
+      WORKSPACE_URL: 'https://work.example',
+      ADMIN_URL: 'https://admin.example',
+    };
+    expect(loadEnv(production).NODE_ENV).toBe('production');
+    expect(() => loadEnv({ ...production, ADMIN_URL: 'http://admin.example' })).toThrow('ADMIN_URL');
   });
 
   it('does not print secret values when it fails', () => {

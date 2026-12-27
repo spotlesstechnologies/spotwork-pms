@@ -14,7 +14,6 @@ import { useLog } from './use-log';
 const REASONS: Record<string, string> = {
   ok: 'Signed in',
   wrong_password: 'Wrong password',
-  wrong_code: 'Wrong or reused code',
   unknown_account: 'No such account',
   locked: 'Account locked',
   inactive: 'Account not active',
@@ -39,7 +38,7 @@ export function Security() {
                     ['Active sessions', s.activeSessions],
                     ['Failed sign-ins, last 24 hours', s.failedSignIns24h],
                     ['Locked accounts', s.lockedAccounts],
-                    ['Accounts with MFA', `${s.accountsWithMfa} of ${s.activeAccounts}`],
+                    ['Active accounts', s.activeAccounts],
                   ] as const
                 ).map(([name, value]) => (
                   <div key={name} className="flex flex-col-reverse justify-end bg-surface p-5">
@@ -54,7 +53,7 @@ export function Security() {
         <Panel title="Active sessions">
           <QueryView query={sessions}>
             {(rows) => (
-              <Table caption="Active sessions" head={['Person', 'Application', 'Device', 'Address', 'Last active', 'MFA']}>
+              <Table caption="Active sessions" head={['Person', 'Application', 'Device', 'Address', 'Last active']}>
                 {rows.map((s) => (
                   <tr key={s.id}>
                     <td className="whitespace-nowrap">
@@ -67,7 +66,6 @@ export function Security() {
                     <td className="whitespace-nowrap">{describeDevice(s.userAgent)}</td>
                     <td className="whitespace-nowrap">{s.ip}</td>
                     <td className="whitespace-nowrap">{formatDateTime(s.rotatedAt)}</td>
-                    <td>{s.mfaVerified ? 'Yes' : 'No'}</td>
                   </tr>
                 ))}
               </Table>

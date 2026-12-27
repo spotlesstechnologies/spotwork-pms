@@ -303,7 +303,7 @@ export class EmployeesService {
   }
 
   private async outranked(tx: Tx, me: Principal, userId: string) {
-    return (await this.access.entitlementsOf(tx, userId)).isWithin(me.access);
+    return (await this.access.contextFor(tx, userId)).isWithin(me.access);
   }
 
   private async mayRevokeSessions(tx: Tx, me: Principal, user: Full) {
@@ -354,7 +354,6 @@ export class EmployeesService {
               employmentType: u.profile.employmentType,
               startDate: u.profile.startDate,
               timezone: u.profile.timezone,
-              mfaEnabled: u.mfaEnabledAt !== null,
               lastLoginAt: u.lastLoginAt,
               createdAt: u.createdAt,
               roles: u.roleAssignments.map((a) => ({

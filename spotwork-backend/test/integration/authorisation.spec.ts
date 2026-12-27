@@ -10,7 +10,6 @@ afterAll(() => t.close());
 
 const PUBLIC = new Set([
   'post /api/v1/auth/login',
-  'post /api/v1/auth/mfa/verify',
   'post /api/v1/auth/refresh',
   'post /api/v1/auth/logout',
   'post /api/v1/auth/password/forgot',
@@ -123,12 +122,6 @@ describe('organisation isolation', () => {
     for (const name of ['tunde', 'ngozi', 'halima', 'chidi']) {
       await (await t.as(name)).get('/executive/overview').expect(403);
     }
-  });
-
-  it('withholds privileged routes from sessions without MFA', async () => {
-    const tunde = await t.as('tunde', { mfa: false });
-    expect((await tunde.get('/audit-logs').expect(403)).body.code).toBe('MFA_REQUIRED');
-    await tunde.get('/employees').expect(200);
   });
 });
 

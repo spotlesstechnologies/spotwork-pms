@@ -33,7 +33,7 @@ export class SessionService {
     private readonly audit: AuditService,
   ) {}
 
-  async create(tx: Tx, userId: string, client: ClientApp, mfaVerified: boolean): Promise<IssuedSession> {
+  async create(tx: Tx, userId: string, client: ClientApp): Promise<IssuedSession> {
     const secret = randomToken();
     const { ip, userAgent } = requestContext();
     const session = await tx.session.create({
@@ -41,7 +41,6 @@ export class SessionService {
         userId,
         client,
         tokenHash: sha256(secret),
-        mfaVerifiedAt: mfaVerified ? new Date() : null,
         ip,
         userAgent,
         expiresAt: new Date(Date.now() + SESSION_LIMITS[client].absolute),

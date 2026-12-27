@@ -22,7 +22,6 @@ erDiagram
   Permission ||--o{ RolePermission : ""
   Organisation |o--o{ Role : "owns custom"
   User ||--o{ Session : ""
-  User ||--o{ MfaRecoveryCode : ""
   User ||--o{ UserToken : ""
   Organisation |o--o{ AuditLog : ""
 ```

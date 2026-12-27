@@ -4,33 +4,32 @@
  * A permission is added together with the feature that enforces it.
  */
 export const PERMISSIONS = {
-  'admin.access': ['Administration', 'Sign in to the administration portal', true],
-  'executive.view': ['Executive', 'View the executive overview', true],
-  'organisation.read': ['Organisation', 'View organisations and brands', false],
-  'organisation.manage': ['Organisation', 'Create and change organisations and brands', true],
-  'department.read': ['Organisation', 'View departments', false],
-  'department.manage': ['Organisation', 'Create, change and archive departments', false],
-  'team.read': ['Organisation', 'View teams', false],
-  'team.manage': ['Organisation', 'Create, change and archive teams', false],
-  'employee.read': ['People', 'View the staff directory', false],
-  'employee.read_details': ['People', 'View employment details, roles and account status', false],
-  'employee.manage': ['People', 'Invite, change, suspend and reactivate employees', true],
-  'role.read': ['Access', 'View roles and their permissions', false],
-  'role.manage': ['Access', 'Create and change custom roles', true],
-  'role.assign': ['Access', 'Grant and remove roles', true],
-  'security.read': ['Security', 'View sign-in attempts and active sessions', true],
-  'session.revoke': ['Security', "End other people's sessions", true],
-  'audit.read': ['Security', 'View the audit log', true],
-  'system.read': ['Administration', 'View system health', true],
-  'project.read': ['Projects', 'View every project and its tasks, not only your own', false],
-  'project.create': ['Projects', 'Create projects', false],
-  'project.manage': ['Projects', 'Change every project, its members and tasks', false],
-  'report.review': ['Reports', 'Read and review the daily reports of people who mainly work here', false],
-} as const satisfies Record<string, readonly [category: string, description: string, privileged: boolean]>;
+  'admin.access': ['Administration', 'Sign in to the administration portal'],
+  'executive.view': ['Executive', 'View the executive overview'],
+  'organisation.read': ['Organisation', 'View organisations and brands'],
+  'organisation.manage': ['Organisation', 'Create and change organisations and brands'],
+  'department.read': ['Organisation', 'View departments'],
+  'department.manage': ['Organisation', 'Create, change and archive departments'],
+  'team.read': ['Organisation', 'View teams'],
+  'team.manage': ['Organisation', 'Create, change and archive teams'],
+  'employee.read': ['People', 'View the staff directory'],
+  'employee.read_details': ['People', 'View employment details, roles and account status'],
+  'employee.manage': ['People', 'Invite, change, suspend and reactivate employees'],
+  'role.read': ['Access', 'View roles and their permissions'],
+  'role.manage': ['Access', 'Create and change custom roles'],
+  'role.assign': ['Access', 'Grant and remove roles'],
+  'security.read': ['Security', 'View sign-in attempts and active sessions'],
+  'session.revoke': ['Security', "End other people's sessions"],
+  'audit.read': ['Security', 'View the audit log'],
+  'system.read': ['Administration', 'View system health'],
+  'project.read': ['Projects', 'View every project and its tasks, not only your own'],
+  'project.create': ['Projects', 'Create projects'],
+  'project.manage': ['Projects', 'Change every project, its members and tasks'],
+  'report.review': ['Reports', 'Read and review the daily reports of people who mainly work here'],
+} as const satisfies Record<string, readonly [category: string, description: string]>;
 
 export type PermissionKey = keyof typeof PERMISSIONS;
 export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
-export const isPrivileged = (key: PermissionKey): boolean => PERMISSIONS[key][2];
 
 /**
  * Authority over work, not over people or the platform. It is left out when

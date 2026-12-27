@@ -36,25 +36,18 @@ export class AuthGuard implements CanActivate {
       throw unauthorised('SESSION_ENDED', 'Your session has ended. Sign in again.');
     }
 
-    const mfaVerified = session.mfaVerifiedAt !== null;
-    const access = await this.access.contextFor(session.userId, mfaVerified);
+    const access = await this.access.contextFor(this.prisma, session.userId);
     req.principal = {
       userId: session.userId,
       email: session.user.email,
       sessionId: session.id,
       client: session.client,
-      mfaVerified,
       access,
     };
     Object.assign(requestContext(), { actorId: session.userId, actorEmail: session.user.email });
 
     const permission = this.reflector.getAllAndOverride<PermissionKey | undefined>(REQUIRED_PERMISSION, targets);
-    if (permission && !access.hasAnywhere(permission)) {
-      if (access.withheld.has(permission)) {
-        throw forbidden('Set up multi-factor authentication to use this.', 'MFA_REQUIRED');
-      }
-      throw forbidden();
-    }
+    if (permission && !access.hasAnywhere(permission)) throw forbidden();
     return true;
   }
 }

@@ -60,10 +60,9 @@ for (const app of ['spotwork-backend', 'spotwork-frontend', 'spotwork-admin']) {
 const envFile = join(backend, '.env');
 if (!existsSync(envFile)) {
   const text = readFileSync(join(backend, '.env.example'), 'utf8')
-    .replace(/^JWT_SECRET=$/m, `JWT_SECRET=${randomBytes(48).toString('base64url')}`)
-    .replace(/^DATA_ENCRYPTION_KEY=$/m, `DATA_ENCRYPTION_KEY=${randomBytes(32).toString('base64')}`);
+    .replace(/^JWT_SECRET=$/m, `JWT_SECRET=${randomBytes(48).toString('base64url')}`);
   writeFileSync(envFile, text);
-  console.log('Created spotwork-backend/.env with new local secrets.');
+  console.log('Created spotwork-backend/.env with a new local secret.');
 }
 const env = parseEnv(readFileSync(envFile, 'utf8'));
 if (e2e) {
@@ -72,7 +71,6 @@ if (e2e) {
     DATABASE_URL: 'postgresql://spotwork:spotwork@localhost:5499/spotwork',
     LOCAL_POSTGRES_DIR: '.local/postgres-e2e',
     RATE_LIMIT_AUTH: '500',
-    REQUIRE_MFA_FOR_PRIVILEGED: 'true', // the browser tests cover enrolment
     LOG_LEVEL: 'warn',
     PORT: String(ports.api),
     WORKSPACE_URL: url(ports.workspace),

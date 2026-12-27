@@ -37,7 +37,6 @@ export function System() {
                   ['Running for', duration(s.uptimeSeconds)],
                   ['Memory', `${s.memoryMb} MB`],
                   ['Node.js', s.nodeVersion],
-                  ['MFA for privileged access', s.mfaEnforced ? 'Enforced' : 'Not enforced'],
                 ]}
               />
             </Panel>

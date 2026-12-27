@@ -22,7 +22,6 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 |---|---|
 | `UNAUTHENTICATED`, `SESSION_ENDED` | Refresh, then sign in |
 | `REFRESH_RACE` | Another tab refreshed first; retry shortly |
-| `MFA_REQUIRED` | The role allows it, the session has not passed MFA |
 | `VALIDATION_FAILED` | See `details` |
 | `ROLE_ABOVE_YOURS`, `OUTRANKED`, `OWN_ACCOUNT` | Escalation rules |
 | `MOVE_NOT_ALLOWED` | The project's workflow has no such step |

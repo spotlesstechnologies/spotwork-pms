@@ -1,5 +1,5 @@
 import type { Prisma } from '../generated/prisma/client.js';
-import { isDelivery, isPrivileged, type PermissionKey } from './catalog.js';
+import { isDelivery, type PermissionKey } from './catalog.js';
 
 /** One role assignment, flattened for evaluation. */
 export interface Grant {
@@ -28,17 +28,9 @@ const NOTHING = { id: { in: [] as string[] } };
  * the API goes through `can` (single resource) or a `...Where` filter (lists).
  */
 export class AccessContext {
-  private readonly grants: Grant[];
-  /** Held through a role but unusable until the session passes MFA. */
-  readonly withheld: ReadonlySet<PermissionKey>;
+  constructor(private readonly grants: Grant[]) {}
 
-  constructor(grants: Grant[], options: { allowPrivileged: boolean }) {
-    const usable = (p: PermissionKey) => options.allowPrivileged || !isPrivileged(p);
-    this.grants = grants.map((g) => ({ ...g, permissions: g.permissions.filter(usable) }));
-    this.withheld = new Set(grants.flatMap((g) => g.permissions).filter((p) => !usable(p)));
-  }
-
-  /** Every usable permission, regardless of scope. For navigation, not enforcement. */
+  /** Every permission held, regardless of scope. For navigation, not enforcement. */
   get permissions(): PermissionKey[] {
     return [...new Set(this.grants.flatMap((g) => g.permissions))].sort();
   }

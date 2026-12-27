@@ -7,7 +7,7 @@ milestones, labels, sprints, the calendar and daily reports work.
 
 | Area | Delivered |
 |---|---|
-| Accounts | Email invitations, sign-in, password reset and change, TOTP MFA with recovery codes, device list, sign-out |
+| Accounts | Email invitations, sign-in, password reset and change, device list, sign-out |
 | Organisations | Parent, subsidiaries, brands to any depth; departments; teams; archive and restore |
 | People | Directory with search, profiles, several positions per person, reporting lines, invite, edit, suspend, reactivate, deactivate |
 | Access | 15 built-in roles, custom roles, grants per organisation, department or team, expiry, no-escalation rules |
@@ -30,8 +30,8 @@ Run on Windows 11, Node 24.24.
 
 | Suite | Result |
 |---|---|
-| Backend unit | 27 passed |
-| Backend API and database, real PostgreSQL | 125 passed, 17 of them new for sprints |
+| Backend unit | 16 passed. The 11 that covered MFA went with it |
+| Backend API and database, real PostgreSQL | 123 passed, 17 of them for sprints |
 | Frontend unit, admin unit | 34 and 6 passed |
 | Browser, workspace | 12 passed |
 | Browser, admin | 4 passed |
@@ -45,9 +45,12 @@ Automated WCAG checks run inside the browser tests, on every main screen in both
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
 The browser results are from the built applications.
 
-All 152 backend tests passed in one run. An earlier browser run failed three tests. One was a real fault, now fixed: the
+These results are from after MFA was removed. An earlier browser run failed three tests. One was a real fault, now fixed: the
 burndown chart pushed the page sideways when the window narrowed. The other two, a browser crash and an accessibility scan
 that ran out of time, happened while the computer was short of memory, and passed when both suites were run again.
+
+The update to sprints and password-only sign-in was rehearsed on a test database that already held projects and someone
+enrolled in MFA. Only the MFA records went, that person signed in with their password, and repeating the update is harmless.
 
 ## Not verified
 
@@ -57,9 +60,8 @@ that ran out of time, happened while the computer was short of memory, and passe
 
 ## Known limits
 
-- Mandatory MFA for administrators is switched off for local use, at the owner's request, with
-  `REQUIRE_MFA_FOR_PRIVILEGED=false`. The feature is still there and still tested. Production will not start without it.
-- An administrator cannot yet reset someone's MFA. Needed before MFA is switched back on.
+- **Sign-in is by password alone.** Multi-factor authentication was removed at the owner's request on 27 December 2026,
+  though the brief asks for it. See docs/SECURITY.md for what that means before real staff data goes in.
 - The primary navigation shows only finished modules, so most sections of the brief are absent.
 - Person pickers list the first 100 people of the chosen organisation. Replace with a search box before any company passes that.
 - Removing a position does not remove roles held there. The screen says so; they are removed separately.
@@ -92,9 +94,8 @@ integrations, single sign-on, exports, and Azure infrastructure. Order and accep
 
 ## Next steps
 
-1. Administrator MFA reset, before MFA is switched back on.
-2. Workflow editor, then risks, budgets, checklists and mentions.
-3. Timeline and Gantt views, and trends on the dashboards.
+1. Workflow editor, then risks, budgets, checklists and mentions.
+2. Timeline and Gantt views, and trends on the dashboards.
 
 ## Picking this up again
 

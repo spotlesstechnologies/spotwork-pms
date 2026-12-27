@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AccessService } from '../access/access.service.js';
 import type { Principal } from '../access/decorators.js';
-import { TokenService } from '../access/token.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { badRequest, forbidden, unauthorised } from '../common/errors.js';
 import { requestContext } from '../common/request-context.js';
@@ -9,7 +8,6 @@ import type { ClientApp, User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { MeDto } from './auth.dto.js';
 import { InvitationService } from './invitation.service.js';
-import { MfaService } from './mfa.service.js';
 import { PasswordService } from './password.service.js';
 import { type IssuedSession, SessionService } from './session.service.js';
 
@@ -21,22 +19,18 @@ const refused = () =>
   unauthorised('SIGN_IN_FAILED', 'Email or password is incorrect, or the account is temporarily locked.');
 const invalidLink = () => badRequest('INVALID_LINK', 'This link has expired or was already used. Ask for a new one.');
 
-export type LoginOutcome = { session: IssuedSession } | { challengeToken: string };
-
 @Injectable()
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly passwords: PasswordService,
     private readonly sessions: SessionService,
-    private readonly mfa: MfaService,
-    private readonly tokens: TokenService,
     private readonly access: AccessService,
     private readonly invitations: InvitationService,
     private readonly audit: AuditService,
   ) {}
 
-  async login(email: string, password: string, client: ClientApp): Promise<LoginOutcome> {
+  async login(email: string, password: string, client: ClientApp): Promise<IssuedSession> {
     const user = await this.prisma.user.findUnique({ where: { email } });
     const passwordOk = await this.passwords.verify(user?.passwordHash, password);
 
@@ -44,22 +38,7 @@ export class AuthService {
     if (isLocked(user)) return this.refuse(email, user, client, 'locked');
     if (!passwordOk) return this.fail(user, client, 'wrong_password');
     if (user.status !== 'ACTIVE') return this.refuse(email, user, client, 'inactive');
-    // The failure counter is only cleared after MFA, so a stolen password does
-    // not buy unlimited guesses at the code.
-    if (user.mfaEnabledAt) return { challengeToken: await this.tokens.signMfaChallenge(user.id, client) };
-    return { session: await this.succeed(user, client, false) };
-  }
-
-  async completeMfa(challengeToken: string, code: string): Promise<{ session: IssuedSession; client: ClientApp }> {
-    const challenge = await this.tokens.verifyMfaChallenge(challengeToken);
-    const user = challenge && (await this.prisma.user.findUnique({ where: { id: challenge.sub } }));
-    const changedSince = (user?.passwordChangedAt?.getTime() ?? 0) >= ((challenge?.iat ?? 0) + 1) * 1000;
-    if (!challenge || !user || user.status !== 'ACTIVE' || changedSince) {
-      throw unauthorised('CHALLENGE_EXPIRED', 'That took too long. Sign in again.');
-    }
-    if (isLocked(user)) return this.refuse(user.email, user, challenge.client, 'locked');
-    if (!(await this.mfa.verify(user, code))) return this.fail(user, challenge.client, 'wrong_code');
-    return { client: challenge.client, session: await this.succeed(user, challenge.client, true) };
+    return this.succeed(user, client);
   }
 
   async me(me: Principal): Promise<MeDto> {
@@ -91,8 +70,6 @@ export class AuthService {
         team: ref(m.team),
       })),
       permissions: me.access.permissions,
-      mfaEnabled: user.mfaEnabledAt !== null,
-      mfaSetupRequired: me.access.withheld.size > 0,
     };
   }
 
@@ -169,9 +146,9 @@ export class AuthService {
     });
   }
 
-  private async succeed(user: User, client: ClientApp, mfaVerified: boolean): Promise<IssuedSession> {
+  private async succeed(user: User, client: ClientApp): Promise<IssuedSession> {
     if (client === 'ADMIN') {
-      const entitled = await this.access.entitlementsOf(this.prisma, user.id);
+      const entitled = await this.access.contextFor(this.prisma, user.id);
       if (!entitled.hasAnywhere('admin.access')) {
         await this.attempt(user.email, user.id, client, false, 'not_admin');
         throw forbidden('Your account does not have access to the administration portal.', 'NOT_ADMIN');
@@ -182,7 +159,7 @@ export class AuthService {
         where: { id: user.id },
         data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() },
       });
-      const session = await this.sessions.create(tx, user.id, client, mfaVerified);
+      const session = await this.sessions.create(tx, user.id, client);
       await tx.loginAttempt.create({ data: attemptData(user.email, user.id, client, true, 'ok') });
       return session;
     });
@@ -213,7 +190,6 @@ export class AuthService {
 
   private async refuse(email: string, user: User | null, client: ClientApp, reason: string): Promise<never> {
     await this.attempt(email, user?.id ?? null, client, false, reason);
-    if (reason === 'wrong_code') throw unauthorised('INVALID_CODE', 'That code is not valid, or was already used.');
     throw refused();
   }
 

@@ -20,22 +20,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/mfa/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["Auth_verifyMfa"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/auth/refresh": {
         parameters: {
             query?: never;
@@ -159,54 +143,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["Auth_changePassword"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/mfa/setup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["Auth_setupMfa"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/mfa/enable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["Auth_enableMfa"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/mfa/disable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["Auth_disableMfa"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1257,21 +1193,9 @@ export interface components {
             email: string;
             password: string;
         };
-        LoginResultDto: {
-            /** @enum {string} */
-            status: "authenticated" | "mfa_required";
-            accessToken?: string;
-            /** @description Lifetime of the access token, in seconds. */
-            expiresIn?: number;
-            challengeToken?: string;
-        };
-        MfaVerifyDto: {
-            challengeToken: string;
-            /** @description Six digits from an authenticator app, or a recovery code. */
-            code: string;
-        };
         AccessTokenDto: {
             accessToken: string;
+            /** @description Lifetime of the access token, in seconds. */
             expiresIn: number;
         };
         ClientDto: {
@@ -1318,33 +1242,12 @@ export interface components {
             phone: string | null;
             timezone: string;
             memberships: components["schemas"]["MembershipDto"][];
-            /** @description Usable permissions in any scope. For navigation; the API enforces the real scope. */
+            /** @description Permissions held in any scope. For navigation; the API enforces the real scope. */
             permissions: string[];
-            mfaEnabled: boolean;
-            /** @description Some permissions are withheld until this session passes MFA. */
-            mfaSetupRequired: boolean;
         };
         ChangePasswordDto: {
             currentPassword: string;
             newPassword: string;
-        };
-        ConfirmPasswordDto: {
-            password: string;
-        };
-        MfaSetupDto: {
-            secret: string;
-            /** @description PNG data URL. */
-            qrCode: string;
-        };
-        MfaCodeDto: {
-            code: string;
-        };
-        RecoveryCodesDto: {
-            recoveryCodes: string[];
-        };
-        MfaDisableDto: {
-            password: string;
-            code: string;
         };
         SessionDto: {
             client: components["schemas"]["ClientApp"];
@@ -1527,7 +1430,6 @@ export interface components {
             /** Format: date-time */
             startDate: string | null;
             timezone: string;
-            mfaEnabled: boolean;
             /** Format: date-time */
             lastLoginAt: string | null;
             /** Format: date-time */
@@ -1626,7 +1528,6 @@ export interface components {
             key: string;
             category: string;
             description: string;
-            privileged: boolean;
         };
         CreateRoleDto: {
             /** Format: uuid */
@@ -2308,7 +2209,6 @@ export interface components {
             failedSignIns24h: number;
             lockedAccounts: number;
             activeAccounts: number;
-            accountsWithMfa: number;
         };
         LoginAttemptDto: {
             client: components["schemas"]["ClientApp"];
@@ -2331,7 +2231,6 @@ export interface components {
             userId: string;
             name: string;
             email: string;
-            mfaVerified: boolean;
             ip: string | null;
             userAgent: string | null;
             /** Format: date-time */
@@ -2416,7 +2315,6 @@ export interface components {
             latestMigration: string | null;
             /** @description False means invitations and password resets are written to a local folder. */
             mailConfigured: boolean;
-            mfaEnforced: boolean;
         };
     };
     responses: never;
@@ -2437,29 +2335,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["LoginDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoginResultDto"];
-                };
-            };
-        };
-    };
-    Auth_verifyMfa: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MfaVerifyDto"];
             };
         };
         responses: {
@@ -2632,73 +2507,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChangePasswordDto"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    Auth_setupMfa: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConfirmPasswordDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MfaSetupDto"];
-                };
-            };
-        };
-    };
-    Auth_enableMfa: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MfaCodeDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecoveryCodesDto"];
-                };
-            };
-        };
-    };
-    Auth_disableMfa: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MfaDisableDto"];
             };
         };
         responses: {

@@ -6,7 +6,6 @@ export class PermissionDto {
   key: string;
   category: string;
   description: string;
-  privileged: boolean;
 }
 
 export class RoleDto {

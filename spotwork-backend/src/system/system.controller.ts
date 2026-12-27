@@ -60,7 +60,6 @@ export class SystemController {
       databaseSizeMb: Math.round(Number(db?.size ?? 0) / 1_048_576),
       latestMigration: migration?.migration_name ?? null,
       mailConfigured: this.env.SMTP_URL !== '',
-      mfaEnforced: this.env.REQUIRE_MFA_FOR_PRIVILEGED,
     };
   }
 }

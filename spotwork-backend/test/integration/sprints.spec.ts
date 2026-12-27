@@ -104,12 +104,12 @@ describe('the backlog', () => {
 
   it('loses and repeats nothing when several people reorder it at once', async () => {
     const p = await setUp();
-    const tasks = [];
+    const tasks: { id: string }[] = [];
     for (let i = 0; i < 6; i++) tasks.push(await p.task(`Task ${i}`));
     const s = await p.sprint('Busy');
     const answers = await Promise.all(
       tasks.flatMap((x, i) => [
-        ceo.post(`/tasks/${x.id}/plan`, { beforeId: tasks[(i + 2) % 6].id }),
+        ceo.post(`/tasks/${x.id}/plan`, { beforeId: tasks[(i + 2) % 6]!.id }),
         ceo.post(`/tasks/${x.id}/plan`, { sprintId: i % 2 ? s : null }),
       ]),
     );

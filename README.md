@@ -30,9 +30,7 @@ node scripts/dev.mjs
 
 The first run installs dependencies, creates local secrets, starts PostgreSQL and loads fictional
 people. Sign in with the password `Testing123!` as `ceo@spotwork.com`, `admin@spotwork.com` or
-`employee@spotwork.com`. Multi-factor authentication is off locally for now; to turn it on, set
-`REQUIRE_MFA_FOR_PRIVILEGED=true` in `spotwork-backend/.env` and restart. These accounts are
-for local use only. Everyone else is `firstname@spotwork.example` with `violet-harbour-lantern-42`.
+`employee@spotwork.com`. These accounts are for local use only. Everyone else is `firstname@spotwork.example` with `violet-harbour-lantern-42`.
 
 With Docker: copy `.env.docker.example` to `.env`, fill it in, `docker compose up --build`, then
 create the first account as described in the [backend README](spotwork-backend/README.md).
@@ -53,7 +51,7 @@ node scripts/dev.mjs --e2e                # then, in another terminal:
 cd spotwork-frontend && npm run test:e2e  # and the same in spotwork-admin
 ```
 
-Browser tests need a freshly started `--e2e` stack, because they enrol people in MFA. It uses ports
+Browser tests need a freshly started `--e2e` stack, because they add records. It uses ports
 3100, 3101 and 4100, so it can run beside the development servers.
 
 ## Documentation

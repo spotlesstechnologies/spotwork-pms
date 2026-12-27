@@ -35,7 +35,6 @@ export class SecuritySummaryDto {
   failedSignIns24h: number;
   lockedAccounts: number;
   activeAccounts: number;
-  accountsWithMfa: number;
 }
 
 export class LoginAttemptDto {
@@ -62,7 +61,6 @@ export class ActiveSessionDto {
   email: string;
   @ApiProperty({ enum: ClientApp, enumName: 'ClientApp' })
   client: ClientApp;
-  mfaVerified: boolean;
   ip: string | null;
   userAgent: string | null;
   createdAt: Date;

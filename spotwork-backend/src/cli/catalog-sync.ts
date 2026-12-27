@@ -5,8 +5,8 @@ import type { PrismaClient } from '../generated/prisma/client.js';
 export async function syncCatalog(prisma: PrismaClient) {
   await prisma.$transaction(async (tx) => {
     for (const key of PERMISSION_KEYS) {
-      const [category, description, privileged] = PERMISSIONS[key];
-      const data = { category, description, privileged };
+      const [category, description] = PERMISSIONS[key];
+      const data = { category, description };
       await tx.permission.upsert({ where: { key }, create: { key, ...data }, update: data });
     }
     await tx.permission.deleteMany({ where: { key: { notIn: PERMISSION_KEYS } } });

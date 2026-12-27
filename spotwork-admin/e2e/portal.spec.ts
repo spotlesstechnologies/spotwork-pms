@@ -1,39 +1,11 @@
 import { expect, type Page, test } from '@playwright/test';
-import { createHmac } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { companyToday, latestWorkingDay, shiftDay } from '../src/shared/lib/format';
-import { expectAccessible, PASSWORD, signIn, watchForErrors } from '../src/shared/testing/e2e';
+import { expectAccessible, signIn, watchForErrors } from '../src/shared/testing/e2e';
 
 const WORKSPACE = process.env.WORKSPACE_URL ?? 'http://localhost:3100';
 const MAIL = process.env.MAIL_DIR ?? '../spotwork-backend/.local/mail';
-
-/** An independent TOTP, so the test does not trust the code it is testing. */
-function totp(secret: string) {
-  const bits = [...secret].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
-  const key = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)));
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
-  const mac = createHmac('sha1', key).update(counter).digest();
-  return String((mac.readUInt32BE(mac[19]! & 15) & 0x7fffffff) % 1e6).padStart(6, '0');
-}
-
-/** Signs in and passes the MFA gate, returning recovery codes for later sign-ins. */
-async function enrol(page: Page, name: string) {
-  await signIn(page, name);
-  await expect(page.getByRole('heading', { name: 'Set up multi-factor authentication' })).toBeVisible();
-  await page.getByLabel('Confirm your password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Set up' }).click();
-  const secret = await page.locator('code').innerText();
-  await expect(page.getByAltText('QR code for your authenticator app')).toBeVisible();
-  await page.getByLabel('Six-digit code').fill(totp(secret));
-  await page.getByRole('button', { name: 'Turn on' }).click();
-  const list = page.getByRole('list', { name: 'Recovery codes' }).getByRole('listitem');
-  await expect(list).toHaveCount(10);
-  const codes = await list.allInnerTexts();
-  await page.getByRole('button', { name: 'I have saved them' }).click();
-  return codes;
-}
 
 async function open(page: Page, link: string, heading: string) {
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: link }).click();
@@ -44,7 +16,7 @@ async function open(page: Page, link: string, heading: string) {
 test('every administration screen is accessible', async ({ page }) => {
   test.setTimeout(120_000);
   const noErrors = watchForErrors(page);
-  await enrol(page, 'tunde');
+  await signIn(page, 'tunde');
   for (const [link, heading] of [
     ['Projects', 'Projects'],
     ['Tasks', 'Tasks'],
@@ -68,10 +40,10 @@ test('ordinary staff cannot sign in here', async ({ page }) => {
   await expect(page.getByText('does not have access to the administration portal')).toBeVisible();
 });
 
-test('the CEO enrols in MFA, reviews the company and brings in a new employee', async ({ page, browser }) => {
+test('the CEO signs in, reviews the company and brings in a new employee', async ({ page, browser }) => {
   test.setTimeout(120_000);
   const noErrors = watchForErrors(page);
-  const codes = await enrol(page, 'adaeze');
+  await signIn(page, 'adaeze');
 
   await expect(page.getByRole('heading', { name: 'Executive overview' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'People by organisation' })).toContainText('SpotEat');
@@ -173,13 +145,11 @@ test('the CEO enrols in MFA, reviews the company and brings in a new employee', 
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
   await signIn(page, 'adaeze');
-  await page.getByLabel('Code').fill(codes[0]!);
-  await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Executive overview' })).toBeVisible();
 });
 
 test('HR sees staff but neither executive reporting nor security', async ({ page }) => {
-  await enrol(page, 'halima');
+  await signIn(page, 'halima');
   await expect(page.getByRole('heading', { name: 'Employees', level: 1 })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main' });
   await expect(nav.getByRole('link', { name: 'Executive overview' })).toHaveCount(0);

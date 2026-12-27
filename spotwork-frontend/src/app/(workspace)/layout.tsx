@@ -2,7 +2,6 @@
 
 import { Building2, CalendarDays, ClipboardPen, FolderKanban, House, ListChecks, Settings, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { MfaReminder } from '@/shared/account/security';
 import { AppShell, type ShellConfig } from '@/shared/shell/app-shell';
 
 /** Later phases add their entry here when the module works, not before. */
@@ -21,10 +20,5 @@ const config: ShellConfig = {
 };
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
-  return (
-    <AppShell config={config}>
-      <MfaReminder href="/settings" />
-      {children}
-    </AppShell>
-  );
+  return <AppShell config={config}>{children}</AppShell>;
 }

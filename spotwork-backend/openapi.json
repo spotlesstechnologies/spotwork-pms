@@ -21,37 +21,6 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LoginResultDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/mfa/verify": {
-      "post": {
-        "operationId": "Auth_verifyMfa",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MfaVerifyDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
                   "$ref": "#/components/schemas/AccessTokenDto"
                 }
               }
@@ -253,92 +222,6 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ChangePasswordDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/mfa/setup": {
-      "post": {
-        "operationId": "Auth_setupMfa",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConfirmPasswordDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MfaSetupDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/mfa/enable": {
-      "post": {
-        "operationId": "Auth_enableMfa",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MfaCodeDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecoveryCodesDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/mfa/disable": {
-      "post": {
-        "operationId": "Auth_disableMfa",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MfaDisableDto"
               }
             }
           }
@@ -3488,50 +3371,6 @@
           "password"
         ]
       },
-      "LoginResultDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "enum": [
-              "authenticated",
-              "mfa_required"
-            ],
-            "type": "string"
-          },
-          "accessToken": {
-            "type": "string"
-          },
-          "expiresIn": {
-            "type": "number",
-            "description": "Lifetime of the access token, in seconds."
-          },
-          "challengeToken": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "status"
-        ]
-      },
-      "MfaVerifyDto": {
-        "type": "object",
-        "properties": {
-          "challengeToken": {
-            "type": "string",
-            "maxLength": 1000
-          },
-          "code": {
-            "type": "string",
-            "description": "Six digits from an authenticator app, or a recovery code.",
-            "minLength": 6,
-            "maxLength": 24
-          }
-        },
-        "required": [
-          "challengeToken",
-          "code"
-        ]
-      },
       "AccessTokenDto": {
         "type": "object",
         "properties": {
@@ -3539,7 +3378,8 @@
             "type": "string"
           },
           "expiresIn": {
-            "type": "number"
+            "type": "number",
+            "description": "Lifetime of the access token, in seconds."
           }
         },
         "required": [
@@ -3730,18 +3570,11 @@
             }
           },
           "permissions": {
-            "description": "Usable permissions in any scope. For navigation; the API enforces the real scope.",
+            "description": "Permissions held in any scope. For navigation; the API enforces the real scope.",
             "type": "array",
             "items": {
               "type": "string"
             }
-          },
-          "mfaEnabled": {
-            "type": "boolean"
-          },
-          "mfaSetupRequired": {
-            "type": "boolean",
-            "description": "Some permissions are withheld until this session passes MFA."
           }
         },
         "required": [
@@ -3754,9 +3587,7 @@
           "phone",
           "timezone",
           "memberships",
-          "permissions",
-          "mfaEnabled",
-          "mfaSetupRequired"
+          "permissions"
         ]
       },
       "ChangePasswordDto": {
@@ -3776,81 +3607,6 @@
         "required": [
           "currentPassword",
           "newPassword"
-        ]
-      },
-      "ConfirmPasswordDto": {
-        "type": "object",
-        "properties": {
-          "password": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          }
-        },
-        "required": [
-          "password"
-        ]
-      },
-      "MfaSetupDto": {
-        "type": "object",
-        "properties": {
-          "secret": {
-            "type": "string"
-          },
-          "qrCode": {
-            "type": "string",
-            "description": "PNG data URL."
-          }
-        },
-        "required": [
-          "secret",
-          "qrCode"
-        ]
-      },
-      "MfaCodeDto": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "minLength": 6,
-            "maxLength": 24
-          }
-        },
-        "required": [
-          "code"
-        ]
-      },
-      "RecoveryCodesDto": {
-        "type": "object",
-        "properties": {
-          "recoveryCodes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "recoveryCodes"
-        ]
-      },
-      "MfaDisableDto": {
-        "type": "object",
-        "properties": {
-          "password": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
-          "code": {
-            "type": "string",
-            "minLength": 6,
-            "maxLength": 24
-          }
-        },
-        "required": [
-          "password",
-          "code"
         ]
       },
       "SessionDto": {
@@ -4538,9 +4294,6 @@
           "timezone": {
             "type": "string"
           },
-          "mfaEnabled": {
-            "type": "boolean"
-          },
           "lastLoginAt": {
             "format": "date-time",
             "type": "string",
@@ -4562,7 +4315,6 @@
           "phone",
           "startDate",
           "timezone",
-          "mfaEnabled",
           "lastLoginAt",
           "createdAt",
           "roles"
@@ -4906,16 +4658,12 @@
           },
           "description": {
             "type": "string"
-          },
-          "privileged": {
-            "type": "boolean"
           }
         },
         "required": [
           "key",
           "category",
-          "description",
-          "privileged"
+          "description"
         ]
       },
       "CreateRoleDto": {
@@ -7540,17 +7288,13 @@
           },
           "activeAccounts": {
             "type": "number"
-          },
-          "accountsWithMfa": {
-            "type": "number"
           }
         },
         "required": [
           "activeSessions",
           "failedSignIns24h",
           "lockedAccounts",
-          "activeAccounts",
-          "accountsWithMfa"
+          "activeAccounts"
         ]
       },
       "LoginAttemptDto": {
@@ -7640,9 +7384,6 @@
           "email": {
             "type": "string"
           },
-          "mfaVerified": {
-            "type": "boolean"
-          },
           "ip": {
             "type": "string",
             "nullable": true
@@ -7669,7 +7410,6 @@
           "userId",
           "name",
           "email",
-          "mfaVerified",
           "ip",
           "userAgent",
           "createdAt",
@@ -7984,9 +7724,6 @@
           "mailConfigured": {
             "type": "boolean",
             "description": "False means invitations and password resets are written to a local folder."
-          },
-          "mfaEnforced": {
-            "type": "boolean"
           }
         },
         "required": [
@@ -7998,8 +7735,7 @@
           "databaseLatencyMs",
           "databaseSizeMb",
           "latestMigration",
-          "mailConfigured",
-          "mfaEnforced"
+          "mailConfigured"
         ]
       }
     }

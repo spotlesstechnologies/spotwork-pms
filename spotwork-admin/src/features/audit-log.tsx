@@ -20,7 +20,6 @@ const GROUPS: [prefix: string, name: string][] = [
   ['session.', 'Sessions'],
   ['account.', 'Account locks'],
   ['password.', 'Passwords'],
-  ['mfa.', 'Multi-factor authentication'],
   ['invitation.', 'Invitations'],
 ];
 

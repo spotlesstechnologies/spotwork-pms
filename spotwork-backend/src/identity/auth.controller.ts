@@ -10,23 +10,15 @@ import {
   AccessTokenDto,
   ChangePasswordDto,
   ClientDto,
-  ConfirmPasswordDto,
   ForgotPasswordDto,
   InvitationDto,
   LoginDto,
-  LoginResultDto,
   MeDto,
-  MfaCodeDto,
-  MfaDisableDto,
-  MfaSetupDto,
-  MfaVerifyDto,
-  RecoveryCodesDto,
   SessionDto,
   SetPasswordDto,
   TokenDto,
 } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
-import { MfaService } from './mfa.service.js';
 import { type IssuedSession, SessionService } from './session.service.js';
 
 /** Separate names let someone use both applications in one browser. */
@@ -37,22 +29,13 @@ export const refreshCookieName = (client: ClientApp) => `sw_refresh_${client.toL
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
-    private readonly mfa: MfaService,
     private readonly sessions: SessionService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
   @Public() @SensitiveRateLimit() @Post('login') @HttpCode(200)
-  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response): Promise<LoginResultDto> {
-    const outcome = await this.auth.login(dto.email, dto.password, dto.client);
-    if ('challengeToken' in outcome) return { status: 'mfa_required', challengeToken: outcome.challengeToken };
-    return { status: 'authenticated', ...this.deliver(res, dto.client, outcome.session) };
-  }
-
-  @Public() @SensitiveRateLimit() @Post('mfa/verify') @HttpCode(200)
-  async verifyMfa(@Body() dto: MfaVerifyDto, @Res({ passthrough: true }) res: Response): Promise<AccessTokenDto> {
-    const { session, client } = await this.auth.completeMfa(dto.challengeToken, dto.code);
-    return this.deliver(res, client, session);
+  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response): Promise<AccessTokenDto> {
+    return this.deliver(res, dto.client, await this.auth.login(dto.email, dto.password, dto.client));
   }
 
   /** Exchanges the refresh cookie for a new access token, and rotates the cookie. */
@@ -102,21 +85,6 @@ export class AuthController {
   @SensitiveRateLimit() @Post('password/change') @HttpCode(204)
   async changePassword(@Me() me: Principal, @Body() dto: ChangePasswordDto): Promise<void> {
     await this.auth.changePassword(me, dto.currentPassword, dto.newPassword);
-  }
-
-  @SensitiveRateLimit() @Post('mfa/setup') @HttpCode(200)
-  setupMfa(@Me() me: Principal, @Body() dto: ConfirmPasswordDto): Promise<MfaSetupDto> {
-    return this.mfa.begin(me, dto.password);
-  }
-
-  @SensitiveRateLimit() @Post('mfa/enable') @HttpCode(200)
-  enableMfa(@Me() me: Principal, @Body() dto: MfaCodeDto): Promise<RecoveryCodesDto> {
-    return this.mfa.enable(me, dto.code);
-  }
-
-  @SensitiveRateLimit() @Post('mfa/disable') @HttpCode(204)
-  async disableMfa(@Me() me: Principal, @Body() dto: MfaDisableDto): Promise<void> {
-    await this.mfa.disable(me, dto.password, dto.code);
   }
 
   @Get('sessions')

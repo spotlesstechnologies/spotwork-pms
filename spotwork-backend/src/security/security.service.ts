@@ -20,16 +20,15 @@ export class SecurityService {
   async summary(me: Principal): Promise<SecuritySummaryDto> {
     const users = me.access.userWhere('security.read');
     const attempts = await this.attemptScope(me);
-    const [activeSessions, failedSignIns24h, lockedAccounts, activeAccounts, accountsWithMfa] = await Promise.all([
+    const [activeSessions, failedSignIns24h, lockedAccounts, activeAccounts] = await Promise.all([
       this.prisma.session.count({ where: { AND: [live(), { user: users }] } }),
       this.prisma.loginAttempt.count({
         where: { AND: [attempts, { succeeded: false, createdAt: { gt: new Date(Date.now() - 86_400_000) } }] },
       }),
       this.prisma.user.count({ where: { AND: [users, { lockedUntil: { gt: new Date() } }] } }),
       this.prisma.user.count({ where: { AND: [users, { status: 'ACTIVE' }] } }),
-      this.prisma.user.count({ where: { AND: [users, { status: 'ACTIVE', mfaEnabledAt: { not: null } }] } }),
     ]);
-    return { activeSessions, failedSignIns24h, lockedAccounts, activeAccounts, accountsWithMfa };
+    return { activeSessions, failedSignIns24h, lockedAccounts, activeAccounts };
   }
 
   async loginAttempts(me: Principal, q: LoginAttemptQuery): Promise<LoginAttemptPageDto> {
@@ -56,7 +55,6 @@ export class SecurityService {
         name: `${s.user.profile?.firstName ?? ''} ${s.user.profile?.lastName ?? ''}`.trim(),
         email: s.user.email,
         client: s.client,
-        mfaVerified: s.mfaVerifiedAt !== null,
         ip: s.ip,
         userAgent: s.userAgent,
         createdAt: s.createdAt,

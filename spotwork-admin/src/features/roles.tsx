@@ -135,7 +135,7 @@ function RoleFields({ permissions, role }: { permissions: Permission[]; role?: R
         <fieldset key={category} className="border-t border-line pt-3">
           <legend className="float-left mb-1 w-full font-medium">{category}</legend>
           {items.map((p) => (
-            <Checkbox key={p.key} label={p.description} hint={p.privileged ? 'Requires multi-factor authentication' : undefined} checked={chosen.has(p.key)} onChange={() => toggle(p.key)} />
+            <Checkbox key={p.key} label={p.description} checked={chosen.has(p.key)} onChange={() => toggle(p.key)} />
           ))}
         </fieldset>
       ))}

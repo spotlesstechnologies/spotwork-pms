@@ -252,7 +252,7 @@ describe('audit and security', () => {
     await t.http().get('/api/v1/health/live').expect(200, { status: 'ok' });
     await t.http().get('/api/v1/health/ready').expect(200, { status: 'ok' });
     const status = await ceo.get('/system/status').expect(200);
-    expect(status.body).toMatchObject({ mailConfigured: false, mfaEnforced: true, latestMigration: expect.any(String) });
+    expect(status.body).toMatchObject({ mailConfigured: false, latestMigration: expect.any(String) });
   });
 });
 

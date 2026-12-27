@@ -129,11 +129,6 @@ model User {
   email             String     @unique @db.VarChar(254)
   passwordHash      String?
   status            UserStatus @default(INVITED)
-  mfaEnabledAt      DateTime?  @db.Timestamptz(3)
-  /// AES-256-GCM ciphertext of the TOTP secret.
-  mfaSecret         String?
-  /// Last accepted TOTP time step; a code can never be used twice.
-  mfaLastStep       Int?
   failedLoginCount  Int        @default(0)
   lockedUntil       DateTime?  @db.Timestamptz(3)
   lastLoginAt       DateTime?  @db.Timestamptz(3)
@@ -146,7 +141,6 @@ model User {
   roleAssignments  RoleAssignment[] @relation("AssignmentHolder")
   grantedRoles     RoleAssignment[] @relation("AssignmentGranter")
   sessions         Session[]
-  recoveryCodes    MfaRecoveryCode[]
   tokens           UserToken[]
   directReports    EmployeeProfile[] @relation("ReportingLine")
   headsDepartments Department[]     @relation("DepartmentHead")
@@ -210,8 +204,6 @@ model Permission {
   key         String @id @db.VarChar(60)
   category    String @db.VarChar(40)
   description String @db.VarChar(200)
-  /// Requires a session that has passed multi-factor authentication.
-  privileged  Boolean @default(false)
 
   roles RolePermission[]
 }
@@ -285,7 +277,6 @@ model Session {
   tokenHash         String    @db.VarChar(64)
   previousTokenHash String?   @db.VarChar(64)
   rotatedAt         DateTime  @default(now()) @db.Timestamptz(3)
-  mfaVerifiedAt     DateTime? @db.Timestamptz(3)
   ip                String?   @db.VarChar(64)
   userAgent         String?   @db.VarChar(300)
   createdAt         DateTime  @default(now()) @db.Timestamptz(3)
@@ -297,17 +288,6 @@ model Session {
 
   @@index([userId, revokedAt])
   @@index([expiresAt])
-}
-
-model MfaRecoveryCode {
-  id       String    @id @default(uuid(7)) @db.Uuid
-  userId   String    @db.Uuid
-  codeHash String    @db.VarChar(64)
-  usedAt   DateTime? @db.Timestamptz(3)
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, codeHash])
 }
 
 /// Single-use emailed links, stored only as hashes.

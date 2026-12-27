@@ -2,11 +2,7 @@
 
 import { Building2, ChartNoAxesColumn, ClipboardList, FolderKanban, HeartPulse, KeyRound, ListChecks, Network, ScrollText, ShieldCheck, UserCog, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { AuthCard } from '@/shared/account/auth-card';
-import { MfaSetup } from '@/shared/account/security';
-import { useSessionActions } from '@/shared/lib/session';
 import { AppShell, type ShellConfig } from '@/shared/shell/app-shell';
-import { Button } from '@/shared/ui/primitives';
 
 /** Later phases add their entry here when the module works, not before. */
 const config: ShellConfig = {
@@ -29,25 +25,5 @@ const config: ShellConfig = {
 };
 
 export default function PortalLayout({ children }: { children: ReactNode }) {
-  return (
-    <AppShell config={config} gate={(me) => (me.mfaSetupRequired ? <MfaGate /> : null)}>
-      {children}
-    </AppShell>
-  );
-}
-
-function MfaGate() {
-  const { signOut } = useSessionActions();
-  return (
-    <AuthCard
-      suffix="Admin"
-      title="Set up multi-factor authentication"
-      description="Everyone with administrative access must confirm sign-in with an authenticator app."
-    >
-      <MfaSetup />
-      <Button variant="ghost" className="mt-6" onClick={() => void signOut()}>
-        Sign out
-      </Button>
-    </AuthCard>
-  );
+  return <AppShell config={config}>{children}</AppShell>;
 }

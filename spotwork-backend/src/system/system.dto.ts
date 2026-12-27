@@ -13,5 +13,4 @@ export class SystemStatusDto {
   latestMigration: string | null;
   /** False means invitations and password resets are written to a local folder. */
   mailConfigured: boolean;
-  mfaEnforced: boolean;
 }

@@ -28,8 +28,8 @@ export class RolesService {
 
   permissions(): PermissionDto[] {
     return PERMISSION_KEYS.map((key) => {
-      const [category, description, privileged] = PERMISSIONS[key];
-      return { key, category, description, privileged };
+      const [category, description] = PERMISSIONS[key];
+      return { key, category, description };
     });
   }
 

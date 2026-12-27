@@ -168,7 +168,6 @@ function Details({ person: p, act }: { person: EmployeeDto; act: Act }) {
                 ['Started', d.startDate && formatDate(d.startDate)],
                 ['Phone', d.phone],
                 ['Time zone', d.timezone],
-                ['Multi-factor authentication', d.mfaEnabled ? 'On' : 'Off'],
                 ['Last sign-in', d.lastLoginAt ? formatDateTime(d.lastLoginAt) : 'Never'],
               ] as [string, string | null][])
             : []),

@@ -1,7 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Check, Circle } from 'lucide-react';
 import Link from 'next/link';
 import { api, type Schemas } from '@/shared/lib/api';
 import { useCan, useMe } from '@/shared/lib/session';
@@ -27,11 +26,6 @@ export function Home() {
     queryKey: ['tasks', 'home', me.id],
     queryFn: () => api<Schemas['TaskPageDto']>('/tasks', { query: { assigneeId: me.id, state: 'OPEN', pageSize: 5 } }),
   });
-  const setup = [
-    { done: me.mfaEnabled, text: 'Turn on multi-factor authentication' },
-    { done: Boolean(me.phone), text: 'Add a phone number' },
-  ];
-
   return (
     <>
       <PageHeader title={`Hello, ${me.firstName}`} description={`${me.jobTitle}, ${me.staffNumber}`} />
@@ -88,18 +82,13 @@ export function Home() {
         </div>
         <div className="grid gap-6">
           <ReportReminder />
-          {setup.some((s) => !s.done) ? (
+          {me.phone ? null : (
             <Panel title="Finish setting up">
-              <ul className="grid gap-3 p-5">
-                {setup.map((s) => (
-                  <li key={s.text} className="flex items-center gap-3">
-                    {s.done ? <Check aria-label="Done" className="size-4 text-good" /> : <Circle aria-label="To do" className="size-4 text-muted" />}
-                    {s.done ? <span className="text-muted">{s.text}</span> : <Link href="/settings" className="font-medium text-primary underline">{s.text}</Link>}
-                  </li>
-                ))}
-              </ul>
+              <p className="p-5">
+                <Link href="/settings" className="font-medium text-primary underline">Add a phone number</Link>
+              </p>
             </Panel>
-          ) : null}
+          )}
           <Panel title="Reporting line">
             <QueryView query={record} rows={2}>
               {(r) => (

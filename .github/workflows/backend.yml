@@ -44,7 +44,6 @@ jobs:
         env:
           DATABASE_URL: postgresql://unused
           JWT_SECRET: only-used-to-describe-the-api-in-this-job
-          DATA_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
         run: npm run build && npm run openapi && git diff --exit-code openapi.json
 
   image:

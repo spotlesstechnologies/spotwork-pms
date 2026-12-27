@@ -31,12 +31,7 @@ export interface ShellConfig {
 }
 
 /** Everything behind sign-in. Children only render with a session. */
-export function AppShell({ config, gate, children }: {
-  config: ShellConfig;
-  /** Replaces the page, for example until MFA is set up. */
-  gate?: (me: Schemas['MeDto']) => ReactNode;
-  children: ReactNode;
-}) {
+export function AppShell({ config, children }: { config: ShellConfig; children: ReactNode }) {
   const session = useSession();
   const router = useRouter();
   const signedOut = session.data === null;
@@ -55,8 +50,6 @@ export function AppShell({ config, gate, children }: {
     );
   }
   if (!session.data) return <Loading rows={6} label="Opening SpotWork" />;
-  const blocked = gate?.(session.data);
-  if (blocked) return blocked;
   return <Frame config={config}>{children}</Frame>;
 }
 

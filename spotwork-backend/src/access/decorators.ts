@@ -11,7 +11,6 @@ export class Principal {
   email: string;
   sessionId: string;
   client: ClientApp;
-  mfaVerified: boolean;
   access: AccessContext;
 }
 

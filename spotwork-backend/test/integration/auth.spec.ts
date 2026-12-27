@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DEV_PASSWORD } from '../../src/cli/dev-data.js';
-import { currentStep, totpAt } from '../../src/identity/totp.js';
 import { createTestApp, devEmail, latestMailToken, ORIGIN, type TestApp } from '../support/app.js';
 
 let t: TestApp;
@@ -19,13 +18,13 @@ const refreshWith = (cookie: string, client = 'WORKSPACE') =>
 describe('signing in', () => {
   it('returns an access token and a locked-down refresh cookie', async () => {
     const res = await login('kelechi').expect(200);
-    expect(res.body).toMatchObject({ status: 'authenticated', expiresIn: 600 });
+    expect(res.body).toEqual({ accessToken: expect.any(String), expiresIn: 600 });
     expect(cookieOf(res)).toMatch(/^sw_refresh_workspace=.*Path=\/api\/v1\/auth;.*HttpOnly; SameSite=Strict/);
     expect(JSON.stringify(res.body)).not.toContain(cookieOf(res).split(/[=;]/)[1]);
 
     const me = await t.http().get('/api/v1/auth/me').set(bearer(res.body.accessToken)).expect(200);
-    expect(me.body).toMatchObject({ email: devEmail('kelechi'), mfaEnabled: false, mfaSetupRequired: false });
-    expect(JSON.stringify(me.body)).not.toMatch(/passwordHash|mfaSecret|argon2/);
+    expect(me.body).toMatchObject({ email: devEmail('kelechi') });
+    expect(JSON.stringify(me.body)).not.toMatch(/passwordHash|argon2/);
   });
 
   it('gives the same answer for a wrong password, unknown email and suspended account', async () => {
@@ -49,6 +48,12 @@ describe('signing in', () => {
     const res = await login('kelechi', DEV_PASSWORD, 'ADMIN').expect(403);
     expect(res.body.code).toBe('NOT_ADMIN');
     expect(res.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('gives an administrator their full access straight after the password', async () => {
+    const { body } = await login('adaeze', DEV_PASSWORD, 'ADMIN').expect(200);
+    await t.http().get('/api/v1/executive/overview').set(bearer(body.accessToken)).expect(200);
+    await t.http().get('/api/v1/audit-logs').set(bearer(body.accessToken)).expect(200);
   });
 
   it('limits repeated attempts from one address', async () => {
@@ -120,68 +125,6 @@ describe('sessions', () => {
     const { body } = await login('kelechi').expect(200);
     await t.http().delete(`/api/v1/auth/sessions/${victim.id}`).set(bearer(body.accessToken)).expect(204);
     expect((await t.prisma.session.findUniqueOrThrow({ where: { id: victim.id } })).revokedAt).toBeNull();
-  });
-});
-
-describe('multi-factor authentication', () => {
-  const allowNextCode = (name: string) =>
-    t.prisma.user.update({ where: { id: t.userId(name) }, data: { mfaLastStep: null } });
-
-  it('unlocks privileged permissions only after enrolment, then is required to sign in', async () => {
-    const { body: session } = await login('adaeze', DEV_PASSWORD, 'ADMIN').expect(200);
-    const auth = bearer(session.accessToken);
-    const blocked = await t.http().get('/api/v1/executive/overview').set(auth).expect(403);
-    expect(blocked.body.code).toBe('MFA_REQUIRED');
-    expect((await t.http().get('/api/v1/auth/me').set(auth)).body.mfaSetupRequired).toBe(true);
-
-    await t.http().post('/api/v1/auth/mfa/setup').set(auth).send({ password: 'wrong' }).expect(400);
-    const setup = await t.http().post('/api/v1/auth/mfa/setup').set(auth).send({ password: DEV_PASSWORD }).expect(200);
-    expect(setup.body.qrCode).toMatch(/^data:image\/png;base64,/);
-    const stored = await t.prisma.user.findUniqueOrThrow({ where: { id: t.userId('adaeze') } });
-    expect(stored.mfaSecret).not.toContain(setup.body.secret);
-
-    const code = () => totpAt(setup.body.secret, currentStep());
-    await t.http().post('/api/v1/auth/mfa/enable').set(auth).send({ code: '000000' }).expect(400);
-    const enabled = await t.http().post('/api/v1/auth/mfa/enable').set(auth).send({ code: code() }).expect(200);
-    expect(enabled.body.recoveryCodes).toHaveLength(10);
-    await t.http().get('/api/v1/executive/overview').set(auth).expect(200);
-
-    const challenge = await login('adaeze', DEV_PASSWORD, 'ADMIN').expect(200);
-    expect(challenge.body).toEqual({ status: 'mfa_required', challengeToken: expect.any(String) });
-    expect(challenge.headers['set-cookie']).toBeUndefined();
-    const { challengeToken } = challenge.body;
-    // A challenge is not an access token.
-    await t.http().get('/api/v1/auth/me').set(bearer(challengeToken)).expect(401);
-
-    const verify = (value: string) =>
-      t.http().post('/api/v1/auth/mfa/verify').send({ challengeToken, code: value });
-    await verify(code()).expect(401); // Already used to enrol.
-    await allowNextCode('adaeze');
-    const signedIn = await verify(code()).expect(200);
-    await t.http().get('/api/v1/executive/overview').set(bearer(signedIn.body.accessToken)).expect(200);
-    await verify(code()).expect(401); // Replay.
-
-    const recovery = enabled.body.recoveryCodes[0];
-    await verify(recovery.toLowerCase()).expect(200);
-    await verify(recovery).expect(401);
-
-    const off = await t
-      .http()
-      .post('/api/v1/auth/mfa/disable')
-      .set(bearer(signedIn.body.accessToken))
-      .send({ password: DEV_PASSWORD, code: enabled.body.recoveryCodes[1] })
-      .expect(403);
-    expect(off.body.code).toBe('MFA_REQUIRED_BY_POLICY');
-  });
-
-  it('locks the account when codes are guessed', async () => {
-    const { body } = await login('adaeze', DEV_PASSWORD, 'ADMIN').expect(200);
-    const guess = (code: string) =>
-      t.http().post('/api/v1/auth/mfa/verify').send({ challengeToken: body.challengeToken, code });
-    await t.prisma.user.update({ where: { id: t.userId('adaeze') }, data: { failedLoginCount: 0 } });
-    for (let i = 0; i < 5; i++) await guess(`00000${i}`).expect(401);
-    const user = await t.prisma.user.findUniqueOrThrow({ where: { id: t.userId('adaeze') } });
-    expect(user.lockedUntil!.getTime()).toBeGreaterThan(Date.now());
   });
 });
 

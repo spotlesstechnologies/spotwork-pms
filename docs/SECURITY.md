@@ -7,8 +7,7 @@ What is implemented and tested in Phase 1, and what is not. Tests are in
 |---|---|
 | Passwords | Argon2id (19 MiB, 2 passes); 12+ characters; predictable ones refused |
 | Account discovery | Same answer and similar work for unknown, locked and wrong; resets always answer 202 |
-| Guessing | Lock for 15 minutes after 5 failures, codes included; rate limits |
-| MFA | TOTP, secrets encrypted with AES-256-GCM, codes single use, hashed recovery codes |
+| Guessing | Lock for 15 minutes after 5 failures; rate limits |
 | Sessions | Rotating refresh token, reuse detection, idle and absolute limits, immediate revocation |
 | Tokens in the browser | Access token in memory; refresh token in an HttpOnly, SameSite=Strict cookie |
 | Authorisation | At the API, by permission and scope; every route tested without a session and without permissions |
@@ -19,6 +18,10 @@ What is implemented and tested in Phase 1, and what is not. Tests are in
 
 ## Not done yet
 
+- **Multi-factor authentication.** It was built, then removed at the owner's request on 27 December 2026.
+  Sign-in is by password alone, in production too, so one stolen administrator password gives everything
+  that administrator can do. Locking, rate limits, short portal sessions and the audit log reduce the risk;
+  they do not replace a second step. Decide this again before real staff data goes in. Single sign-on, below, would bring one.
 - **Single sign-on** (Entra ID, Google): needs application registrations. Phase 5.
 - **Shared rate limits**: counters are per API instance until Redis arrives in Phase 3. Account locking is already shared.
 - **Breached-password check** and automatic cleanup of old sessions and sign-in attempts. Phase 6.
@@ -26,9 +29,3 @@ What is implemented and tested in Phase 1, and what is not. Tests are in
 - **Encryption at rest and in transit** come from the hosting platform. Not configured here.
 - **NDPA and GDPR**: data export, erasure and retention tools do not exist. Nobody has made a legal assessment.
 - No independent penetration test.
-
-## Losing an authenticator
-
-Use a recovery code. If those are gone too, there is deliberately no self-service way
-back in. An administrator MFA reset with identity checks is in the Phase 2 backlog; until then it
-takes a database operator.
