@@ -1,5 +1,6 @@
 import type { PrismaClient, ProjectHealth, ProjectRole, TaskPriority, TaskType } from '../generated/prisma/client.js';
-import { createDefaultWorkflow, isClosed, today } from '../projects/workflow.js';
+import { today } from '../common/company-day.js';
+import { createDefaultWorkflow, isClosed } from '../projects/workflow.js';
 
 interface SampleTask {
   title: string;

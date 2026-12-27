@@ -29,6 +29,9 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `WAITING`, `OPEN_SUBTASKS` | Finish other tasks first |
 | `CIRCULAR_DEPENDENCY` | Tasks would wait for each other |
 | `PROJECT_ARCHIVED`, `OWNER_STAYS` | Restore the project, or choose another owner, first |
+| `DAY_CLOSED` | Daily reports cover today and the seven days before |
+| `REPORT_CHANGED`, `ALREADY_REVIEWED`, `REPORT_APPROVED` | Read the report again |
+| `OWN_REPORT` | Someone else must review it |
 | `RATE_LIMITED` | Wait a minute |
 
 ## Adding an endpoint

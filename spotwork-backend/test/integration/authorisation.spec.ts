@@ -21,9 +21,9 @@ const PUBLIC = new Set([
   'get /api/v1/health/ready',
 ]);
 /** Signed in, but holding no permission at all. */
-const OWN_ACCOUNT = [/^\w+ \/api\/v1\/auth\//, /^patch \/api\/v1\/employees\/me$/, /^get \/api\/v1\/employees\/\{id\}$/];
-/** Open to project members, who may hold no role. Outsiders learn nothing; see projects.spec.ts for the detail. */
-const BY_MEMBERSHIP = [/^get \/api\/v1\/projects$/, /^\w+ \/api\/v1\/projects\/\{/, /^\w+ \/api\/v1\/tasks/];
+const OWN_ACCOUNT = [/^\w+ \/api\/v1\/auth\//, /^patch \/api\/v1\/employees\/me$/, /^get \/api\/v1\/employees\/\{id\}$/, /^get \/api\/v1\/daily-reports\/(mine|draft)$/];
+/** Open to project members and line managers, who may hold no role. Others learn nothing; see projects.spec.ts and reports.spec.ts. */
+const BY_MEMBERSHIP = [/^get \/api\/v1\/projects$/, /^\w+ \/api\/v1\/projects\/\{/, /^\w+ \/api\/v1\/tasks/, /^get \/api\/v1\/calendar$/, /^\w+ \/api\/v1\/daily-reports/];
 
 const routes = () =>
   Object.entries(buildOpenApi(t.app).paths).flatMap(([path, methods]) =>

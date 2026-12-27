@@ -11,7 +11,7 @@ import type { GrantRoleDto } from './employees.dto.js';
 /**
  * Granting and removing roles. The rule that prevents escalation: you can only
  * give or take away a role whose every permission you hold yourself, over at
- * least the same scope (project permissions aside: see isDelivery). Nobody can
+ * least the same scope (project and report permissions aside: see isDelivery). Nobody can
  * change their own roles.
  */
 @Injectable()

@@ -11,6 +11,7 @@ import { PersonPicker } from '@/shared/ui/person-picker';
 import { Badge, Facts, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { Progress } from '@/shared/work/project-list';
+import { LabelsPanel } from './labels';
 import { useRefreshWork } from './task-form';
 
 type Project = Schemas['ProjectDto'];
@@ -62,6 +63,7 @@ export function ProjectAbout({ project: p }: { project: Project }) {
         />
       </Panel>
       <Members project={p} save={save} />
+      <LabelsPanel project={p} />
     </div>
   );
 }

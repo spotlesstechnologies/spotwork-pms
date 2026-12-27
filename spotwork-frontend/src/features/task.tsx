@@ -12,7 +12,7 @@ import { Field, FormError, Input, Textarea } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Avatar, Button, Facts, PageHeader, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { DueDate, Priority, TaskStatus } from '@/shared/work/task-list';
+import { DueDate, Labels, Priority, TaskStatus } from '@/shared/work/task-list';
 import { useProject } from './project';
 import { NewTask, taskBody, TaskFields, useRefreshWork } from './task-form';
 
@@ -108,6 +108,8 @@ function TaskPage({ task }: { task: TaskDto }) {
                   ['Priority', <Priority key="p" value={task.priority} />],
                   ['Due', task.dueDate ? <DueDate key="d" task={task} /> : null],
                   ['Starts', task.startDate ? formatDate(task.startDate) : null],
+                  ['Milestone', task.milestone?.name ?? null],
+                  ['Labels', task.labels.length ? <Labels key="l" labels={task.labels} /> : 'None'],
                   ['Estimate', task.estimateHours === null ? null : plural(task.estimateHours, 'hour')],
                   ['Created', `${formatDateTime(task.createdAt)}${task.creator ? ` by ${fullName(task.creator)}` : ''}`],
                   ...(task.completedAt ? ([['Closed', formatDateTime(task.completedAt)]] as [string, ReactNode][]) : []),
@@ -273,6 +275,8 @@ const FIELDS: Record<string, string> = {
   estimate: 'estimate',
   assignees: 'assigned people',
   status: 'status',
+  milestone: 'milestone',
+  labels: 'labels',
 };
 
 function describe({ field, from, to }: Schemas['TaskActivityDto']): string {

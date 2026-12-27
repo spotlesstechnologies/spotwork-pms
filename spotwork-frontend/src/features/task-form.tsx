@@ -16,7 +16,7 @@ type Task = Schemas['TaskDto'];
 export const useRefreshWork = () => {
   const queries = useQueryClient();
   return () =>
-    Promise.all(['task', 'tasks', 'board', 'project', 'projects'].map((name) => queries.invalidateQueries({ queryKey: [name] })));
+    Promise.all(['task', 'tasks', 'board', 'calendar', 'project', 'projects'].map((name) => queries.invalidateQueries({ queryKey: [name] })));
 };
 
 export function taskBody(v: FormValues, data: FormData) {
@@ -29,11 +29,14 @@ export function taskBody(v: FormValues, data: FormData) {
     dueDate: v.dueDate || null,
     estimateHours: v.estimateHours ? Number(v.estimateHours) : null,
     assigneeIds: data.getAll('assigneeIds'),
+    milestoneId: v.milestoneId || null,
+    labelIds: data.getAll('labelIds'),
   };
 }
 
 export function TaskFields({ project, task }: { project: Project; task?: Task }) {
   const able = project.members.filter((m) => m.role !== 'VIEWER');
+  const milestones = project.milestones.filter((m) => !m.completedAt || m.id === task?.milestone?.id);
   return (
     <>
       <Field label="Title">
@@ -70,6 +73,18 @@ export function TaskFields({ project, task }: { project: Project; task?: Task })
         <Field label="Estimate in hours">
           <Input type="number" name="estimateHours" min={0} max={9999} step="0.25" defaultValue={task?.estimateHours ?? undefined} />
         </Field>
+        {milestones.length ? (
+          <Field label="Milestone">
+            <Select name="milestoneId" defaultValue={task?.milestone?.id ?? ''}>
+              <option value="">None</option>
+              {milestones.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        ) : null}
       </div>
       <fieldset className="grid gap-1.5">
         <legend className="mb-1.5 text-sm font-medium">Assigned to</legend>
@@ -85,6 +100,16 @@ export function TaskFields({ project, task }: { project: Project; task?: Task })
           ))}
         </div>
       </fieldset>
+      {project.labels.length ? (
+        <fieldset className="grid gap-1.5">
+          <legend className="mb-1.5 text-sm font-medium">Labels</legend>
+          <div className="grid max-h-40 overflow-y-auto rounded-md border border-line px-3 py-2 sm:grid-cols-2">
+            {project.labels.map((l) => (
+              <Checkbox key={l.id} name="labelIds" value={l.id} label={l.name} defaultChecked={task?.labels.some((x) => x.id === l.id)} />
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
     </>
   );
 }

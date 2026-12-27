@@ -110,13 +110,13 @@ export class AccessContext {
     return or.length ? { OR: or } : NOTHING;
   }
 
-  /** People with at least one membership inside the permitted scope. */
-  userWhere(permission: PermissionKey): Prisma.UserWhereInput {
+  /** People with a membership inside the permitted scope. With `primary`, only their main one counts. */
+  userWhere(permission: PermissionKey, options: { primary?: boolean } = {}): Prisma.UserWhereInput {
     const or = this.with(permission).map((g): Prisma.MembershipWhereInput => {
       if (g.teamId) return { teamId: g.teamId };
       return g.departmentId ? { departmentId: g.departmentId } : { organisation: organisationFilter(g) };
     });
-    return or.length ? { memberships: { some: { OR: or } } } : NOTHING;
+    return or.length ? { memberships: { some: { OR: or, ...(options.primary ? { isPrimary: true } : {}) } } } : NOTHING;
   }
 
   private with(permission: PermissionKey) {

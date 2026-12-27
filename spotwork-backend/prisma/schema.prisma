@@ -1,4 +1,4 @@
-// SpotWork relational schema: foundation (Phase 1), projects and tasks (Phase 2).
+// SpotWork relational schema: foundation (Phase 1), projects, tasks and daily reports (Phase 2).
 // Later phases add tables through new migrations; the full target model is in
 // docs/DATABASE.md. Rules Prisma cannot express (partial/NULLS NOT DISTINCT
 // indexes, checks, the append-only audit trigger) live in the SQL migrations.
@@ -156,6 +156,9 @@ model User {
   createdTasks     Task[]
   taskComments     TaskComment[]
   taskActivity     TaskActivity[]
+  dailyReports     DailyReport[]    @relation("ReportAuthor")
+  reviewedReports  DailyReport[]    @relation("ReportReviewer")
+  reportComments   DailyReportComment[]
 
   @@index([status])
 }
@@ -432,6 +435,8 @@ model Project {
   members      ProjectMember[]
   statuses     WorkflowStatus[]
   tasks        Task[]
+  milestones   Milestone[]
+  labels       Label[]
 
   @@index([organisationId])
   @@index([departmentId])
@@ -493,6 +498,7 @@ model Task {
   /// Order within its status, renumbered on every move.
   position      Int
   parentId      String?      @db.Uuid
+  milestoneId   String?      @db.Uuid
   creatorId     String?      @db.Uuid
   startDate     DateTime?    @db.Date
   dueDate       DateTime?    @db.Date
@@ -505,6 +511,9 @@ model Task {
   status    WorkflowStatus   @relation(fields: [statusId, projectId], references: [id, projectId], onDelete: Restrict)
   parent    Task?            @relation("Subtasks", fields: [parentId, projectId], references: [id, projectId], onDelete: Restrict)
   subtasks  Task[]           @relation("Subtasks")
+  milestone Milestone?       @relation(fields: [milestoneId, projectId], references: [id, projectId], onDelete: Restrict)
+  labels    TaskLabel[]
+  reported  DailyReportTask[]
   creator   User?            @relation(fields: [creatorId], references: [id], onDelete: SetNull)
   assignees TaskAssignee[]
   comments  TaskComment[]
@@ -516,6 +525,7 @@ model Task {
   @@unique([id, projectId])
   @@index([statusId, position])
   @@index([parentId])
+  @@index([milestoneId])
   @@index([dueDate])
 }
 
@@ -574,4 +584,130 @@ model TaskActivity {
   actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([taskId, id])
+}
+
+/// A date a project works towards. Its tasks may be due earlier or later.
+model Milestone {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  projectId   String    @db.Uuid
+  name        String    @db.VarChar(120)
+  description String    @default("") @db.VarChar(1000)
+  dueDate     DateTime  @db.Date
+  completedAt DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks   Task[]
+
+  @@unique([projectId, name])
+  @@unique([id, projectId])
+  @@index([dueDate])
+}
+
+/// Names from a fixed set, so every label is legible in both themes.
+enum LabelColour {
+  TEAL
+  BLUE
+  VIOLET
+  PINK
+  RED
+  ORANGE
+  YELLOW
+  GREEN
+  GREY
+}
+
+model Label {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  projectId String      @db.Uuid
+  name      String      @db.VarChar(30)
+  colour    LabelColour @default(GREY)
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+
+  project Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks   TaskLabel[]
+
+  @@unique([projectId, name])
+  @@unique([id, projectId])
+}
+
+model TaskLabel {
+  taskId    String @db.Uuid
+  labelId   String @db.Uuid
+  projectId String @db.Uuid
+
+  task  Task  @relation(fields: [taskId, projectId], references: [id, projectId], onDelete: Cascade)
+  label Label @relation(fields: [labelId, projectId], references: [id, projectId], onDelete: Cascade)
+
+  @@id([taskId, labelId])
+  @@index([labelId])
+}
+
+enum ReportStatus {
+  SUBMITTED
+  CHANGES_REQUESTED
+  APPROVED
+}
+
+enum ReportTaskGroup {
+  COMPLETED
+  IN_PROGRESS
+  PENDING
+}
+
+/// One person's account of one day. Frozen once approved.
+model DailyReport {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  userId       String       @db.Uuid
+  /// The day it describes, in the company's calendar.
+  date         DateTime     @db.Date
+  status       ReportStatus @default(SUBMITTED)
+  summary      String       @db.VarChar(5000)
+  deliverables String       @default("") @db.VarChar(5000)
+  blockers     String       @default("") @db.VarChar(5000)
+  plans        String       @db.VarChar(5000)
+  /// Changes whenever it is sent again, so a reviewer decides on what they read.
+  submittedAt  DateTime     @default(now()) @db.Timestamptz(3)
+  reviewerId   String?      @db.Uuid
+  reviewedAt   DateTime?    @db.Timestamptz(3)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+
+  user     User                 @relation("ReportAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer User?                @relation("ReportReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  tasks    DailyReportTask[]
+  comments DailyReportComment[]
+
+  @@unique([userId, date])
+  @@index([date, status])
+}
+
+/// The author's tasks as they stood when the report was sent.
+model DailyReportTask {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  reportId    String          @db.Uuid
+  taskId      String?         @db.Uuid
+  group       ReportTaskGroup
+  ref         String          @db.VarChar(24)
+  title       String          @db.VarChar(200)
+  projectName String          @db.VarChar(120)
+  position    Int
+
+  report DailyReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  task   Task?       @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([reportId])
+  @@index([taskId])
+}
+
+model DailyReportComment {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  reportId  String   @db.Uuid
+  authorId  String?  @db.Uuid
+  body      String   @db.VarChar(5000)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  report DailyReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  author User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([reportId, id])
 }

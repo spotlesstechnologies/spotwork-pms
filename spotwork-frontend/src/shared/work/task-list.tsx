@@ -9,7 +9,7 @@ import { cn } from '../lib/cn';
 import { formatDate, fullName, label } from '../lib/format';
 import { EmptyState, Pager, QueryView, Table } from '../ui/data';
 import { Field, Input, Select } from '../ui/form';
-import { Avatar, Badge, Panel, type Tone } from '../ui/primitives';
+import { Avatar, Badge, Panel, Spot, type Tone } from '../ui/primitives';
 
 type Card = Schemas['TaskCardDto'];
 
@@ -33,6 +33,32 @@ export function Priority({ value, compact }: { value: Schemas['TaskPriority']; c
       <Icon aria-hidden className="size-4 shrink-0" />
       <span className={compact ? 'sr-only' : ''}>{compact ? `${label(value)} priority` : label(value)}</span>
     </span>
+  );
+}
+
+export const LABEL_COLOURS: Record<Schemas['LabelColour'], string> = {
+  TEAL: '#0f8a8a',
+  BLUE: '#2f6db5',
+  VIOLET: '#7b5cc0',
+  PINK: '#c2417c',
+  RED: '#c0392b',
+  ORANGE: '#d9730d',
+  YELLOW: '#d4a106',
+  GREEN: '#3a8a48',
+  GREY: '#7f9199',
+};
+/** The name carries the meaning; the colour only helps the eye. */
+export function Labels({ labels }: { labels: Schemas['TaskLabelDto'][] }) {
+  if (!labels.length) return null;
+  return (
+    <ul aria-label="Labels" className="flex flex-wrap gap-1.5">
+      {labels.map((l) => (
+        <li key={l.id} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line px-2 py-0.5 text-xs font-medium">
+          <Spot colour={LABEL_COLOURS[l.colour]} className="size-2" />
+          <span className="truncate">{l.name}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -87,6 +113,11 @@ export function TaskTable({ tasks, caption, linked, hideProject, brief }: {
             ) : (
               <span className="font-medium">{t.title}</span>
             )}
+            {brief || !t.labels.length ? null : (
+              <div className="mt-1.5">
+                <Labels labels={t.labels} />
+              </div>
+            )}
             {t.waiting ? (
               <span className="mt-0.5 flex items-center gap-1.5 text-sm text-warn">
                 <Hourglass aria-hidden className="size-3.5" /> Waiting for another task
@@ -125,8 +156,48 @@ const STATES: [TaskState, string][] = [
   ['', 'All'],
 ];
 
+export interface Plan {
+  milestones: { id: string; name: string }[];
+  labels: { id: string; name: string }[];
+}
+export interface PlanChoice {
+  milestoneId: string;
+  labelId: string;
+}
+/** Narrows one project's tasks. Shows only the filters the project has a use for. */
+export function PlanFilter({ plan, value, onChange }: { plan: Plan; value: PlanChoice; onChange: (value: PlanChoice) => void }) {
+  return (
+    <>
+      {plan.milestones.length ? (
+        <Field label="Milestone">
+          <Select value={value.milestoneId} onChange={(e) => onChange({ ...value, milestoneId: e.target.value })}>
+            <option value="">Any</option>
+            {plan.milestones.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : null}
+      {plan.labels.length ? (
+        <Field label="Label">
+          <Select value={value.labelId} onChange={(e) => onChange({ ...value, labelId: e.target.value })}>
+            <option value="">Any</option>
+            {plan.labels.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : null}
+    </>
+  );
+}
+
 /** A searchable, paged list. Remount it with a new `key` to start from a different state. */
-export function TaskList({ scope, initialState = 'OPEN', caption, linked, hideProject, personal }: {
+export function TaskList({ scope, initialState = 'OPEN', caption, linked, hideProject, personal, plan, initialMilestoneId = '' }: {
   scope: { projectId?: string; assigneeId?: string; organisationId?: string };
   initialState?: TaskState;
   caption: string;
@@ -134,21 +205,25 @@ export function TaskList({ scope, initialState = 'OPEN', caption, linked, hidePr
   hideProject?: boolean;
   /** One person's tasks, which are always assigned. */
   personal?: boolean;
+  /** The milestones and labels to filter by, for one project. */
+  plan?: Plan;
+  initialMilestoneId?: string;
 }) {
   const [state, setState] = useState<TaskState>(initialState);
   const [search, setSearch] = useState('');
+  const [choice, setChoice] = useState<PlanChoice>({ milestoneId: initialMilestoneId, labelId: '' });
   const term = useDeferredValue(search.trim());
   const [paging, setPaging] = useState({ key: '', page: 1 });
-  const key = JSON.stringify([scope, state, term]);
+  const key = JSON.stringify([scope, state, term, choice]);
   const page = paging.key === key ? paging.page : 1;
   const tasks = useQuery({
-    queryKey: ['tasks', { ...scope, state, term, page }],
-    queryFn: () => api<Schemas['TaskPageDto']>('/tasks', { query: { ...scope, state, search: term, page } }),
+    queryKey: ['tasks', { ...scope, ...choice, state, term, page }],
+    queryFn: () => api<Schemas['TaskPageDto']>('/tasks', { query: { ...scope, ...choice, state, search: term, page } }),
     placeholderData: keepPreviousData,
   });
   return (
     <Panel>
-      <div className="grid gap-4 border-b border-line p-5 sm:grid-cols-[2fr_1fr] lg:max-w-2xl lg:border-b-0">
+      <div className="grid gap-4 border-b border-line p-5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <Field label="Find a task">
           <Input type="search" placeholder="Words or a reference, such as EAT-4" value={search} onChange={(e) => setSearch(e.target.value)} />
         </Field>
@@ -161,6 +236,7 @@ export function TaskList({ scope, initialState = 'OPEN', caption, linked, hidePr
             ))}
           </Select>
         </Field>
+        {plan ? <PlanFilter plan={plan} value={choice} onChange={setChoice} /> : null}
       </div>
       <QueryView query={tasks} rows={6}>
         {(data) =>

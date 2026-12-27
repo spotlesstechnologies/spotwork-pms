@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
+import { today } from '../common/company-day.js';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
 import { Prisma, type ProjectStatus } from '../generated/prisma/client.js';
@@ -11,6 +12,7 @@ import { lockProject, rightsOn, visibleProjects } from './project-access.js';
 import type {
   CreateProjectDto,
   DeliverySummaryDto,
+  MilestoneDto,
   ProjectDto,
   ProjectPageDto,
   ProjectQuery,
@@ -18,7 +20,7 @@ import type {
   SetProjectMemberDto,
   UpdateProjectDto,
 } from './projects.dto.js';
-import { createDefaultWorkflow, openTask, today } from './workflow.js';
+import { createDefaultWorkflow, isClosed, openTask } from './workflow.js';
 
 const summaryInclude = {
   organisation: true,
@@ -29,7 +31,13 @@ const fullInclude = {
   ...summaryInclude,
   members: { include: { user: personRefSelect }, orderBy: { createdAt: 'asc' } },
   statuses: { include: { next: true }, orderBy: { position: 'asc' } },
+  milestones: {
+    include: { tasks: { select: { dueDate: true, status: { select: { category: true } } } } },
+    orderBy: [{ dueDate: 'asc' }, { name: 'asc' }],
+  },
+  labels: { orderBy: { name: 'asc' } },
 } satisfies Prisma.ProjectInclude;
+type Milestone = Prisma.ProjectGetPayload<{ include: typeof fullInclude }>['milestones'][number];
 type Summary = Prisma.ProjectGetPayload<{ include: typeof summaryInclude }>;
 
 const OPEN: ProjectStatus[] = ['PLANNING', 'ACTIVE', 'ON_HOLD'];
@@ -90,6 +98,8 @@ export class ProjectsService {
         return person ? [{ ...person, role: m.role }] : [];
       }),
       statuses: p.statuses.map((s) => ({ id: s.id, name: s.name, category: s.category, nextIds: s.next.map((n) => n.toId) })),
+      milestones: p.milestones.map(toMilestone),
+      labels: p.labels.map(({ id, name, colour }) => ({ id, name, colour })),
       ...rightsOn(me, p),
     };
   }
@@ -238,6 +248,21 @@ export const toDate = (value: string | null | undefined) => (value ? new Date(va
 
 export function assertDates({ startDate, dueDate }: { startDate: Date | null; dueDate: Date | null }) {
   if (startDate && dueDate && startDate > dueDate) throw badRequest('INVALID_DATES', 'The due date is before the start date.');
+}
+
+function toMilestone({ id, name, description, dueDate, completedAt, tasks }: Milestone): MilestoneDto {
+  const open = tasks.filter((t) => !isClosed(t.status.category));
+  return {
+    id,
+    name,
+    description,
+    dueDate,
+    completedAt,
+    overdue: !completedAt && dueDate < today(),
+    openTasks: open.length,
+    doneTasks: tasks.filter((t) => t.status.category === 'DONE').length,
+    overdueTasks: open.filter((t) => t.dueDate && t.dueDate < today()).length,
+  };
 }
 
 function toSummary(p: Summary, counts?: Counts): ProjectSummaryDto {

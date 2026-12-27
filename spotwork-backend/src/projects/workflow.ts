@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { today } from '../common/company-day.js';
 import type { Prisma, StatusCategory } from '../generated/prisma/client.js';
 import type { Tx } from '../prisma/prisma.service.js';
 
@@ -32,7 +33,5 @@ export const CLOSED: StatusCategory[] = ['DONE', 'CANCELLED'];
 export const isClosed = (category: StatusCategory) => CLOSED.includes(category);
 export const openTask = { status: { category: { notIn: CLOSED } } } satisfies Prisma.TaskWhereInput;
 
-/** The company's calendar date, as the UTC midnight that date columns use. */
-export const today = () => new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos' }).format(new Date()));
 /** Due yesterday or earlier. Work due today is not late yet. */
 export const overdueTask = () => ({ ...openTask, dueDate: { lt: today() } }) satisfies Prisma.TaskWhereInput;

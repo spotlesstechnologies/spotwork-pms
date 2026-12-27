@@ -634,6 +634,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/milestones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Planning_createMilestone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/milestones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Planning_deleteMilestone"];
+        options?: never;
+        head?: never;
+        patch: operations["Planning_updateMilestone"];
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Planning_createLabel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/labels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Planning_deleteLabel"];
+        options?: never;
+        head?: never;
+        patch: operations["Planning_updateLabel"];
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/board": {
         parameters: {
             query?: never;
@@ -793,6 +857,157 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["Tasks_removeBlocker"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tasks by due date and milestones, in projects the caller can see. */
+        get: operations["Calendar_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daily-reports/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own reports, newest first, and what they still owe. */
+        get: operations["Reports_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daily-reports/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a report for that day would list, and what was already sent. */
+        get: operations["Reports_draft"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daily-reports/waiting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** From the caller's direct reports. */
+        get: operations["Reports_waiting"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daily-reports/day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Figures for one day across everyone the caller oversees. */
+        get: operations["Reports_day"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daily-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The people behind those figures. */
+        get: operations["Reports_people"];
+        put?: never;
+        /** Sends the report for a day, replacing one that is not yet approved. */
+        post: operations["Reports_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daily-reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daily-reports/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Reports_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daily-reports/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Reports_comment"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1316,12 +1531,12 @@ export interface components {
             organisationId: string;
             name: string;
             description: string;
-            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage")[];
+            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review")[];
         };
         UpdateRoleDto: {
             name?: string;
             description?: string;
-            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage")[];
+            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review")[];
         };
         /** @enum {string} */
         ProjectHealth: "ON_TRACK" | "AT_RISK" | "OFF_TRACK";
@@ -1411,6 +1626,26 @@ export interface components {
             /** @description Statuses a task may move to from here. */
             nextIds: string[];
         };
+        MilestoneDto: {
+            id: string;
+            name: string;
+            description: string;
+            /** Format: date-time */
+            dueDate: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            overdue: boolean;
+            openTasks: number;
+            doneTasks: number;
+            overdueTasks: number;
+        };
+        /** @enum {string} */
+        LabelColour: "TEAL" | "BLUE" | "VIOLET" | "PINK" | "RED" | "ORANGE" | "YELLOW" | "GREEN" | "GREY";
+        LabelDto: {
+            colour: components["schemas"]["LabelColour"];
+            id: string;
+            name: string;
+        };
         ProjectDto: {
             status: components["schemas"]["ProjectStatus"];
             health: components["schemas"]["ProjectHealth"];
@@ -1432,6 +1667,9 @@ export interface components {
             members: components["schemas"]["ProjectMemberDto"][];
             /** @description In board order. */
             statuses: components["schemas"]["WorkflowStatusDto"][];
+            /** @description Soonest first. */
+            milestones: components["schemas"]["MilestoneDto"][];
+            labels: components["schemas"]["LabelDto"][];
             canManage: boolean;
             /** @description The caller may create, change and move tasks. */
             canContribute: boolean;
@@ -1455,6 +1693,25 @@ export interface components {
             /** Format: uuid */
             userId: string;
         };
+        CreateMilestoneDto: {
+            name: string;
+            description?: string;
+            dueDate: string;
+        };
+        UpdateMilestoneDto: {
+            name?: string;
+            description?: string;
+            dueDate?: string;
+            completed?: boolean;
+        };
+        CreateLabelDto: {
+            colour: components["schemas"]["LabelColour"];
+            name: string;
+        };
+        UpdateLabelDto: {
+            colour?: components["schemas"]["LabelColour"];
+            name?: string;
+        };
         /** @enum {string} */
         TaskType: "TASK" | "STORY" | "BUG";
         /** @enum {string} */
@@ -1464,6 +1721,15 @@ export interface components {
             key: string;
             name: string;
             colour: string;
+        };
+        TaskMilestoneDto: {
+            id: string;
+            name: string;
+        };
+        TaskLabelDto: {
+            colour: components["schemas"]["LabelColour"];
+            id: string;
+            name: string;
         };
         TaskStatusRefDto: {
             category: components["schemas"]["StatusCategory"];
@@ -1478,6 +1744,8 @@ export interface components {
             dueDate: string | null;
             overdue: boolean;
             assignees: components["schemas"]["PersonRefDto"][];
+            milestone: components["schemas"]["TaskMilestoneDto"] | null;
+            labels: components["schemas"]["TaskLabelDto"][];
             /** @description Reference of the task this is part of. */
             parentRef: string | null;
             subtaskCount: number;
@@ -1511,6 +1779,13 @@ export interface components {
             startDate?: string | null;
             dueDate?: string | null;
             estimateHours?: number | null;
+            /**
+             * Format: uuid
+             * @description One of the project's milestones.
+             */
+            milestoneId?: string | null;
+            /** @description Labels of this project. */
+            labelIds?: string[];
         };
         TaskLinkDto: {
             id: string;
@@ -1545,6 +1820,8 @@ export interface components {
             dueDate: string | null;
             overdue: boolean;
             assignees: components["schemas"]["PersonRefDto"][];
+            milestone: components["schemas"]["TaskMilestoneDto"] | null;
+            labels: components["schemas"]["TaskLabelDto"][];
             /** @description Reference of the task this is part of. */
             parentRef: string | null;
             subtaskCount: number;
@@ -1593,6 +1870,13 @@ export interface components {
             startDate?: string | null;
             dueDate?: string | null;
             estimateHours?: number | null;
+            /**
+             * Format: uuid
+             * @description One of the project's milestones.
+             */
+            milestoneId?: string | null;
+            /** @description Replaces the whole list. Labels of this project. */
+            labelIds?: string[];
         };
         MoveTaskDto: {
             /** Format: uuid */
@@ -1609,6 +1893,181 @@ export interface components {
         AddBlockerDto: {
             /** @description Reference of a task in the same project, such as EAT-142. */
             ref: string;
+        };
+        CalendarMilestoneDto: {
+            id: string;
+            name: string;
+            project: components["schemas"]["TaskProjectDto"];
+            /** Format: date-time */
+            dueDate: string;
+            completed: boolean;
+            overdue: boolean;
+        };
+        CalendarDto: {
+            tasks: components["schemas"]["TaskCardDto"][];
+            milestones: components["schemas"]["CalendarMilestoneDto"][];
+            /** @description There were more tasks than one calendar shows. */
+            truncated: boolean;
+        };
+        /** @enum {string} */
+        ReportStatus: "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED";
+        ReportSummaryDto: {
+            status: components["schemas"]["ReportStatus"];
+            id: string;
+            /** Format: date-time */
+            date: string;
+            /** Format: date-time */
+            submittedAt: string;
+            /** @description First sent after the day it describes. */
+            late: boolean;
+            hasBlockers: boolean;
+        };
+        MyReportsDto: {
+            items: components["schemas"]["ReportSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+            /** @description A report is expected for today and has not been sent. */
+            dueToday: boolean;
+            /** @description Working days in the past week without a report. */
+            missing: string[];
+            /** @description Reports by people who report directly to the caller, waiting to be reviewed. */
+            waiting: number;
+            overseesOthers: boolean;
+        };
+        /** @enum {string} */
+        ReportTaskGroup: "COMPLETED" | "IN_PROGRESS" | "PENDING";
+        ReportTaskDto: {
+            group: components["schemas"]["ReportTaskGroup"];
+            /** @description Null when the task no longer exists or the reader cannot open it. */
+            taskId: string | null;
+            ref: string;
+            title: string;
+            projectName: string;
+        };
+        ReportCommentDto: {
+            id: string;
+            author: components["schemas"]["PersonRefDto"] | null;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ReportDto: {
+            status: components["schemas"]["ReportStatus"];
+            id: string;
+            /** Format: date-time */
+            date: string;
+            /** Format: date-time */
+            submittedAt: string;
+            /** @description First sent after the day it describes. */
+            late: boolean;
+            hasBlockers: boolean;
+            summary: string;
+            deliverables: string;
+            blockers: string;
+            plans: string;
+            tasks: components["schemas"]["ReportTaskDto"][];
+            /** @description Tasks in projects the reader has no access to. */
+            hiddenTasks: number;
+            comments: components["schemas"]["ReportCommentDto"][];
+            reviewer: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            reviewedAt: string | null;
+            canEdit: boolean;
+            canReview: boolean;
+            author: components["schemas"]["PersonRefDto"];
+        };
+        ReportDraftDto: {
+            /** Format: date-time */
+            date: string;
+            /** @description What was already sent for that day. */
+            report: components["schemas"]["ReportDto"] | null;
+            /** @description The caller's tasks as the report would list them. */
+            tasks: components["schemas"]["ReportTaskDto"][];
+        };
+        ReportWithAuthorDto: {
+            status: components["schemas"]["ReportStatus"];
+            id: string;
+            /** Format: date-time */
+            date: string;
+            /** Format: date-time */
+            submittedAt: string;
+            /** @description First sent after the day it describes. */
+            late: boolean;
+            hasBlockers: boolean;
+            author: components["schemas"]["PersonRefDto"];
+        };
+        WaitingReportsDto: {
+            /** @description Oldest first, at most 100. */
+            items: components["schemas"]["ReportWithAuthorDto"][];
+            total: number;
+        };
+        OrganisationReportsDto: {
+            id: string;
+            name: string;
+            colour: string;
+            /** @description Everyone expected to report, plus anyone who did anyway. */
+            people: number;
+            sent: number;
+            waiting: number;
+            changesRequested: number;
+            approved: number;
+            missing: number;
+            blocked: number;
+        };
+        BlockerDto: {
+            reportId: string;
+            author: components["schemas"]["PersonRefDto"];
+            organisationName: string;
+            text: string;
+        };
+        ReportDayDto: {
+            /** Format: date-time */
+            date: string;
+            byOrganisation: components["schemas"]["OrganisationReportsDto"][];
+            /** @description At most 100. */
+            blockers: components["schemas"]["BlockerDto"][];
+            /** @description Everyone expected to report, plus anyone who did anyway. */
+            people: number;
+            sent: number;
+            waiting: number;
+            changesRequested: number;
+            approved: number;
+            missing: number;
+            blocked: number;
+        };
+        PersonDayDto: {
+            person: components["schemas"]["PersonRefDto"];
+            organisationName: string | null;
+            /** @description Null when nothing was sent. */
+            report: components["schemas"]["ReportSummaryDto"] | null;
+        };
+        PersonDayPageDto: {
+            items: components["schemas"]["PersonDayDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        SubmitReportDto: {
+            /** @description Today, or one of the seven days before it. */
+            date: string;
+            summary: string;
+            deliverables?: string;
+            blockers?: string;
+            plans: string;
+            /** @description Tasks the author does not want listed. */
+            leaveOutTaskIds?: string[];
+        };
+        ReviewReportDto: {
+            /** @enum {string} */
+            decision: "APPROVED" | "CHANGES_REQUESTED";
+            /** @description Required when asking for changes. */
+            comment?: string;
+            /** @description `submittedAt` of the version that was read. Refused if the author has sent a newer one. */
+            submittedAt: string;
+        };
+        ReportCommentBodyDto: {
+            body: string;
         };
         SecuritySummaryDto: {
             activeSessions: number;
@@ -2989,6 +3448,148 @@ export interface operations {
             };
         };
     };
+    Planning_createMilestone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMilestoneDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+        };
+    };
+    Planning_deleteMilestone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Planning_updateMilestone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMilestoneDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+        };
+    };
+    Planning_createLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLabelDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+        };
+    };
+    Planning_deleteLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Planning_updateLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLabelDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDto"];
+                };
+            };
+        };
+    };
     ProjectTasks_board: {
         parameters: {
             query?: never;
@@ -3044,6 +3645,8 @@ export interface operations {
                 organisationId?: string;
                 projectId?: string;
                 assigneeId?: string;
+                milestoneId?: string;
+                labelId?: string;
                 page: number;
                 pageSize: number;
                 search?: string;
@@ -3222,6 +3825,240 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    Calendar_calendar: {
+        parameters: {
+            query: {
+                from: string;
+                /** @description Included. At most 62 days after `from`. */
+                to: string;
+                organisationId?: string;
+                projectId?: string;
+                /** @description Only the caller's own tasks, and the milestones of projects they belong to. */
+                mine?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarDto"];
+                };
+            };
+        };
+    };
+    Reports_mine: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReportsDto"];
+                };
+            };
+        };
+    };
+    Reports_draft: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportDraftDto"];
+                };
+            };
+        };
+    };
+    Reports_waiting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitingReportsDto"];
+                };
+            };
+        };
+    };
+    Reports_day: {
+        parameters: {
+            query: {
+                date: string;
+                /** @description Where people mainly work. */
+                organisationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportDayDto"];
+                };
+            };
+        };
+    };
+    Reports_people: {
+        parameters: {
+            query: {
+                /** @description WAITING for review, MISSING a report, or BLOCKED: the report names a blocker. */
+                state?: "WAITING" | "CHANGES_REQUESTED" | "APPROVED" | "MISSING" | "BLOCKED";
+                date: string;
+                organisationId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDayPageDto"];
+                };
+            };
+        };
+    };
+    Reports_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitReportDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportDto"];
+                };
+            };
+        };
+    };
+    Reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportDto"];
+                };
+            };
+        };
+    };
+    Reports_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewReportDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportDto"];
+                };
+            };
+        };
+    };
+    Reports_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCommentBodyDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportDto"];
+                };
             };
         };
     };

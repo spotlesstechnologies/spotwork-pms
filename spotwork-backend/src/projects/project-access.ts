@@ -23,17 +23,19 @@ export function rightsOn(me: Principal, p: Omit<WithRights, 'members'> & { membe
 /**
  * Locks a visible project for the rest of the transaction, then checks the
  * caller's rights as they are now. All writes to a project take turns here.
+ * 'plan' is managing its milestones and labels, which an archived project refuses.
  */
-export async function lockProject(tx: Tx, me: Principal, id: string, need: 'manage' | 'contribute') {
+export async function lockProject(tx: Tx, me: Principal, id: string, need: 'manage' | 'plan' | 'contribute') {
   await tx.$queryRaw`SELECT 1 FROM "Project" WHERE "id" = ${id}::uuid FOR UPDATE`;
   const project = await tx.project.findFirst({ where: { AND: [{ id }, visibleProjects(me)] }, include: rightsInclude(me) });
   if (!project) throw notFound('That project');
   const rights = rightsOn(me, project);
-  if (need === 'manage') {
-    if (!rights.canManage) throw forbidden();
-  } else if (!rights.canContribute) {
-    if (project.archivedAt) throw conflict('PROJECT_ARCHIVED', 'This project is archived. Restore it to change its tasks.');
-    throw forbidden();
+  if (need !== 'contribute' && !rights.canManage) throw forbidden();
+  if (need !== 'manage' && project.archivedAt) {
+    // Only people who could otherwise do this are told why they cannot.
+    if (!rights.canManage && project.members[0]?.role !== 'MEMBER') throw forbidden();
+    throw conflict('PROJECT_ARCHIVED', 'This project is archived. Restore it to change its tasks.');
   }
+  if (need === 'contribute' && !rights.canContribute) throw forbidden();
   return { project, ...rights };
 }

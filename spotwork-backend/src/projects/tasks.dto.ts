@@ -17,7 +17,7 @@ import {
 } from 'class-validator';
 import { PageQuery } from '../common/pagination.dto.js';
 import { PersonRefDto } from '../common/person.dto.js';
-import { StatusCategory, TaskPriority, TaskType } from '../generated/prisma/client.js';
+import { LabelColour, StatusCategory, TaskPriority, TaskType } from '../generated/prisma/client.js';
 import { NullableOptional, OptionalNotNull, Trim } from '../organisation/organisation.dto.js';
 
 export class TaskQuery extends PageQuery {
@@ -38,6 +38,24 @@ export class TaskQuery extends PageQuery {
   @ApiProperty({ enum: TaskPriority, enumName: 'TaskPriority', required: false })
   @IsOptional() @IsEnum(TaskPriority)
   priority?: TaskPriority;
+
+  @IsOptional() @IsUUID()
+  milestoneId?: string;
+
+  @IsOptional() @IsUUID()
+  labelId?: string;
+}
+
+export class TaskMilestoneDto {
+  id: string;
+  name: string;
+}
+
+export class TaskLabelDto {
+  id: string;
+  name: string;
+  @ApiProperty({ enum: LabelColour, enumName: 'LabelColour' })
+  colour: LabelColour;
 }
 
 export class TaskStatusRefDto {
@@ -71,6 +89,8 @@ export class TaskCardDto extends TaskLinkDto {
   dueDate: Date | null;
   overdue: boolean;
   assignees: PersonRefDto[];
+  milestone: TaskMilestoneDto | null;
+  labels: TaskLabelDto[];
   /** Reference of the task this is part of. */
   parentRef: string | null;
   subtaskCount: number;
@@ -159,6 +179,14 @@ export class CreateTaskDto {
 
   @NullableOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(9999)
   estimateHours?: number | null;
+
+  /** One of the project's milestones. */
+  @NullableOptional() @IsUUID()
+  milestoneId?: string | null;
+
+  /** Labels of this project. */
+  @IsOptional() @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsUUID(undefined, { each: true })
+  labelIds?: string[];
 }
 
 export class UpdateTaskDto {
@@ -188,6 +216,14 @@ export class UpdateTaskDto {
 
   @NullableOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(9999)
   estimateHours?: number | null;
+
+  /** One of the project's milestones. */
+  @NullableOptional() @IsUUID()
+  milestoneId?: string | null;
+
+  /** Replaces the whole list. Labels of this project. */
+  @OptionalNotNull() @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsUUID(undefined, { each: true })
+  labelIds?: string[];
 }
 
 export class MoveTaskDto {

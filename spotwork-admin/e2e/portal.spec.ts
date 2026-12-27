@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { createHmac } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { companyToday, latestWorkingDay, shiftDay } from '../src/shared/lib/format';
 import { expectAccessible, PASSWORD, signIn, watchForErrors } from '../src/shared/testing/e2e';
 
 const WORKSPACE = process.env.WORKSPACE_URL ?? 'http://localhost:3100';
@@ -90,6 +91,25 @@ test('the CEO enrols in MFA, reviews the company and brings in a new employee', 
   await expect(page.getByRole('cell', { name: /Translate the training videos/ })).toBeVisible();
   await expect(page.getByText('Payment button can be pressed twice')).toHaveCount(0);
   await page.getByLabel('Organisation', { exact: true }).selectOption({ label: 'All organisations' });
+
+  // The daily summary: each figure opens the people it counts, and a blocker leads to its report.
+  await open(page, 'Daily reports', 'Daily reports');
+  await page.goto(`/reports?date=${latestWorkingDay(shiftDay(companyToday(), -1))}`);
+  const figures = page.getByRole('list', { name: 'Show' });
+  for (const name of ['Everyone', 'Not sent', 'Waiting for review', 'Changes requested', 'Approved', 'With blockers']) {
+    const figure = figures.getByRole('link', { name });
+    const count = parseInt((await figure.innerText()).match(/\d+$/)![0]);
+    expect(count, name).toBeGreaterThan(0);
+    await figure.click();
+    await expect(figure).toHaveAttribute('aria-current', 'true');
+    await expect(page.getByRole('status').filter({ hasText: count === 1 ? /^1 person$/ : new RegExp(`^${count} people$`) }), name).toBeVisible();
+  }
+  await expect(page.getByRole('table', { name: 'Daily reports by organisation' })).toContainText('SpotRide');
+  await expectAccessible(page, 'ad-daily-reports');
+  await page.getByRole('table', { name: 'People and their reports' }).getByRole('link', { name: /Zainab Yusuf/ }).click();
+  await expect(page.getByText('The Android 9 test phone will not charge.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeVisible();
+  await expectAccessible(page, 'ad-daily-report');
 
   await open(page, 'Organisations', 'Organisations');
 

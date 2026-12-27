@@ -2,6 +2,16 @@ const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeSty
 const dateOnly = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
 
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
+const withWeekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+export const formatDay = (iso: string) => withWeekday.format(new Date(iso));
+/** The company's calendar date, such as 2027-01-31. The API uses the same one. */
+export const companyToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos' }).format(new Date());
+export const shiftDay = (day: string, days: number) => new Date(Date.parse(day) + days * 86_400_000).toISOString().slice(0, 10);
+/** Today, or the Friday before when today is a weekend. */
+export function latestWorkingDay(day = companyToday()): string {
+  const weekday = new Date(day).getUTCDay();
+  return weekday === 6 ? shiftDay(day, -1) : weekday === 0 ? shiftDay(day, -2) : day;
+}
 /** For calendar dates such as a start date, which have no time zone. */
 export const formatDate = (iso: string) => dateOnly.format(new Date(iso));
 export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
@@ -42,6 +52,9 @@ export const LABELS: Record<string, string> = {
   MEDIUM: 'Medium',
   HIGH: 'High',
   URGENT: 'Urgent',
+  SUBMITTED: 'Waiting for review',
+  CHANGES_REQUESTED: 'Changes requested',
+  APPROVED: 'Approved',
 };
 export const label = (value: string) => LABELS[value] ?? value;
 

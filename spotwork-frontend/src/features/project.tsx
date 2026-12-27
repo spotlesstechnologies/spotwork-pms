@@ -9,17 +9,19 @@ import { QueryView } from '@/shared/ui/data';
 import { Badge, Notice, OrgName, PageHeader, statusTone } from '@/shared/ui/primitives';
 import { TaskList } from '@/shared/work/task-list';
 import { Board } from './board';
+import { Calendar } from './calendar';
+import { Milestones } from './milestones';
 import { ProjectAbout } from './project-about';
 import { NewTask } from './task-form';
 
-const VIEWS = ['board', 'list', 'about'] as const;
+const VIEWS = ['board', 'list', 'calendar', 'milestones', 'about'] as const;
 type View = (typeof VIEWS)[number];
-const NAMES: Record<View, string> = { board: 'Board', list: 'List', about: 'About and people' };
+const NAMES: Record<View, string> = { board: 'Board', list: 'List', calendar: 'Calendar', milestones: 'Milestones', about: 'About and people' };
 
 export const useProject = (id: string) =>
   useQuery({ queryKey: ['project', id], queryFn: () => api<Schemas['ProjectDto']>(`/projects/${id}`) });
 
-export function Project({ id, view: requested }: { id: string; view?: string }) {
+export function Project({ id, view: requested, milestoneId }: { id: string; view?: string; milestoneId?: string }) {
   const view = VIEWS.find((v) => v === requested) ?? 'board';
   const project = useProject(id);
   return (
@@ -47,7 +49,7 @@ export function Project({ id, view: requested }: { id: string; view?: string }) 
                 <Notice>This project is archived. It can be read but not changed.</Notice>
               </div>
             ) : null}
-            <nav aria-label="Project views" className="mb-5 border-b border-line">
+            <nav aria-label="Project views" className="mb-5 overflow-x-auto border-b border-line">
               <ul className="flex gap-6">
                 {VIEWS.map((v) => (
                   <li key={v}>
@@ -55,7 +57,7 @@ export function Project({ id, view: requested }: { id: string; view?: string }) 
                       href={`/projects/${id}?view=${v}`}
                       aria-current={v === view ? 'page' : undefined}
                       className={cn(
-                        '-mb-px block border-b-2 py-2.5 whitespace-nowrap',
+                        'block border-b-2 py-2.5 whitespace-nowrap -outline-offset-2!',
                         v === view ? 'border-primary font-semibold' : 'border-transparent text-muted hover:text-ink',
                       )}
                     >
@@ -66,7 +68,20 @@ export function Project({ id, view: requested }: { id: string; view?: string }) 
               </ul>
             </nav>
             {view === 'board' ? <Board project={p} /> : null}
-            {view === 'list' ? <TaskList scope={{ projectId: id }} caption="Tasks" linked hideProject /> : null}
+            {view === 'list' ? (
+              <TaskList
+                key={milestoneId}
+                scope={{ projectId: id }}
+                caption="Tasks"
+                linked
+                hideProject
+                plan={p}
+                initialState={milestoneId ? '' : 'OPEN'}
+                initialMilestoneId={p.milestones.find((m) => m.id === milestoneId)?.id}
+              />
+            ) : null}
+            {view === 'calendar' ? <Calendar projectId={id} /> : null}
+            {view === 'milestones' ? <Milestones project={p} /> : null}
             {view === 'about' ? <ProjectAbout project={p} /> : null}
           </>
         )}

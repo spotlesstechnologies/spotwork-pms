@@ -62,6 +62,9 @@ const STATUS_TONE: Record<string, Tone> = {
   ON_TRACK: 'good',
   AT_RISK: 'warn',
   OFF_TRACK: 'bad',
+  SUBMITTED: 'primary',
+  CHANGES_REQUESTED: 'warn',
+  APPROVED: 'good',
 };
 export const statusTone = (status: string): Tone => STATUS_TONE[status] ?? 'neutral';
 

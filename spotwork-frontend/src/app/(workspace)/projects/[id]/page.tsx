@@ -5,8 +5,9 @@ export const metadata: Metadata = { title: 'Project' };
 
 export default async function Page({ params, searchParams }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ view?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { view } = await searchParams;
-  return <Project id={(await params).id} view={typeof view === 'string' ? view : undefined} />;
+  const { view, milestone } = await searchParams;
+  const text = (value: typeof view) => (typeof value === 'string' ? value : undefined);
+  return <Project id={(await params).id} view={text(view)} milestoneId={text(milestone)} />;
 }

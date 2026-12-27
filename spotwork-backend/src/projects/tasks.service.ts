@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import type { Principal } from '../access/decorators.js';
+import { today } from '../common/company-day.js';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -8,15 +9,18 @@ import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { lockProject, rightsInclude, rightsOn, visibleProjects } from './project-access.js';
 import { assertDates, toDate } from './projects.service.js';
 import type { CreateTaskDto, MoveTaskDto, TaskCardDto, TaskDto, TaskLinkDto, TaskPageDto, TaskQuery, UpdateTaskDto } from './tasks.dto.js';
-import { CLOSED, isClosed, openTask, overdueTask, today } from './workflow.js';
+import { CLOSED, isClosed, openTask, overdueTask } from './workflow.js';
 
 const status = { select: { id: true, name: true, category: true } } as const;
 const link = { id: true, number: true, title: true, status } as const;
-const cardInclude = {
+/** Everything a task card shows. Use with `toCard`. */
+export const cardInclude = {
   status,
   project: { select: { id: true, key: true, name: true, organisation: { select: { colour: true } } } },
   parent: { select: { number: true } },
   assignees: { select: { member: { select: { user: personRefSelect } } } },
+  milestone: { select: { id: true, name: true } },
+  labels: { select: { label: { select: { id: true, name: true, colour: true } } }, orderBy: { label: { name: 'asc' } } },
   subtasks: { select: link, orderBy: { number: 'asc' } },
   blockedBy: { select: { blocker: { select: link } } },
   _count: { select: { comments: true } },
@@ -46,7 +50,8 @@ export class TasksService {
     const where: Prisma.TaskWhereInput = {
       AND: [
         { project: { AND: [visibleProjects(me), { archivedAt: null, organisationId: q.organisationId }] } },
-        { projectId: q.projectId, priority: q.priority },
+        { projectId: q.projectId, priority: q.priority, milestoneId: q.milestoneId },
+        q.labelId ? { labels: { some: { labelId: q.labelId } } } : {},
         q.assigneeId ? { assignees: { some: { userId: q.assigneeId } } } : {},
         q.state ? STATE[q.state]() : {},
         ref ?? (search ? { title: { contains: search, mode: 'insensitive' } } : {}),
@@ -132,7 +137,7 @@ export class TasksService {
   }
 
   async create(me: Principal, projectId: string, dto: CreateTaskDto): Promise<TaskDto> {
-    const { assigneeIds = [], statusId, parentId, startDate, dueDate, ...data } = dto;
+    const { assigneeIds = [], labelIds = [], statusId, parentId, startDate, dueDate, ...data } = dto;
     const dates = { startDate: toDate(startDate), dueDate: toDate(dueDate) };
     assertDates(dates);
     const id = await this.prisma.$transaction(async (tx) => {
@@ -147,6 +152,7 @@ export class TasksService {
         if (!parent || parent.parentId) throw badRequest('INVALID_PARENT', 'Choose a task in this project that is not itself a subtask.');
         if (isClosed(parent.status.category)) throw conflict('PARENT_CLOSED', 'Reopen the main task before adding subtasks to it.');
       }
+      if (data.milestoneId) await this.assertMilestone(tx, projectId, data.milestoneId);
       const { nextTaskNumber } = await tx.project.update({ where: { id: projectId }, data: { nextTaskNumber: { increment: 1 } } });
       const { _max } = await tx.task.aggregate({ where: { statusId: start.id }, _max: { position: true } });
       const task = await tx.task.create({
@@ -162,6 +168,7 @@ export class TasksService {
         },
       });
       await this.assign(tx, projectId, task.id, assigneeIds);
+      await this.label(tx, projectId, task.id, labelIds);
       await this.log(tx, me, task.id, [{ field: 'created' }]);
       return task.id;
     });
@@ -169,7 +176,7 @@ export class TasksService {
   }
 
   async update(me: Principal, id: string, dto: UpdateTaskDto): Promise<TaskDto> {
-    const { assigneeIds, startDate, dueDate, ...data } = dto;
+    const { assigneeIds, labelIds, startDate, dueDate, ...data } = dto;
     await this.prisma.$transaction(async (tx) => {
       const task = await this.open(tx, me, id);
       const dates = {
@@ -177,7 +184,8 @@ export class TasksService {
         dueDate: dueDate === undefined ? task.dueDate : toDate(dueDate),
       };
       assertDates(dates);
-      const updated = await tx.task.update({ where: { id }, data: { ...data, ...dates } });
+      if (data.milestoneId) await this.assertMilestone(tx, task.projectId, data.milestoneId);
+      const updated = await tx.task.update({ where: { id }, data: { ...data, ...dates }, include: { milestone: true } });
       const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
       const changes: Change[] = [
         { field: 'title', from: task.title, to: updated.title },
@@ -185,6 +193,7 @@ export class TasksService {
         { field: 'priority', from: task.priority, to: updated.priority },
         { field: 'startDate', from: day(task.startDate), to: day(updated.startDate) },
         { field: 'dueDate', from: day(task.dueDate), to: day(updated.dueDate) },
+        { field: 'milestone', from: task.milestone?.name ?? null, to: updated.milestone?.name ?? null },
         { field: 'estimate', from: task.estimateHours?.toString() ?? null, to: updated.estimateHours?.toString() ?? null },
       ].filter((c) => c.from !== c.to);
       if (task.description !== updated.description) changes.push({ field: 'description' });
@@ -194,6 +203,13 @@ export class TasksService {
         await this.assign(tx, task.projectId, id, assigneeIds);
         const to = await this.assigneeNames(tx, id);
         if (from !== to) changes.push({ field: 'assignees', from, to });
+      }
+      if (labelIds) {
+        const from = await this.labelNames(tx, id);
+        await tx.taskLabel.deleteMany({ where: { taskId: id } });
+        await this.label(tx, task.projectId, id, labelIds);
+        const to = await this.labelNames(tx, id);
+        if (from !== to) changes.push({ field: 'labels', from, to });
       }
       await this.log(tx, me, id, changes);
     });
@@ -294,7 +310,7 @@ export class TasksService {
     const found = await tx.task.findFirst({ where: { id, project: visibleProjects(me) }, select: { projectId: true } });
     if (!found) throw notFound('That task');
     const { canManage } = await lockProject(tx, me, found.projectId, 'contribute');
-    const task = await tx.task.findUniqueOrThrow({ where: { id }, include: { status: true } });
+    const task = await tx.task.findUniqueOrThrow({ where: { id }, include: { status: true, milestone: true } });
     return { ...task, canManage };
   }
 
@@ -312,6 +328,22 @@ export class TasksService {
     const able = await tx.projectMember.count({ where: { projectId, userId: { in: userIds }, role: { not: 'VIEWER' } } });
     if (able !== userIds.length) throw badRequest('NOT_A_MEMBER', 'Tasks can only be given to managers and members of the project.');
     await tx.taskAssignee.createMany({ data: userIds.map((userId) => ({ taskId, projectId, userId })) });
+  }
+
+  private async assertMilestone(tx: Tx, projectId: string, id: string) {
+    if (!(await tx.milestone.count({ where: { id, projectId } }))) throw badRequest('INVALID_MILESTONE', 'Choose one of the milestones of this project.');
+  }
+
+  private async label(tx: Tx, projectId: string, taskId: string, labelIds: string[]) {
+    if (!labelIds.length) return;
+    const found = await tx.label.count({ where: { projectId, id: { in: labelIds } } });
+    if (found !== labelIds.length) throw badRequest('INVALID_LABEL', 'Choose from the labels of this project.');
+    await tx.taskLabel.createMany({ data: labelIds.map((labelId) => ({ taskId, projectId, labelId })) });
+  }
+
+  private async labelNames(tx: Tx, taskId: string) {
+    const rows = await tx.taskLabel.findMany({ where: { taskId }, select: { label: { select: { name: true } } } });
+    return rows.map((r) => r.label.name).sort().join(', ').slice(0, 500) || null;
   }
 
   private async assigneeNames(tx: Tx, taskId: string) {
@@ -343,7 +375,7 @@ const toLink = (key: string, t: { id: string; number: number; title: string; sta
   status: { id: t.status.id, name: t.status.name, category: t.status.category },
 });
 
-function toCard(t: Card): TaskCardDto {
+export function toCard(t: Card): TaskCardDto {
   const { key } = t.project;
   return {
     ...toLink(key, t),
@@ -353,6 +385,8 @@ function toCard(t: Card): TaskCardDto {
     dueDate: t.dueDate,
     overdue: t.dueDate !== null && t.dueDate < today() && !isClosed(t.status.category),
     assignees: t.assignees.flatMap((a) => toPersonRef(a.member.user) ?? []),
+    milestone: t.milestone,
+    labels: t.labels.map((l) => l.label),
     parentRef: t.parent ? refOf(key, t.parent.number) : null,
     subtaskCount: t.subtasks.filter((s) => s.status.category !== 'CANCELLED').length,
     subtasksDone: t.subtasks.filter((s) => s.status.category === 'DONE').length,

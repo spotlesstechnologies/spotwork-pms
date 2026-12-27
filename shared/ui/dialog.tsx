@@ -40,13 +40,15 @@ export function DialogActions({ children }: { children: ReactNode }) {
 }
 
 /** Asks before a consequential action, and stays open if it fails. */
-export function ConfirmButton({ trigger, title, description, confirm, onConfirm, variant = 'secondary', label }: {
+export function ConfirmButton({ trigger, title, description, confirm, onConfirm, variant = 'secondary', tone = 'danger', label }: {
   trigger: ReactNode;
   title: string;
   description: string;
   confirm: string;
   onConfirm: () => Promise<unknown>;
   variant?: 'secondary' | 'ghost';
+  /** Of the confirming button. */
+  tone?: 'danger' | 'primary';
   /** Accessible name, when the trigger text alone is ambiguous in a list. */
   label?: string;
 }) {
@@ -77,7 +79,7 @@ export function ConfirmButton({ trigger, title, description, confirm, onConfirm,
           <Button variant="secondary" onClick={() => setOpen(false)}>
             Cancel
           </Button>
-          <Button variant="danger" busy={busy} onClick={() => void run()}>
+          <Button variant={tone} busy={busy} onClick={() => void run()}>
             {confirm}
           </Button>
         </DialogActions>

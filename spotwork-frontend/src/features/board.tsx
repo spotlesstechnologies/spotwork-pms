@@ -10,7 +10,7 @@ import { cn } from '@/shared/lib/cn';
 import { label } from '@/shared/lib/format';
 import { QueryView } from '@/shared/ui/data';
 import { FormError } from '@/shared/ui/form';
-import { Assignees, DueDate, Priority } from '@/shared/work/task-list';
+import { Assignees, DueDate, Labels, PlanFilter, type PlanChoice, Priority } from '@/shared/work/task-list';
 import { place } from './board-order';
 
 type Card = Schemas['TaskCardDto'];
@@ -32,6 +32,9 @@ export function Board({ project }: { project: Schemas['ProjectDto'] }) {
     // Picks up colleagues' moves until live updates arrive in Phase 3.
     refetchInterval: 15_000,
   });
+  const [choice, setChoice] = useState<PlanChoice>({ milestoneId: '', labelId: '' });
+  const shown = (c: Card) =>
+    (!choice.milestoneId || c.milestone?.id === choice.milestoneId) && (!choice.labelId || c.labels.some((l) => l.id === choice.labelId));
   const [dragged, setDragged] = useState<Card | null>(null);
   const [over, setOver] = useState<{ statusId: string; beforeId: string | null } | null>(null);
 
@@ -44,7 +47,7 @@ export function Board({ project }: { project: Schemas['ProjectDto'] }) {
     },
     // After a refusal this also puts the card back where the API says it is.
     onSettled: () => {
-      for (const queryKey of [key, ['tasks'], ['task'], ['project', project.id], ['projects']]) void queries.invalidateQueries({ queryKey });
+      for (const queryKey of [key, ['calendar'], ['tasks'], ['task'], ['project', project.id], ['projects']]) void queries.invalidateQueries({ queryKey });
     },
   });
 
@@ -72,9 +75,12 @@ export function Board({ project }: { project: Schemas['ProjectDto'] }) {
       {(cards) => (
         <div className="grid gap-4">
           <FormError error={move.error} />
+          <div className="grid gap-4 empty:hidden sm:max-w-lg sm:grid-cols-2">
+            <PlanFilter plan={project} value={choice} onChange={setChoice} />
+          </div>
           <div role="region" aria-label="Board" tabIndex={0} className="relative flex items-start gap-3 overflow-x-auto pb-4">
             {project.statuses.map((s) => {
-              const column = cards.filter((c) => c.status.id === s.id);
+              const column = cards.filter((c) => c.status.id === s.id && shown(c));
               const target = over?.statusId === s.id;
               return (
                 <section
@@ -152,6 +158,11 @@ function CardFace({ card, children }: { card: Card; children: React.ReactNode })
       <Link href={`/tasks/${card.ref}`} draggable={false} className="mt-0.5 block font-medium break-words hover:underline">
         {card.title}
       </Link>
+      {card.labels.length ? (
+        <div className="mt-2">
+          <Labels labels={card.labels} />
+        </div>
+      ) : null}
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">
         <Priority value={card.priority} compact />
         <DueDate task={card} />

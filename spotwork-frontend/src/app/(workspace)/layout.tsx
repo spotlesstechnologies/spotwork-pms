@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, FolderKanban, House, ListChecks, Settings, Users } from 'lucide-react';
+import { Building2, CalendarDays, ClipboardPen, FolderKanban, House, ListChecks, Settings, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { MfaReminder } from '@/shared/account/security';
 import { AppShell, type ShellConfig } from '@/shared/shell/app-shell';
@@ -12,6 +12,8 @@ const config: ShellConfig = {
     { href: '/', label: 'Home', icon: House },
     { href: '/projects', label: 'Projects', icon: FolderKanban },
     { href: '/tasks', label: 'My tasks', icon: ListChecks },
+    { href: '/calendar', label: 'Calendar', icon: CalendarDays },
+    { href: '/reports', label: 'Daily reports', icon: ClipboardPen },
     { href: '/people', label: 'People', icon: Users, permission: 'employee.read' },
     { href: '/teams', label: 'Teams', icon: Building2, permission: 'team.read' },
     { href: '/settings', label: 'Settings', icon: Settings },

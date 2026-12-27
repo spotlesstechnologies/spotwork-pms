@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsBoolean, IsDateString, IsEnum, IsIn, IsOptional, IsString, IsUUID, Length, Matches, MaxLength } from 'class-validator';
 import { PageQuery } from '../common/pagination.dto.js';
 import { PersonRefDto } from '../common/person.dto.js';
-import { ProjectHealth, ProjectRole, ProjectStatus, StatusCategory } from '../generated/prisma/client.js';
+import { LabelColour, ProjectHealth, ProjectRole, ProjectStatus, StatusCategory } from '../generated/prisma/client.js';
 import { NullableOptional, OptionalNotNull, Trim } from '../organisation/organisation.dto.js';
 
 export class ProjectQuery extends PageQuery {
@@ -65,11 +65,33 @@ export class WorkflowStatusDto {
   nextIds: string[];
 }
 
+export class LabelDto {
+  id: string;
+  name: string;
+  @ApiProperty({ enum: LabelColour, enumName: 'LabelColour' })
+  colour: LabelColour;
+}
+
+export class MilestoneDto {
+  id: string;
+  name: string;
+  description: string;
+  dueDate: Date;
+  completedAt: Date | null;
+  overdue: boolean;
+  openTasks: number;
+  doneTasks: number;
+  overdueTasks: number;
+}
+
 export class ProjectDto extends ProjectSummaryDto {
   description: string;
   members: ProjectMemberDto[];
   /** In board order. */
   statuses: WorkflowStatusDto[];
+  /** Soonest first. */
+  milestones: MilestoneDto[];
+  labels: LabelDto[];
   canManage: boolean;
   /** The caller may create, change and move tasks. */
   canContribute: boolean;

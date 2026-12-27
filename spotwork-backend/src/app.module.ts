@@ -13,6 +13,7 @@ import { InsightsModule } from './insights/insights.module.js';
 import { OrganisationModule } from './organisation/organisation.module.js';
 import { PeopleModule } from './people/people.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
+import { ReportsModule } from './reports/reports.module.js';
 import { SecurityModule } from './security/security.module.js';
 import { SystemModule } from './system/system.module.js';
 
@@ -38,6 +39,7 @@ import { SystemModule } from './system/system.module.js';
     OrganisationModule,
     PeopleModule,
     ProjectsModule,
+    ReportsModule,
     SecurityModule,
     InsightsModule,
     SystemModule,

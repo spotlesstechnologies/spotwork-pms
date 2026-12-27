@@ -63,6 +63,26 @@ erDiagram
 - Circular dependencies are refused by the API under the project's lock (ADR 0007), not by a constraint.
 - A task is overdue when its due date is before today in Lagos, and it is still open.
 
+## Planning and daily reports, implemented
+
+```mermaid
+erDiagram
+  Project ||--o{ Milestone : has
+  Milestone |o--o{ Task : groups
+  Project ||--o{ Label : has
+  Label ||--o{ TaskLabel : ""
+  Task ||--o{ TaskLabel : ""
+  User ||--o{ DailyReport : writes
+  User |o--o{ DailyReport : reviews
+  DailyReport ||--o{ DailyReportTask : lists
+  Task |o--o{ DailyReportTask : ""
+  DailyReport ||--o{ DailyReportComment : ""
+```
+
+- Composite foreign keys keep a task's milestone and labels in its own project.
+- One report per person per day. Checks refuse a review by the author, or a decision without a time.
+- `DailyReportTask` copies the task's title and group, so a report keeps saying what it said.
+
 ## Changing the schema
 
 1. Edit `schema.prisma`, then `npm run db:migrate:dev -- --name what_changed`.
@@ -80,7 +100,6 @@ Tables are added with the module that uses them. Everything below carries
 erDiagram
   Portfolio ||--o{ Project : groups
   Project ||--o{ ProjectMember : ""
-  Project ||--o{ Milestone : ""
   Project ||--o{ Risk : ""
   Project ||--o{ Epic : ""
   Project ||--o{ Sprint : ""
@@ -96,7 +115,6 @@ erDiagram
   Task ||--o{ CustomFieldValue : ""
   Epic |o--o{ Task : ""
   Sprint |o--o{ Task : ""
-  User ||--o{ DailyReport : submits
   Channel ||--o{ ChannelMember : ""
   Channel ||--o{ Message : ""
   Message ||--o{ Message : "thread reply"

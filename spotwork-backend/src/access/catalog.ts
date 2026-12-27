@@ -25,6 +25,7 @@ export const PERMISSIONS = {
   'project.read': ['Projects', 'View every project and its tasks, not only your own', false],
   'project.create': ['Projects', 'Create projects', false],
   'project.manage': ['Projects', 'Change every project, its members and tasks', false],
+  'report.review': ['Reports', 'Read and review the daily reports of people who mainly work here', false],
 } as const satisfies Record<string, readonly [category: string, description: string, privileged: boolean]>;
 
 export type PermissionKey = keyof typeof PERMISSIONS;
@@ -34,9 +35,9 @@ export const isPrivileged = (key: PermissionKey): boolean => PERMISSIONS[key][2]
 /**
  * Authority over work, not over people or the platform. It is left out when
  * comparing rank, so HR can still appoint and manage a project manager without
- * being able to open every project.
+ * being able to open every project or read every report.
  */
-export const isDelivery = (key: PermissionKey): boolean => PERMISSIONS[key][0] === 'Projects';
+export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports'].includes(PERMISSIONS[key][0]);
 const DELIVERY = PERMISSION_KEYS.filter(isDelivery);
 
 const DIRECTORY: PermissionKey[] = ['organisation.read', 'department.read', 'team.read', 'employee.read'];
@@ -58,8 +59,8 @@ export const SYSTEM_ROLES: SystemRole[] = [
   {
     key: 'super_admin',
     name: 'Super Administrator',
-    description: 'Runs the platform. Does not see executive reporting.',
-    permissions: PERMISSION_KEYS.filter((k) => k !== 'executive.view'),
+    description: 'Runs the platform. Does not see executive reporting or daily reports.',
+    permissions: PERMISSION_KEYS.filter((k) => k !== 'executive.view' && k !== 'report.review'),
   },
   {
     key: 'head_of_operations',

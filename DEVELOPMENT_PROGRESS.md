@@ -1,6 +1,7 @@
 # Development progress
 
-Updated 27 December 2026. Phase 1 of 6 is complete. Phase 2 has begun: projects, tasks and boards work.
+Updated 27 December 2026. Phase 1 of 6 is complete. Phase 2 has begun: projects, tasks, boards,
+milestones, labels, the calendar and daily reports work.
 
 ## Works now
 
@@ -15,6 +16,9 @@ Updated 27 December 2026. Phase 1 of 6 is complete. Phase 2 has begun: projects,
 | Projects | Create, people with manager, member or viewer rights, owner, stage, health, dates, archive |
 | Tasks | References such as EAT-4, type, priority, dates, estimate, several assignees, subtasks, dependencies, comments, history |
 | Board and lists | Ten-status workflow enforced by the API, drag and drop, keyboard and touch menu, search and filters, My tasks |
+| Milestones and labels | Per project, run by its managers. Progress per milestone; filters on the board and list |
+| Calendar | Month view of due dates and milestones, for one project, my work, or everything I can see. A list on phones |
+| Daily reports | Tasks filled in automatically, late and missing reports, comments, approve or ask for changes, daily summary for leaders |
 | Delivery figures | For the CEO and Operations, by company. Every figure opens the list it counts |
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
@@ -26,22 +30,25 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 27 passed |
-| Backend API and database, real PostgreSQL | 79 passed, 24 of them new for projects and tasks |
-| Frontend unit, admin unit | 12 and 6 passed |
-| Browser, workspace | 7 passed |
+| Backend API and database, real PostgreSQL | 108 passed, 29 of them new for planning and daily reports |
+| Frontend unit, admin unit | 22 and 6 passed |
+| Browser, workspace | 10 passed |
 | Browser, admin | 4 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities at the end of Phase 1. No dependency has been added since |
 
 Phase 2 acceptance criteria covered by these tests so far: project privacy, simultaneous board moves,
-circular dependencies, refused status changes, and dashboard figures matching their lists.
+circular dependencies, refused status changes, report privacy and review, and dashboard figures matching their lists.
 
 Automated WCAG checks run inside the browser tests, on every main screen in both themes. To check
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
 The browser results are from the built applications.
 
-The last full backend run passed 105 of 106. The schema comparison test ran out of memory, and passed when its file was
-run again by itself. Loading the sample projects into existing accounts was tried on a test database and is safe to repeat.
+All 135 backend tests passed in one run. The browser tests ran slowly and twice exceeded a time limit: once during an
+accessibility scan, and once waiting for a page after an invitation that had in fact succeeded. Each passed when its
+suite was run again. The computer was short of memory; nothing else was found.
+
+The update was rehearsed on a test database that already held projects: nothing was lost, and repeating it is harmless.
 
 ## Not verified
 
@@ -65,24 +72,29 @@ run again by itself. Loading the sample projects into existing accounts was trie
 - `effect` and `mysql2` are overridden in the backend's `package.json` to patch advisories in Prisma's tooling. Remove when Prisma updates.
 - Version control is local only. There is no copy on GitHub.
 - The board refreshes every 15 seconds rather than instantly, until Phase 3.
+- Managers are not notified when a report is sent or late; they see it on Home and in Daily reports. Notifications are Phase 3.
+- Files cannot be attached to daily reports until file storage arrives in Phase 3. Links can be pasted.
+- Reports are expected Monday to Friday from active staff who have a manager. Holidays and leave are not known until Phase 4.
+- An unsent report is lost if the page is closed. Reports can be written up to seven days late.
+- Tasks cannot be dragged to another day on the calendar.
 - A project's workflow cannot be edited on screen yet, and the board loads every open task at once.
 - Someone removed from a company keeps their projects until a manager removes them. Suspending or deactivating them ends all access.
 - The full test run needs about 2.5 GB of free memory. With less, browsers and Prisma fail to start.
 
 ## Not started
 
-Rest of Phase 2 (workflow editor, milestones, risks, budgets, labels, mentions, calendar and Gantt views,
-sprints, daily reports) and Phases 3 to 6: chat, calls, meetings, notifications, calendar,
+Rest of Phase 2 (sprints, workflow editor, templates, risks, budgets, checklists, mentions, watchers,
+timeline and Gantt views, dashboard trends) and Phases 3 to 6: chat, calls, meetings, notifications, calendar,
 attendance, timesheets, leave, performance, approvals, documents, automation, AI, enterprise search,
 integrations, single sign-on, exports, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. Milestones and labels, then a calendar view.
-2. Backlog, sprints, points and burndown.
-3. Daily reports with manager review.
-4. Administrator MFA reset, before MFA is switched back on.
+1. Backlog, sprints, points and burndown.
+2. Administrator MFA reset, before MFA is switched back on.
+3. Workflow editor, then risks, budgets, checklists and mentions.
+4. Timeline and Gantt views, and trends on the dashboards.
 
 ## Picking this up again
 

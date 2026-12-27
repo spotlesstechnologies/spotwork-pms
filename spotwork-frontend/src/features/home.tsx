@@ -9,6 +9,7 @@ import { EmptyState, QueryView } from '@/shared/ui/data';
 import { Badge, OrgName, PageHeader, Panel } from '@/shared/ui/primitives';
 import { TaskTable } from '@/shared/work/task-list';
 import { PersonLink } from './person-link';
+import { ReportReminder } from './reports';
 
 export function Home() {
   const me = useMe();
@@ -86,6 +87,7 @@ export function Home() {
           ) : null}
         </div>
         <div className="grid gap-6">
+          <ReportReminder />
           {setup.some((s) => !s.done) ? (
             <Panel title="Finish setting up">
               <ul className="grid gap-3 p-5">
