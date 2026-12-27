@@ -177,6 +177,7 @@ export interface Outgoing {
   threadId: string | null;
   body: string;
   mentionIds: string[];
+  files: Schemas['FileDto'][];
   /** Empty while it is on its way. */
   error: string;
   /** The server was not reached, so it is worth trying again without being asked. */
@@ -199,9 +200,9 @@ export async function deliver(queries: QueryClient, item: Outgoing): Promise<voi
   const update = (change: Partial<Outgoing>) =>
     useOutbox.setState((s) => ({ items: s.items.map((o) => (o.clientId === item.clientId ? { ...o, ...change } : o)) }));
   update({ error: '', unreachable: false });
-  const { clientId, channelId, threadId, body, mentionIds } = item;
+  const { clientId, channelId, threadId, body, mentionIds, files } = item;
   try {
-    const sent = await api<Message>(at(channelId, '/messages'), { method: 'POST', body: { clientId, body, threadId, mentionIds } });
+    const sent = await api<Message>(at(channelId, '/messages'), { method: 'POST', body: { clientId, body, threadId, mentionIds, fileIds: files.map((f) => f.id) } });
     if (threadId) addReplies(queries, channelId, threadId, [sent]);
     else await catchUp(queries, channelId);
     discard(clientId);

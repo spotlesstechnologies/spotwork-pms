@@ -51,6 +51,10 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `EMPTY_MESSAGE`, `INVALID_THREAD`, `INVALID_FORWARD` | Write something; the message replied to or forwarded is gone |
 | `TOO_MANY_REACTIONS` | 20 different reactions a message |
 | `PUSH_OFF`, `UNKNOWN_PUSH_SERVICE` | Browser notifications have no keys here; the browser uses a service SpotWork does not know |
+| `FILE_TYPE_BLOCKED`, `FILE_TOO_LARGE`, `EMPTY_FILE`, `NOT_A_FILE`, `NOT_A_RECORDING` | The upload is a program, too large, empty, not sent as `application/octet-stream`, or not sound |
+| `FILE_INFECTED`, `SCANNER_DOWN` | A virus was found; nothing can be uploaded until the scanner answers again |
+| `INVALID_FILE`, `TOO_MANY_FILES`, `TOO_MANY_UPLOADS` | The file is already used, is not the caller's or waited over a day; the task is full; 50 uploads are waiting |
+| `NOTHING_TO_FORWARD` | The message holds only files |
 | `RATE_LIMITED` | Wait a minute |
 
 ## Live updates

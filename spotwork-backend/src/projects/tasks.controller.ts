@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, P
 import { ApiTags } from '@nestjs/swagger';
 import { Me, Principal } from '../access/decorators.js';
 import { PageQuery } from '../common/pagination.dto.js';
+import { AddFilesDto } from '../files/files.dto.js';
 import { TaskNotesService } from './task-notes.service.js';
 import {
   AddBlockerDto,
@@ -138,6 +139,21 @@ export class TasksController {
     @Param('itemId', ParseUUIDPipe) itemId: string,
   ): Promise<void> {
     await this.notes.removeItem(me, id, itemId);
+  }
+
+  /** Adds files uploaded with POST /files. */
+  @Post(':id/files')
+  addFiles(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string, @Body() dto: AddFilesDto): Promise<TaskDto> {
+    return this.notes.addFiles(me, id, dto.fileIds);
+  }
+
+  @Delete(':id/files/:fileId') @HttpCode(204)
+  async removeFile(
+    @Me() me: Principal,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('fileId', ParseUUIDPipe) fileId: string,
+  ): Promise<void> {
+    await this.notes.removeFile(me, id, fileId);
   }
 
   @Post(':id/blockers')

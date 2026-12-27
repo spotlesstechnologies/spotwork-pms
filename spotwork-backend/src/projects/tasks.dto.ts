@@ -20,6 +20,7 @@ import {
 } from 'class-validator';
 import { PageQuery } from '../common/pagination.dto.js';
 import { PersonRefDto } from '../common/person.dto.js';
+import { FileDto } from '../files/files.dto.js';
 import { LabelColour, StatusCategory, TaskPriority, TaskType } from '../generated/prisma/client.js';
 import { NullableOptional, OptionalNotNull, Trim } from '../organisation/organisation.dto.js';
 
@@ -176,6 +177,10 @@ export class TaskActivityDto {
   createdAt: Date;
 }
 
+export class TaskFileDto extends FileDto {
+  canDelete: boolean;
+}
+
 export class TaskDto extends TaskCardDto {
   description: string;
   startDate: Date | null;
@@ -190,6 +195,8 @@ export class TaskDto extends TaskCardDto {
   comments: TaskCommentDto[];
   /** In the order added. */
   checklist: ChecklistItemDto[];
+  /** In the order added. */
+  files: TaskFileDto[];
   /** Newest first, at most 100. */
   activity: TaskActivityDto[];
   /** Statuses the workflow allows next. */

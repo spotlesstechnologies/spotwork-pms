@@ -3,6 +3,8 @@ import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
+import { filesInclude, toFile } from '../files/files.dto.js';
+import { FilesService } from '../files/files.service.js';
 import type { ChannelKind, Prisma } from '../generated/prisma/client.js';
 import { LiveService } from '../live/live.service.js';
 import { NotifierService } from '../notifications/notifier.service.js';
@@ -16,6 +18,7 @@ const include = (me: Principal) =>
     mentions: { select: { user: personRefSelect } },
     reactions: { select: { emoji: true, userId: true, user: personRefSelect }, orderBy: { createdAt: 'asc' } },
     saves: { where: { userId: me.userId }, select: { userId: true } },
+    files: filesInclude,
   }) satisfies Prisma.MessageInclude;
 type Row = Prisma.MessageGetPayload<{ include: ReturnType<typeof include> }>;
 type Rights = ReturnType<typeof channelRights>;
@@ -29,6 +32,7 @@ export class MessagesService {
     private readonly live: LiveService,
     private readonly audit: AuditService,
     private readonly notifier: NotifierService,
+    private readonly files: FilesService,
   ) {}
 
   async list(me: Principal, channelId: string, q: MessageQuery): Promise<MessageListDto> {
@@ -58,7 +62,7 @@ export class MessagesService {
   }
 
   async send(me: Principal, channelId: string, dto: SendMessageDto): Promise<MessageDto> {
-    if (!dto.body && !dto.forwardId) throw badRequest('EMPTY_MESSAGE', 'Write something first.');
+    if (!dto.body && !dto.forwardId && !dto.fileIds?.length) throw badRequest('EMPTY_MESSAGE', 'Write something first.');
     const id = await this.prisma.$transaction(async (tx) => {
       const { channel, canPost, joined } = await lockChannel(tx, me, channelId);
       const again = await tx.message.findUnique({ where: { channelId_clientId: { channelId, clientId: dto.clientId } } });
@@ -94,6 +98,7 @@ export class MessagesService {
           mentions: { create: named.map(({ userId }) => ({ userId })) },
         },
       });
+      await this.files.attach(tx, me, dto.fileIds, { messageId: message.id });
       if (threadId) await tx.message.update({ where: { id: threadId }, data: { replyCount: { increment: 1 }, lastReplyAt: now } });
       // Whoever answers has read what came before, unless they answered in a thread.
       else {
@@ -137,7 +142,7 @@ export class MessagesService {
     return this.get(me, channelId, id);
   }
 
-  /** Its words are erased. The place it had stays, so that replies still make sense. */
+  /** Its words are erased and its files can no longer be opened. The place it had stays, so that replies still make sense. */
   async remove(me: Principal, channelId: string, id: string): Promise<void> {
     await this.change(me, channelId, id, async (tx, message, { canManage, joined }, organisationId) => {
       if (!(joined && message.authorId === me.userId) && !canManage) throw forbidden();
@@ -145,6 +150,7 @@ export class MessagesService {
         where: { id },
         data: { body: '', deletedAt: new Date(), pinnedAt: null, forwardedName: null, forwardedBody: null, mentions: { deleteMany: {} }, reactions: { deleteMany: {} }, saves: { deleteMany: {} } },
       });
+      await this.files.release(tx, { messageId: id });
       if (message.authorId !== me.userId) {
         await this.audit.record(tx, { action: 'channel.message_removed', resourceType: 'channel', resourceId: channelId, organisationId, metadata: { messageId: id, authorId: message.authorId } });
       }
@@ -191,7 +197,7 @@ export class MessagesService {
       deletedAt: null,
       channelId: q.channelId,
       channel: readable(me.userId, await placesOf(this.prisma, me.userId)),
-      AND: words.map((w) => ({ body: { contains: w, mode: 'insensitive' as const } })),
+      AND: words.map((contains) => ({ OR: [{ body: { contains, mode: 'insensitive' as const } }, { files: { some: { name: { contains, mode: 'insensitive' as const } } } }] })),
       ...(q.saved ? { saves: { some: { userId: me.userId } } } : {}),
     };
     const [total, rows] = await Promise.all([
@@ -247,6 +253,7 @@ export class MessagesService {
     const p = found.author?.profile;
     // Passing on something already forwarded keeps the first person's words.
     if (found.forwardedBody) return { forwardedName: found.forwardedName, forwardedBody: found.forwardedBody };
+    if (!found.body) throw badRequest('NOTHING_TO_FORWARD', 'Files are not forwarded. Download the file and send it again.');
     return { forwardedName: p ? `${p.firstName} ${p.lastName}` : 'A former colleague', forwardedBody: found.body };
   }
 }
@@ -270,6 +277,7 @@ function toMessage(me: Principal, m: Row, { joined, canManage, canPost }: Rights
       return { emoji: e, people: rows.map((r) => (r.user.profile ? `${r.user.profile.firstName} ${r.user.profile.lastName}` : 'A former colleague')), mine: rows.some((r) => r.userId === me.userId) };
     }),
     forwarded: m.forwardedBody ? { authorName: m.forwardedName ?? '', body: m.forwardedBody } : null,
+    files: m.files.map(toFile),
     createdAt: m.createdAt,
     editedAt: m.editedAt,
     deleted,

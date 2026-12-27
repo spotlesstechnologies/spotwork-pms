@@ -7,7 +7,9 @@ import { type FormEvent, useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
 import { companyToday, formatDateTime, formatDay, fullName, latestWorkingDay, plural, shiftDay } from '@/shared/lib/format';
+import { addFiles, clearUploads, useUploadsOf } from '@/shared/lib/uploads';
 import { EmptyState, Pager, QueryView, Table } from '@/shared/ui/data';
+import { DropArea, FileButton, FileList, Uploads } from '@/shared/ui/files';
 import { Checkbox, Field, FormError, Select, Textarea } from '@/shared/ui/form';
 import { Button, Notice, PageHeader, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
@@ -159,12 +161,19 @@ function Draft({ date }: { date: string }) {
   );
 }
 
+const MOST_FILES = 20;
+
 function ReportForm({ draft: { report, tasks }, date }: { draft: Schemas['ReportDraftDto']; date: string }) {
+  const name = `report:${date}`;
+  const { ready, busy } = useUploadsOf(name);
+  const [kept, setKept] = useState(report?.files ?? []);
+  const take = (files: File[]) => void addFiles(name, files, { most: MOST_FILES - kept.length });
   const router = useRouter();
   const queries = useQueryClient();
   const send = useMutation({
     mutationFn: (body: object) => api<Schemas['ReportDto']>('/daily-reports', { method: 'POST', body }),
     onSuccess: async (sent) => {
+      clearUploads(name, sent.files);
       await queries.invalidateQueries({ queryKey: ['reports'], refetchType: 'none' });
       toast('Report sent');
       router.push(`/reports/${sent.id}`);
@@ -177,6 +186,7 @@ function ReportForm({ draft: { report, tasks }, date }: { draft: Schemas['Report
     send.mutate({
       date,
       ...Object.fromEntries(['summary', 'deliverables', 'blockers', 'plans'].map((name) => [name, data.get(name)])),
+      fileIds: [...kept, ...ready].map((f) => f.id),
       leaveOutTaskIds: tasks.map((t) => t.taskId).filter((id) => id && !listed.includes(id)),
     });
   };
@@ -221,7 +231,22 @@ function ReportForm({ draft: { report, tasks }, date }: { draft: Schemas['Report
       ) : (
         <p className="text-sm text-muted">No tasks are assigned to you, so none will be listed.</p>
       )}
-      <Button type="submit" busy={send.isPending} className="justify-self-start">
+      <DropArea onFiles={take} className="grid gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p>
+            <span className="block text-sm font-medium">Files</span>
+            <span className="block text-sm text-muted">Choose them, or drop them here. Optional.</span>
+          </p>
+          <FileButton label="Add files" onFiles={take} />
+        </div>
+        {kept.length ? (
+          <div className="rounded-md border border-line">
+            <FileList label="Files already in the report" files={kept} onRemove={(f) => setKept(kept.filter((k) => k.id !== f.id))} />
+          </div>
+        ) : null}
+        <Uploads name={name} />
+      </DropArea>
+      <Button type="submit" busy={send.isPending} disabled={busy} className="justify-self-start">
         {report ? 'Send again' : 'Send report'}
       </Button>
     </form>

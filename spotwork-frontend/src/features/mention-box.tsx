@@ -25,6 +25,7 @@ export function MentionBox({ people, value, onChange, maxLength, onEnter, above,
   placeholder?: string;
   rows?: number;
   autoFocus?: boolean;
+  required?: boolean;
   'aria-label'?: string;
 }) {
   const box = useRef<HTMLTextAreaElement>(null);

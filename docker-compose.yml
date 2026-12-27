@@ -23,6 +23,9 @@ services:
       WORKSPACE_URL: http://localhost:3000
       ADMIN_URL: http://localhost:3001
       SMTP_URL: smtp://mail:1025
+      STORAGE_DIR: /data/files
+      # Set to clamav, and start with --profile scan, to check uploads for viruses.
+      CLAMAV_HOST: ${CLAMAV_HOST:-}
     depends_on:
       postgres: { condition: service_healthy }
 
@@ -30,6 +33,7 @@ services:
     build: { context: ./spotwork-backend, target: runtime }
     environment: *backend
     ports: ['4000:4000']
+    volumes: [files:/data/files]
     depends_on:
       migrate: { condition: service_completed_successfully }
 
@@ -48,5 +52,13 @@ services:
     image: axllent/mailpit
     ports: ['8025:8025']
 
+  # Needs about 3 GB of memory, and a few minutes at first to fetch its virus list.
+  clamav:
+    image: clamav/clamav:stable
+    profiles: [scan]
+    volumes: [clamav:/var/lib/clamav]
+
 volumes:
+  files:
+  clamav:
   postgres:

@@ -81,13 +81,15 @@ describe('environment', () => {
   };
 
   it('refuses unsafe production settings', () => {
-    expect(() => loadEnv({ ...valid, NODE_ENV: 'production' })).toThrow(/SMTP_URL[\s\S]*WORKSPACE_URL/);
+    expect(() => loadEnv({ ...valid, NODE_ENV: 'production' })).toThrow(/SMTP_URL[\s\S]*STORAGE_DIR[\s\S]*CLAMAV_HOST[\s\S]*WORKSPACE_URL/);
     const production = {
       ...valid,
       NODE_ENV: 'production',
       SMTP_URL: 'smtp://mail',
       WORKSPACE_URL: 'https://work.example',
       ADMIN_URL: 'https://admin.example',
+      STORAGE_DIR: '/data',
+      CLAMAV_HOST: 'clamav',
     };
     expect(loadEnv(production).NODE_ENV).toBe('production');
     expect(() => loadEnv({ ...production, ADMIN_URL: 'http://admin.example' })).toThrow('ADMIN_URL');

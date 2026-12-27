@@ -10,11 +10,13 @@ flowchart LR
   ad -- HTTPS, JSON --> api
   subgraph api[spotwork-backend, NestJS modular monolith]
     identity[Identity] ~~~ organisation[Organisation] ~~~ people[People and roles]
-    projects[Projects and tasks] ~~~ reports[Daily reports] ~~~ chat[Chat] ~~~ notifications[Notifications]
+    projects[Projects and tasks] ~~~ reports[Daily reports] ~~~ chat[Chat] ~~~ notifications[Notifications] ~~~ stored[Files]
     security[Security and audit] ~~~ insights[Executive insights] ~~~ system[System]
   end
   api --> db[(PostgreSQL)]
   api --> smtp[SMTP]
+  api --> files[Files: a folder or Azure Blob Storage]
+  api --> clamav[ClamAV]
   api --> push[Push services of the browsers]
 ```
 
@@ -22,7 +24,7 @@ The browser calls the API directly. The two web applications hold no business
 logic, secrets or database access; they decide what to show, and the API decides
 what is allowed.
 
-Added in later phases: LiveKit with TURN (3), object storage (3), an AI provider (5).
+Added in later phases: LiveKit with TURN (3), an AI provider (5).
 
 Browsers of the workspace keep one Socket.IO connection open. It says only *that* something changed;
 the browser then asks the API. PostgreSQL carries these events between API instances (ADR 0012).
@@ -38,6 +40,7 @@ the browser then asks the API. PostgreSQL carries these events between API insta
 | Reports | `src/reports` | Daily reports, their review, the daily summary |
 | Chat | `src/chat` | Channels, direct and group messages, threads, reactions, saved messages, search |
 | Notifications | `src/notifications` | The list, choices, emails, browser notifications, reminders (ADR 0013) |
+| Files | `src/files` | Uploads, scanning, storage, who may open what (ADR 0014) |
 | Security | `src/security` | Sign-in attempts, live sessions, audit log |
 | Insights | `src/insights` | Executive overview |
 | System | `src/system` | Health checks and status |

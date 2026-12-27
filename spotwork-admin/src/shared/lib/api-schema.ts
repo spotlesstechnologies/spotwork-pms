@@ -4,6 +4,56 @@
  */
 
 export interface paths {
+    "/api/v1/files/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Files_limits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The body is the file itself. Then add its id to a task, report or message, within a day. */
+        post: operations["Files_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Always as a download: opened by itself in a browser, it can do nothing. */
+        get: operations["Files_content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -1280,6 +1330,39 @@ export interface paths {
         patch: operations["Tasks_updateItem"];
         trace?: never;
     };
+    "/api/v1/tasks/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds files uploaded with POST /files. */
+        post: operations["Tasks_addFiles"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Tasks_removeFile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tasks/{id}/blockers": {
         parameters: {
             query?: never;
@@ -1941,6 +2024,30 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        FileLimitsDto: {
+            maxBytes: number;
+        };
+        PersonRefDto: {
+            id: string;
+            firstName: string;
+            lastName: string;
+            jobTitle: string;
+        };
+        FileDto: {
+            id: string;
+            name: string;
+            /** @description In bytes. */
+            size: number;
+            /** @description Found from its contents. Only images, voice notes and PDFs are told apart. */
+            mime: string;
+            /** @description The length of a voice note. Null for any other file. */
+            seconds: number | null;
+            /** @description Checked for viruses. False only where no scanner is set up. */
+            scanned: boolean;
+            uploadedBy: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
         /** @enum {string} */
         ClientApp: "WORKSPACE" | "ADMIN";
         LoginDto: {
@@ -2056,12 +2163,6 @@ export interface components {
             colour?: string;
             timezone?: string;
             archived?: boolean;
-        };
-        PersonRefDto: {
-            id: string;
-            firstName: string;
-            lastName: string;
-            jobTitle: string;
         };
         DepartmentDto: {
             id: string;
@@ -3086,6 +3187,22 @@ export interface components {
             /** Format: date-time */
             doneAt: string | null;
         };
+        TaskFileDto: {
+            id: string;
+            name: string;
+            /** @description In bytes. */
+            size: number;
+            /** @description Found from its contents. Only images, voice notes and PDFs are told apart. */
+            mime: string;
+            /** @description The length of a voice note. Null for any other file. */
+            seconds: number | null;
+            /** @description Checked for viruses. False only where no scanner is set up. */
+            scanned: boolean;
+            uploadedBy: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            canDelete: boolean;
+        };
         TaskActivityDto: {
             id: string;
             actor: components["schemas"]["PersonRefDto"] | null;
@@ -3143,6 +3260,8 @@ export interface components {
             comments: components["schemas"]["TaskCommentDto"][];
             /** @description In the order added. */
             checklist: components["schemas"]["ChecklistItemDto"][];
+            /** @description In the order added. */
+            files: components["schemas"]["TaskFileDto"][];
             /** @description Newest first, at most 100. */
             activity: components["schemas"]["TaskActivityDto"][];
             /** @description Statuses the workflow allows next. */
@@ -3248,6 +3367,10 @@ export interface components {
             text?: string;
             done?: boolean;
         };
+        AddFilesDto: {
+            /** @description Files the caller has uploaded and not used yet. */
+            fileIds: string[];
+        };
         AddBlockerDto: {
             /** @description Reference of a task in the same project, such as EAT-142. */
             ref: string;
@@ -3328,6 +3451,7 @@ export interface components {
             /** @description Tasks in projects the reader has no access to. */
             hiddenTasks: number;
             comments: components["schemas"]["ReportCommentDto"][];
+            files: components["schemas"]["FileDto"][];
             reviewer: components["schemas"]["PersonRefDto"] | null;
             /** Format: date-time */
             reviewedAt: string | null;
@@ -3415,6 +3539,8 @@ export interface components {
             plans: string;
             /** @description Tasks the author does not want listed. */
             leaveOutTaskIds?: string[];
+            /** @description Every file the report should have: those it keeps and those just uploaded. Leave out to change none. */
+            fileIds?: string[];
         };
         ReviewReportDto: {
             /** @enum {string} */
@@ -3493,6 +3619,7 @@ export interface components {
             lastReplyAt: string | null;
             reactions: components["schemas"]["ReactionDto"][];
             forwarded: components["schemas"]["ForwardedDto"] | null;
+            files: components["schemas"]["FileDto"][];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -3633,7 +3760,7 @@ export interface components {
              * @description A new random id for each message. Sending the same one again returns the first.
              */
             clientId: string;
-            /** @description May be empty when forwarding. */
+            /** @description May be empty when forwarding, or with files. */
             body: string;
             /** Format: uuid */
             threadId?: string | null;
@@ -3644,6 +3771,8 @@ export interface components {
              * @description Quotes a message the caller can read, from any channel.
              */
             forwardId?: string | null;
+            /** @description Uploaded with POST /files and not used yet. */
+            fileIds?: string[];
         };
         EditMessageDto: {
             body: string;
@@ -3832,6 +3961,73 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    Files_limits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileLimitsDto"];
+                };
+            };
+        };
+    };
+    Files_upload: {
+        parameters: {
+            query: {
+                name: string;
+                /** @description Makes it a voice note. */
+                seconds?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileDto"];
+                };
+            };
+        };
+    };
+    Files_content: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
     Auth_login: {
         parameters: {
             query?: never;
@@ -6346,6 +6542,51 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TaskDto"];
                 };
+            };
+        };
+    };
+    Tasks_addFiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddFilesDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"];
+                };
+            };
+        };
+    };
+    Tasks_removeFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -50,17 +50,43 @@ export async function currentToken(renewed = false): Promise<string> {
 }
 
 export async function api<T = void>(path: string, options: Options = {}): Promise<T> {
-  if (options.anonymous) return send<T>(path, options);
+  return options.anonymous ? send<T>(path, options) : signedIn(() => send<T>(path, options));
+}
+
+/** Once more with a new token, when the first has run out. */
+async function signedIn<T>(work: () => Promise<T>): Promise<T> {
   if (!accessToken) await refresh();
   try {
-    return await send<T>(path, options);
+    return await work();
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401) throw error;
     accessToken = null;
     await refresh();
-    return send<T>(path, options);
+    return work();
   }
 }
+
+/** The contents of a file. Its address alone opens nothing, so it cannot be used as a link. */
+export const download = (path: string): Promise<Blob> => signedIn(async () => (await request(path, {})).blob());
+
+/** Sends a file, telling how far it is from 0 to 1. Only XMLHttpRequest knows that. */
+export const upload = <T>(path: string, file: Blob, onProgress: (part: number) => void, signal: AbortSignal): Promise<T> =>
+  signedIn(
+    () =>
+      new Promise<T>((done, failed) => {
+        const x = new XMLHttpRequest();
+        x.open('POST', baseUrl + path);
+        x.withCredentials = true;
+        x.setRequestHeader('Content-Type', 'application/octet-stream');
+        x.setRequestHeader('Authorization', `Bearer ${accessToken}`);
+        x.upload.onprogress = (e) => onProgress(e.total ? e.loaded / e.total : 0);
+        x.onload = () => (x.status < 300 ? done(parse(x.responseText) as T) : failed(refusal(x.status, x.responseText)));
+        x.onerror = () => failed(unreachable());
+        x.onabort = () => failed(new DOMException('Stopped', 'AbortError'));
+        signal.addEventListener('abort', () => x.abort());
+        x.send(file);
+      }),
+  );
 
 /** One refresh at a time, however many requests are waiting for it. */
 function refresh(): Promise<void> {
@@ -85,7 +111,18 @@ async function renew(attempt = 0): Promise<void> {
   }
 }
 
-async function send<T>(path: string, { method = 'GET', body, query }: Options): Promise<T> {
+async function send<T>(path: string, options: Options): Promise<T> {
+  const text = await (await request(path, options)).text();
+  return (text ? parse(text) : undefined) as T;
+}
+
+const unreachable = () => new ApiError(0, 'UNREACHABLE', 'SpotWork could not be reached. Check your connection and try again.');
+function refusal(status: number, text: string) {
+  const data = parse(text) as Partial<{ code: string; message: string; details: string[] }> | undefined;
+  return new ApiError(status, data?.code ?? 'ERROR', data?.message ?? 'Something went wrong. Try again.', data?.details);
+}
+
+async function request(path: string, { method = 'GET', body, query }: Options): Promise<Response> {
   const url = new URL(baseUrl + path);
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
@@ -102,19 +139,10 @@ async function send<T>(path: string, { method = 'GET', body, query }: Options): 
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, 'UNREACHABLE', 'SpotWork could not be reached. Check your connection and try again.');
+    throw unreachable();
   }
-  const text = await response.text();
-  const data = (text ? parse(text) : undefined) as Partial<{ code: string; message: string; details: string[] }> | undefined;
-  if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      data?.code ?? 'ERROR',
-      data?.message ?? 'Something went wrong. Try again.',
-      data?.details,
-    );
-  }
-  return data as T;
+  if (!response.ok) throw refusal(response.status, await response.text());
+  return response;
 }
 
 function parse(text: string): unknown {

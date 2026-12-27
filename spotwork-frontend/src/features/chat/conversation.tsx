@@ -3,15 +3,16 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowLeft, Info, Pin, X } from 'lucide-react';
 import Link from 'next/link';
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api, ApiError } from '@/shared/lib/api';
 import { formatDateTime, plural } from '@/shared/lib/format';
 import { useMe } from '@/shared/lib/session';
 import { ErrorState, Loading, QueryView } from '@/shared/ui/data';
+import { DropArea } from '@/shared/ui/files';
 import { FormError } from '@/shared/ui/form';
 import { Button, buttonStyles, Notice } from '@/shared/ui/primitives';
 import { continues, dayLabel, dayOf, nameList } from './chat-text';
-import { Composer, Unsent } from './composer';
+import { Composer, takeFiles, Unsent } from './composer';
 import { type Channel, changeChannel, loadBackTo, loadOlder, markRead, type Message as MessageDto, useChannel, useMessage, useMessages, useOutbox, useThread } from './data';
 import { Details, PinnedMessages } from './details';
 import { useLive } from './live';
@@ -29,13 +30,24 @@ export function ConversationScreen({ id, threadId, messageId }: { id: string; th
   if (!channel.data) return channel.isError ? <ErrorState error={channel.error} onRetry={() => void channel.refetch()} /> : <Loading rows={8} label="Opening the conversation" />;
   return (
     <div className="flex min-h-0 min-w-0 flex-1">
-      <div className={threadId ? 'flex min-w-0 flex-1 flex-col max-lg:hidden' : 'flex min-w-0 flex-1 flex-col'}>
+      <Droppable channel={channel.data} name={id} className={threadId ? 'flex min-w-0 flex-1 flex-col max-lg:hidden' : 'flex min-w-0 flex-1 flex-col'}>
         <Header channel={channel.data} />
         <Messages channel={channel.data} messageId={messageId} />
         <Foot channel={channel.data} />
-      </div>
+      </Droppable>
       {threadId ? <Thread key={threadId} channel={channel.data} threadId={threadId} /> : null}
     </div>
+  );
+}
+
+/** Files can be dropped anywhere on a conversation the reader may write in. */
+function Droppable({ channel, name, className, children }: { channel: Channel; name: string; className: string; children: ReactNode }) {
+  return channel.canPost ? (
+    <DropArea onFiles={(files) => takeFiles(name, files)} className={className}>
+      {children}
+    </DropArea>
+  ) : (
+    <div className={className}>{children}</div>
   );
 }
 
@@ -300,7 +312,8 @@ function Thread({ channel, threadId }: { channel: Channel; threadId: string }) {
     end.current?.scrollTo({ top: end.current.scrollHeight });
   }, [count, waiting]);
   return (
-    <aside aria-label="Thread" className="flex w-full min-w-0 flex-col border-line lg:w-96 lg:shrink-0 lg:border-l">
+    <aside aria-label="Thread" className="flex w-full min-w-0 border-line lg:w-96 lg:shrink-0 lg:border-l">
+      <Droppable channel={channel} name={threadId} className="flex min-w-0 flex-1 flex-col">
       <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold">Thread</h2>
@@ -331,6 +344,7 @@ function Thread({ channel, threadId }: { channel: Channel; threadId: string }) {
         </QueryView>
       </div>
       {channel.canPost && !root.data?.deleted ? <Composer channel={channel} threadId={threadId} label="Reply in thread" /> : null}
+      </Droppable>
     </aside>
   );
 }

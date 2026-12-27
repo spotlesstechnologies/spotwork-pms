@@ -15,6 +15,10 @@ export function latestWorkingDay(day = companyToday()): string {
 /** For calendar dates such as a start date, which have no time zone. */
 export const formatDate = (iso: string) => dateOnly.format(new Date(iso));
 export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+export const formatSize = (bytes: number) =>
+  bytes < 1000 ? plural(bytes, 'byte') : bytes < 1_000_000 ? `${Math.round(bytes / 1024)} KB` : `${Number((bytes / 1024 / 1024).toFixed(1))} MB`;
+/** Minutes and seconds, such as 1:05. */
+export const formatLength = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 export const fullName = (p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`.trim();
 
 /** Whole amounts without ".00", so that large figures stay readable. */

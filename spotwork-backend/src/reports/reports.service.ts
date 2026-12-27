@@ -1,14 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
-import { addDays, endOf, isWorkingDay, startOf, today } from '../common/company-day.js';
+import { addDays, endOf, startOf, today } from '../common/company-day.js';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { PageQuery } from '../common/pagination.dto.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
+import { filesInclude, toFile } from '../files/files.dto.js';
+import { FilesService } from '../files/files.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { type Notice, NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { visibleProjects } from '../projects/project-access.js';
+import { expected, overseen } from './report-access.js';
 import type {
   MyReportsDto,
   OverseenDayQuery,
@@ -27,30 +30,11 @@ import type {
 } from './reports.dto.js';
 
 const DAYS_BACK = 7;
-const NOBODY = { id: { in: [] as string[] } };
 
-/** People whose reports the caller may read and review: direct reports, and those a role covers. */
-const overseen = (me: Principal): Prisma.UserWhereInput => ({
-  id: { not: me.userId },
-  OR: [{ profile: { managerId: me.userId } }, me.access.userWhere('report.review', { primary: true })],
-});
 const reportsWaitingFor = (me: Principal): Prisma.DailyReportWhereInput => ({
   status: 'SUBMITTED',
   user: { profile: { managerId: me.userId } },
 });
-
-/**
- * Who owes a report for a day: active staff with a manager to read it, on
- * working days, from their first day. Leave and holidays are not known yet.
- */
-export function expected(date: Date): Prisma.UserWhereInput {
-  if (!isWorkingDay(date) || date > today()) return NOBODY;
-  return {
-    status: 'ACTIVE',
-    createdAt: { lt: endOf(date) },
-    profile: { managerId: { not: null }, employmentType: { not: 'GUEST' }, OR: [{ startDate: null }, { startDate: { lte: date } }] },
-  };
-}
 
 const primary = { where: { isPrimary: true }, select: { organisation: { select: { id: true, name: true, colour: true } } } } as const;
 const reportInclude = {
@@ -58,6 +42,7 @@ const reportInclude = {
   reviewer: personRefSelect,
   tasks: { orderBy: { position: 'asc' } },
   comments: { include: { author: personRefSelect }, orderBy: { id: 'asc' } },
+  files: filesInclude,
 } satisfies Prisma.DailyReportInclude;
 
 type Task = Omit<ReportTaskDto, 'taskId'> & { taskId: string };
@@ -68,6 +53,7 @@ export class ReportsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly notifier: NotifierService,
+    private readonly files: FilesService,
   ) {}
 
   async mine(me: Principal, q: PageQuery): Promise<MyReportsDto> {
@@ -133,6 +119,12 @@ export class ReportsService {
         : await tx.dailyReport.create({ data: { ...text, userId: me.userId, date } });
       const tasks = (await this.tasksFor(tx, me.userId, date)).filter((t) => !dto.leaveOutTaskIds?.includes(t.taskId));
       await tx.dailyReportTask.createMany({ data: tasks.map((t, position) => ({ ...t, position, reportId: report.id })) });
+      if (dto.fileIds) {
+        const kept = await tx.storedFile.findMany({ where: { reportId: report.id, id: { in: dto.fileIds } }, select: { id: true } });
+        const ids = kept.map((f) => f.id);
+        await this.files.release(tx, { reportId: report.id, id: { notIn: ids } });
+        await this.files.attach(tx, me, dto.fileIds.filter((id) => !ids.includes(id)), { reportId: report.id });
+      }
       const again = found ? ' again' : '';
       await this.notifier.tell(tx, await this.managerOf(tx, me.userId), about(me, report, (who) => `${who} sent a daily report${again}`));
       return report.id;
@@ -168,6 +160,7 @@ export class ReportsService {
       tasks: shown.map(({ taskId, group, ref, title, projectName }) => ({ taskId: canOpen(taskId) ? taskId : null, group, ref, title, projectName })),
       hiddenTasks: r.tasks.length - shown.length,
       comments: r.comments.map((c) => ({ id: c.id, author: toPersonRef(c.author), body: c.body, createdAt: c.createdAt })),
+      files: r.files.map(toFile),
       reviewer: toPersonRef(r.reviewer),
       reviewedAt: r.reviewedAt,
       canEdit: own && r.status !== 'APPROVED' && r.date >= addDays(today(), -DAYS_BACK),

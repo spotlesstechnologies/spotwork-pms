@@ -8,6 +8,7 @@ import { type ReactNode, useState } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { formatDateTime, fullName, plural } from '@/shared/lib/format';
 import { useMe } from '@/shared/lib/session';
+import { Attachments } from '@/shared/ui/files';
 import { FormError, Textarea } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Avatar, Button } from '@/shared/ui/primitives';
@@ -97,6 +98,7 @@ export function Message({ message: m, channel, compact, inThread, highlighted, f
                 <p className="break-words whitespace-pre-wrap">{m.forwarded.body}</p>
               </blockquote>
             ) : null}
+            <Attachments files={m.files} />
             {m.editedAt ? <p className="text-sm text-muted">Edited</p> : null}
           </>
         )}
@@ -169,9 +171,11 @@ export function Message({ message: m, channel, compact, inThread, highlighted, f
                     <Pin aria-hidden /> {m.pinned ? 'Unpin' : 'Pin'}
                   </Menu.Item>
                 ) : null}
-                <Menu.Item className={menuItem} onSelect={() => setOpen('forward')}>
-                  <Forward aria-hidden /> Forward
-                </Menu.Item>
+                {m.body || m.forwarded ? (
+                  <Menu.Item className={menuItem} onSelect={() => setOpen('forward')}>
+                    <Forward aria-hidden /> {m.files.length ? 'Forward text' : 'Forward'}
+                  </Menu.Item>
+                ) : null}
                 {m.body ? (
                   <Menu.Item className={menuItem} onSelect={() => run(navigator.clipboard.writeText(m.body).then(() => toast('Copied')))}>
                     <Copy aria-hidden /> Copy text
@@ -191,7 +195,7 @@ export function Message({ message: m, channel, compact, inThread, highlighted, f
         open={open === 'delete'}
         onOpenChange={(o) => setOpen(o ? 'delete' : null)}
         title={m.author?.id === me.id ? 'Delete your message?' : `Delete this message from ${by}?`}
-        description="Its text is erased for everyone. A note stays in its place."
+        description="Its text and files are erased for everyone. A note stays in its place."
         submit="Delete message"
         onSubmit={() => deleteMessage(queries, channel.id, m.id)}
       >

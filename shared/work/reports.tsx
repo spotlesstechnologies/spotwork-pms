@@ -9,6 +9,7 @@ import { cn } from '../lib/cn';
 import { companyToday, formatDateTime, formatDay, fullName, label, plural, shiftDay } from '../lib/format';
 import { useOrganisationFilter } from '../shell/app-shell';
 import { EmptyState, Pager, QueryView, Table } from '../ui/data';
+import { FileList } from '../ui/files';
 import { Field, FormError, Input, Textarea } from '../ui/form';
 import { FormDialog } from '../ui/form-dialog';
 import { Avatar, Badge, Button, buttonStyles, OrgName, PageHeader, Panel, statusTone } from '../ui/primitives';
@@ -90,6 +91,11 @@ export function ReportPage({ id, linked, changeHref }: {
                   <Section term="Plan for the next working day">{r.plans}</Section>
                 </dl>
               </Panel>
+              {r.files.length ? (
+                <Panel title={`Files, ${r.files.length}`}>
+                  <FileList label="Files" files={r.files} />
+                </Panel>
+              ) : null}
               <Comments report={r} />
             </div>
             <Panel title="Tasks">

@@ -1,7 +1,8 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { randomBytes } from 'node:crypto';
-import { readdir, readFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import type TestAgent from 'supertest/lib/agent.js';
@@ -19,7 +20,8 @@ import { PrismaService } from '../../src/prisma/prisma.service.js';
 export const ORIGIN = 'http://localhost:3000';
 
 /** Boots the real application against a private copy of the migrated database. */
-export async function createTestApp() {
+export async function createTestApp(settings: Record<string, string> = {}) {
+  const storage = await mkdtemp(join(tmpdir(), 'spotwork-test-'));
   const template = new URL(inject('templateUrl'));
   const name = `t_${randomBytes(6).toString('hex')}`;
   const admin = new URL(template);
@@ -39,6 +41,10 @@ export async function createTestApp() {
     VAPID_PUBLIC_KEY: vapid.publicKey,
     VAPID_PRIVATE_KEY: vapid.privateKey,
     LOG_LEVEL: 'silent',
+    STORAGE_DIR: storage,
+    AZURE_STORAGE_CONNECTION_STRING: '',
+    CLAMAV_HOST: '',
+    ...settings,
   });
 
   const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -52,6 +58,7 @@ export async function createTestApp() {
   return {
     app,
     prisma,
+    storage,
     seed,
     http,
     agent: (): TestAgent => request.agent(app.getHttpServer()),
@@ -66,9 +73,14 @@ export async function createTestApp() {
         const req = http()[method](`/api/v1${path}`).set('Authorization', `Bearer ${accessToken}`);
         return body ? req.send(body) : req;
       };
-      return { get: call('get'), post: call('post'), patch: call('patch'), delete: call('delete') };
+      const upload = (name: string, body: Buffer | string, extra = '') =>
+        http().post(`/api/v1/files?name=${encodeURIComponent(name)}${extra}`).set('Authorization', `Bearer ${accessToken}`).type('application/octet-stream').send(Buffer.from(body));
+      return { get: call('get'), post: call('post'), patch: call('patch'), delete: call('delete'), upload };
     },
-    close: () => app.close(),
+    close: async () => {
+      await app.close();
+      await rm(storage, { recursive: true, force: true });
+    },
   };
 }
 

@@ -1,6 +1,114 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/api/v1/files/limits": {
+      "get": {
+        "operationId": "Files_limits",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileLimitsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ]
+      }
+    },
+    "/api/v1/files": {
+      "post": {
+        "operationId": "Files_upload",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 300,
+              "type": "string"
+            }
+          },
+          {
+            "name": "seconds",
+            "required": false,
+            "in": "query",
+            "description": "Makes it a voice note.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 600,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The body is the file itself. Then add its id to a task, report or message, within a day.",
+        "tags": [
+          "Files"
+        ]
+      }
+    },
+    "/api/v1/files/{id}/content": {
+      "get": {
+        "operationId": "Files_content",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Always as a download: opened by itself in a browser, it can do nothing.",
+        "tags": [
+          "Files"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "Auth_login",
@@ -3873,6 +3981,78 @@
         ]
       }
     },
+    "/api/v1/tasks/{id}/files": {
+      "post": {
+        "operationId": "Tasks_addFiles",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddFilesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Adds files uploaded with POST /files.",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/tasks/{id}/files/{fileId}": {
+      "delete": {
+        "operationId": "Tasks_removeFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
     "/api/v1/tasks/{id}/blockers": {
       "post": {
         "operationId": "Tasks_addBlocker",
@@ -5746,6 +5926,91 @@
       }
     },
     "schemas": {
+      "FileLimitsDto": {
+        "type": "object",
+        "properties": {
+          "maxBytes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "maxBytes"
+        ]
+      },
+      "PersonRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "jobTitle"
+        ]
+      },
+      "FileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number",
+            "description": "In bytes."
+          },
+          "mime": {
+            "type": "string",
+            "description": "Found from its contents. Only images, voice notes and PDFs are told apart."
+          },
+          "seconds": {
+            "type": "number",
+            "nullable": true,
+            "description": "The length of a voice note. Null for any other file."
+          },
+          "scanned": {
+            "type": "boolean",
+            "description": "Checked for viruses. False only where no scanner is set up."
+          },
+          "uploadedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "size",
+          "mime",
+          "seconds",
+          "scanned",
+          "uploadedBy",
+          "createdAt"
+        ]
+      },
       "ClientApp": {
         "type": "string",
         "enum": [
@@ -6204,29 +6469,6 @@
             "type": "boolean"
           }
         }
-      },
-      "PersonRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          },
-          "jobTitle": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "firstName",
-          "lastName",
-          "jobTitle"
-        ]
       },
       "DepartmentDto": {
         "type": "object",
@@ -10185,6 +10427,61 @@
           "doneAt"
         ]
       },
+      "TaskFileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number",
+            "description": "In bytes."
+          },
+          "mime": {
+            "type": "string",
+            "description": "Found from its contents. Only images, voice notes and PDFs are told apart."
+          },
+          "seconds": {
+            "type": "number",
+            "nullable": true,
+            "description": "The length of a voice note. Null for any other file."
+          },
+          "scanned": {
+            "type": "boolean",
+            "description": "Checked for viruses. False only where no scanner is set up."
+          },
+          "uploadedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "canDelete": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "size",
+          "mime",
+          "seconds",
+          "scanned",
+          "uploadedBy",
+          "createdAt",
+          "canDelete"
+        ]
+      },
       "TaskActivityDto": {
         "type": "object",
         "properties": {
@@ -10408,6 +10705,13 @@
               "$ref": "#/components/schemas/ChecklistItemDto"
             }
           },
+          "files": {
+            "description": "In the order added.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskFileDto"
+            }
+          },
           "activity": {
             "description": "Newest first, at most 100.",
             "type": "array",
@@ -10476,6 +10780,7 @@
           "blocking",
           "comments",
           "checklist",
+          "files",
           "activity",
           "moves",
           "watchers",
@@ -10763,6 +11068,25 @@
             "type": "boolean"
           }
         }
+      },
+      "AddFilesDto": {
+        "type": "object",
+        "properties": {
+          "fileIds": {
+            "description": "Files the caller has uploaded and not used yet.",
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "fileIds"
+        ]
       },
       "AddBlockerDto": {
         "type": "object",
@@ -11057,6 +11381,12 @@
               "$ref": "#/components/schemas/ReportCommentDto"
             }
           },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileDto"
+            }
+          },
           "reviewer": {
             "nullable": true,
             "type": "object",
@@ -11095,6 +11425,7 @@
           "tasks",
           "hiddenTasks",
           "comments",
+          "files",
           "reviewer",
           "reviewedAt",
           "canEdit",
@@ -11407,6 +11738,16 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "fileIds": {
+            "description": "Every file the report should have: those it keeps and those just uploaded. Leave out to change none.",
+            "uniqueItems": true,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
         "required": [
@@ -11700,6 +12041,12 @@
               }
             ]
           },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileDto"
+            }
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -11737,6 +12084,7 @@
           "lastReplyAt",
           "reactions",
           "forwarded",
+          "files",
           "createdAt",
           "editedAt",
           "deleted",
@@ -12155,7 +12503,7 @@
           },
           "body": {
             "type": "string",
-            "description": "May be empty when forwarding.",
+            "description": "May be empty when forwarding, or with files.",
             "maxLength": 8000
           },
           "threadId": {
@@ -12178,6 +12526,16 @@
             "nullable": true,
             "description": "Quotes a message the caller can read, from any channel.",
             "format": "uuid"
+          },
+          "fileIds": {
+            "description": "Uploaded with POST /files and not used yet.",
+            "uniqueItems": true,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
         "required": [

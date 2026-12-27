@@ -18,6 +18,14 @@ const schema = z
     /** Both or neither. Without them, browsers are not sent notifications. */
     VAPID_PUBLIC_KEY: z.string().default(''),
     VAPID_PRIVATE_KEY: z.string().default(''),
+    /** Files go to Azure when it is set, and otherwise to this folder. */
+    STORAGE_DIR: z.string().default(''),
+    AZURE_STORAGE_CONNECTION_STRING: z.string().default(''),
+    AZURE_STORAGE_CONTAINER: z.string().min(3).default('spotwork'),
+    /** Checks every file for viruses. Without it, files are kept unchecked. */
+    CLAMAV_HOST: z.string().default(''),
+    CLAMAV_PORT: z.coerce.number().int().default(3310),
+    MAX_FILE_MB: z.coerce.number().int().min(1).max(200).default(25),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   })
   .superRefine((env, ctx) => {
@@ -27,6 +35,8 @@ const schema = z
       if (!ok) ctx.addIssue({ code: 'custom', path: [path], message });
     };
     check(env.SMTP_URL !== '', 'SMTP_URL', 'is required in production');
+    check(env.AZURE_STORAGE_CONNECTION_STRING !== '' || env.STORAGE_DIR !== '', 'STORAGE_DIR', 'or AZURE_STORAGE_CONNECTION_STRING is required in production');
+    check(env.CLAMAV_HOST !== '', 'CLAMAV_HOST', 'is required in production');
     check(env.WORKSPACE_URL.startsWith('https://'), 'WORKSPACE_URL', 'must use https in production');
     check(env.ADMIN_URL.startsWith('https://'), 'ADMIN_URL', 'must use https in production');
   });

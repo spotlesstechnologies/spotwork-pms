@@ -1,22 +1,30 @@
 import { Injectable } from '@nestjs/common';
+import { AccessService } from '../access/access.service.js';
 import type { Principal } from '../access/decorators.js';
-import { conflict, notFound } from '../common/errors.js';
+import { conflict, forbidden, notFound } from '../common/errors.js';
 import type { PageQuery } from '../common/pagination.dto.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
+import { FilesService } from '../files/files.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { visibleProjects } from './project-access.js';
+import { followersOf } from './task-audience.js';
 import type { MentionPageDto, TaskDto, UpdateChecklistItemDto } from './tasks.dto.js';
-import { TasksService } from './tasks.service.js';
+import { about, TasksService } from './tasks.service.js';
 
 const MAX_ITEMS = 100;
+const MAX_FILES = 100;
 
-/** Checklists inside tasks, the comments that name someone, and who follows a task. */
+/** Checklists and files inside tasks, the comments that name someone, and who follows a task. */
 @Injectable()
 export class TaskNotesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tasks: TasksService,
+    private readonly files: FilesService,
+    private readonly access: AccessService,
+    private readonly notifier: NotifierService,
   ) {}
 
   async addItem(me: Principal, taskId: string, text: string): Promise<TaskDto> {
@@ -56,6 +64,29 @@ export class TaskNotesService {
       if (!item) throw notFound('That checklist item');
       await tx.checklistItem.delete({ where: { id } });
       await this.tasks.log(tx, me, taskId, [{ field: 'checklist', from: item.text }]);
+    });
+  }
+
+  async addFiles(me: Principal, taskId: string, fileIds: string[]): Promise<TaskDto> {
+    await this.prisma.$transaction(async (tx) => {
+      const task = await this.tasks.open(tx, me, taskId);
+      if ((await tx.storedFile.count({ where: { taskId } })) + fileIds.length > MAX_FILES) throw conflict('TOO_MANY_FILES', `A task holds ${MAX_FILES} files.`);
+      const names = await this.files.attach(tx, me, fileIds, { taskId });
+      await this.tasks.log(tx, me, taskId, names.map((to) => ({ field: 'file', to })));
+      const what = names.length === 1 ? 'a file' : `${names.length} files`;
+      await this.notifier.tell(tx, await followersOf(tx, this.access, taskId), about(me, task, (who, ref) => `${who} added ${what} to ${ref}`));
+    });
+    return this.tasks.get(me, taskId);
+  }
+
+  async removeFile(me: Principal, taskId: string, id: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const { canManage } = await this.tasks.open(tx, me, taskId);
+      const file = await tx.storedFile.findFirst({ where: { id, taskId } });
+      if (!file) throw notFound('That file');
+      if (!canManage && file.uploadedById !== me.userId) throw forbidden();
+      await this.files.release(tx, { id });
+      await this.tasks.log(tx, me, taskId, [{ field: 'file', from: file.name }]);
     });
   }
 

@@ -15,6 +15,7 @@ import { DueDate, Labels, Priority, TaskStatus } from '@/shared/work/task-list';
 import { Checklist } from './checklist';
 import { Comments, useSeeMentions } from './comments';
 import { useProject } from './project';
+import { TaskFiles } from './task-files';
 import { NewTask, taskBody, TaskFields, useRefreshWork } from './task-form';
 
 type TaskDto = Schemas['TaskDto'];
@@ -76,6 +77,7 @@ function TaskPage({ task }: { task: TaskDto }) {
             {task.description ? <p className="p-5 break-words whitespace-pre-wrap">{task.description}</p> : <EmptyState title="No description yet." />}
           </Panel>
           <Checklist task={task} />
+          <TaskFiles task={task} />
           {task.parentRef ? null : (
             <Panel
               title={task.subtaskCount ? `Subtasks, ${task.subtasksDone} of ${task.subtaskCount} done` : 'Subtasks'}
@@ -254,6 +256,7 @@ function describe({ field, from, to }: Schemas['TaskActivityDto']): string {
   if (field === 'description') return 'changed the description';
   if (field === 'commentDeleted') return 'deleted a comment';
   if (field === 'blockedBy') return to ? `made it wait for ${to}` : `stopped it waiting for ${from}`;
+  if (field === 'file') return to ? `added the file ${to}` : `removed the file ${from}`;
   if (field === 'checklistDone') return `ticked off “${to}”`;
   if (field === 'checklistReopened') return `unticked “${to}”`;
   if (field === 'checklist') {

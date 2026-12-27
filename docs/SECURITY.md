@@ -15,8 +15,9 @@ What is implemented and tested, and what is not. Tests are in
 | Live connections | Admitted with the same session check as a request; carry ids, never content; closed the moment the session ends |
 | Notifications | Never contain the words of a message or comment. Browser ones are encrypted for one browser, end with its sign-in, and go only to the known push services |
 | Warnings | Someone is told, by email too, of a sign-in from a new kind of device, a changed password, a locked account and changed roles. These cannot be turned off |
+| Files | Scanned by ClamAV before they are kept, refused when it cannot answer; programs refused; type found from the contents; access checked at every download; sent as downloads only. Production does not start without a scanner |
 | Browser | Per-response CSP nonce, no framing, no referrer, HSTS outside development |
-| Input | Strict DTOs, 256 KB JSON only, parameterised queries |
+| Input | Strict DTOs, 256 KB JSON only, except the file upload, limited to 25 MB, parameterised queries |
 | Audit | Same transaction as the change; append-only; viewing someone's employment details is recorded |
 | Secrets | Environment only, validated at start, never logged; one-time tokens stored as hashes |
 

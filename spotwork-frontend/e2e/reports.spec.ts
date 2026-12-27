@@ -19,6 +19,11 @@ test('someone reports on their day, and their manager sends it back once and the
   await page.getByLabel('Is anything in your way?').fill('Waiting for a test account.');
   await page.getByLabel('What is next?').fill('Write the tests.');
   await expect(page.getByLabel(/Save delivery addresses to the account/)).toBeChecked();
+  await page.locator('input[type=file]').setInputFiles([
+    { name: 'Before.txt', mimeType: 'text/plain', buffer: Buffer.from('Before') },
+    { name: 'After.txt', mimeType: 'text/plain', buffer: Buffer.from('After') },
+  ]);
+  await expect(page.getByRole('list', { name: 'Files to add' }).getByText('6 bytes, not checked for viruses')).toBeVisible();
   await expectAccessible(page, 'ws-report-form');
   await page.getByRole('button', { name: 'Send report' }).click();
   await expect(page.getByText('Waiting for review')).toBeVisible();
@@ -42,11 +47,16 @@ test('someone reports on their day, and their manager sends it back once and the
   await expect(page.getByText('Amara Nwosu asked for changes: Who can give you the account?')).toBeVisible();
   await expect(page.getByLabel('What did you get done?')).toHaveValue('Fixed the address form.');
   await page.getByLabel('Is anything in your way?').fill('Waiting for a test account from Zainab.');
+  // The report keeps the files that are left in it.
+  await page.getByRole('button', { name: 'Remove Before.txt' }).click();
   await page.getByRole('button', { name: 'Send again' }).click();
   await expect(page.getByText('Waiting for review')).toBeVisible();
 
   await manager.reload();
   await expect(manager.getByText('Waiting for a test account from Zainab.')).toBeVisible();
+  await expect(manager.getByRole('list', { name: 'Files' }).getByRole('listitem')).toHaveCount(1);
+  const [file] = await Promise.all([manager.waitForEvent('download'), manager.getByRole('button', { name: 'Download After.txt' }).click()]);
+  expect(file.suggestedFilename()).toBe('After.txt');
   await expectAccessible(manager, 'ws-report');
   await manager.getByRole('button', { name: 'Approve' }).click();
   await expect(manager.getByText('Approved', { exact: true })).toBeVisible();

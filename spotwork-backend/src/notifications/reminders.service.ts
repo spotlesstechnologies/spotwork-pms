@@ -3,7 +3,7 @@ import { addDays, isWorkingDay, minuteOfDay, today } from '../common/company-day
 import { ENV, type Env } from '../config/env.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { openTask } from '../projects/workflow.js';
-import { expected } from '../reports/reports.service.js';
+import { expected } from '../reports/report-access.js';
 import { type Notice, NotifierService } from './notifier.service.js';
 
 const EVERY = 10 * 60_000;

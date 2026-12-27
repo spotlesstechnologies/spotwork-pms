@@ -1,7 +1,7 @@
 # Development progress
 
 Updated 27 December 2026. Phases 1 and 2 of 6 are complete, apart from the items of the brief listed under
-"Left out of Phase 2". Phase 3, communication, is under way: chat and notifications are done.
+"Left out of Phase 2". Phase 3, communication, is under way: chat, notifications and file storage are done.
 
 ## Works now
 
@@ -32,6 +32,8 @@ Updated 27 December 2026. Phases 1 and 2 of 6 are complete, apart from the items
 | Live updates | Messages, typing, read receipts and who is online appear at once. Messages written while offline are sent once the connection is back |
 | Notifications | A bell on every page, a full list, emails and browser notifications. Each person chooses which, by topic |
 | Reminders | Tasks due tomorrow or overdue, late work to the project's owner, the day's report, and missing reports to managers |
+| Files | On tasks, daily reports and messages: choose, drop or paste. Pictures show in chat. Only those who can see the task, report or conversation can open them |
+| Voice notes | Recorded in chat, up to ten minutes |
 | Delivery figures | For the CEO and Operations, by company. Every figure opens the list it counts. Twelve weeks of tasks created, finished and still open on the Executive overview |
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
@@ -43,12 +45,12 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 32 passed |
-| Backend API and database, real PostgreSQL | 205 passed |
-| Frontend unit, admin unit | 53 and 6 passed |
-| Browser, workspace | 24 passed |
+| Backend API and database, real PostgreSQL | 223 passed |
+| Frontend unit, admin unit | 54 and 6 passed |
+| Browser, workspace | 26 passed |
 | Browser, admin | 4 passed |
 | Types, lint and builds, all three | Clean |
-| `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO and web-push |
+| `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 
 Every Phase 2 acceptance criterion in docs/BACKLOG.md is covered by these tests: project privacy, simultaneous board moves,
 circular dependencies, refused status changes, report privacy and review, completed sprints and releases that never change, repeating tasks that
@@ -71,6 +73,9 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - **Docker images, Compose and the GitHub Actions pipelines have never been run.** Neither Docker nor a GitHub repository was available.
 - **Email over SMTP** has not been sent to a real server. Messages were written to files.
 - **Real browser notifications.** Encryption, delivery and the browser's side are each tested, but against a stand-in for the services of Google, Mozilla, Apple and Microsoft. Turn it on in Settings and have a colleague assign you a task to try the real one.
+- **The real virus scanner.** Windows would not allow ClamAV to run on this computer. SpotWork's side is tested against a stand-in that speaks the same protocol. Before real use, start it with Compose and upload the harmless EICAR test file, which must be refused.
+- **Azure itself.** Storing, reading back and deleting a 24 MB file worked against Azurite, Microsoft's local copy of Azure Blob Storage, but not against a real account.
+- **Voice notes from a real microphone**, and playing them on an iPhone. The tests record a beep made by Chromium.
 - **Several API instances at once.** Live updates are built to pass between them through PostgreSQL, but only one instance has been run at a time.
 - No load test, screen reader review or independent security review.
 
@@ -88,7 +93,10 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Tests print a `client.query()` deprecation warning; its source has not been traced.
 - `effect` and `mysql2` are overridden in the backend's `package.json` to patch advisories in Prisma's tooling. Remove when Prisma updates.
 - Version control is local only. There is no copy on GitHub.
-- Chat holds text only. Files, pictures and voice notes come with file storage.
+- **Development has no virus scanner** unless you set one up. Files are then marked "not checked for viruses". Production refuses to start without one.
+- Files are limited to 25 MB. Films are sent as downloads, and documents have no preview.
+- Forwarding a message passes on its text, not its files. Comments on tasks cannot carry files; add them to the task.
+- Files in the `STORAGE_DIR` folder are not encrypted by SpotWork. Azure encrypts what it stores.
 - Chat search shows the newest 50 matches and reads every message it may search, so it will slow down with years of messages. It then needs a text index.
 - Nobody, administrators and the CEO included, can read other people's private conversations. See docs/adr/0012-chat-and-live-updates.md.
 - Contractors and guests see only the channels they are added to.
@@ -99,7 +107,6 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Nobody is told of new due dates, sprint changes, checklist items or being added to a channel.
 - A new device is recognised by its browser and system, so a second Windows computer with Chrome gives no warning.
 - Times recorded in a development database before this version show one hour early. Running `scripts\dev.ps1` on a computer set to Lagos time had stored them an hour off. A server set to UTC was never affected.
-- Files cannot be attached to daily reports until file storage arrives in Phase 3. Links can be pasted.
 - Reports are expected Monday to Friday from active staff who have a manager. Holidays and leave are not known until Phase 4.
 - An unsent report is lost if the page is closed. Reports can be written up to seven days late.
 - Tasks cannot be dragged to another day on the calendar, nor bars on the timeline. Clicking a bar opens a form for its dates.
@@ -125,7 +132,6 @@ The brief also names these for projects and tasks. None of them exists yet:
 - Workload, roadmap and portfolio views. The projects timeline covers part of the last two.
 - Dependencies between projects, project objectives, and grouping projects into portfolios.
 - Acceptance criteria as a field, test cases, burnup charts, and links to GitHub or GitLab (Phase 5).
-- Attachments, which need the file storage of Phase 3.
 
 ## Not started
 
@@ -136,7 +142,7 @@ integrations, single sign-on, exports, and Azure infrastructure. Order and accep
 
 ## Next steps
 
-1. The rest of Phase 3, in this order: file storage, then calls and meetings.
+1. The rest of Phase 3, calls, meetings, screen sharing and calendar events.
 2. Decide which items under "Left out of Phase 2" matter before Phase 4.
 
 ## Picking this up again

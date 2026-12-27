@@ -1,8 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ArrayMaxSize, IsArray, IsDateString, IsIn, IsOptional, IsString, IsUUID, Length, MaxLength, ValidateIf } from 'class-validator';
+import { ArrayMaxSize, ArrayUnique, IsArray, IsDateString, IsIn, IsOptional, IsString, IsUUID, Length, MaxLength, ValidateIf } from 'class-validator';
 import { IsDay } from '../common/company-day.js';
 import { PageQuery } from '../common/pagination.dto.js';
 import { PersonRefDto } from '../common/person.dto.js';
+import { FileDto } from '../files/files.dto.js';
 import { ReportStatus, ReportTaskGroup } from '../generated/prisma/client.js';
 import { Trim } from '../organisation/organisation.dto.js';
 
@@ -94,6 +95,7 @@ export class ReportDto extends ReportWithAuthorDto {
   /** Tasks in projects the reader has no access to. */
   hiddenTasks: number;
   comments: ReportCommentDto[];
+  files: FileDto[];
   reviewer: PersonRefDto | null;
   reviewedAt: Date | null;
   canEdit: boolean;
@@ -128,6 +130,10 @@ export class SubmitReportDto {
   /** Tasks the author does not want listed. */
   @IsOptional() @IsArray() @ArrayMaxSize(300) @IsUUID(undefined, { each: true })
   leaveOutTaskIds?: string[];
+
+  /** Every file the report should have: those it keeps and those just uploaded. Leave out to change none. */
+  @IsOptional() @IsArray() @ArrayMaxSize(20) @ArrayUnique() @IsUUID(undefined, { each: true })
+  fileIds?: string[];
 }
 
 export class ReviewReportDto {

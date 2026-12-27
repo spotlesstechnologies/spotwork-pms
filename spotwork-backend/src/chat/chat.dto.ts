@@ -18,6 +18,7 @@ import {
   Min,
 } from 'class-validator';
 import { PersonRefDto } from '../common/person.dto.js';
+import { FileDto } from '../files/files.dto.js';
 import { ChannelKind, ChannelRole } from '../generated/prisma/client.js';
 import { NullableOptional, OptionalNotNull, Trim } from '../organisation/organisation.dto.js';
 
@@ -125,6 +126,7 @@ export class MessageDto {
   lastReplyAt: Date | null;
   reactions: ReactionDto[];
   forwarded: ForwardedDto | null;
+  files: FileDto[];
   createdAt: Date;
   editedAt: Date | null;
   deleted: boolean;
@@ -256,7 +258,7 @@ export class SendMessageDto {
   @IsUUID()
   clientId: string;
 
-  /** May be empty when forwarding. */
+  /** May be empty when forwarding, or with files. */
   @Trim() @IsString() @MaxLength(8000)
   body: string;
 
@@ -270,6 +272,10 @@ export class SendMessageDto {
   /** Quotes a message the caller can read, from any channel. */
   @NullableOptional() @IsUUID()
   forwardId?: string | null;
+
+  /** Uploaded with POST /files and not used yet. */
+  @IsOptional() @IsArray() @ArrayMaxSize(10) @ArrayUnique() @IsUUID(undefined, { each: true })
+  fileIds?: string[];
 }
 
 export class EditMessageDto {

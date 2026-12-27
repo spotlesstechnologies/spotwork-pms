@@ -9,6 +9,7 @@ import { ErrorFilter } from './common/errors.js';
 import { RateLimitGuard } from './common/rate-limit.guard.js';
 import { ENV, type Env } from './config/env.js';
 import { CoreModule } from './core.module.js';
+import { FilesModule } from './files/files.module.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { InsightsModule } from './insights/insights.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
@@ -37,6 +38,7 @@ import { SystemModule } from './system/system.module.js';
       inject: [ENV],
       useFactory: (env: Env) => [{ ttl: 60_000, limit: env.RATE_LIMIT_DEFAULT }],
     }),
+    FilesModule,
     IdentityModule,
     OrganisationModule,
     PeopleModule,

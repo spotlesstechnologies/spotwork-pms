@@ -140,6 +140,18 @@ erDiagram
 - `key` is unique for each person, so a reminder is given once. A link must be a path in the workspace (check).
 - The API sets each connection to UTC. The Prisma adapter sends times without a zone, so on a server set to Lagos time they were stored an hour off until this was added.
 
+## Files, implemented
+
+```mermaid
+erDiagram
+  User ||--o{ StoredFile : uploaded
+  Task ||--o{ StoredFile : ""
+  DailyReport ||--o{ StoredFile : ""
+  Message ||--o{ StoredFile : ""
+```
+
+A file is in one of the three at most. Its contents are in storage, never in the database, so back up both.
+
 ## Changing the schema
 
 1. Edit `schema.prisma`, then `npm run db:migrate:dev -- --name what_changed`.
@@ -186,6 +198,6 @@ erDiagram
 | Phase | Tables |
 |---|---|
 | Not scheduled | Portfolio, CustomField |
-| 3 | Attachment, Meeting, MeetingParticipant, Recording, Transcript, CalendarEvent, EventAttendee |
+| 3 | Meeting, MeetingParticipant, Recording, Transcript, CalendarEvent, EventAttendee |
 | 4 | WorkSchedule, AttendanceRecord, Timesheet, TimeEntry, LeaveRequest, Holiday, PerformanceReview, Objective, KeyResult, ApprovalPolicy, ApprovalRequest, ApprovalStep |
 | 5 | Folder, Document, DocumentVersion, DocumentComment, AutomationRule, AutomationRun, Integration, AiInteraction |

@@ -5,6 +5,7 @@ import type { Principal } from '../access/decorators.js';
 import { today } from '../common/company-day.js';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
+import { filesInclude, toFile } from '../files/files.dto.js';
 import type { Prisma, StatusCategory } from '../generated/prisma/client.js';
 import { type Notice, NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
@@ -112,6 +113,7 @@ export class TasksService {
         comments: { include: { author: personRefSelect, mentions: { select: { user: personRefSelect } } }, orderBy: { id: 'asc' } },
         activity: { include: { actor: personRefSelect }, orderBy: { id: 'desc' }, take: 100 },
         watchers: { select: { user: personRefSelect }, orderBy: { createdAt: 'asc' } },
+        files: filesInclude,
         checklist: { include: { doneBy: personRefSelect }, orderBy: [{ position: 'asc' }, { id: 'asc' }] },
         status: { include: { next: { include: { to: true } } } },
       },
@@ -139,6 +141,7 @@ export class TasksService {
         canDelete: canContribute && (canManage || c.authorId === me.userId),
       })),
       checklist: t.checklist.map((i) => ({ id: i.id, text: i.text, done: i.doneAt !== null, doneBy: toPersonRef(i.doneBy), doneAt: i.doneAt })),
+      files: t.files.map((f) => ({ ...toFile(f), canDelete: canContribute && (canManage || f.uploadedById === me.userId) })),
       activity: t.activity.map((a) => ({
         id: a.id,
         actor: toPersonRef(a.actor),
@@ -491,7 +494,7 @@ export class TasksService {
 }
 
 type Named = { key: string; number: number; title: string };
-const about = (by: { userId: string } | null, { key, number, title }: Named, words: (who: string, ref: string) => string): Notice => {
+export const about = (by: { userId: string } | null, { key, number, title }: Named, words: (who: string, ref: string) => string): Notice => {
   const ref = refOf(key, number);
   return { topic: 'TASKS', by: by?.userId, title: (who) => words(who, ref), detail: title, link: `/tasks/${ref}` };
 };

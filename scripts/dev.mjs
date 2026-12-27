@@ -77,11 +77,12 @@ if (e2e) {
     LOCAL_POSTGRES_DIR: '.local/postgres-e2e',
     RATE_LIMIT_AUTH: '500',
     LOG_LEVEL: 'warn',
+    STORAGE_DIR: '.local/files-e2e',
     PORT: String(ports.api),
     WORKSPACE_URL: url(ports.workspace),
     ADMIN_URL: url(ports.admin),
   });
-  rmSync(join(backend, '.local/postgres-e2e'), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  for (const old of ['postgres-e2e', 'files-e2e']) rmSync(join(backend, '.local', old), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
 
 const dbPort = Number(new URL(env.DATABASE_URL).port || 5432);

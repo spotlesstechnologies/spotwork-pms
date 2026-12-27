@@ -176,6 +176,7 @@ model User {
   notifications       Notification[]
   notificationChoices NotificationChoice[]
   pushDevices         PushDevice[]
+  files               StoredFile[]
 
   @@index([status])
 }
@@ -551,6 +552,7 @@ model Task {
   release   Release?          @relation(fields: [releaseId, projectId], references: [id, projectId], onDelete: Restrict)
   recurring RecurringTask?    @relation(fields: [recurringId], references: [id], onDelete: SetNull)
   watchers  TaskWatcher[]
+  files     StoredFile[]
 
   @@unique([projectId, number])
   @@unique([id, projectId])
@@ -752,6 +754,7 @@ model DailyReport {
   reviewer User?                @relation("ReportReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
   tasks    DailyReportTask[]
   comments DailyReportComment[]
+  files    StoredFile[]
 
   @@unique([userId, date])
   @@index([date, status])
@@ -1109,6 +1112,7 @@ model Message {
   reactions Reaction[]
   mentions  MessageMention[]
   saves     SavedMessage[]
+  files     StoredFile[]
 
   @@unique([channelId, seq])
   @@unique([channelId, clientId])
@@ -1243,4 +1247,35 @@ model PushDevice {
 
   @@index([userId])
   @@index([sessionId])
+}
+
+/// What is known about a file. Its contents are in storage, under its id.
+model StoredFile {
+  id           String    @id @db.Uuid
+  name         String    @db.VarChar(200)
+  size         Int
+  /// Found from its contents, never taken from the browser.
+  mime         String    @db.VarChar(100)
+  sha256       String    @db.Char(64)
+  /// The length of a voice note.
+  seconds      Int?
+  /// Null where no virus scanner was set up.
+  scannedAt    DateTime? @db.Timestamptz(3)
+  /// Null once nobody may use it, or its owner's account is gone.
+  uploadedById String?   @db.Uuid
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  /// At most one of these three. With none, it waits to be used or deleted.
+  taskId       String?   @db.Uuid
+  reportId     String?   @db.Uuid
+  messageId    String?   @db.Uuid
+
+  uploadedBy User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  task       Task?        @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  report     DailyReport? @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  message    Message?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  @@index([uploadedById])
+  @@index([taskId])
+  @@index([reportId])
+  @@index([messageId])
 }

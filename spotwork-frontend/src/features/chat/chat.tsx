@@ -10,6 +10,7 @@ import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDateTime, plural } from '@/shared/lib/format';
 import { useCan } from '@/shared/lib/session';
+import { Attachments } from '@/shared/ui/files';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { Input, Select } from '@/shared/ui/form';
 import { Avatar, Button, buttonStyles } from '@/shared/ui/primitives';
@@ -218,6 +219,7 @@ export function FoundMessages({ words }: { words?: string }) {
                         <span className="font-semibold">{authorOf(m)}</span> <span className="text-muted">in {channelName}, {formatDateTime(m.createdAt)}</span>
                       </p>
                       <Body message={m.body ? m : { ...m, body: m.forwarded?.body ?? '' }} />
+                      <Attachments files={m.files} />
                       <Link
                         href={m.threadId ? `/chat/${channelId}?thread=${m.threadId}` : `/chat/${channelId}?message=${m.id}`}
                         className="text-sm font-medium text-primary underline"
