@@ -6,6 +6,7 @@ import { seedChat } from './dev-chat.js';
 import { seedDetails } from './dev-details.js';
 import { seedGoals } from './dev-goals.js';
 import { seedPlanning } from './dev-planning.js';
+import { seedRequests } from './dev-requests.js';
 import { seedSprints } from './dev-sprints.js';
 import { seedProjects } from './dev-projects.js';
 
@@ -173,5 +174,6 @@ export async function seedDevelopmentData(prisma: PrismaClient) {
   await seedDetails(prisma, devEmails);
   await seedGoals(prisma);
   await seedChat(prisma, devEmails);
+  await seedRequests(prisma, devEmails);
   return { people: PEOPLE.length, organisations, departments, teams, users, projects };
 }

@@ -20,9 +20,9 @@ const PUBLIC = new Set([
   'get /api/v1/health/ready',
 ]);
 /** Signed in, but holding no permission at all. */
-const OWN_ACCOUNT = [/^\w+ \/api\/v1\/auth\//, /^patch \/api\/v1\/employees\/me$/, /^get \/api\/v1\/employees\/\{id\}$/, /^get \/api\/v1\/daily-reports\/(mine|draft)$/, /^\w+ \/api\/v1\/chat\/settings\/mine$/, /^\w+ \/api\/v1\/notifications/, /^get \/api\/v1\/files\/limits$/, /^\w+ \/api\/v1\/home\/layout$/];
+const OWN_ACCOUNT = [/^\w+ \/api\/v1\/auth\//, /^patch \/api\/v1\/employees\/me$/, /^get \/api\/v1\/employees\/\{id\}$/, /^get \/api\/v1\/daily-reports\/(mine|draft)$/, /^\w+ \/api\/v1\/chat\/settings\/mine$/, /^\w+ \/api\/v1\/notifications/, /^get \/api\/v1\/files\/limits$/, /^\w+ \/api\/v1\/home\/layout$/, /^get \/api\/v1\/requests\/(counts|types|delegations)$/];
 /** Open to project members and line managers, who may hold no role. Others learn nothing; see projects.spec.ts and reports.spec.ts. */
-const BY_MEMBERSHIP = [/^get \/api\/v1\/projects(\/(timeline|sprints|workload))?$/, /^\w+ \/api\/v1\/projects\/\{/, /^\w+ \/api\/v1\/tasks/, /^get \/api\/v1\/(calendar|risks)$/, /^\w+ \/api\/v1\/chat/, /^\w+ \/api\/v1\/files/, /^\w+ \/api\/v1\/events/, /^\w+ \/api\/v1\/daily-reports/];
+const BY_MEMBERSHIP = [/^get \/api\/v1\/projects(\/(timeline|sprints|workload))?$/, /^\w+ \/api\/v1\/projects\/\{/, /^\w+ \/api\/v1\/tasks/, /^get \/api\/v1\/(calendar|risks)$/, /^\w+ \/api\/v1\/chat/, /^\w+ \/api\/v1\/files/, /^\w+ \/api\/v1\/events/, /^\w+ \/api\/v1\/daily-reports/, /^\w+ \/api\/v1\/requests/];
 
 const routes = () =>
   Object.entries(buildOpenApi(t.app).paths).flatMap(([path, methods]) =>

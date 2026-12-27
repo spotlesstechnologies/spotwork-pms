@@ -26,6 +26,7 @@ export const PERMISSIONS = {
   'project.create': ['Projects', 'Create projects'],
   'project.manage': ['Projects', 'Change every project, its members and tasks'],
   'report.review': ['Reports', 'Read and review the daily reports of people who mainly work here'],
+  'request.manage': ['Requests', 'Set up kinds of request, and see and pass on the requests of people who mainly work here. Confidential ones stay private'],
   'channel.manage': ['Communication', 'Create announcements and company-wide channels, manage public channels, and keep company calendars. Private conversations stay private'],
 } as const satisfies Record<string, readonly [category: string, description: string]>;
 
@@ -37,8 +38,8 @@ export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
  * comparing rank, so HR can still appoint and manage a project manager without
  * being able to open every project, read every report or address everyone.
  */
-export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication'].includes(PERMISSIONS[key][0]);
-const DELIVERY = PERMISSION_KEYS.filter(isDelivery);
+export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication', 'Requests'].includes(PERMISSIONS[key][0]);
+const DELIVERY = PERMISSION_KEYS.filter((k) => isDelivery(k) && k !== 'request.manage');
 
 const DIRECTORY: PermissionKey[] = ['organisation.read', 'department.read', 'team.read', 'employee.read'];
 
@@ -69,6 +70,7 @@ export const SYSTEM_ROLES: SystemRole[] = [
     permissions: [
       ...DIRECTORY,
       ...DELIVERY,
+      'request.manage',
       'admin.access',
       'department.manage',
       'team.manage',
@@ -89,6 +91,7 @@ export const SYSTEM_ROLES: SystemRole[] = [
       'employee.manage',
       'role.read',
       'role.assign',
+      'request.manage',
     ],
   },
   {

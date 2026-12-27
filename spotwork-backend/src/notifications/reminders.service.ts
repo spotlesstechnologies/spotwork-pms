@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
-import { addDays, isWorkingDay, minuteOfDay, today } from '../common/company-day.js';
+import { addDays, DAY, dayOf, endOf, isWorkingDay, minuteOfDay, today } from '../common/company-day.js';
 import { ENV, type Env } from '../config/env.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { openTask } from '../projects/workflow.js';
@@ -14,6 +14,7 @@ const REPORT_DUE = 16 * 60 + 30;
 /** After an outage, or when this is first installed, older things are not brought up again. */
 const LOOK_BACK = 7;
 const ESCALATE_AFTER = 3;
+const UNANSWERED = 3;
 
 interface Reminder extends Notice {
   key: string;
@@ -49,6 +50,7 @@ export class RemindersService implements OnApplicationBootstrap, OnModuleDestroy
     const minute = minuteOfDay();
     if (minute >= MORNING) await this.send(await this.deadlines(day));
     if (!isWorkingDay(day)) return;
+    if (minute >= MORNING) await this.waitingRequests(day);
     if (minute >= MISSING_REPORTS) await this.send(await this.missingReports(day));
     if (minute >= REPORT_DUE) await this.send(await this.reportsDue(day));
   }
@@ -84,6 +86,21 @@ export class RemindersService implements OnApplicationBootstrap, OnModuleDestroy
       }
       return reminders;
     });
+  }
+
+  /** Once for each approver a request waits for. */
+  async waitingRequests(day: Date): Promise<void> {
+    const rows = await this.prisma.workRequest.findMany({
+      where: { status: 'PENDING', waitingSince: { lt: endOf(addDays(day, -UNANSWERED)) } },
+      select: { id: true, number: true, approverId: true, waitingSince: true },
+    });
+    await this.send(rows.map((r) => ({
+      topic: 'APPROVALS',
+      to: [r.approverId],
+      key: `request:${r.id}:${r.waitingSince.getTime()}`,
+      title: `Request #${r.number} has waited ${Math.round((day.getTime() - dayOf(r.waitingSince).getTime()) / DAY)} days for you`,
+      link: `/requests/${r.id}`,
+    })));
   }
 
   private async reportsDue(day: Date): Promise<Reminder[]> {

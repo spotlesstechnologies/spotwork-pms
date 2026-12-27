@@ -20,6 +20,7 @@ const TOPICS: Record<Choice['topic'], [name: string, about: string]> = {
   EVENTS: ['Calendar', 'Invitations, answers, changes, and events about to start'],
   DEADLINES: ['Deadlines', 'Tasks due tomorrow, or overdue'],
   REPORTS: ['Daily reports', 'Reports due, sent, missing or reviewed'],
+  APPROVALS: ['Approvals', 'Requests waiting for you, and answers to your own'],
   ANNOUNCEMENTS: ['Announcements', 'Posts in announcement channels'],
   SECURITY: ['Your account', 'New devices, password and role changes. Always sent by email'],
 };

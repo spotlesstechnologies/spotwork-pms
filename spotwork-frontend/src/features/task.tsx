@@ -18,6 +18,7 @@ import { DueDate, Labels, OpenTask, Priority, TaskLink, TaskStatus } from '@/sha
 import { Checklist } from './checklist';
 import { Comments, useSeeMentions } from './comments';
 import { useProject } from './project';
+import { NewRequest } from './requests';
 import { TaskFiles } from './task-files';
 import { NewTask, taskBody, TaskFields, useRefreshWork } from './task-form';
 
@@ -59,6 +60,7 @@ function TaskPage({ task }: { task: TaskDto }) {
           <>
           <Watch task={task} />
           {task.canEdit ? <CopyTask task={task} /> : null}
+          {task.canEdit ? <NewRequest trigger="Ask for approval" taskRef={task.ref} /> : null}
           {task.canEdit && project ? (
             <FormDialog
               trigger="Edit"

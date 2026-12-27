@@ -24,6 +24,7 @@ test('every administration screen is accessible', async ({ page }) => {
     ['Organisations', 'Organisations'],
     ['Departments', 'Departments and teams'],
     ['Employees', 'Employees'],
+    ['Kinds of request', 'Kinds of request'],
     ['Roles', 'Roles'],
     ['Security', 'Security'],
     ['Audit log', 'Audit log'],

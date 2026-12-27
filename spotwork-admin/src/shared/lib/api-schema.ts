@@ -1811,6 +1811,233 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Requests_list"];
+        put?: never;
+        post: operations["Requests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Requests_counts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The kinds of request the caller can send. */
+        get: operations["Requests_types"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/delegations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who decides in the caller's place, and whose place the caller takes. */
+        get: operations["Requests_delegations"];
+        put?: never;
+        post: operations["Requests_delegate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/delegations/{delegationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Requests_endDelegation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Requests_decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/escalate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Passes it to the manager of whoever is asked now. */
+        post: operations["Requests_escalate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/reassign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Requests_reassign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/resubmit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Requests_resubmit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Requests_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Requests_note"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/request-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RequestTypes_list"];
+        put?: never;
+        post: operations["RequestTypes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/request-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["RequestTypes_update"];
+        trace?: never;
+    };
     "/api/v1/chat/channels": {
         parameters: {
             query?: never;
@@ -2863,12 +3090,12 @@ export interface components {
             organisationId: string;
             name: string;
             description: string;
-            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "channel.manage")[];
+            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "channel.manage")[];
         };
         UpdateRoleDto: {
             name?: string;
             description?: string;
-            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "channel.manage")[];
+            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "channel.manage")[];
         };
         /** @enum {string} */
         ProjectStatus: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
@@ -4235,6 +4462,232 @@ export interface components {
             body: string;
         };
         /** @enum {string} */
+        RequestStatus: "PENDING" | "CHANGES" | "APPROVED" | "REJECTED" | "WITHDRAWN";
+        /** @enum {string} */
+        RequestPurpose: "GENERAL" | "LEAVE" | "ATTENDANCE" | "TIMESHEET" | "FORM";
+        RequestSummaryDto: {
+            purpose: components["schemas"]["RequestPurpose"];
+            status: components["schemas"]["RequestStatus"];
+            currency: components["schemas"]["Currency"] | null;
+            id: string;
+            number: number;
+            title: string;
+            typeName: string;
+            requester: components["schemas"]["PersonRefDto"] | null;
+            amount: number | null;
+            /** Format: date-time */
+            neededBy: string | null;
+            /** @description Who must act next. Null once it is decided. */
+            waitingFor: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            submittedAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+        };
+        RequestPageDto: {
+            items: components["schemas"]["RequestSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        RequestCountsDto: {
+            /** @description Waiting for the caller, as approver or standing in. */
+            waiting: number;
+            /** @description The caller's own, not decided yet. */
+            mine: number;
+            /** @description The caller's own, sent back for changes. */
+            changes: number;
+        };
+        /** @enum {string} */
+        ApproverRule: "LINE_MANAGER" | "DEPARTMENT_HEAD" | "PERSON";
+        RequestStageDto: {
+            approver: components["schemas"]["ApproverRule"];
+            /** @description Such as "Budget check". */
+            name: string;
+            person: components["schemas"]["PersonRefDto"] | null;
+        };
+        RequestTypeDto: {
+            purpose: components["schemas"]["RequestPurpose"];
+            id: string;
+            name: string;
+            description: string;
+            organisationId: string;
+            organisationName: string;
+            /** @description An amount of money must be given. */
+            needsAmount: boolean;
+            /** @description Read only by those taking part in it. */
+            confidential: boolean;
+            archived: boolean;
+            /** @description In the order they decide. */
+            stages: components["schemas"]["RequestStageDto"][];
+        };
+        RequestTypeListDto: {
+            items: components["schemas"]["RequestTypeDto"][];
+            total: number;
+        };
+        DelegationDto: {
+            id: string;
+            /** @description Who decides meanwhile. */
+            person: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            startDate: string;
+            /** Format: date-time */
+            endDate: string;
+        };
+        DelegationsDto: {
+            /** @description Arranged by the caller, today's and later ones. */
+            mine: components["schemas"]["DelegationDto"][];
+            /** @description Colleagues the caller decides for today. */
+            standingInFor: components["schemas"]["PersonRefDto"][];
+            /** @description Who could stand in: their manager, those who share that manager or report to them, and their department. */
+            candidates: components["schemas"]["PersonRefDto"][];
+        };
+        CreateDelegationDto: {
+            /** Format: uuid */
+            personId: string;
+            startDate: string;
+            endDate: string;
+        };
+        CreateRequestDto: {
+            /** @description Naira if left out. */
+            currency?: components["schemas"]["Currency"];
+            /** Format: uuid */
+            typeId: string;
+            /** @description The work it is about, such as EAT-12. */
+            taskRef?: string | null;
+            title: string;
+            details?: string;
+            amount?: number | null;
+            neededBy?: string | null;
+            /** @description Files the caller has uploaded and not used yet. */
+            fileIds?: string[];
+        };
+        RequestTaskDto: {
+            ref: string;
+            title: string;
+        };
+        /** @enum {string} */
+        StepState: "WAITING" | "APPROVED" | "REJECTED" | "CHANGES";
+        RequestStepDto: {
+            state: components["schemas"]["StepState"];
+            name: string;
+            approver: components["schemas"]["PersonRefDto"] | null;
+            /** @description Differs from the approver when someone stood in for them. */
+            decidedBy: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+        };
+        /** @enum {string} */
+        RequestAction: "SUBMITTED" | "RESUBMITTED" | "APPROVED" | "REJECTED" | "CHANGES" | "ESCALATED" | "REASSIGNED" | "COMMENTED" | "WITHDRAWN";
+        RequestEventDto: {
+            action: components["schemas"]["RequestAction"];
+            id: string;
+            actor: components["schemas"]["PersonRefDto"] | null;
+            /** @description Whoever it was passed to, or was decided for. */
+            other: components["schemas"]["PersonRefDto"] | null;
+            note: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RequestDto: {
+            purpose: components["schemas"]["RequestPurpose"];
+            status: components["schemas"]["RequestStatus"];
+            currency: components["schemas"]["Currency"] | null;
+            id: string;
+            number: number;
+            title: string;
+            typeName: string;
+            requester: components["schemas"]["PersonRefDto"] | null;
+            amount: number | null;
+            /** Format: date-time */
+            neededBy: string | null;
+            /** @description Who must act next. Null once it is decided. */
+            waitingFor: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            submittedAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+            details: string;
+            typeId: string | null;
+            task: components["schemas"]["RequestTaskDto"] | null;
+            confidential: boolean;
+            /** @description Goes up with every change, so nobody decides on something they have not read. */
+            version: number;
+            steps: components["schemas"]["RequestStepDto"][];
+            files: components["schemas"]["FileDto"][];
+            /** @description Oldest first, and never changed. */
+            history: components["schemas"]["RequestEventDto"][];
+            /** @description The caller may approve, reject or ask for changes. */
+            canDecide: boolean;
+            /** @description Set when the caller would decide in the place of a colleague. */
+            standingInFor: components["schemas"]["PersonRefDto"] | null;
+            canEscalate: boolean;
+            /** @description The caller may give it to another approver. */
+            canReassign: boolean;
+            canResubmit: boolean;
+            canWithdraw: boolean;
+        };
+        DecideRequestDto: {
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT" | "CHANGES";
+            /** @description Needed unless it is approved. */
+            note?: string;
+            /** @description The version that was read. */
+            version: number;
+        };
+        EscalateRequestDto: {
+            note: string;
+            version: number;
+        };
+        ReassignRequestDto: {
+            note: string;
+            version: number;
+            /** Format: uuid */
+            personId: string;
+        };
+        ResubmitRequestDto: {
+            /** @description Naira if left out. */
+            currency?: components["schemas"]["Currency"];
+            title: string;
+            details?: string;
+            amount?: number | null;
+            neededBy?: string | null;
+            /** @description Files the caller has uploaded and not used yet. */
+            fileIds?: string[];
+        };
+        RequestNoteDto: {
+            note: string;
+        };
+        StageInputDto: {
+            approver: components["schemas"]["ApproverRule"];
+            name: string;
+            /**
+             * Format: uuid
+             * @description Needed for PERSON, and refused otherwise.
+             */
+            personId?: string | null;
+        };
+        CreateRequestTypeDto: {
+            /**
+             * Format: uuid
+             * @description Staff of this organisation and of those beneath it can use it.
+             */
+            organisationId: string;
+            name: string;
+            description?: string;
+            needsAmount?: boolean;
+            confidential?: boolean;
+            stages: components["schemas"]["StageInputDto"][];
+        };
+        UpdateRequestTypeDto: {
+            name?: string;
+            description?: string;
+            needsAmount?: boolean;
+            confidential?: boolean;
+            archived?: boolean;
+            stages?: components["schemas"]["StageInputDto"][];
+        };
+        /** @enum {string} */
         ChannelKind: "CHANNEL" | "GROUP" | "DIRECT";
         ConversationDto: {
             kind: components["schemas"]["ChannelKind"];
@@ -4467,7 +4920,7 @@ export interface components {
             on: boolean;
         };
         /** @enum {string} */
-        NotificationTopic: "TASKS" | "MENTIONS" | "MESSAGES" | "DEADLINES" | "REPORTS" | "ANNOUNCEMENTS" | "EVENTS" | "SECURITY";
+        NotificationTopic: "TASKS" | "MENTIONS" | "MESSAGES" | "DEADLINES" | "REPORTS" | "ANNOUNCEMENTS" | "EVENTS" | "APPROVALS" | "SECURITY";
         NotificationDto: {
             topic: components["schemas"]["NotificationTopic"];
             id: string;
@@ -8091,6 +8544,412 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReportDto"];
                 };
+            };
+        };
+    };
+    Requests_list: {
+        parameters: {
+            query: {
+                status?: components["schemas"]["RequestStatus"];
+                /** @description Waiting for the caller, sent by them, decided by them, or everything they may see. */
+                view: "waiting" | "mine" | "decided" | "all";
+                typeId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestPageDto"];
+                };
+            };
+        };
+    };
+    Requests_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDto"];
+                };
+            };
+        };
+    };
+    Requests_counts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestCountsDto"];
+                };
+            };
+        };
+    };
+    Requests_types: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestTypeListDto"];
+                };
+            };
+        };
+    };
+    Requests_delegations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DelegationsDto"];
+                };
+            };
+        };
+    };
+    Requests_delegate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDelegationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DelegationsDto"];
+                };
+            };
+        };
+    };
+    Requests_endDelegation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delegationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DelegationsDto"];
+                };
+            };
+        };
+    };
+    Requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDto"];
+                };
+            };
+        };
+    };
+    Requests_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDto"];
+                };
+            };
+        };
+    };
+    Requests_escalate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EscalateRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDto"];
+                };
+            };
+        };
+    };
+    Requests_reassign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReassignRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDto"];
+                };
+            };
+        };
+    };
+    Requests_resubmit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResubmitRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDto"];
+                };
+            };
+        };
+    };
+    Requests_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDto"];
+                };
+            };
+        };
+    };
+    Requests_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestNoteDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDto"];
+                };
+            };
+        };
+    };
+    RequestTypes_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestTypeListDto"];
+                };
+            };
+            /** @description Requires request.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RequestTypes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRequestTypeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestTypeDto"];
+                };
+            };
+            /** @description Requires request.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RequestTypes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRequestTypeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestTypeDto"];
+                };
+            };
+            /** @description Requires request.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

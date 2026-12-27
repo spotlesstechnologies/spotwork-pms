@@ -5483,6 +5483,604 @@
         ]
       }
     },
+    "/api/v1/requests": {
+      "get": {
+        "operationId": "Requests_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RequestStatus"
+            }
+          },
+          {
+            "name": "view",
+            "required": true,
+            "in": "query",
+            "description": "Waiting for the caller, sent by them, decided by them, or everything they may see.",
+            "schema": {
+              "default": "waiting",
+              "type": "string",
+              "enum": [
+                "waiting",
+                "mine",
+                "decided",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "typeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestPageDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      },
+      "post": {
+        "operationId": "Requests_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/requests/counts": {
+      "get": {
+        "operationId": "Requests_counts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestCountsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/requests/types": {
+      "get": {
+        "operationId": "Requests_types",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestTypeListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The kinds of request the caller can send.",
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/requests/delegations": {
+      "get": {
+        "operationId": "Requests_delegations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelegationsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Who decides in the caller's place, and whose place the caller takes.",
+        "tags": [
+          "Requests"
+        ]
+      },
+      "post": {
+        "operationId": "Requests_delegate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDelegationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelegationsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/requests/delegations/{delegationId}": {
+      "delete": {
+        "operationId": "Requests_endDelegation",
+        "parameters": [
+          {
+            "name": "delegationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelegationsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/requests/{id}": {
+      "get": {
+        "operationId": "Requests_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/requests/{id}/decision": {
+      "post": {
+        "operationId": "Requests_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/requests/{id}/escalate": {
+      "post": {
+        "operationId": "Requests_escalate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EscalateRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Passes it to the manager of whoever is asked now.",
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/requests/{id}/reassign": {
+      "post": {
+        "operationId": "Requests_reassign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/requests/{id}/resubmit": {
+      "post": {
+        "operationId": "Requests_resubmit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResubmitRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/requests/{id}/withdraw": {
+      "post": {
+        "operationId": "Requests_withdraw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/requests/{id}/notes": {
+      "post": {
+        "operationId": "Requests_note",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/request-types": {
+      "get": {
+        "operationId": "RequestTypes_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestTypeListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires request.manage"
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      },
+      "post": {
+        "operationId": "RequestTypes_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRequestTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestTypeDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires request.manage"
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
+    "/api/v1/request-types/{id}": {
+      "patch": {
+        "operationId": "RequestTypes_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRequestTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestTypeDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires request.manage"
+          }
+        },
+        "tags": [
+          "Requests"
+        ]
+      }
+    },
     "/api/v1/chat/channels": {
       "get": {
         "operationId": "Chat_mine",
@@ -8952,6 +9550,7 @@
                 "project.create",
                 "project.manage",
                 "report.review",
+                "request.manage",
                 "channel.manage"
               ]
             }
@@ -9005,6 +9604,7 @@
                 "project.create",
                 "project.manage",
                 "report.review",
+                "request.manage",
                 "channel.manage"
               ]
             }
@@ -14109,6 +14709,946 @@
           "body"
         ]
       },
+      "RequestStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "CHANGES",
+          "APPROVED",
+          "REJECTED",
+          "WITHDRAWN"
+        ]
+      },
+      "RequestPurpose": {
+        "type": "string",
+        "enum": [
+          "GENERAL",
+          "LEAVE",
+          "ATTENDANCE",
+          "TIMESHEET",
+          "FORM"
+        ]
+      },
+      "RequestSummaryDto": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RequestPurpose"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RequestStatus"
+              }
+            ]
+          },
+          "currency": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Currency"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeName": {
+            "type": "string"
+          },
+          "requester": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "nullable": true
+          },
+          "neededBy": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "waitingFor": {
+            "nullable": true,
+            "description": "Who must act next. Null once it is decided.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "purpose",
+          "status",
+          "currency",
+          "id",
+          "number",
+          "title",
+          "typeName",
+          "requester",
+          "amount",
+          "neededBy",
+          "waitingFor",
+          "submittedAt",
+          "decidedAt"
+        ]
+      },
+      "RequestPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestSummaryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "RequestCountsDto": {
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "type": "number",
+            "description": "Waiting for the caller, as approver or standing in."
+          },
+          "mine": {
+            "type": "number",
+            "description": "The caller's own, not decided yet."
+          },
+          "changes": {
+            "type": "number",
+            "description": "The caller's own, sent back for changes."
+          }
+        },
+        "required": [
+          "waiting",
+          "mine",
+          "changes"
+        ]
+      },
+      "ApproverRule": {
+        "type": "string",
+        "enum": [
+          "LINE_MANAGER",
+          "DEPARTMENT_HEAD",
+          "PERSON"
+        ]
+      },
+      "RequestStageDto": {
+        "type": "object",
+        "properties": {
+          "approver": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApproverRule"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Such as \"Budget check\"."
+          },
+          "person": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "approver",
+          "name",
+          "person"
+        ]
+      },
+      "RequestTypeDto": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RequestPurpose"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "organisationName": {
+            "type": "string"
+          },
+          "needsAmount": {
+            "type": "boolean",
+            "description": "An amount of money must be given."
+          },
+          "confidential": {
+            "type": "boolean",
+            "description": "Read only by those taking part in it."
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "stages": {
+            "description": "In the order they decide.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestStageDto"
+            }
+          }
+        },
+        "required": [
+          "purpose",
+          "id",
+          "name",
+          "description",
+          "organisationId",
+          "organisationName",
+          "needsAmount",
+          "confidential",
+          "archived",
+          "stages"
+        ]
+      },
+      "RequestTypeListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestTypeDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "DelegationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "person": {
+            "nullable": true,
+            "description": "Who decides meanwhile.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "startDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endDate": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "startDate",
+          "endDate"
+        ]
+      },
+      "DelegationsDto": {
+        "type": "object",
+        "properties": {
+          "mine": {
+            "description": "Arranged by the caller, today's and later ones.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DelegationDto"
+            }
+          },
+          "standingInFor": {
+            "description": "Colleagues the caller decides for today.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonRefDto"
+            }
+          },
+          "candidates": {
+            "description": "Who could stand in: their manager, those who share that manager or report to them, and their department.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonRefDto"
+            }
+          }
+        },
+        "required": [
+          "mine",
+          "standingInFor",
+          "candidates"
+        ]
+      },
+      "CreateDelegationDto": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "personId",
+          "startDate",
+          "endDate"
+        ]
+      },
+      "CreateRequestDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "description": "Naira if left out.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Currency"
+              }
+            ]
+          },
+          "typeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "taskRef": {
+            "type": "string",
+            "nullable": true,
+            "description": "The work it is about, such as EAT-12.",
+            "maxLength": 24
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "details": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "amount": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0.01,
+            "maximum": 999999999999.99
+          },
+          "neededBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileIds": {
+            "description": "Files the caller has uploaded and not used yet.",
+            "uniqueItems": true,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "typeId",
+          "title"
+        ]
+      },
+      "RequestTaskDto": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "title"
+        ]
+      },
+      "StepState": {
+        "type": "string",
+        "enum": [
+          "WAITING",
+          "APPROVED",
+          "REJECTED",
+          "CHANGES"
+        ]
+      },
+      "RequestStepDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StepState"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "approver": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "decidedBy": {
+            "nullable": true,
+            "description": "Differs from the approver when someone stood in for them.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "state",
+          "name",
+          "approver",
+          "decidedBy",
+          "decidedAt"
+        ]
+      },
+      "RequestAction": {
+        "type": "string",
+        "enum": [
+          "SUBMITTED",
+          "RESUBMITTED",
+          "APPROVED",
+          "REJECTED",
+          "CHANGES",
+          "ESCALATED",
+          "REASSIGNED",
+          "COMMENTED",
+          "WITHDRAWN"
+        ]
+      },
+      "RequestEventDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RequestAction"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "actor": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "other": {
+            "nullable": true,
+            "description": "Whoever it was passed to, or was decided for.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "id",
+          "actor",
+          "other",
+          "note",
+          "createdAt"
+        ]
+      },
+      "RequestDto": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RequestPurpose"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RequestStatus"
+              }
+            ]
+          },
+          "currency": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Currency"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "typeName": {
+            "type": "string"
+          },
+          "requester": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "nullable": true
+          },
+          "neededBy": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "waitingFor": {
+            "nullable": true,
+            "description": "Who must act next. Null once it is decided.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "details": {
+            "type": "string"
+          },
+          "typeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "task": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RequestTaskDto"
+              }
+            ]
+          },
+          "confidential": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number",
+            "description": "Goes up with every change, so nobody decides on something they have not read."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestStepDto"
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FileDto"
+            }
+          },
+          "history": {
+            "description": "Oldest first, and never changed.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestEventDto"
+            }
+          },
+          "canDecide": {
+            "type": "boolean",
+            "description": "The caller may approve, reject or ask for changes."
+          },
+          "standingInFor": {
+            "nullable": true,
+            "description": "Set when the caller would decide in the place of a colleague.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "canEscalate": {
+            "type": "boolean"
+          },
+          "canReassign": {
+            "type": "boolean",
+            "description": "The caller may give it to another approver."
+          },
+          "canResubmit": {
+            "type": "boolean"
+          },
+          "canWithdraw": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "purpose",
+          "status",
+          "currency",
+          "id",
+          "number",
+          "title",
+          "typeName",
+          "requester",
+          "amount",
+          "neededBy",
+          "waitingFor",
+          "submittedAt",
+          "decidedAt",
+          "details",
+          "typeId",
+          "task",
+          "confidential",
+          "version",
+          "steps",
+          "files",
+          "history",
+          "canDecide",
+          "standingInFor",
+          "canEscalate",
+          "canReassign",
+          "canResubmit",
+          "canWithdraw"
+        ]
+      },
+      "DecideRequestDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "enum": [
+              "APPROVE",
+              "REJECT",
+              "CHANGES"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "description": "Needed unless it is approved.",
+            "maxLength": 5000
+          },
+          "version": {
+            "type": "number",
+            "description": "The version that was read.",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "decision",
+          "version"
+        ]
+      },
+      "EscalateRequestDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 5000
+          },
+          "version": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "note",
+          "version"
+        ]
+      },
+      "ReassignRequestDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 5000
+          },
+          "version": {
+            "type": "number",
+            "minimum": 1
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "note",
+          "version",
+          "personId"
+        ]
+      },
+      "ResubmitRequestDto": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "description": "Naira if left out.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Currency"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "details": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "amount": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0.01,
+            "maximum": 999999999999.99
+          },
+          "neededBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileIds": {
+            "description": "Files the caller has uploaded and not used yet.",
+            "uniqueItems": true,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "RequestNoteDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "StageInputDto": {
+        "type": "object",
+        "properties": {
+          "approver": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApproverRule"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "personId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Needed for PERSON, and refused otherwise.",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "approver",
+          "name"
+        ]
+      },
+      "CreateRequestTypeDto": {
+        "type": "object",
+        "properties": {
+          "organisationId": {
+            "type": "string",
+            "description": "Staff of this organisation and of those beneath it can use it.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "needsAmount": {
+            "type": "boolean"
+          },
+          "confidential": {
+            "type": "boolean"
+          },
+          "stages": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageInputDto"
+            }
+          }
+        },
+        "required": [
+          "organisationId",
+          "name",
+          "stages"
+        ]
+      },
+      "UpdateRequestTypeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "needsAmount": {
+            "type": "boolean"
+          },
+          "confidential": {
+            "type": "boolean"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "stages": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageInputDto"
+            }
+          }
+        }
+      },
       "ChannelKind": {
         "type": "string",
         "enum": [
@@ -14908,6 +16448,7 @@
           "REPORTS",
           "ANNOUNCEMENTS",
           "EVENTS",
+          "APPROVALS",
           "SECURITY"
         ]
       },

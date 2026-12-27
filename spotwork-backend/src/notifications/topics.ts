@@ -25,6 +25,7 @@ export const TOPICS: Record<NotificationTopic, TopicRules> = {
   DEADLINES: { defaults: { inApp: true, email: true, push: false }, emailAfterMinutes: 0 },
   REPORTS: { defaults: { inApp: true, email: false, push: false }, emailAfterMinutes: 10 },
   EVENTS: { defaults: { inApp: true, email: true, push: true }, emailAfterMinutes: 10 },
+  APPROVALS: { defaults: { inApp: true, email: true, push: true }, emailAfterMinutes: 10 },
   ANNOUNCEMENTS: { defaults: { inApp: true, email: true, push: true }, emailAfterMinutes: 10 },
   SECURITY: { defaults: { inApp: true, email: true, push: true }, fixed: ['inApp', 'email'], emailAfterMinutes: 0 },
 };

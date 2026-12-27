@@ -78,6 +78,7 @@ model Organisation {
   projectTemplates ProjectTemplate[]
   channels         Channel[]
   events           CalendarEvent[]
+  requestTypes     RequestType[]
 
   @@index([parentId])
 }
@@ -185,6 +186,15 @@ model User {
   homeLayout          HomeLayout?
   savedViews          SavedView[]
   projectUpdates      ProjectUpdate[]
+  requests            WorkRequest[]        @relation("Requester")
+  requestsWaiting     WorkRequest[]        @relation("CurrentApprover")
+  requestStages       RequestStage[]
+  requestSteps        RequestStep[]        @relation("StepApprover")
+  requestDecisions    RequestStep[]        @relation("StepDecider")
+  requestEvents       RequestEvent[]       @relation("EventActor")
+  requestMentions     RequestEvent[]       @relation("EventOther")
+  delegations         Delegation[]         @relation("Delegator")
+  standsIn            Delegation[]         @relation("Delegate")
 
   @@index([status])
 }
@@ -619,6 +629,7 @@ model Task {
   release   Release?          @relation(fields: [releaseId, projectId], references: [id, projectId], onDelete: Restrict)
   recurring RecurringTask?    @relation(fields: [recurringId], references: [id], onDelete: SetNull)
   watchers  TaskWatcher[]
+  requests  WorkRequest[]
   files     StoredFile[]
 
   @@unique([projectId, number])
@@ -1256,6 +1267,7 @@ enum NotificationTopic {
   REPORTS
   ANNOUNCEMENTS
   EVENTS
+  APPROVALS
   SECURITY
 }
 
@@ -1332,20 +1344,196 @@ model StoredFile {
   /// Null once nobody may use it, or its owner's account is gone.
   uploadedById String?   @db.Uuid
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
-  /// At most one of these three. With none, it waits to be used or deleted.
+  /// At most one of these four. With none, it waits to be used or deleted.
   taskId       String?   @db.Uuid
   reportId     String?   @db.Uuid
   messageId    String?   @db.Uuid
+  requestId    String?   @db.Uuid
 
   uploadedBy User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
   task       Task?        @relation(fields: [taskId], references: [id], onDelete: SetNull)
   report     DailyReport? @relation(fields: [reportId], references: [id], onDelete: SetNull)
   message    Message?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  request    WorkRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
 
   @@index([uploadedById])
   @@index([taskId])
   @@index([reportId])
   @@index([messageId])
+  @@index([requestId])
+}
+
+/// What a request is for. All but GENERAL are made by another part of SpotWork.
+enum RequestPurpose {
+  GENERAL
+  LEAVE
+  ATTENDANCE
+  TIMESHEET
+  FORM
+}
+
+enum RequestStatus {
+  PENDING
+  CHANGES
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ApproverRule {
+  LINE_MANAGER
+  DEPARTMENT_HEAD
+  PERSON
+}
+
+enum StepState {
+  WAITING
+  APPROVED
+  REJECTED
+  CHANGES
+}
+
+enum RequestAction {
+  SUBMITTED
+  RESUBMITTED
+  APPROVED
+  REJECTED
+  CHANGES
+  ESCALATED
+  REASSIGNED
+  COMMENTED
+  WITHDRAWN
+}
+
+/// A kind of request, and who decides on it.
+model RequestType {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  organisationId String         @db.Uuid
+  purpose        RequestPurpose @default(GENERAL)
+  name           String         @db.VarChar(80)
+  description    String         @default("") @db.VarChar(500)
+  needsAmount    Boolean        @default(false)
+  /// Read only by those taking part.
+  confidential   Boolean        @default(false)
+  archivedAt     DateTime?      @db.Timestamptz(3)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation   @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  stages       RequestStage[]
+  requests     WorkRequest[]
+
+  @@unique([organisationId, name])
+}
+
+model RequestStage {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  typeId     String       @db.Uuid
+  position   Int
+  name       String       @db.VarChar(60)
+  rule       ApproverRule
+  /// For PERSON only.
+  approverId String?      @db.Uuid
+
+  type     RequestType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+  approver User?       @relation(fields: [approverId], references: [id], onDelete: Restrict)
+
+  @@unique([typeId, position])
+  @@index([approverId])
+}
+
+/// Something one person asks others to decide.
+model WorkRequest {
+  id           String         @id @default(uuid(7)) @db.Uuid
+  number       Int            @unique @default(autoincrement())
+  purpose      RequestPurpose
+  /// Null when no kind was set up for its purpose; the line manager decides then.
+  typeId       String?        @db.Uuid
+  requesterId  String         @db.Uuid
+  title        String         @db.VarChar(200)
+  details      String         @default("") @db.VarChar(10000)
+  amount       Decimal?       @db.Decimal(14, 2)
+  currency     Currency?
+  neededBy     DateTime?      @db.Date
+  taskId       String?        @db.Uuid
+  status       RequestStatus  @default(PENDING)
+  /// Whose turn it is. Null unless it is pending.
+  approverId   String?        @db.Uuid
+  /// Goes up with every change, so nobody decides on something they have not read.
+  version      Int            @default(1)
+  submittedAt  DateTime       @default(now()) @db.Timestamptz(3)
+  /// When it reached the current approver.
+  waitingSince DateTime       @default(now()) @db.Timestamptz(3)
+  decidedAt    DateTime?      @db.Timestamptz(3)
+
+  type      RequestType?   @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  requester User           @relation("Requester", fields: [requesterId], references: [id], onDelete: Restrict)
+  approver  User?          @relation("CurrentApprover", fields: [approverId], references: [id], onDelete: Restrict)
+  task      Task?          @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  steps     RequestStep[]
+  events    RequestEvent[]
+  files     StoredFile[]
+
+  @@index([requesterId, status])
+  @@index([approverId])
+  @@index([typeId])
+  @@index([taskId])
+  @@index([status, waitingSince])
+}
+
+/// One stage of one request, with the person it was given to.
+model RequestStep {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  requestId   String    @db.Uuid
+  position    Int
+  name        String    @db.VarChar(60)
+  approverId  String    @db.Uuid
+  state       StepState @default(WAITING)
+  decidedById String?   @db.Uuid
+  decidedAt   DateTime? @db.Timestamptz(3)
+
+  request   WorkRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  approver  User        @relation("StepApprover", fields: [approverId], references: [id], onDelete: Restrict)
+  decidedBy User?       @relation("StepDecider", fields: [decidedById], references: [id], onDelete: Restrict)
+
+  @@unique([requestId, position])
+  @@index([approverId])
+  @@index([decidedById])
+}
+
+/// What happened to a request. Never changed or removed.
+model RequestEvent {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  requestId String        @db.Uuid
+  actorId   String        @db.Uuid
+  action    RequestAction
+  /// Whoever it was passed to, or was decided for.
+  otherId   String?       @db.Uuid
+  note      String        @default("") @db.VarChar(5000)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  request WorkRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actor   User        @relation("EventActor", fields: [actorId], references: [id], onDelete: Restrict)
+  other   User?       @relation("EventOther", fields: [otherId], references: [id], onDelete: Restrict)
+
+  @@index([requestId, id])
+  @@index([actorId])
+  @@index([otherId])
+}
+
+/// Someone who decides requests in a colleague's place for some days.
+model Delegation {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @db.Uuid
+  delegateId String   @db.Uuid
+  startDate  DateTime @db.Date
+  endDate    DateTime @db.Date
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  user     User @relation("Delegator", fields: [userId], references: [id], onDelete: Cascade)
+  delegate User @relation("Delegate", fields: [delegateId], references: [id], onDelete: Cascade)
+
+  @@index([userId, endDate])
+  @@index([delegateId, endDate])
 }
 
 enum EventReply {

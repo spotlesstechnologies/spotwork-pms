@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Building2, CalendarDays, ClipboardPen, Columns3, Files, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, RefreshCw, Settings, Users, Video } from 'lucide-react';
+import { Activity, Building2, CalendarDays, ClipboardPen, Columns3, Files, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, RefreshCw, Settings, Stamp, Users, Video } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LiveUpdates, UnreadBadge, useUnread } from '@/features/chat/live-updates';
@@ -8,6 +8,7 @@ import { Presence, PresenceMenu } from '@/features/chat/presence';
 import { CreateDialogs, CreateMenu, useCreations } from '@/features/create';
 import { Favourites } from '@/features/favourites';
 import { OpenTasksBadge } from '@/features/my-tasks';
+import { RequestsBadge } from '@/features/requests';
 import { TaskDrawer } from '@/features/task-drawer';
 import { NotificationBell } from '@/features/notifications/notifications';
 import { AppShell, type ShellConfig } from '@/shared/shell/app-shell';
@@ -67,6 +68,21 @@ const config: ShellConfig = {
     { section: 'Collaboration', href: '/teams', label: 'Teams', icon: Building2, permission: 'team.read', key: 't' },
     { section: 'Collaboration', href: '/documents', label: 'Documents', icon: Files, key: 'd' },
     { section: 'Workforce', href: '/reports', label: 'Daily Work Reports', icon: ClipboardPen, key: 'r' },
+    {
+      section: 'Workforce',
+      href: '/requests',
+      label: 'Approvals',
+      icon: Stamp,
+      Badge: RequestsBadge,
+      key: 'q',
+      viewsOnPage: true,
+      views: [
+        { href: '/requests', label: 'For me to decide' },
+        { href: '/requests?view=mine', label: 'Sent by me' },
+        { href: '/requests?view=decided', label: 'Decided by me' },
+        { href: '/requests?view=all', label: 'All' },
+      ],
+    },
     { section: 'Workforce', href: '/workload', label: 'Workload', icon: Gauge, key: 'l' },
     { section: 'Workforce', href: '/people', label: 'Employees', icon: Users, permission: 'employee.read', key: 'e' },
     { section: 'Tools', href: '/settings', label: 'Settings', icon: Settings },
