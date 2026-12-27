@@ -15,7 +15,7 @@ export const addDays = (date: Date, days: number) => new Date(date.getTime() + d
 /** The instants when a company date begins and ends. */
 export const startOf = (date: Date) => new Date(date.getTime() - ZONE_OFFSET);
 export const endOf = (date: Date) => startOf(addDays(date, 1));
-/** Monday to Friday. Public holidays arrive with leave in Phase 4. */
+/** Monday to Friday. Public holidays are in the database; see workforce/work-days.ts. */
 export const isWorkingDay = (date: Date) => date.getUTCDay() >= 1 && date.getUTCDay() <= 5;
 
 /** A real calendar date such as 2027-01-31, with no time. */

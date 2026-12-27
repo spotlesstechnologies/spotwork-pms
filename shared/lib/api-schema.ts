@@ -2038,6 +2038,426 @@ export interface paths {
         patch: operations["RequestTypes_update"];
         trace?: never;
     };
+    "/api/v1/leave/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Leave_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leave/away": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Leave_away"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leave/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Leave_people"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Leave_ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leave/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Leave_adjust"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leave/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["Leave_change"];
+        trace?: never;
+    };
+    "/api/v1/leave/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Leave_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Attendance_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Attendance_team"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance/clock-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Attendance_clockIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance/clock-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Attendance_clockOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Asks the line manager to agree to a change of one day. */
+        post: operations["Attendance_correct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timesheets/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Timesheets_week"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timesheets/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Timesheets_team"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timesheets/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approved hours, for payroll. */
+        get: operations["Timesheets_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timesheets/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Timesheets_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/timesheets/entries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Timesheets_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Timesheets_update"];
+        trace?: never;
+    };
+    "/api/v1/timesheets/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Timesheets_send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workforce/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kinds of leave, holidays and hours of work. */
+        get: operations["WorkforceSetup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workforce/leave-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WorkforceSetup_addLeaveType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workforce/leave-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["WorkforceSetup_updateLeaveType"];
+        trace?: never;
+    };
+    "/api/v1/workforce/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WorkforceSetup_addHoliday"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workforce/holidays/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["WorkforceSetup_removeHoliday"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workforce/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WorkforceSetup_addSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workforce/schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["WorkforceSetup_updateSchedule"];
+        trace?: never;
+    };
+    "/api/v1/workforce/schedules/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Whose hours differ from the usual ones. */
+        post: operations["WorkforceSetup_assign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat/channels": {
         parameters: {
             query?: never;
@@ -3090,12 +3510,12 @@ export interface components {
             organisationId: string;
             name: string;
             description: string;
-            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "channel.manage")[];
+            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "channel.manage")[];
         };
         UpdateRoleDto: {
             name?: string;
             description?: string;
-            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "channel.manage")[];
+            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "channel.manage")[];
         };
         /** @enum {string} */
         ProjectStatus: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
@@ -4686,6 +5106,296 @@ export interface components {
             confidential?: boolean;
             archived?: boolean;
             stages?: components["schemas"]["StageInputDto"][];
+        };
+        LeaveTypeDto: {
+            id: string;
+            name: string;
+            paid: boolean;
+            /** @description Null when there is no limit. */
+            daysPerYear: number | null;
+            archived: boolean;
+        };
+        LeaveBalanceDto: {
+            type: components["schemas"]["LeaveTypeDto"];
+            /** @description Null when there is no limit. In the first year, only for the months worked. */
+            allowance: number | null;
+            /** @description Added or taken away by HR. */
+            adjusted: number;
+            taken: number;
+            /** @description Asked for, and not decided yet. */
+            pending: number;
+            /** @description Null when there is no limit. */
+            left: number | null;
+        };
+        LeaveDto: {
+            status: components["schemas"]["RequestStatus"];
+            id: string;
+            person: components["schemas"]["PersonRefDto"] | null;
+            type: components["schemas"]["LeaveTypeDto"];
+            /** Format: date-time */
+            startDate: string;
+            /** Format: date-time */
+            endDate: string;
+            halfDay: boolean;
+            /** @description Working days, without holidays. */
+            days: number;
+            /** @description Where it is decided. */
+            requestId: string;
+            cancelled: boolean;
+            /** @description The caller may change it, because changes were asked for. */
+            canChange: boolean;
+            /** @description Agreed, and it has not begun yet. */
+            canCancel: boolean;
+        };
+        MyLeaveDto: {
+            year: number;
+            balances: components["schemas"]["LeaveBalanceDto"][];
+            /** @description Latest first. */
+            leave: components["schemas"]["LeaveDto"][];
+        };
+        AwayDto: {
+            person: components["schemas"]["PersonRefDto"];
+            /** Format: date-time */
+            startDate: string;
+            /** Format: date-time */
+            endDate: string;
+            halfDay: boolean;
+        };
+        AwayListDto: {
+            /** @description Never says why someone is away. */
+            items: components["schemas"]["AwayDto"][];
+            total: number;
+        };
+        PersonLeaveDto: {
+            person: components["schemas"]["PersonRefDto"];
+            balances: components["schemas"]["LeaveBalanceDto"][];
+        };
+        PersonLeavePageDto: {
+            items: components["schemas"]["PersonLeaveDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        AskLeaveDto: {
+            /** Format: uuid */
+            typeId: string;
+            startDate: string;
+            /** @description In the same year. */
+            endDate: string;
+            /** @description For one day only. */
+            halfDay?: boolean;
+            /** @description Read by those who decide, and by HR. */
+            note?: string;
+        };
+        AdjustLeaveDto: {
+            /** Format: uuid */
+            userId: string;
+            /** Format: uuid */
+            typeId: string;
+            year: number;
+            /** @description Below zero to take days away. */
+            days: number;
+            /** @description Kept with it. */
+            reason: string;
+        };
+        ClockEntryDto: {
+            mode: components["schemas"]["WorkMode"];
+            id: string;
+            /** Format: date-time */
+            startedAt: string;
+            /**
+             * Format: date-time
+             * @description Null while it runs, or when the end was forgotten.
+             */
+            endedAt: string | null;
+        };
+        AttendanceDayDto: {
+            /** Format: date-time */
+            date: string;
+            entries: components["schemas"]["ClockEntryDto"][];
+            /** @description Of the entries that have ended. */
+            minutes: number;
+            /** @description By their schedule. 0 on days off, holidays and leave. */
+            expectedMinutes: number;
+            holiday: string | null;
+            onLeave: boolean;
+            /** @description An earlier day with an entry that never ended. */
+            unfinished: boolean;
+            /** @description A correction of this day that waits for a decision. */
+            correctionId: string | null;
+        };
+        MyAttendanceDto: {
+            /** @description The entry running now. */
+            running: components["schemas"]["ClockEntryDto"] | null;
+            /** @description Latest first. */
+            days: components["schemas"]["AttendanceDayDto"][];
+        };
+        /** @enum {string} */
+        AttendanceState: "IN" | "OUT" | "LEAVE" | "HOLIDAY" | "DAY_OFF" | "NOT_CLOCKED_IN";
+        PersonAttendanceDto: {
+            state: components["schemas"]["AttendanceState"];
+            mode: components["schemas"]["WorkMode"] | null;
+            person: components["schemas"]["PersonRefDto"];
+            /** Format: date-time */
+            firstIn: string | null;
+            minutes: number;
+        };
+        PersonAttendancePageDto: {
+            items: components["schemas"]["PersonAttendanceDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        ClockInDto: {
+            /** @enum {string} */
+            mode: "ONSITE" | "REMOTE";
+        };
+        CorrectedEntryDto: {
+            /** @enum {string} */
+            mode: "ONSITE" | "REMOTE";
+            /** @description Minutes since midnight, in the company's time. */
+            startMinute: number;
+            endMinute: number;
+        };
+        CorrectDayDto: {
+            /** @description In the last 60 days. */
+            date: string;
+            /** @description Everything worked that day. Replaces what is recorded once it is approved. */
+            entries: components["schemas"]["CorrectedEntryDto"][];
+            reason: string;
+        };
+        CorrectionDto: {
+            requestId: string;
+        };
+        /** @enum {string} */
+        SheetState: "OPEN" | "SENT" | "CHANGES" | "APPROVED";
+        TimesheetDayDto: {
+            /** Format: date-time */
+            date: string;
+            minutes: number;
+            expectedMinutes: number;
+            /** @description From the attendance of that day, to compare. */
+            clockedMinutes: number;
+            holiday: string | null;
+            onLeave: boolean;
+        };
+        TimeTaskDto: {
+            id: string;
+            ref: string;
+            title: string;
+            projectName: string;
+        };
+        TimeEntryDto: {
+            id: string;
+            /** Format: date-time */
+            date: string;
+            /** @description Null for work outside tasks, and for a task the caller can no longer open. */
+            task: components["schemas"]["TimeTaskDto"] | null;
+            note: string;
+            minutes: number;
+        };
+        TimesheetDto: {
+            state: components["schemas"]["SheetState"];
+            person: components["schemas"]["PersonRefDto"] | null;
+            /**
+             * Format: date-time
+             * @description A Monday.
+             */
+            weekStart: string;
+            requestId: string | null;
+            days: components["schemas"]["TimesheetDayDto"][];
+            entries: components["schemas"]["TimeEntryDto"][];
+            minutes: number;
+            expectedMinutes: number;
+            canEdit: boolean;
+        };
+        PersonTimesheetDto: {
+            state: components["schemas"]["SheetState"];
+            requestStatus: components["schemas"]["RequestStatus"] | null;
+            person: components["schemas"]["PersonRefDto"];
+            minutes: number;
+            requestId: string | null;
+        };
+        PersonTimesheetPageDto: {
+            items: components["schemas"]["PersonTimesheetDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        CreateTimeEntryDto: {
+            date: string;
+            /** Format: uuid */
+            taskId?: string | null;
+            /** @description What was done. Needed without a task. */
+            note?: string;
+            minutes: number;
+        };
+        UpdateTimeEntryDto: {
+            note?: string;
+            minutes?: number;
+        };
+        SendTimesheetDto: {
+            weekStart: string;
+        };
+        HolidayDto: {
+            id: string;
+            /** Format: date-time */
+            date: string;
+            name: string;
+        };
+        WorkScheduleDto: {
+            id: string;
+            name: string;
+            /** @description 0 is Sunday. */
+            days: number[];
+            /** @description Minutes since midnight. */
+            startMinute: number;
+            endMinute: number;
+            breakMinutes: number;
+            /** @description For everyone without one of their own. */
+            isDefault: boolean;
+            people: number;
+        };
+        WorkforceSetupDto: {
+            leaveTypes: components["schemas"]["LeaveTypeDto"][];
+            /** @description From this year on, soonest first. */
+            holidays: components["schemas"]["HolidayDto"][];
+            schedules: components["schemas"]["WorkScheduleDto"][];
+            /** @description The caller may change these. */
+            canChange: boolean;
+        };
+        CreateLeaveTypeDto: {
+            name: string;
+            paid: boolean;
+            daysPerYear?: number | null;
+        };
+        UpdateLeaveTypeDto: {
+            name?: string;
+            paid?: boolean;
+            daysPerYear?: number | null;
+            archived?: boolean;
+        };
+        CreateHolidayDto: {
+            date: string;
+            name: string;
+        };
+        SaveScheduleDto: {
+            name: string;
+            days: number[];
+            startMinute: number;
+            /** @description Later the same day. */
+            endMinute: number;
+            breakMinutes: number;
+            isDefault?: boolean;
+        };
+        AssignScheduleDto: {
+            /** Format: uuid */
+            userId: string;
+            /**
+             * Format: uuid
+             * @description Null for the usual one.
+             */
+            scheduleId?: string | null;
         };
         /** @enum {string} */
         ChannelKind: "CHANNEL" | "GROUP" | "DIRECT";
@@ -8945,6 +9655,690 @@ export interface operations {
                 };
             };
             /** @description Requires request.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Leave_mine: {
+        parameters: {
+            query?: {
+                /** @description This year if left out. */
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLeaveDto"];
+                };
+            };
+        };
+    };
+    Leave_away: {
+        parameters: {
+            query: {
+                from: string;
+                /** @description At most 62 days later. */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwayListDto"];
+                };
+            };
+        };
+    };
+    Leave_people: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+                year?: number;
+                organisationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonLeavePageDto"];
+                };
+            };
+        };
+    };
+    Leave_ask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskLeaveDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveDto"];
+                };
+            };
+        };
+    };
+    Leave_adjust: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustLeaveDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveBalanceDto"][];
+                };
+            };
+            /** @description Requires workforce.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Leave_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskLeaveDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveDto"];
+                };
+            };
+        };
+    };
+    Leave_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveDto"];
+                };
+            };
+        };
+    };
+    Attendance_mine: {
+        parameters: {
+            query: {
+                from: string;
+                /** @description At most 62 days later. */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAttendanceDto"];
+                };
+            };
+        };
+    };
+    Attendance_team: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+                date: string;
+                organisationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonAttendancePageDto"];
+                };
+            };
+        };
+    };
+    Attendance_clockIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockInDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockEntryDto"];
+                };
+            };
+        };
+    };
+    Attendance_clockOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockEntryDto"];
+                };
+            };
+        };
+    };
+    Attendance_correct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectDayDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionDto"];
+                };
+            };
+        };
+    };
+    Timesheets_week: {
+        parameters: {
+            query: {
+                /** @description Any day of the week. */
+                date: string;
+                /** @description Someone the caller looks after. Their own if left out. */
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimesheetDto"];
+                };
+            };
+        };
+    };
+    Timesheets_team: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+                date: string;
+                organisationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonTimesheetPageDto"];
+                };
+            };
+        };
+    };
+    Timesheets_export: {
+        parameters: {
+            query: {
+                from: string;
+                /** @description At most 100 days later. */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Requires workforce.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Timesheets_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTimeEntryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimesheetDto"];
+                };
+            };
+        };
+    };
+    Timesheets_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimesheetDto"];
+                };
+            };
+        };
+    };
+    Timesheets_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTimeEntryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimesheetDto"];
+                };
+            };
+        };
+    };
+    Timesheets_send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendTimesheetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimesheetDto"];
+                };
+            };
+        };
+    };
+    WorkforceSetup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceSetupDto"];
+                };
+            };
+        };
+    };
+    WorkforceSetup_addLeaveType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLeaveTypeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceSetupDto"];
+                };
+            };
+            /** @description Requires workforce.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WorkforceSetup_updateLeaveType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLeaveTypeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceSetupDto"];
+                };
+            };
+            /** @description Requires workforce.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WorkforceSetup_addHoliday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHolidayDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceSetupDto"];
+                };
+            };
+            /** @description Requires workforce.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WorkforceSetup_removeHoliday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceSetupDto"];
+                };
+            };
+            /** @description Requires workforce.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WorkforceSetup_addSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveScheduleDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceSetupDto"];
+                };
+            };
+            /** @description Requires workforce.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WorkforceSetup_updateSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveScheduleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceSetupDto"];
+                };
+            };
+            /** @description Requires workforce.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WorkforceSetup_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignScheduleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkforceSetupDto"];
+                };
+            };
+            /** @description Requires workforce.manage */
             403: {
                 headers: {
                     [name: string]: unknown;

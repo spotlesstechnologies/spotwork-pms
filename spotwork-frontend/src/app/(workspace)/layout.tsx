@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Building2, CalendarDays, ClipboardPen, Columns3, Files, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, RefreshCw, Settings, Stamp, Users, Video } from 'lucide-react';
+import { Activity, Building2, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, RefreshCw, Settings, Stamp, Users, Video } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LiveUpdates, UnreadBadge, useUnread } from '@/features/chat/live-updates';
@@ -81,6 +81,33 @@ const config: ShellConfig = {
         { href: '/requests?view=mine', label: 'Sent by me' },
         { href: '/requests?view=decided', label: 'Decided by me' },
         { href: '/requests?view=all', label: 'All' },
+      ],
+    },
+    {
+      section: 'Workforce',
+      href: '/attendance',
+      label: 'Attendance & Timesheets',
+      icon: Clock,
+      key: 'i',
+      viewsOnPage: true,
+      views: [
+        { href: '/attendance', label: 'My attendance' },
+        { href: '/attendance?view=timesheet', label: 'My timesheet' },
+        { href: '/attendance?view=people', label: 'My people' },
+        { href: '/attendance?view=sheets', label: 'Their timesheets' },
+      ],
+    },
+    {
+      section: 'Workforce',
+      href: '/leave',
+      label: 'Leave',
+      icon: CalendarOff,
+      key: 'v',
+      viewsOnPage: true,
+      views: [
+        { href: '/leave', label: 'My leave' },
+        { href: '/leave?view=away', label: 'Who is away' },
+        { href: '/leave?view=people', label: 'My people' },
       ],
     },
     { section: 'Workforce', href: '/workload', label: 'Workload', icon: Gauge, key: 'l' },

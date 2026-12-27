@@ -11,6 +11,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { type Notice, NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { visibleProjects } from '../projects/project-access.js';
+import { holidaysIn } from '../workforce/work-days.js';
 import { expected, overseen } from './report-access.js';
 import type {
   MyReportsDto,
@@ -60,11 +61,12 @@ export class ReportsService {
     const where = { userId: me.userId };
     const now = today();
     const week = Array.from({ length: DAYS_BACK + 1 }, (_, i) => addDays(now, -i));
+    const holidays = await holidaysIn(this.prisma, week.at(-1)!, now);
     const [total, rows, recent, owed, waiting, others] = await Promise.all([
       this.prisma.dailyReport.count({ where }),
       this.prisma.dailyReport.findMany({ where, orderBy: { date: 'desc' }, skip: (q.page - 1) * q.pageSize, take: q.pageSize }),
       this.prisma.dailyReport.findMany({ where: { ...where, date: { in: week } }, select: { date: true } }),
-      Promise.all(week.map((date) => this.prisma.user.count({ where: { AND: [{ id: me.userId }, expected(date)] } }))),
+      Promise.all(week.map((date) => this.prisma.user.count({ where: { AND: [{ id: me.userId }, expected(date, holidays.has(date.getTime()))] } }))),
       this.prisma.dailyReport.count({ where: reportsWaitingFor(me) }),
       this.prisma.employeeProfile.count({ where: { managerId: me.userId } }),
     ]);
@@ -209,7 +211,7 @@ export class ReportsService {
   async day(me: Principal, q: OverseenDayQuery): Promise<ReportDayDto> {
     const date = new Date(q.date);
     const rows = await this.prisma.user.findMany({
-      where: this.counted(me, date, q.organisationId),
+      where: await this.counted(me, date, q.organisationId),
       select: {
         ...personRefSelect.select,
         memberships: primary,
@@ -264,7 +266,7 @@ export class ReportsService {
     const words = q.search?.trim().split(/\s+/).filter(Boolean) ?? [];
     const where: Prisma.UserWhereInput = {
       AND: [
-        this.counted(me, date, q.organisationId),
+        await this.counted(me, date, q.organisationId),
         q.state ? STATE[q.state] : {},
         ...words.map((contains) => ({
           profile: { OR: [{ firstName: { contains, mode: 'insensitive' as const } }, { lastName: { contains, mode: 'insensitive' as const } }] },
@@ -294,12 +296,13 @@ export class ReportsService {
   }
 
   /** The people the day's figures and list are about. */
-  private counted(me: Principal, date: Date, organisationId?: string): Prisma.UserWhereInput {
+  private async counted(me: Principal, date: Date, organisationId?: string): Promise<Prisma.UserWhereInput> {
+    const holiday = (await holidaysIn(this.prisma, date, date)).size > 0;
     return {
       AND: [
         overseen(me),
         { profile: { isNot: null } },
-        { OR: [{ dailyReports: { some: { date } } }, expected(date)] },
+        { OR: [{ dailyReports: { some: { date } } }, expected(date, holiday)] },
         organisationId ? { memberships: { some: { isPrimary: true, organisationId } } } : {},
       ],
     };

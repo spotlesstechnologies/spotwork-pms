@@ -157,9 +157,12 @@ export function applyEvent(queries: QueryClient, event: LiveEvent) {
       stale(keys.channel(event.channelId));
       break;
     case 'notification':
-      // It may be an invitation, an answer, a change of time or a decision.
+      // It may be an invitation, an answer, a change of time or a decision, which leave and hours follow.
       stale(['events']);
       stale(['requests']);
+      stale(['leave']);
+      stale(['attendance']);
+      stale(['timesheets']);
       stale(['notifications', 'list']);
       stale(['mentions']);
       break;

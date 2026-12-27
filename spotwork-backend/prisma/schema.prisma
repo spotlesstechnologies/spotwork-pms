@@ -145,25 +145,25 @@ model User {
 
   profile             EmployeeProfile?
   memberships         Membership[]
-  roleAssignments     RoleAssignment[]     @relation("AssignmentHolder")
-  grantedRoles        RoleAssignment[]     @relation("AssignmentGranter")
+  roleAssignments     RoleAssignment[]       @relation("AssignmentHolder")
+  grantedRoles        RoleAssignment[]       @relation("AssignmentGranter")
   sessions            Session[]
   tokens              UserToken[]
-  directReports       EmployeeProfile[]    @relation("ReportingLine")
-  headsDepartments    Department[]         @relation("DepartmentHead")
-  leadsTeams          Team[]               @relation("TeamLead")
+  directReports       EmployeeProfile[]      @relation("ReportingLine")
+  headsDepartments    Department[]           @relation("DepartmentHead")
+  leadsTeams          Team[]                 @relation("TeamLead")
   ownedProjects       Project[]
   projectMembers      ProjectMember[]
   createdTasks        Task[]
   taskComments        TaskComment[]
   taskActivity        TaskActivity[]
-  dailyReports        DailyReport[]        @relation("ReportAuthor")
-  reviewedReports     DailyReport[]        @relation("ReportReviewer")
+  dailyReports        DailyReport[]          @relation("ReportAuthor")
+  reviewedReports     DailyReport[]          @relation("ReportReviewer")
   reportComments      DailyReportComment[]
   mentions            CommentMention[]
   checked             ChecklistItem[]
-  risksOwned          Risk[]               @relation("RiskOwner")
-  risksRaised         Risk[]               @relation("RiskRaiser")
+  risksOwned          Risk[]                 @relation("RiskOwner")
+  risksRaised         Risk[]                 @relation("RiskRaiser")
   costs               ProjectCost[]
   watching            TaskWatcher[]
   recurringTasks      RecurringTask[]
@@ -186,15 +186,22 @@ model User {
   homeLayout          HomeLayout?
   savedViews          SavedView[]
   projectUpdates      ProjectUpdate[]
-  requests            WorkRequest[]        @relation("Requester")
-  requestsWaiting     WorkRequest[]        @relation("CurrentApprover")
+  requests            WorkRequest[]          @relation("Requester")
+  requestsWaiting     WorkRequest[]          @relation("CurrentApprover")
   requestStages       RequestStage[]
-  requestSteps        RequestStep[]        @relation("StepApprover")
-  requestDecisions    RequestStep[]        @relation("StepDecider")
-  requestEvents       RequestEvent[]       @relation("EventActor")
-  requestMentions     RequestEvent[]       @relation("EventOther")
-  delegations         Delegation[]         @relation("Delegator")
-  standsIn            Delegation[]         @relation("Delegate")
+  requestSteps        RequestStep[]          @relation("StepApprover")
+  requestDecisions    RequestStep[]          @relation("StepDecider")
+  requestEvents       RequestEvent[]         @relation("EventActor")
+  requestMentions     RequestEvent[]         @relation("EventOther")
+  delegations         Delegation[]           @relation("Delegator")
+  standsIn            Delegation[]           @relation("Delegate")
+  leave               Leave[]
+  leaveAdjustments    LeaveAdjustment[]      @relation("AdjustedPerson")
+  adjustmentsMade     LeaveAdjustment[]      @relation("AdjustedBy")
+  clockEntries        ClockEntry[]
+  corrections         AttendanceCorrection[]
+  timeEntries         TimeEntry[]
+  timesheets          Timesheet[]
 
   @@index([status])
 }
@@ -211,13 +218,17 @@ model EmployeeProfile {
   startDate      DateTime?      @db.Date
   managerId      String?        @db.Uuid
   timezone       String         @default("Africa/Lagos") @db.VarChar(64)
+  /// Null for the usual hours.
+  scheduleId     String?        @db.Uuid
   createdAt      DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
 
-  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  manager User? @relation("ReportingLine", fields: [managerId], references: [id], onDelete: SetNull)
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  manager  User?         @relation("ReportingLine", fields: [managerId], references: [id], onDelete: SetNull)
+  schedule WorkSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
 
   @@index([managerId])
+  @@index([scheduleId])
   @@index([lastName, firstName])
 }
 
@@ -630,6 +641,7 @@ model Task {
   recurring RecurringTask?    @relation(fields: [recurringId], references: [id], onDelete: SetNull)
   watchers  TaskWatcher[]
   requests  WorkRequest[]
+  time      TimeEntry[]
   files     StoredFile[]
 
   @@unique([projectId, number])
@@ -1465,13 +1477,16 @@ model WorkRequest {
   waitingSince DateTime       @default(now()) @db.Timestamptz(3)
   decidedAt    DateTime?      @db.Timestamptz(3)
 
-  type      RequestType?   @relation(fields: [typeId], references: [id], onDelete: Restrict)
-  requester User           @relation("Requester", fields: [requesterId], references: [id], onDelete: Restrict)
-  approver  User?          @relation("CurrentApprover", fields: [approverId], references: [id], onDelete: Restrict)
-  task      Task?          @relation(fields: [taskId], references: [id], onDelete: SetNull)
-  steps     RequestStep[]
-  events    RequestEvent[]
-  files     StoredFile[]
+  type       RequestType?          @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  requester  User                  @relation("Requester", fields: [requesterId], references: [id], onDelete: Restrict)
+  approver   User?                 @relation("CurrentApprover", fields: [approverId], references: [id], onDelete: Restrict)
+  task       Task?                 @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  steps      RequestStep[]
+  events     RequestEvent[]
+  files      StoredFile[]
+  leave      Leave?
+  correction AttendanceCorrection?
+  timesheet  Timesheet?
 
   @@index([requesterId, status])
   @@index([approverId])
@@ -1534,6 +1549,153 @@ model Delegation {
 
   @@index([userId, endDate])
   @@index([delegateId, endDate])
+}
+
+/// A day on which nobody is expected to work. The same for the whole group.
+model Holiday {
+  id   String   @id @default(uuid(7)) @db.Uuid
+  date DateTime @unique @db.Date
+  name String   @db.VarChar(120)
+}
+
+/// Hours of work. At most one is the usual one, for everyone without their own.
+model WorkSchedule {
+  id           String  @id @default(uuid(7)) @db.Uuid
+  name         String  @unique @db.VarChar(60)
+  /// 0 is Sunday.
+  days         Int[]
+  /// Minutes since midnight, in the company's time.
+  startMinute  Int
+  endMinute    Int
+  breakMinutes Int     @default(0)
+  isDefault    Boolean @default(false)
+
+  people EmployeeProfile[]
+}
+
+model LeaveType {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  name        String    @unique @db.VarChar(60)
+  paid        Boolean
+  /// Null when there is no limit.
+  daysPerYear Decimal?  @db.Decimal(4, 1)
+  archivedAt  DateTime? @db.Timestamptz(3)
+
+  leave       Leave[]
+  adjustments LeaveAdjustment[]
+}
+
+/// Days away. Whether they are agreed is known from the request alone.
+model Leave {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  userId      String    @db.Uuid
+  typeId      String    @db.Uuid
+  /// In one calendar year.
+  startDate   DateTime  @db.Date
+  endDate     DateTime  @db.Date
+  halfDay     Boolean   @default(false)
+  /// Working days as they were counted when it was asked for.
+  days        Decimal   @db.Decimal(4, 1)
+  requestId   String    @unique @db.Uuid
+  /// Agreed, and then called off.
+  cancelledAt DateTime? @db.Timestamptz(3)
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  type    LeaveType   @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  request WorkRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+
+  @@index([userId, startDate])
+  @@index([startDate, endDate])
+  @@index([typeId])
+}
+
+/// Days that HR added or took away, with the reason. Never changed: another one corrects it.
+model LeaveAdjustment {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  typeId    String   @db.Uuid
+  year      Int
+  days      Decimal  @db.Decimal(4, 1)
+  reason    String   @db.VarChar(300)
+  byId      String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User      @relation("AdjustedPerson", fields: [userId], references: [id], onDelete: Restrict)
+  type LeaveType @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  by   User      @relation("AdjustedBy", fields: [byId], references: [id], onDelete: Restrict)
+
+  @@index([userId, year])
+  @@index([typeId])
+  @@index([byId])
+}
+
+/// From clocking in to clocking out, by the person themselves.
+model ClockEntry {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  /// The company's date when it began.
+  date      DateTime  @db.Date
+  startedAt DateTime  @db.Timestamptz(3)
+  endedAt   DateTime? @db.Timestamptz(3)
+  mode      WorkMode
+  /// Entered afterwards, and agreed to by an approver.
+  corrected Boolean   @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, date])
+  @@index([date])
+}
+
+model AttendanceCorrection {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  date      DateTime  @db.Date
+  /// What the day should be. Checked by the API before it is kept.
+  entries   Json
+  /// What it replaced.
+  before    Json?
+  requestId String    @unique @db.Uuid
+  appliedAt DateTime? @db.Timestamptz(3)
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  request WorkRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+
+  @@index([userId, date])
+}
+
+/// Time spent on a task or on other work.
+model TimeEntry {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  date      DateTime @db.Date
+  taskId    String?  @db.Uuid
+  note      String   @default("") @db.VarChar(300)
+  minutes   Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  task Task? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@index([taskId])
+}
+
+/// A week sent for approval. Closed while its request waits, and for good once approved.
+model Timesheet {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  /// A Monday.
+  weekStart DateTime @db.Date
+  minutes   Int
+  /// The latest one.
+  requestId String   @unique @db.Uuid
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  request WorkRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, weekStart])
+  @@index([weekStart])
 }
 
 enum EventReply {

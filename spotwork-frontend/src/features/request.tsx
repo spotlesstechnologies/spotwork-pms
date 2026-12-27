@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { formatDate, formatDateTime, formatMoney, fullName } from '@/shared/lib/format';
+import { useMe } from '@/shared/lib/session';
 import { useUploadsOf, clearUploads } from '@/shared/lib/uploads';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { ConfirmButton } from '@/shared/ui/dialog';
@@ -53,6 +54,7 @@ const Note = ({ required, text = 'What should they know?' }: { required?: boolea
 );
 
 function RequestView({ request: r }: { request: Request }) {
+  const me = useMe();
   const refresh = useRefreshRequests();
   const act = async (path: string, body: object, done: string) => {
     try {
@@ -94,6 +96,18 @@ function RequestView({ request: r }: { request: Request }) {
       />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 grid-cols-1 gap-5">
+          {r.status === 'CHANGES' && r.requester?.id === me.id && r.purpose !== 'GENERAL' ? (
+            <Notice tone="warn">
+              Changes were asked for.{' '}
+              {r.purpose === 'ATTENDANCE' ? (
+                'Withdraw this one, then correct the day again under Attendance.'
+              ) : (
+                <Link href={r.purpose === 'LEAVE' ? '/leave' : '/attendance?view=timesheet'} className="font-semibold underline">
+                  Change it and send it again
+                </Link>
+              )}
+            </Notice>
+          ) : null}
           {r.canDecide ? (
             <Panel title="Your decision">
               <div className="grid gap-4 p-5">

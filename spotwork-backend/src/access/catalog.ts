@@ -27,6 +27,7 @@ export const PERMISSIONS = {
   'project.manage': ['Projects', 'Change every project, its members and tasks'],
   'report.review': ['Reports', 'Read and review the daily reports of people who mainly work here'],
   'request.manage': ['Requests', 'Set up kinds of request, and see and pass on the requests of people who mainly work here. Confidential ones stay private'],
+  'workforce.manage': ['Workforce', 'See and look after the leave, attendance and timesheets of people who mainly work here. For the whole company: also kinds of leave, holidays and hours of work'],
   'channel.manage': ['Communication', 'Create announcements and company-wide channels, manage public channels, and keep company calendars. Private conversations stay private'],
 } as const satisfies Record<string, readonly [category: string, description: string]>;
 
@@ -38,8 +39,8 @@ export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
  * comparing rank, so HR can still appoint and manage a project manager without
  * being able to open every project, read every report or address everyone.
  */
-export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication', 'Requests'].includes(PERMISSIONS[key][0]);
-const DELIVERY = PERMISSION_KEYS.filter((k) => isDelivery(k) && k !== 'request.manage');
+export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication', 'Requests', 'Workforce'].includes(PERMISSIONS[key][0]);
+const DELIVERY = PERMISSION_KEYS.filter((k) => isDelivery(k) && k !== 'request.manage' && k !== 'workforce.manage');
 
 const DIRECTORY: PermissionKey[] = ['organisation.read', 'department.read', 'team.read', 'employee.read'];
 
@@ -60,8 +61,8 @@ export const SYSTEM_ROLES: SystemRole[] = [
   {
     key: 'super_admin',
     name: 'Super Administrator',
-    description: 'Runs the platform. Does not see executive reporting or daily reports.',
-    permissions: PERMISSION_KEYS.filter((k) => k !== 'executive.view' && k !== 'report.review'),
+    description: 'Runs the platform. Does not see executive reporting, daily reports, leave or attendance.',
+    permissions: PERMISSION_KEYS.filter((k) => k !== 'executive.view' && k !== 'report.review' && k !== 'workforce.manage'),
   },
   {
     key: 'head_of_operations',
@@ -71,6 +72,7 @@ export const SYSTEM_ROLES: SystemRole[] = [
       ...DIRECTORY,
       ...DELIVERY,
       'request.manage',
+      'workforce.manage',
       'admin.access',
       'department.manage',
       'team.manage',
@@ -92,6 +94,7 @@ export const SYSTEM_ROLES: SystemRole[] = [
       'role.read',
       'role.assign',
       'request.manage',
+      'workforce.manage',
     ],
   },
   {

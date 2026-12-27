@@ -22,6 +22,7 @@ import { ReportsModule } from './reports/reports.module.js';
 import { RequestsModule } from './requests/requests.module.js';
 import { SecurityModule } from './security/security.module.js';
 import { SystemModule } from './system/system.module.js';
+import { WorkforceModule } from './workforce/workforce.module.js';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { SystemModule } from './system/system.module.js';
     ProjectsModule,
     ReportsModule,
     RequestsModule,
+    WorkforceModule,
     ChatModule,
     NotificationsModule,
     SecurityModule,

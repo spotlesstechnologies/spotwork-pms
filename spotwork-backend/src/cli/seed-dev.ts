@@ -8,6 +8,7 @@ import { seedGoals } from './dev-goals.js';
 import { seedPlanning } from './dev-planning.js';
 import { seedRequests } from './dev-requests.js';
 import { seedSprints } from './dev-sprints.js';
+import { seedWorkforce } from './dev-workforce.js';
 import { addProjectsToExisting } from './dev-projects.js';
 
 const env = loadEnv();
@@ -23,6 +24,7 @@ if (await prisma.user.count()) {
   if (await seedGoals(prisma)) console.log('Added fictional epics, releases, a repeating task and a template.');
   if (await seedChat(prisma, devEmails)) console.log('Added fictional channels and conversations.');
   if (await seedRequests(prisma, devEmails)) console.log('Added sample kinds of request.');
+  if (await seedWorkforce(prisma)) console.log('Added sample kinds of leave, holidays and hours of work.');
 } else {
   const { people } = await seedDevelopmentData(prisma);
   console.log(`Loaded fictional development data: ${people} people. Every password is "${DEV_PASSWORD}".`);

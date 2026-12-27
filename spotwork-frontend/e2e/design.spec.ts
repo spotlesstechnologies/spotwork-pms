@@ -8,7 +8,7 @@ test('every entry in the navigation opens its page, and marks where one is', asy
   test.setTimeout(120_000);
   const noErrors = watchForErrors(page);
   await signIn(page, 'chidi');
-  for (const name of ['My Work', 'Activity', 'Tasks', 'Projects', 'Boards', 'Sprints', 'Roadmap', 'Calendar', 'Meetings', 'Chat', 'Teams', 'Documents', 'Daily Work Reports', 'Approvals', 'Workload', 'Employees', 'Settings']) {
+  for (const name of ['My Work', 'Activity', 'Tasks', 'Projects', 'Boards', 'Sprints', 'Roadmap', 'Calendar', 'Meetings', 'Chat', 'Teams', 'Documents', 'Daily Work Reports', 'Approvals', 'Attendance & Timesheets', 'Leave', 'Workload', 'Employees', 'Settings']) {
     const entry = nav(page).getByRole('link', { name: new RegExp(`^${name}( ?\\d+\\+? \\w+)?$`) });
     await entry.click();
     await expect(entry, name).toHaveAttribute('aria-current', 'page');

@@ -4,6 +4,7 @@ import { ENV, type Env } from '../config/env.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { openTask } from '../projects/workflow.js';
 import { expected } from '../reports/report-access.js';
+import { holidaysIn } from '../workforce/work-days.js';
 import { type Notice, NotifierService } from './notifier.service.js';
 
 const EVERY = 10 * 60_000;
@@ -49,7 +50,7 @@ export class RemindersService implements OnApplicationBootstrap, OnModuleDestroy
     const day = today();
     const minute = minuteOfDay();
     if (minute >= MORNING) await this.send(await this.deadlines(day));
-    if (!isWorkingDay(day)) return;
+    if (!isWorkingDay(day) || (await this.isHoliday(day))) return;
     if (minute >= MORNING) await this.waitingRequests(day);
     if (minute >= MISSING_REPORTS) await this.send(await this.missingReports(day));
     if (minute >= REPORT_DUE) await this.send(await this.reportsDue(day));
@@ -103,17 +104,21 @@ export class RemindersService implements OnApplicationBootstrap, OnModuleDestroy
     })));
   }
 
+  private async isHoliday(day: Date) {
+    return (await holidaysIn(this.prisma, day, day)).size > 0;
+  }
+
   private async reportsDue(day: Date): Promise<Reminder[]> {
-    const people = await this.prisma.user.findMany({ where: { AND: [expected(day), { dailyReports: { none: { date: day } } }] }, select: { id: true } });
+    const people = await this.prisma.user.findMany({ where: { AND: [expected(day, false), { dailyReports: { none: { date: day } } }] }, select: { id: true } });
     return [{ topic: 'REPORTS', to: people.map((p) => p.id), key: `report:${dayKey(day)}`, title: 'Your daily report is due', detail: formatDay(day), link: '/reports' }];
   }
 
   /** Tells managers in the morning who sent nothing on the working day before. */
   private async missingReports(day: Date): Promise<Reminder[]> {
     let before = addDays(day, -1);
-    while (!isWorkingDay(before)) before = addDays(before, -1);
+    while (!isWorkingDay(before) || (await this.isHoliday(before))) before = addDays(before, -1);
     const people = await this.prisma.user.findMany({
-      where: { AND: [expected(before), { dailyReports: { none: { date: before } } }] },
+      where: { AND: [expected(before, false), { dailyReports: { none: { date: before } } }] },
       select: { profile: { select: { managerId: true } } },
     });
     const byManager = new Map<string, number>();

@@ -8,6 +8,7 @@ import { seedGoals } from './dev-goals.js';
 import { seedPlanning } from './dev-planning.js';
 import { seedRequests } from './dev-requests.js';
 import { seedSprints } from './dev-sprints.js';
+import { seedWorkforce } from './dev-workforce.js';
 import { seedProjects } from './dev-projects.js';
 
 /**
@@ -175,5 +176,6 @@ export async function seedDevelopmentData(prisma: PrismaClient) {
   await seedGoals(prisma);
   await seedChat(prisma, devEmails);
   await seedRequests(prisma, devEmails);
+  await seedWorkforce(prisma);
   return { people: PEOPLE.length, organisations, departments, teams, users, projects };
 }

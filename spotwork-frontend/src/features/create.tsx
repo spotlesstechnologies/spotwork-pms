@@ -2,7 +2,7 @@
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, ClipboardPen, FolderPlus, Hash, type LucideIcon, MessageSquarePlus, Plus, Stamp, Video } from 'lucide-react';
+import { CalendarOff, ChevronDown, ClipboardPen, FolderPlus, Hash, type LucideIcon, MessageSquarePlus, Plus, Stamp, Video } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { create } from 'zustand';
@@ -18,10 +18,11 @@ import { toast } from '@/shared/ui/toast';
 import { NewChannel, NewConversation } from './chat/start';
 import { NewEvent } from './events';
 import { NewProject } from './projects';
+import { AskLeave } from './leave';
 import { NewRequest } from './requests';
 import { TaskFields, useCreateTask } from './task-form';
 
-type Kind = 'task' | 'project' | 'event' | 'message' | 'channel' | 'request';
+type Kind = 'task' | 'project' | 'event' | 'message' | 'channel' | 'request' | 'leave';
 
 /** One dialog, whichever button, shortcut or search result opened it. */
 const useOpened = create<{ kind: Kind | null }>(() => ({ kind: null }));
@@ -42,6 +43,7 @@ export function useCreations(): Creation[] {
     { name: 'Schedule meeting', icon: Video, keys: 'c e', start: open('event') },
     { name: 'Submit report', icon: ClipboardPen, keys: 'c r', start: () => router.push('/reports') },
     { name: 'New request', icon: Stamp, keys: 'c q', start: open('request') },
+    { name: 'Ask for leave', icon: CalendarOff, keys: 'c l', start: open('leave') },
     ...(can('project.create') ? [{ name: 'New project', icon: FolderPlus, keys: 'c p', start: open('project') }] : []),
     ...(can('employee.read') ? [{ name: 'New message', icon: MessageSquarePlus, keys: 'c m', start: open('message') }] : []),
     { name: 'New channel', icon: Hash, start: open('channel') },
@@ -90,6 +92,8 @@ export function CreateDialogs() {
       return <NewChannel {...opened} />;
     case 'request':
       return <NewRequest {...opened} />;
+    case 'leave':
+      return <AskLeave {...opened} />;
     default:
       return null;
   }
