@@ -1,0 +1,61 @@
+# Implementation backlog
+
+Each phase finishes when its acceptance criteria pass as automated tests.
+
+## Phase 1: Foundation. Done
+
+See DEVELOPMENT_PROGRESS.md.
+
+## Phase 2: Project management. Next
+
+In build order:
+
+1. **Administrator MFA reset**, carried over: requires a reason, ends sessions, audited.
+2. **Workflows and projects**: statuses, templates, members, milestones, risks, budgets.
+3. **Tasks**: ids such as `EAT-142`, assignees, checklists, subtasks, dependencies, comments, mentions, watchers, history.
+4. **Views**: list, table, board, calendar, timeline and Gantt.
+5. **Agile**: backlog, epics, sprints, points, velocity, burndown, releases.
+6. **Daily reports**: submit, review, overdue.
+7. **CEO and Operations dashboards** extended with delivery data and drill-down.
+
+Acceptance criteria:
+
+- A project's work is invisible, in lists, search and direct links, to anyone who is neither a member nor holds a covering permission.
+- Two people moving cards on one board at once never lose or duplicate a card.
+- A task cannot depend on itself through any chain.
+- A status change that the workflow does not allow is refused by the API.
+- Every figure on the CEO dashboard opens the list of records behind it, and the two agree.
+
+## Phase 3: Communication
+
+Redis and Socket.IO; channels, threads and direct messages; notifications; file storage with
+malware scanning; LiveKit calls and meetings; calendar.
+
+- Removing someone from a private channel stops delivery to their open connections at once.
+- A message sent during a disconnection appears once after reconnecting.
+- Recording cannot start until every participant has been told.
+- *Needs:* LiveKit (cloud or self-hosted), TURN, object storage, a scanner.
+
+## Phase 4: Workforce
+
+Attendance, timesheets, leave, reviews and OKRs, multi-level approvals, operational reports, exports.
+
+- Nobody can approve their own request.
+- Online presence is never an input to a performance figure.
+
+## Phase 5: Enterprise intelligence
+
+Documents and wiki, automation builder, global search, SpotWork AI, Entra ID, Google, GitHub and GitLab.
+
+- The assistant answers only from records the asker could open.
+- It has no action that changes employment, status or pay.
+- An automation runs with its owner's permissions and cannot trigger itself forever.
+- *Needs:* provider keys and application registrations.
+
+## Phase 6: Production readiness
+
+Azure templates, staging, load tests, monitoring and alerts, a rehearsed restore, retention and
+data-subject tools, rollback, penetration test, screen reader review.
+
+- A restore into an empty environment is timed and checked against the source.
+- A failed release returns to the previous version without data loss.

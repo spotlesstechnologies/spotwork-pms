@@ -1,0 +1,55 @@
+name: Backend
+on:
+  pull_request:
+    paths: [spotwork-backend/**, .github/workflows/backend.yml]
+  push:
+    branches: [main]
+    paths: [spotwork-backend/**, .github/workflows/backend.yml]
+permissions: { contents: read }
+defaults:
+  run: { working-directory: spotwork-backend }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: ['npm run lint', 'npm run typecheck', 'npm run test:unit', 'npm audit --omit=dev --audit-level=high']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: spotwork-backend/package-lock.json }
+      - run: npm ci
+      - run: npx prisma generate
+      - run: ${{ matrix.check }}
+
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_USER: test, POSTGRES_PASSWORD: test, POSTGRES_DB: template_spotwork }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U test" --health-interval 5s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://test:test@localhost:5432/template_spotwork
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: spotwork-backend/package-lock.json }
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run test:integration
+      - name: The committed API contract is current
+        env:
+          DATABASE_URL: postgresql://unused
+          JWT_SECRET: only-used-to-describe-the-api-in-this-job
+          DATA_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+        run: npm run build && npm run openapi && git diff --exit-code openapi.json
+
+  image:
+    needs: [verify, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target runtime -t spotwork-backend .

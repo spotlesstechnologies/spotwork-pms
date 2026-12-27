@@ -1,0 +1,54 @@
+name: Frontend
+on:
+  pull_request:
+    paths: [spotwork-frontend/**, shared/**, spotwork-backend/**, .github/workflows/frontend.yml]
+  push:
+    branches: [main]
+    paths: [spotwork-frontend/**, shared/**, spotwork-backend/**, .github/workflows/frontend.yml]
+permissions: { contents: read }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: spotwork-frontend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: spotwork-frontend/package-lock.json }
+      - run: npm ci
+      - name: Shared code is in sync
+        run: node ../scripts/sync-shared.mjs --check
+      - name: Types match the API contract
+        run: npm run api:types && git diff --exit-code ../shared/lib/api-schema.ts
+      # next build writes the route types that the type check needs.
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: '*/package-lock.json' }
+      - name: Install
+        run: for app in spotwork-backend spotwork-frontend spotwork-admin; do (cd $app && npm ci) & done; wait
+      - run: npx playwright install --with-deps chromium
+        working-directory: spotwork-frontend
+      - name: Start the platform and test it
+        run: |
+          node scripts/dev.mjs --e2e > stack.log 2>&1 &
+          timeout 400 sh -c 'until grep -q "SpotWork is running" stack.log; do sleep 2; done' || { cat stack.log; exit 1; }
+          cd spotwork-frontend && npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: spotwork-frontend-e2e, path: "spotwork-frontend/playwright-report\nspotwork-frontend/test-results\nstack.log" }
+
+  image:
+    needs: [verify, e2e]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t spotwork-frontend spotwork-frontend

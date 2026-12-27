@@ -1,0 +1,50 @@
+import { Module } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { randomUUID } from 'node:crypto';
+import { LoggerModule } from 'nestjs-pino';
+import { AuthGuard } from './access/auth.guard.js';
+import { ErrorFilter } from './common/errors.js';
+import { RateLimitGuard } from './common/rate-limit.guard.js';
+import { ENV, type Env } from './config/env.js';
+import { CoreModule } from './core.module.js';
+import { IdentityModule } from './identity/identity.module.js';
+import { InsightsModule } from './insights/insights.module.js';
+import { OrganisationModule } from './organisation/organisation.module.js';
+import { PeopleModule } from './people/people.module.js';
+import { SecurityModule } from './security/security.module.js';
+import { SystemModule } from './system/system.module.js';
+
+@Module({
+  imports: [
+    CoreModule,
+    LoggerModule.forRootAsync({
+      inject: [ENV],
+      useFactory: (env: Env) => ({
+        pinoHttp: {
+          level: env.LOG_LEVEL,
+          genReqId: () => randomUUID(),
+          redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
+          autoLogging: { ignore: (req) => req.url?.startsWith('/api/v1/health') ?? false },
+        },
+      }),
+    }),
+    ThrottlerModule.forRootAsync({
+      inject: [ENV],
+      useFactory: (env: Env) => [{ ttl: 60_000, limit: env.RATE_LIMIT_DEFAULT }],
+    }),
+    IdentityModule,
+    OrganisationModule,
+    PeopleModule,
+    SecurityModule,
+    InsightsModule,
+    SystemModule,
+  ],
+  providers: [
+    { provide: APP_FILTER, useClass: ErrorFilter },
+    // Order matters: limit before doing any database work.
+    { provide: APP_GUARD, useClass: RateLimitGuard },
+    { provide: APP_GUARD, useClass: AuthGuard },
+  ],
+})
+export class AppModule {}

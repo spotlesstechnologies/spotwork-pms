@@ -1,0 +1,128 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/hanken-grotesk';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Colour roles, not colour names: components never use raw values. Every text
+ * and surface pair below meets WCAG AA (4.5:1) in both themes.
+ */
+:root {
+  color-scheme: light;
+  --canvas: #f2f5f6;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --sunken: #e9eef0;
+  --ink: #14232b;
+  --muted: #51636c;
+  --line: #d5dee1;
+  --control: #7f9199;
+  --primary: #0f5c6e;
+  --primary-hover: #0b4856;
+  --on-primary: #ffffff;
+  --primary-soft: #dcecef;
+  --good: #1b6b43;
+  --good-soft: #dff1e6;
+  --warn: #7d4e00;
+  --warn-soft: #fbedcf;
+  --bad: #ab2320;
+  --bad-soft: #fbe4e2;
+  --nav: #ffffff;
+  --nav-ink: #14232b;
+  --nav-muted: #51636c;
+  --nav-active: #dcecef;
+  --nav-line: #d5dee1;
+  --spot: #f0a202;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #0d1417;
+  --surface: #141e22;
+  --raised: #1b282d;
+  --sunken: #0a1012;
+  --ink: #e5ecee;
+  --muted: #9fb1b8;
+  --line: #28363c;
+  --control: #6b7f87;
+  --primary: #6cc0d2;
+  --primary-hover: #8bd0df;
+  --on-primary: #06222a;
+  --primary-soft: #16343c;
+  --good: #7fd0a2;
+  --good-soft: #14301f;
+  --warn: #f0c05a;
+  --warn-soft: #35270a;
+  --bad: #ff9c94;
+  --bad-soft: #3c1816;
+  --nav: #141e22;
+  --nav-ink: #e5ecee;
+  --nav-muted: #9fb1b8;
+  --nav-active: #16343c;
+  --nav-line: #28363c;
+}
+/* The administration portal is unmistakable: its navigation is always dark. */
+[data-app='admin'] {
+  --nav: #0c2a33;
+  --nav-ink: #eef5f6;
+  --nav-muted: #a9c0c7;
+  --nav-active: #1a4450;
+  --nav-line: #1d3f4a;
+}
+
+@theme inline {
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-nav: var(--nav);
+  --color-nav-ink: var(--nav-ink);
+  --color-nav-muted: var(--nav-muted);
+  --color-nav-active: var(--nav-active);
+  --color-nav-line: var(--nav-line);
+  --color-spot: var(--spot);
+}
+
+@layer base {
+  html {
+    font-size: 15px;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

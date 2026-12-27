@@ -1,0 +1,10 @@
+{
+  "sourceRoot": "src",
+  "compilerOptions": {
+    "tsConfigPath": "tsconfig.build.json",
+    "deleteOutDir": true,
+    "plugins": [
+      { "name": "@nestjs/swagger", "options": { "esmCompatible": true, "introspectComments": true } }
+    ]
+  }
+}

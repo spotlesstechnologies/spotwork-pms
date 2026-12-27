@@ -1,0 +1,356 @@
+// SpotWork relational schema, Phase 1 (foundation).
+// Later phases add tables through new migrations; the full target model is in
+// docs/DATABASE.md. Rules Prisma cannot express (partial/NULLS NOT DISTINCT
+// indexes, checks, the append-only audit trigger) live in the SQL migrations.
+// The three unique rules marked below are NULLS NOT DISTINCT in the database.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrganisationType {
+  PARENT
+  SUBSIDIARY
+  BRAND
+}
+
+enum UserStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERN
+  GUEST
+}
+
+enum WorkMode {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum ClientApp {
+  WORKSPACE
+  ADMIN
+}
+
+enum UserTokenType {
+  INVITATION
+  PASSWORD_RESET
+}
+
+/// Parent company, subsidiary or brand. `path` is the materialised list of
+/// ancestor ids ending in this one ("/a/b/"), used for subtree access checks.
+model Organisation {
+  id         String           @id @default(uuid(7)) @db.Uuid
+  name       String           @db.VarChar(120)
+  slug       String           @unique @db.VarChar(60)
+  type       OrganisationType
+  parentId   String?          @db.Uuid
+  path       String           @unique
+  colour     String           @default("#0f5c6e") @db.VarChar(7)
+  timezone   String           @default("Africa/Lagos") @db.VarChar(64)
+  archivedAt DateTime?        @db.Timestamptz(3)
+  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime         @updatedAt @db.Timestamptz(3)
+
+  parent          Organisation?    @relation("OrganisationTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children        Organisation[]   @relation("OrganisationTree")
+  departments     Department[]
+  teams           Team[]
+  memberships     Membership[]
+  roles           Role[]
+  roleAssignments RoleAssignment[]
+  auditLogs       AuditLog[]
+
+  @@index([parentId])
+}
+
+model Department {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organisationId String    @db.Uuid
+  name           String    @db.VarChar(120)
+  description    String?   @db.VarChar(500)
+  headId         String?   @db.Uuid
+  archivedAt     DateTime? @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+
+  organisation    Organisation     @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  head            User?            @relation("DepartmentHead", fields: [headId], references: [id], onDelete: SetNull)
+  teams           Team[]
+  memberships     Membership[]
+  roleAssignments RoleAssignment[]
+
+  @@unique([organisationId, name])
+  /// Target of composite foreign keys that keep children in the same organisation.
+  @@unique([id, organisationId])
+  @@index([headId])
+}
+
+model Team {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organisationId String    @db.Uuid
+  departmentId   String    @db.Uuid
+  name           String    @db.VarChar(120)
+  leadId         String?   @db.Uuid
+  archivedAt     DateTime? @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+
+  organisation    Organisation     @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department      Department       @relation(fields: [departmentId, organisationId], references: [id, organisationId], onDelete: Restrict)
+  lead            User?            @relation("TeamLead", fields: [leadId], references: [id], onDelete: SetNull)
+  memberships     Membership[]
+  roleAssignments RoleAssignment[]
+
+  @@unique([departmentId, name])
+  @@unique([id, departmentId])
+  @@index([organisationId])
+  @@index([leadId])
+}
+
+/// Login identity. HR facts live in EmployeeProfile so they can be withheld.
+model User {
+  id                String     @id @default(uuid(7)) @db.Uuid
+  email             String     @unique @db.VarChar(254)
+  passwordHash      String?
+  status            UserStatus @default(INVITED)
+  mfaEnabledAt      DateTime?  @db.Timestamptz(3)
+  /// AES-256-GCM ciphertext of the TOTP secret.
+  mfaSecret         String?
+  /// Last accepted TOTP time step; a code can never be used twice.
+  mfaLastStep       Int?
+  failedLoginCount  Int        @default(0)
+  lockedUntil       DateTime?  @db.Timestamptz(3)
+  lastLoginAt       DateTime?  @db.Timestamptz(3)
+  passwordChangedAt DateTime?  @db.Timestamptz(3)
+  createdAt         DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime   @updatedAt @db.Timestamptz(3)
+
+  profile          EmployeeProfile?
+  memberships      Membership[]
+  roleAssignments  RoleAssignment[] @relation("AssignmentHolder")
+  grantedRoles     RoleAssignment[] @relation("AssignmentGranter")
+  sessions         Session[]
+  recoveryCodes    MfaRecoveryCode[]
+  tokens           UserToken[]
+  directReports    EmployeeProfile[] @relation("ReportingLine")
+  headsDepartments Department[]     @relation("DepartmentHead")
+  leadsTeams       Team[]           @relation("TeamLead")
+
+  @@index([status])
+}
+
+model EmployeeProfile {
+  userId         String         @id @db.Uuid
+  staffNumber    String         @unique @db.VarChar(20)
+  firstName      String         @db.VarChar(80)
+  lastName       String         @db.VarChar(80)
+  jobTitle       String         @db.VarChar(120)
+  phone          String?        @db.VarChar(32)
+  employmentType EmploymentType @default(FULL_TIME)
+  workMode       WorkMode       @default(ONSITE)
+  startDate      DateTime?      @db.Date
+  managerId      String?        @db.Uuid
+  timezone       String         @default("Africa/Lagos") @db.VarChar(64)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
+
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  manager User? @relation("ReportingLine", fields: [managerId], references: [id], onDelete: SetNull)
+
+  @@index([managerId])
+  @@index([lastName, firstName])
+}
+
+/// Where a person works. A person may have many; exactly one is primary.
+model Membership {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  userId         String   @db.Uuid
+  organisationId String   @db.Uuid
+  departmentId   String?  @db.Uuid
+  teamId         String?  @db.Uuid
+  isPrimary      Boolean  @default(false)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?  @relation(fields: [departmentId, organisationId], references: [id, organisationId], onDelete: Restrict)
+  team         Team?        @relation(fields: [teamId, departmentId], references: [id, departmentId], onDelete: Restrict)
+
+  /// NULLS NOT DISTINCT
+  @@unique([userId, organisationId, departmentId, teamId], map: "Membership_place_key")
+  @@index([userId])
+  @@index([organisationId, departmentId, teamId])
+}
+
+model Permission {
+  key         String @id @db.VarChar(60)
+  category    String @db.VarChar(40)
+  description String @db.VarChar(200)
+  /// Requires a session that has passed multi-factor authentication.
+  privileged  Boolean @default(false)
+
+  roles RolePermission[]
+}
+
+/// System roles have no organisation and are immutable through the API.
+/// Custom roles belong to one organisation and are usable in its subtree.
+model Role {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organisationId String?  @db.Uuid
+  key            String   @db.VarChar(60)
+  name           String   @db.VarChar(80)
+  description    String   @default("") @db.VarChar(300)
+  isSystem       Boolean  @default(false)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  organisation Organisation?    @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  permissions  RolePermission[]
+  assignments  RoleAssignment[]
+
+  /// NULLS NOT DISTINCT
+  @@unique([organisationId, key])
+  @@index([organisationId])
+}
+
+model RolePermission {
+  roleId        String @db.Uuid
+  permissionKey String @db.VarChar(60)
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+
+  @@id([roleId, permissionKey])
+  @@index([permissionKey])
+}
+
+/// A role held at a scope: organisation, department or team.
+model RoleAssignment {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  userId             String    @db.Uuid
+  roleId             String    @db.Uuid
+  organisationId     String    @db.Uuid
+  departmentId       String?   @db.Uuid
+  teamId             String?   @db.Uuid
+  /// Organisation-level grants only: also apply to every child organisation.
+  includeDescendants Boolean   @default(false)
+  grantedById        String?   @db.Uuid
+  expiresAt          DateTime? @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @db.Timestamptz(3)
+
+  user         User         @relation("AssignmentHolder", fields: [userId], references: [id], onDelete: Cascade)
+  grantedBy    User?        @relation("AssignmentGranter", fields: [grantedById], references: [id], onDelete: SetNull)
+  role         Role         @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?  @relation(fields: [departmentId, organisationId], references: [id, organisationId], onDelete: Restrict)
+  team         Team?        @relation(fields: [teamId, departmentId], references: [id, departmentId], onDelete: Restrict)
+
+  /// NULLS NOT DISTINCT
+  @@unique([userId, roleId, organisationId, departmentId, teamId], map: "RoleAssignment_grant_key")
+  @@index([userId])
+  @@index([roleId])
+  @@index([organisationId])
+}
+
+/// One signed-in device. The refresh token is stored only as a SHA-256 hash and
+/// rotates on every use; replaying an old one revokes the session.
+model Session {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  userId            String    @db.Uuid
+  client            ClientApp
+  tokenHash         String    @db.VarChar(64)
+  previousTokenHash String?   @db.VarChar(64)
+  rotatedAt         DateTime  @default(now()) @db.Timestamptz(3)
+  mfaVerifiedAt     DateTime? @db.Timestamptz(3)
+  ip                String?   @db.VarChar(64)
+  userAgent         String?   @db.VarChar(300)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt         DateTime  @db.Timestamptz(3)
+  revokedAt         DateTime? @db.Timestamptz(3)
+  revokedReason     String?   @db.VarChar(40)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model MfaRecoveryCode {
+  id       String    @id @default(uuid(7)) @db.Uuid
+  userId   String    @db.Uuid
+  codeHash String    @db.VarChar(64)
+  usedAt   DateTime? @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, codeHash])
+}
+
+/// Single-use emailed links, stored only as hashes.
+model UserToken {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  userId    String        @db.Uuid
+  type      UserTokenType
+  tokenHash String        @unique @db.VarChar(64)
+  expiresAt DateTime      @db.Timestamptz(3)
+  usedAt    DateTime?     @db.Timestamptz(3)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+model LoginAttempt {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  email     String   @db.VarChar(254)
+  userId    String?  @db.Uuid
+  client    ClientApp
+  succeeded Boolean
+  reason    String   @db.VarChar(40)
+  ip        String?  @db.VarChar(64)
+  userAgent String?  @db.VarChar(300)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([email, createdAt])
+  @@index([userId, createdAt])
+}
+
+/// Append-only: a database trigger rejects UPDATE and DELETE. Actor and
+/// resource are not foreign keys, so history outlives what it describes.
+model AuditLog {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  actorId        String?  @db.Uuid
+  actorEmail     String?  @db.VarChar(254)
+  action         String   @db.VarChar(80)
+  resourceType   String   @db.VarChar(40)
+  resourceId     String?  @db.VarChar(64)
+  organisationId String?  @db.Uuid
+  metadata       Json     @default("{}")
+  ip             String?  @db.VarChar(64)
+  userAgent      String?  @db.VarChar(300)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation? @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([resourceType, resourceId])
+  @@index([organisationId, createdAt])
+  @@index([action, createdAt])
+}

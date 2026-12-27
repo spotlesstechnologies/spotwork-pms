@@ -1,0 +1,102 @@
+# Database
+
+`spotwork-backend/prisma/schema.prisma` and its migrations are authoritative. This
+page explains Phase 1 and the planned model for later phases.
+
+## Phase 1, implemented
+
+```mermaid
+erDiagram
+  Organisation ||--o{ Organisation : "parent of"
+  Organisation ||--o{ Department : has
+  Department ||--o{ Team : has
+  User ||--|| EmployeeProfile : has
+  User ||--o{ Membership : "works in"
+  Organisation ||--o{ Membership : ""
+  Department |o--o{ Membership : ""
+  Team |o--o{ Membership : ""
+  User ||--o{ RoleAssignment : holds
+  Role ||--o{ RoleAssignment : "granted as"
+  Organisation ||--o{ RoleAssignment : "scoped to"
+  Role ||--o{ RolePermission : ""
+  Permission ||--o{ RolePermission : ""
+  Organisation |o--o{ Role : "owns custom"
+  User ||--o{ Session : ""
+  User ||--o{ MfaRecoveryCode : ""
+  User ||--o{ UserToken : ""
+  Organisation |o--o{ AuditLog : ""
+```
+
+`LoginAttempt` stands alone, since an attempt may name an account that does not exist.
+
+Rules enforced by the database, not only by code:
+
+- A department, team, membership or role grant cannot mix organisations (composite foreign keys).
+- One primary position per person; no duplicate positions or grants (partial and `NULLS NOT DISTINCT` indexes, PostgreSQL 15+).
+- Emails are lowercase; only a parent company has no parent.
+- `AuditLog` rejects UPDATE, DELETE and TRUNCATE (triggers).
+
+Ids are UUIDv7 where Prisma creates them, so primary keys stay roughly in insertion
+order and logs can page by id. Organisations use `path` (`/root/child/`) for subtree checks.
+
+## Changing the schema
+
+1. Edit `schema.prisma`, then `npm run db:migrate:dev -- --name what_changed`.
+2. Read the SQL. Add anything Prisma cannot express, and do not let it drop the
+   hand-written rules at the end of the first migration.
+3. Migrations must work while the previous release is still running: add, deploy,
+   backfill, and only then remove.
+
+## Later phases, planned
+
+Tables are added with the module that uses them. Everything below carries
+`organisationId`, so the existing access filters apply unchanged.
+
+```mermaid
+erDiagram
+  Portfolio ||--o{ Project : groups
+  Project ||--o{ ProjectMember : ""
+  Project ||--o{ Milestone : ""
+  Project ||--o{ Risk : ""
+  Project ||--o{ Epic : ""
+  Project ||--o{ Sprint : ""
+  Project ||--o{ Release : ""
+  Workflow ||--o{ WorkflowStatus : ""
+  Workflow ||--o{ Project : governs
+  Project ||--o{ Task : ""
+  Task ||--o{ Task : "subtask of"
+  Task ||--o{ TaskDependency : ""
+  Task ||--o{ TaskAssignee : ""
+  Task ||--o{ TaskComment : ""
+  Task ||--o{ TimeEntry : ""
+  Task ||--o{ CustomFieldValue : ""
+  Epic |o--o{ Task : ""
+  Sprint |o--o{ Task : ""
+  User ||--o{ DailyReport : submits
+  Channel ||--o{ ChannelMember : ""
+  Channel ||--o{ Message : ""
+  Message ||--o{ Message : "thread reply"
+  Message ||--o{ Reaction : ""
+  Meeting ||--o{ MeetingParticipant : ""
+  Meeting ||--o{ Recording : ""
+  Recording ||--o| Transcript : ""
+  CalendarEvent ||--o{ EventAttendee : ""
+  User ||--o{ AttendanceRecord : ""
+  User ||--o{ Timesheet : ""
+  Timesheet ||--o{ TimeEntry : ""
+  User ||--o{ LeaveRequest : ""
+  User ||--o{ PerformanceReview : ""
+  Objective ||--o{ KeyResult : ""
+  ApprovalPolicy ||--o{ ApprovalRequest : ""
+  ApprovalRequest ||--o{ ApprovalStep : ""
+  Folder ||--o{ Document : ""
+  Document ||--o{ DocumentVersion : ""
+  AutomationRule ||--o{ AutomationRun : ""
+```
+
+| Phase | Tables |
+|---|---|
+| 2 | Portfolio, Project, ProjectMember, Milestone, Risk, Workflow, WorkflowStatus, Task (epics, stories, bugs and subtasks are task types), TaskDependency, TaskAssignee, TaskComment, Label, CustomField, Sprint, Release, DailyReport |
+| 3 | Channel (direct and group conversations are channel types), ChannelMember, Message, Reaction, Attachment, Notification, NotificationPreference, Meeting, MeetingParticipant, Recording, Transcript, CalendarEvent, EventAttendee |
+| 4 | WorkSchedule, AttendanceRecord, Timesheet, TimeEntry, LeaveRequest, Holiday, PerformanceReview, Objective, KeyResult, ApprovalPolicy, ApprovalRequest, ApprovalStep |
+| 5 | Folder, Document, DocumentVersion, DocumentComment, AutomationRule, AutomationRun, Integration, AiInteraction |

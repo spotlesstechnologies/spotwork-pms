@@ -1,0 +1,35 @@
+# API
+
+Base path `/api/v1`. The contract is `spotwork-backend/openapi.json`, generated from
+the code and checked in CI; browse it at `http://localhost:4000/api/docs` in development.
+The web applications' types come from it (`shared/lib/api-schema.ts`).
+
+## Conventions
+
+- **Authentication**: `Authorization: Bearer <access token>`, valid 10 minutes.
+  `POST /auth/refresh` exchanges the HttpOnly refresh cookie for another and rotates the cookie.
+- **Errors** always look like this. Use `code` in programs and `message` for people:
+
+  ```json
+  { "statusCode": 403, "code": "ROLE_ABOVE_YOURS", "message": "You can only grant…", "requestId": "…" }
+  ```
+
+- **Updates** are `PATCH`: an absent field is unchanged, `null` clears it.
+- **Lists** page by `page` and `pageSize`; append-only logs page by `cursor`.
+- `can…` and `actions` fields say what the caller may do, for showing controls. They are not the check.
+
+| Code | Meaning |
+|---|---|
+| `UNAUTHENTICATED`, `SESSION_ENDED` | Refresh, then sign in |
+| `REFRESH_RACE` | Another tab refreshed first; retry shortly |
+| `MFA_REQUIRED` | The role allows it, the session has not passed MFA |
+| `VALIDATION_FAILED` | See `details` |
+| `ROLE_ABOVE_YOURS`, `OUTRANKED`, `OWN_ACCOUNT` | Escalation rules |
+| `RATE_LIMITED` | Wait a minute |
+
+## Adding an endpoint
+
+Validate with a DTO in a `*.dto.ts` file, guard with `@RequirePermission`, check scope in
+the service, audit changes in the same transaction. Then run `npm run build && npm run openapi`
+in the backend and `npm run api:types && npm run shared:sync` in the frontend. The
+authorisation tests pick the new route up on their own and fail if it is unprotected.

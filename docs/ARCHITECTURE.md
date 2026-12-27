@@ -1,0 +1,76 @@
+# Architecture
+
+## Shape
+
+```mermaid
+flowchart LR
+  staff([Staff]) --> fe[spotwork-frontend<br/>Next.js]
+  leaders([Executives and administrators]) --> ad[spotwork-admin<br/>Next.js]
+  fe -- HTTPS, JSON --> api
+  ad -- HTTPS, JSON --> api
+  subgraph api[spotwork-backend, NestJS modular monolith]
+    identity[Identity] ~~~ organisation[Organisation] ~~~ people[People and roles]
+    security[Security and audit] ~~~ insights[Executive insights] ~~~ system[System]
+  end
+  api --> db[(PostgreSQL)]
+  api --> smtp[SMTP]
+```
+
+The browser calls the API directly. The two web applications hold no business
+logic, secrets or database access; they decide what to show, and the API decides
+what is allowed.
+
+Added in later phases: Redis and Socket.IO (3), LiveKit with TURN (3), object
+storage (3), BullMQ workers (4), an AI provider (5).
+
+## Backend modules
+
+| Module | Folder | Owns |
+|---|---|---|
+| Identity | `src/identity` | Sign-in, sessions, MFA, passwords, emailed links |
+| Organisation | `src/organisation` | Organisations, departments, teams |
+| People | `src/people` | Employee records, positions, roles, role grants |
+| Security | `src/security` | Sign-in attempts, live sessions, audit log |
+| Insights | `src/insights` | Executive overview |
+| System | `src/system` | Health checks and status |
+| Core | `src/access`, `audit`, `mail`, `prisma`, `config` | Shared infrastructure |
+
+A module uses another only through a service that its Nest module exports. That is
+the seam along which one could later become its own service.
+
+## A request
+
+1. Rate limit, by address for sign-in routes and by token otherwise.
+2. `AuthGuard` verifies the token **and** loads the live session, so sign-out,
+   suspension and role changes apply to the very next request.
+3. `@RequirePermission` checks the permission is held somewhere.
+4. The DTO is validated; unknown fields are rejected.
+5. The service checks the permission against the specific resource's scope.
+6. The change and its audit record are written in one transaction.
+
+## Access model
+
+A **grant** is a role held at a scope: an organisation (optionally with every
+organisation beneath it), a department, or a team. `AccessContext`
+(`src/access/access-context.ts`) is the only place this is evaluated: `can()` for
+one resource, `...Where()` filters for lists.
+
+- Something you may not see answers 404; something you see but may not change, 403.
+- **Privileged** permissions are withheld until the session has passed MFA.
+- **No escalation**: you can grant or remove a role only if you hold all of its
+  permissions over at least that scope. Nobody changes their own roles or status,
+  or manages someone holding permissions they lack.
+
+## Environments
+
+| | Database | Web | Mail |
+|---|---|---|---|
+| Local | Embedded PostgreSQL, or Docker | `next dev` | Files in `.local/mail`, or Mailpit |
+| Test | Throwaway, cloned per test file | Built output | Files |
+| Staging, production | Azure Database for PostgreSQL | Containers | SMTP |
+
+Target on Azure: Container Apps for the three images and the migration job,
+Database for PostgreSQL, Key Vault, Front Door, Log Analytics. The templates are
+Phase 6 work and do not exist yet. The API and both web applications must share a
+registrable domain (for example `app.`, `admin.` and `api.spotwork.example`), because
+the refresh cookie is `SameSite=Strict`.

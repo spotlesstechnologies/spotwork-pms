@@ -1,0 +1,114 @@
+// Starts the whole platform locally: PostgreSQL, API, workspace and admin portal.
+//   node scripts/dev.mjs          development servers with live reload
+//   node scripts/dev.mjs --e2e    built applications on a fresh, disposable database
+import { spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { connect } from 'node:net';
+import { join } from 'node:path';
+import { parseEnv } from 'node:util';
+
+const root = join(import.meta.dirname, '..');
+const backend = join(root, 'spotwork-backend');
+const e2e = process.argv.includes('--e2e');
+const windows = process.platform === 'win32';
+const children = [];
+
+function run(cwd, command, env = {}) {
+  const result = spawnSync(command, { cwd, shell: true, stdio: 'inherit', env: { ...process.env, ...env } });
+  if (result.status !== 0) stop(`"${command}" failed in ${cwd}`);
+}
+
+function start(cwd, command, args, env = {}) {
+  const child = spawn(command, args, { cwd, stdio: 'inherit', env: { ...process.env, ...env } });
+  child.on('exit', (code) => stopping || stop(`${args.at(-1)} exited with code ${code}`));
+  children.push(child);
+}
+
+let stopping = false;
+function stop(reason) {
+  if (reason) console.error(reason);
+  stopping = true;
+  for (const child of children) child.kill();
+  process.exit(reason ? 1 : 0);
+}
+process.on('SIGINT', () => stop());
+process.on('SIGTERM', () => stop());
+
+const reachable = (port) =>
+  new Promise((resolve) => {
+    const socket = connect(port, 'localhost', () => {
+      socket.destroy();
+      resolve(true);
+    }).on('error', () => resolve(false));
+  });
+async function waitFor(port, what) {
+  for (let i = 0; i < 240; i++) {
+    if (await reachable(port)) return;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  stop(`${what} did not start on port ${port}`);
+}
+
+for (const app of ['spotwork-backend', 'spotwork-frontend', 'spotwork-admin']) {
+  if (!existsSync(join(root, app, 'node_modules'))) run(join(root, app), 'npm ci');
+}
+
+const envFile = join(backend, '.env');
+if (!existsSync(envFile)) {
+  const text = readFileSync(join(backend, '.env.example'), 'utf8')
+    .replace(/^JWT_SECRET=$/m, `JWT_SECRET=${randomBytes(48).toString('base64url')}`)
+    .replace(/^DATA_ENCRYPTION_KEY=$/m, `DATA_ENCRYPTION_KEY=${randomBytes(32).toString('base64')}`);
+  writeFileSync(envFile, text);
+  console.log('Created spotwork-backend/.env with new local secrets.');
+}
+const env = parseEnv(readFileSync(envFile, 'utf8'));
+if (e2e) {
+  // Separate data and port, so end-to-end runs never touch development records.
+  Object.assign(env, {
+    DATABASE_URL: 'postgresql://spotwork:spotwork@localhost:5499/spotwork',
+    LOCAL_POSTGRES_DIR: '.local/postgres-e2e',
+    RATE_LIMIT_AUTH: '500',
+    REQUIRE_MFA_FOR_PRIVILEGED: 'true', // the browser tests cover enrolment
+    LOG_LEVEL: 'warn',
+  });
+  rmSync(join(backend, '.local/postgres-e2e'), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+}
+
+const dbPort = Number(new URL(env.DATABASE_URL).port || 5432);
+if (!(await reachable(dbPort))) {
+  start(backend, process.execPath, ['scripts/local-postgres.mjs'], env);
+  await waitFor(dbPort, 'PostgreSQL');
+  // The port opens a moment before the first database has been created.
+  await new Promise((r) => setTimeout(r, 1500));
+}
+if (!existsSync(join(backend, 'src/generated/prisma')) || !e2e) run(backend, 'npx prisma generate');
+run(backend, 'npx prisma migrate deploy', env);
+if (!e2e || !existsSync(join(backend, 'dist/main.js'))) run(backend, 'npx nest build');
+run(backend, `node dist/cli/seed-dev.js${e2e ? '' : ' --demo-sign-ins'}`, env);
+
+const next = (app, port) => {
+  const cwd = join(root, app);
+  const bin = 'node_modules/next/dist/bin/next';
+  if (e2e && !existsSync(join(cwd, '.next/standalone/server.js'))) run(cwd, 'npx next build');
+  if (e2e) {
+    // Exactly what the container runs.
+    const copy = windows ? 'robocopy .next\\static .next\\standalone\\.next\\static /E /NFL /NDL /NJH /NJS & exit 0' : 'cp -r .next/static .next/standalone/.next/';
+    run(cwd, copy);
+    start(cwd, process.execPath, ['.next/standalone/server.js'], { PORT: port, HOSTNAME: '0.0.0.0', API_URL: 'http://localhost:4000' });
+  } else {
+    start(cwd, process.execPath, [bin, 'dev', '-p', String(port)], { API_URL: 'http://localhost:4000' });
+  }
+};
+start(backend, process.execPath, e2e ? ['dist/main.js'] : ['node_modules/@nestjs/cli/bin/nest.js', 'start', '--watch'], env);
+next('spotwork-frontend', 3000);
+next('spotwork-admin', 3001);
+await Promise.all([waitFor(4000, 'API'), waitFor(3000, 'Workspace'), waitFor(3001, 'Admin portal')]);
+console.log(`
+SpotWork is running.
+  Workspace     http://localhost:3000
+  Admin portal  http://localhost:3001
+  API docs      http://localhost:4000/api/docs
+${e2e ? 'Test accounts: any name in spotwork-backend/src/cli/dev-data.ts, such as adaeze@spotwork.example.' : `Sign-ins (password "Testing123!"):
+  ceo@spotwork.com  admin@spotwork.com  employee@spotwork.com`}
+Email is written to spotwork-backend/.local/mail. Press Ctrl+C to stop.`);
