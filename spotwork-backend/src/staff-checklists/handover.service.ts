@@ -34,7 +34,7 @@ export class HandoverService {
     const reports: Prisma.UserWhereInput = { profile: { managerId: userId }, status: { not: 'DEACTIVATED' } };
     const projects: Prisma.ProjectWhereInput = { ownerId: userId, archivedAt: null };
     const tasks: Prisma.TaskWhereInput = { ...openTask, project: { archivedAt: null }, assignees: { some: { userId } } };
-    const [people, allPeople, own, allOwn, openTasks, allTasks, requests, automations] = await Promise.all([
+    const [people, allPeople, own, allOwn, openTasks, allTasks, requests, automations, equipment] = await Promise.all([
       p.user.findMany({ where: { AND: [reports, me.access.userWhere('employee.read')] }, select: personRefSelect.select, orderBy: { id: 'asc' } }),
       p.user.count({ where: reports }),
       p.project.findMany({ where: { AND: [projects, visibleProjects(me)] }, select: { id: true, key: true, name: true }, orderBy: { name: 'asc' } }),
@@ -43,6 +43,7 @@ export class HandoverService {
       p.task.count({ where: tasks }),
       p.workRequest.count({ where: { approverId: userId, status: 'PENDING' } }),
       p.automation.count({ where: { ownerId: userId, enabledAt: { not: null } } }),
+      p.equipment.findMany({ where: { loans: { some: { userId, returnedOn: null } } }, select: { id: true, tag: true, name: true }, orderBy: { tag: 'asc' } }),
     ]);
     return {
       person: toPersonRef(user),
@@ -55,6 +56,7 @@ export class HandoverService {
       hiddenTasks: allTasks - openTasks,
       requests,
       automations,
+      equipment,
     };
   }
 

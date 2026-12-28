@@ -29,6 +29,7 @@ export const PERMISSIONS = {
   'report.review': ['Reports', 'Read and review the daily reports of people who mainly work here'],
   'request.manage': ['Requests', 'Set up kinds of request, and see and pass on the requests of people who mainly work here. Confidential ones stay private'],
   'workforce.manage': ['Workforce', 'See and look after the leave, attendance and timesheets of people who mainly work here. For the whole company: also kinds of leave, holidays and hours of work'],
+  'equipment.manage': ['Workforce', 'Keep the list of equipment of the companies here, and who has what'],
   'analytics.view': ['Reports', 'Build, save and export reports. Each figure covers only what the person may see anyway'],
   'objective.manage': ['Goals', 'Set the goals and KPIs of the company, departments and teams here'],
   'performance.manage': ['Workforce', 'See personal goals, reviews and development plans of people who mainly work here'],
@@ -46,7 +47,7 @@ export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
  * being able to open every project, read every report or address everyone.
  */
 export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication', 'Requests', 'Workforce', 'Forms', 'Goals', 'Knowledge'].includes(PERMISSIONS[key][0]);
-const DELIVERY = PERMISSION_KEYS.filter((k) => isDelivery(k) && k !== 'request.manage' && k !== 'workforce.manage' && k !== 'performance.manage');
+const DELIVERY = PERMISSION_KEYS.filter((k) => isDelivery(k) && k !== 'request.manage' && k !== 'workforce.manage' && k !== 'performance.manage' && k !== 'equipment.manage');
 
 const DIRECTORY: PermissionKey[] = ['organisation.read', 'department.read', 'team.read', 'employee.read'];
 
@@ -80,6 +81,7 @@ export const SYSTEM_ROLES: SystemRole[] = [
       'request.manage',
       'workforce.manage',
       'performance.manage',
+      'equipment.manage',
       'admin.access',
       'department.manage',
       'team.manage',
@@ -103,6 +105,7 @@ export const SYSTEM_ROLES: SystemRole[] = [
       'request.manage',
       'workforce.manage',
       'performance.manage',
+      'equipment.manage',
       'analytics.view',
       'form.manage',
       'knowledge.manage',

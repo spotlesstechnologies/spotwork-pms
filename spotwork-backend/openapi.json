@@ -7903,6 +7903,373 @@
         ]
       }
     },
+    "/api/v1/equipment": {
+      "get": {
+        "operationId": "Equipment_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FREE",
+                "GIVEN",
+                "RETIRED"
+              ]
+            }
+          },
+          {
+            "name": "organisationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "What this person has now.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentPageDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      },
+      "post": {
+        "operationId": "Equipment_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEquipmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
+    "/api/v1/equipment/mine": {
+      "get": {
+        "operationId": "Equipment_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyEquipmentDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What the caller has, whatever their role.",
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
+    "/api/v1/equipment/loans/{loanId}/confirm": {
+      "post": {
+        "operationId": "Equipment_confirm",
+        "parameters": [
+          {
+            "name": "loanId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
+    "/api/v1/equipment/{id}": {
+      "get": {
+        "operationId": "Equipment_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      },
+      "patch": {
+        "operationId": "Equipment_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEquipmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
+    "/api/v1/equipment/{id}/retire": {
+      "post": {
+        "operationId": "Equipment_retire",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetireEquipmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
+    "/api/v1/equipment/{id}/give": {
+      "post": {
+        "operationId": "Equipment_give",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiveEquipmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
+    "/api/v1/equipment/{id}/return": {
+      "post": {
+        "operationId": "Equipment_takeBack",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnEquipmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
     "/api/v1/forms": {
       "get": {
         "operationId": "Forms_list",
@@ -16745,6 +17112,7 @@
                 "report.review",
                 "request.manage",
                 "workforce.manage",
+                "equipment.manage",
                 "analytics.view",
                 "objective.manage",
                 "performance.manage",
@@ -16806,6 +17174,7 @@
                 "report.review",
                 "request.manage",
                 "workforce.manage",
+                "equipment.manage",
                 "analytics.view",
                 "objective.manage",
                 "performance.manage",
@@ -24512,6 +24881,25 @@
           "name"
         ]
       },
+      "HandoverEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tag",
+          "name"
+        ]
+      },
       "HandoverDto": {
         "type": "object",
         "properties": {
@@ -24552,6 +24940,13 @@
           "hiddenTasks": {
             "type": "number"
           },
+          "equipment": {
+            "description": "What they have to give back.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HandoverEquipmentDto"
+            }
+          },
           "requests": {
             "type": "number",
             "description": "Requests that wait for their decision."
@@ -24570,6 +24965,7 @@
           "hiddenProjects",
           "openTasks",
           "hiddenTasks",
+          "equipment",
           "requests",
           "automations"
         ]
@@ -24638,6 +25034,462 @@
           "tasks",
           "left"
         ]
+      },
+      "EquipmentKind": {
+        "type": "string",
+        "enum": [
+          "LAPTOP",
+          "COMPUTER",
+          "PHONE",
+          "TABLET",
+          "SCREEN",
+          "SIM",
+          "KEY",
+          "VEHICLE",
+          "OTHER"
+        ]
+      },
+      "EquipmentState": {
+        "type": "string",
+        "enum": [
+          "FREE",
+          "GIVEN",
+          "RETIRED"
+        ]
+      },
+      "EquipmentPlaceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "colour": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "colour"
+        ]
+      },
+      "EquipmentLoanDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "person": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "givenOn": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "givenBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "givenNote": {
+            "type": "string"
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the person said that they have it."
+          },
+          "returnedOn": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "returnedTo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "returnNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "givenOn",
+          "givenBy",
+          "givenNote",
+          "confirmedAt",
+          "returnedOn",
+          "returnedTo",
+          "returnNote"
+        ]
+      },
+      "EquipmentSummaryDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentKind"
+              }
+            ]
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentState"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string",
+            "description": "The number on its label."
+          },
+          "name": {
+            "type": "string"
+          },
+          "serial": {
+            "type": "string"
+          },
+          "organisation": {
+            "$ref": "#/components/schemas/EquipmentPlaceDto"
+          },
+          "loan": {
+            "nullable": true,
+            "description": "Who has it now.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentLoanDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "state",
+          "id",
+          "tag",
+          "name",
+          "serial",
+          "organisation",
+          "loan"
+        ]
+      },
+      "EquipmentPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EquipmentSummaryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "MyEquipmentItemDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentKind"
+              }
+            ]
+          },
+          "loanId": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "serial": {
+            "type": "string"
+          },
+          "givenOn": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "givenNote": {
+            "type": "string"
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "loanId",
+          "tag",
+          "name",
+          "serial",
+          "givenOn",
+          "givenNote",
+          "confirmedAt"
+        ]
+      },
+      "MyEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyEquipmentItemDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentKind"
+              }
+            ]
+          },
+          "organisationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "serial": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "boughtOn": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "organisationId",
+          "tag",
+          "name"
+        ]
+      },
+      "EquipmentDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentKind"
+              }
+            ]
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentState"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string",
+            "description": "The number on its label."
+          },
+          "name": {
+            "type": "string"
+          },
+          "serial": {
+            "type": "string"
+          },
+          "organisation": {
+            "$ref": "#/components/schemas/EquipmentPlaceDto"
+          },
+          "loan": {
+            "nullable": true,
+            "description": "Who has it now.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentLoanDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "boughtOn": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "retiredAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "retiredReason": {
+            "type": "string"
+          },
+          "history": {
+            "description": "The newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EquipmentLoanDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "state",
+          "id",
+          "tag",
+          "name",
+          "serial",
+          "organisation",
+          "loan",
+          "note",
+          "boughtOn",
+          "retiredAt",
+          "retiredReason",
+          "history"
+        ]
+      },
+      "UpdateEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentKind"
+              }
+            ]
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "serial": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "boughtOn": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RetireEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "retired": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Such as sold, broken or lost.",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "retired"
+        ]
+      },
+      "GiveEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": "string",
+            "description": "Its condition, and what goes with it.",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "ReturnEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
       },
       "FormKind": {
         "type": "string",

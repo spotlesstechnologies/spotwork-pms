@@ -175,6 +175,12 @@ export class HandoverProjectDto {
   name: string;
 }
 
+export class HandoverEquipmentDto {
+  id: string;
+  tag: string;
+  name: string;
+}
+
 /** What someone leaves behind. Of what the reader may not see there is only a number. */
 export class HandoverDto {
   person: PersonRefDto | null;
@@ -185,6 +191,8 @@ export class HandoverDto {
   hiddenProjects: number;
   openTasks: number;
   hiddenTasks: number;
+  /** What they have to give back. */
+  equipment: HandoverEquipmentDto[];
   /** Requests that wait for their decision. */
   requests: number;
   /** Automations that run with their rights, and stop with them. */

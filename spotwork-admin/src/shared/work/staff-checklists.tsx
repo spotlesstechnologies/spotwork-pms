@@ -186,6 +186,7 @@ export function Handover({ id }: { id: string }) {
             ['People who report to them', d.reports.map(fullName).join(', ')],
             ['Projects they own', d.projects.map((p) => p.name).join(', ')],
             ['Open tasks', d.openTasks ? String(d.openTasks) : ''],
+            ['Equipment to give back', d.equipment.map((e) => `${e.name} (${e.tag})`).join(', ')],
             ['Requests waiting for their decision', d.requests ? `${d.requests}. Whoever looks after requests can pass them on.` : ''],
             ['Automations that run with their rights', d.automations ? `${d.automations}. A manager of the project takes over by switching each off and on again.` : ''],
           ];
