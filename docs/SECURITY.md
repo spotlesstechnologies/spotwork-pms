@@ -18,6 +18,7 @@ What is implemented and tested, and what is not. Tests are in
 | Reviews and personal goals | Seen by the person, their line manager and HR. Administrators cannot open them. No score is worked out (ADR 0020) |
 | Reports and exports | Show only what the reader could open anyway. Each export is in the audit log (ADR 0021) |
 | Notes and private whiteboards | Open only to their owner and those they share them with. No role opens them (ADR 0023, 0024) |
+| SpotWork AI | Off until set up and turned on. Sees only what the person asking may open, and no records about people. Changes nothing without their yes. What it looks up is sent to Anthropic (ADR 0025) |
 | Knowledge base | Readers see only what was published. Written text is a checked tree, never HTML (ADR 0022) |
 | Answers to forms | Read by the owner and named readers only, whatever role others hold. Anonymous ones carry no name or time (ADR 0019) |
 | Live connections | Admitted with the same session check as a request; carry ids, never content; closed the moment the session ends |

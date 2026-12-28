@@ -32,7 +32,8 @@ missing parts are named and are not shown in the interface.
 | 32 | Approvals | Done | Kinds of request, stages, stand-ins, escalation, changes asked for, history, files | Stages side by side |
 | 33 | Goals and performance | Done | Objectives with key results, KPIs, thanks and private feedback, reviews in the words of the manager and the person, development plans | Reminders to check in |
 | 34 | Analytics | Partly | Trends, delivery, burndown, report builder with 16 defined figures, saved and shared reports, forecast, PDF, Excel and CSV | Reports sent by email on a schedule |
-| 35–37 | Automation, AI, integrations | **Missing** | | |
+| 35, 37 | Automation, integrations | **Missing** | | |
+| 36 | SpotWork AI | Done, never run against the real service | Questions about projects, tasks, pages, chat, notes and calendar; summaries; suggested tasks, risks, comments and notes; daily limit; usage | Reading attached files |
 | 38 | Search | Partly | Projects, tasks, people, files, pages and actions together; messages in Chat | Words inside files, filters |
 | 39 | Notifications | Done | In the app, email, browser, by topic | |
 | 40–41 | Personalisation, shortcuts | Partly | Theme, Home arrangement, favourites, recent, shortcuts that can be switched off | Text size, language, choosing own shortcuts |
@@ -96,7 +97,19 @@ The redesign is on its own branch, so `main` still holds the earlier version.
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
 
-The newest update comes first. **This deletes the whole knowledge base, all notes, bookmarks and whiteboards.** Make a copy of the database first.
+The newest update comes first. **This deletes all conversations with SpotWork AI, and its settings.** What it helped to make stays.
+
+```sql
+BEGIN;
+DROP TABLE "AiProposal", "AiMessage", "AiConversation", "AiUsage", "AiSettings";
+DROP TYPE "AiRole", "AiProposalKind", "AiProposalState";
+DELETE FROM "RolePermission" WHERE "permissionKey" = 'integration.manage';
+DELETE FROM "Permission" WHERE "key" = 'integration.manage';
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270115090000_assistant';
+COMMIT;
+```
+
+The knowledge base, notes and whiteboards are undone next. **This deletes the whole knowledge base, all notes, bookmarks and whiteboards.** Make a copy of the database first.
 
 ```sql
 BEGIN;

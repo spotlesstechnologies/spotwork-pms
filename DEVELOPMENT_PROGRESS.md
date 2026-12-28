@@ -61,6 +61,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Knowledge base | Spaces for a company, department or project. Pages in a tree with headings, tables, checklists, code, pictures and files. Drafts, review before publishing, every version kept, comments, search in what was published |
 | My notes | Notebooks, pins, reminders, sharing with chosen people, links to a project or event, bookmarks. Nobody else can open them, whatever their role |
 | Whiteboards | Sticky notes, shapes, lines, drawing by hand, templates. Several people draw at once and see each other's pointers. Comments. Private until shared |
+| SpotWork AI | Answers questions about what the person may open, summarises, and suggests tasks, risks, comments and notes that wait for a yes. Off until a key is set and an administrator turns it on |
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
 
@@ -71,10 +72,10 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 36 passed |
-| Backend API and database, real PostgreSQL | 336 passed |
-| Frontend unit, admin unit | 87 and 6 passed |
-| Browser, workspace | 53 passed |
-| Browser, admin | 6 passed |
+| Backend API and database, real PostgreSQL | 350 passed |
+| Frontend unit, admin unit | 96 and 6 passed |
+| Browser, workspace | 56 passed |
+| Browser, admin | 8 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 
@@ -87,7 +88,7 @@ Automated WCAG checks run inside the browser tests, on every main screen in both
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
 The browser results are from the built applications.
 
-In the last full run 49 of the 53 workspace tests passed. The other four looked for a link called "Board" and now also found "Whiteboards". They were made exact, and their files passed when
+In the last full run, with SpotWork AI, everything passed at the first attempt. In the one before, 49 of the 53 workspace tests passed. The other four looked for a link called "Board" and now also found "Whiteboards". They were made exact, and their files passed when
 run again. The new tests had first shown tick boxes too small for a finger, now larger. Reading the rules again showed that someone who had left a project was still told of comments on its
 pages. That is fixed, and has a test.
 
@@ -95,7 +96,7 @@ The test of feedback had stopped twice in an earlier run, and was right to: it s
 contractor, who could not choose the colleague. Looking into it showed a real fault, now fixed: the API let contractors write to, and read thanks about, people
 outside their own directory.
 
-The updates for requests, workforce, forms, goals, reports, knowledge, notes and whiteboards were rehearsed on an older database with data in it. Nothing that was there changed, except that employee profiles
+The updates for requests, workforce, forms, goals, reports, knowledge, notes, whiteboards and SpotWork AI were rehearsed on an older database with data in it. Nothing that was there changed, except that employee profiles
 gained an empty column. Undoing them, as described in docs/AUDIT.md, and applying them again was rehearsed too, and showed two gaps in those instructions, now closed.
 
 Opening tasks in a side panel first broke nine of these tests. Eight only needed the panel closed before going on; one showed a real
@@ -116,6 +117,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - **Email over SMTP** has not been sent to a real server. Messages were written to files.
 - **Real browser notifications.** Encryption, delivery and the browser's side are each tested, but against a stand-in for the services of Google, Mozilla, Apple and Microsoft. Turn it on in Settings and have a colleague assign you a task to try the real one.
 - **The real virus scanner.** Windows would not allow ClamAV to run on this computer. SpotWork's side is tested against a stand-in that speaks the same protocol. Before real use, start it with Compose and upload the harmless EICAR test file, which must be refused.
+- **SpotWork AI with the real Claude.** All tests use a stand-in that speaks the same protocol. How good the answers are can only be judged with a key.
 - **Azure itself.** Storing, reading back and deleting a 24 MB file worked against Azurite, Microsoft's local copy of Azure Blob Storage, but not against a real account.
 - **Voice notes from a real microphone**, and playing them on an iPhone. The tests record a beep made by Chromium.
 - **Several API instances at once.** Live updates are built to pass between them through PostgreSQL, but only one instance has been run at a time.
@@ -123,9 +125,9 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 ## Known limits
 
-- **In the prototype but not built, so not in the menu:** integrations and the AI assistant.
+- **In the prototype but not built, so not in the menu:** integrations.
 - The administration portal keeps its own look. The two reference pictures of the brief were not received.
-- The dashboard has no AI panel or meeting buttons, and the overview shows no revenue or expenses, because nothing stands behind them yet.
+- The dashboard has no meeting buttons, and the overview shows no revenue or expenses, because nothing stands behind them yet.
 - Panels on the dashboard can be hidden and moved, but not resized. People are shown by their initials: there are no pictures yet.
 - The search does not look inside files. Messages are searched in Chat.
 - **Sign-in is by password alone.** Multi-factor authentication was removed at the owner's request on 27 December 2026,
@@ -195,13 +197,13 @@ The brief also names these for projects and tasks. None of them exists yet:
 
 ## Not started
 
-Calls, meetings, screen sharing, folders for documents, automation, AI, enterprise search,
+Calls, meetings, screen sharing, folders for documents, automation, enterprise search,
 integrations, single sign-on, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. SpotWork AI, integrations and automation; then getting ready to go live.
+1. Integrations and automation; then getting ready to go live.
 2. Calls, meetings and screen sharing need a LiveKit media server. Windows does not allow it to run on this computer, so the
    owner must first choose where it runs: LiveKit Cloud, or a server of their own.
 
