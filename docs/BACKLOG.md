@@ -36,7 +36,7 @@ Acceptance criteria:
 
 Chat, notifications, files and events work. Still to do:
 
-1. Calls and meetings of more than two people. Calls between two work, with cameras and screen sharing. *Needs a LiveKit server: the owner chooses LiveKit Cloud or one of their own.*
+1. Calls and meetings of more than eight people. Smaller ones work, with cameras and screen sharing. *Needs a LiveKit server: the owner chooses LiveKit Cloud or one of their own.*
 2. Files, tasks and tabs of a channel; scheduled messages; polls.
 3. Day and week calendar; rooms.
 

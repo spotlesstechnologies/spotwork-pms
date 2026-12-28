@@ -11,7 +11,8 @@ interface Options {
   /** One side always makes the offer, so that two can never cross. */
   offers: boolean;
   send: (data: string) => Promise<unknown>;
-  onStream: (stream: MediaStream) => void;
+  /** Sound and picture apart: a player given both keeps quiet until the first picture, which in an audio call never comes. */
+  onStream: (kind: 'audio' | 'video', stream: MediaStream) => void;
   onShown: (shown: Shown) => void;
   onConnected: (connected: boolean) => void;
   /** The other browser hung up, or could not be reached for too long. */
@@ -31,7 +32,6 @@ const GIVE_UP = 25_000;
 export function openLink({ iceServers, offers, send, onStream, onShown, onConnected, onLost }: Options): Link {
   const peer = new RTCPeerConnection({ iceServers });
   const channel = peer.createDataChannel('shown', { negotiated: true, id: 0 });
-  const theirs = new MediaStream();
   const tracks: Partial<Record<'audio' | 'video', MediaStreamTrack | null>> = {};
   let shown: Shown | null = null;
   let closed = false;
@@ -65,8 +65,7 @@ export function openLink({ iceServers, offers, send, onStream, onShown, onConnec
     }, BATCH);
   });
   peer.addEventListener('track', ({ track }) => {
-    theirs.addTrack(track);
-    onStream(theirs);
+    onStream(track.kind as 'audio' | 'video', new MediaStream([track]));
   });
   const waitForThem = () => {
     lostTimer ??= setTimeout(() => {

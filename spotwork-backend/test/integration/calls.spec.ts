@@ -60,7 +60,7 @@ describe('a call', () => {
     await hears('call', call.id);
     expect((await seun.get('/calls/current').expect(200)).body).toMatchObject({ total: 1, items: [{ id: call.id, mine: false, seat: null, person: { firstName: 'Adaeze' } }] });
     // Nothing is passed on before the other person agrees.
-    await ceo.post(`/calls/${call.id}/signals`, { seat: here, data: 'early' }).expect(409);
+    await ceo.post(`/calls/${call.id}/signals`, { seat: here, to: there, data: 'early' }).expect(409);
 
     expect((await ceo.post(`/calls/${call.id}/answer`, { seat: here }).expect(409)).body.code).toBe('NOT_YOURS');
     expect((await seun.post(`/calls/${call.id}/answer`, { seat: there }).expect(200)).body).toMatchObject({ state: 'ACTIVE', seat: there });
@@ -69,16 +69,16 @@ describe('a call', () => {
 
     // A description of sound and pictures is longer than PostgreSQL can carry in a notice.
     const long = 'x'.repeat(20_000);
-    await ceo.post(`/calls/${call.id}/signals`, { seat: here, data: long }).expect(204);
+    await ceo.post(`/calls/${call.id}/signals`, { seat: here, to: there, data: long }).expect(204);
     await hears('signal', call.id);
-    await ceo.post(`/calls/${call.id}/signals`, { seat: here, data: 'second' }).expect(204);
+    await ceo.post(`/calls/${call.id}/signals`, { seat: here, to: there, data: 'second' }).expect(204);
     const read = async (by: Caller, seat: string, after = 0) => (await by.get(`/calls/${call.id}/signals?seat=${seat}&after=${after}`).expect(200)).body.items;
     const got = await read(seun, there);
-    expect(got.map((s: any) => s.data)).toEqual([long, 'second']);
+    expect(got.map((s: any) => [s.from, s.data])).toEqual([[here, long], [here, 'second']]);
     expect(await read(seun, there, got[1].id)).toEqual([]);
     expect(await read(ceo, here)).toEqual([]);
-    await seun.post(`/calls/${call.id}/signals`, { seat: randomUUID(), data: 'other window' }).expect(409);
-    await seun.post(`/calls/${call.id}/signals`, { seat: there, data: 'x'.repeat(30_001) }).expect(400);
+    await seun.post(`/calls/${call.id}/signals`, { seat: randomUUID(), to: here, data: 'other window' }).expect(409);
+    await seun.post(`/calls/${call.id}/signals`, { seat: there, to: here, data: 'x'.repeat(30_001) }).expect(400);
 
     expect((await seun.post(`/calls/${call.id}/end`).expect(200)).body).toMatchObject({ state: 'ENDED', outcome: 'ANSWERED' });
     await ceo.post(`/calls/${call.id}/end`).expect(200);
@@ -100,8 +100,6 @@ describe('a call', () => {
     await zainab.post(`/calls/${call.id}/here`, { seat }).expect(404);
     await zainab.get(`/calls/${call.id}/signals?seat=${seat}`).expect(404);
     expect((await zainab.get('/calls/current')).body.total).toBe(0);
-    const { body: group } = await ceo.post('/chat/conversations', { userIds: [t.userId('seun'), t.userId('zainab')] }).expect(200);
-    expect((await ring(ceo, group.id).expect(409)).body.code).toBe('TWO_PEOPLE');
   });
 
   it('can be declined, and taken back before it is answered', async () => {
@@ -153,7 +151,7 @@ describe('a call', () => {
 
     const { body: call } = await ring(ceo, channelId, here).expect(201);
     await seun.post(`/calls/${call.id}/answer`, { seat: there }).expect(200);
-    const age = () => t.prisma.call.update({ where: { id: call.id }, data: { callerSeenAt: new Date(Date.now() - 100_000), calleeSeenAt: new Date(Date.now() - 100_000) } });
+    const age = () => t.prisma.callPerson.updateMany({ where: { callId: call.id }, data: { seenAt: new Date(Date.now() - 100_000) } });
     await age();
     await ceo.post(`/calls/${call.id}/here`, { seat: here }).expect(200);
     await seun.post(`/calls/${call.id}/here`, { seat: there }).expect(200);
@@ -169,6 +167,87 @@ describe('a call', () => {
   });
 
   it('needs no helpers within one network', async () => {
-    expect((await seun.get('/calls/setup').expect(200)).body).toEqual({ iceServers: [], ringSeconds: 40 });
+    expect((await seun.get('/calls/setup').expect(200)).body).toEqual({ iceServers: [], ringSeconds: 40, mostPeople: 8 });
+  });
+});
+
+describe('a group call', () => {
+  const channelOf = async (...names: string[]) => (await ceo.post('/chat/conversations', { userIds: names.map((n) => t.userId(n)) }).expect(200)).body.id as string;
+  const place = async (id: string, name: string) => (await t.prisma.callPerson.findUnique({ where: { callId_userId: { callId: id, userId: t.userId(name) } } }))?.place;
+
+  it('rings everyone who is online, and goes on until one is left', async () => {
+    const [seunHears] = await Promise.all([online('seun'), online('zainab')]);
+    const channelId = await channelOf('seun', 'zainab', 'chidi');
+    const [a, b, c] = [randomUUID(), randomUUID(), randomUUID()];
+    const { body: call } = await ring(ceo, channelId, a, true).expect(201);
+    expect(call).toMatchObject({ group: true, state: 'RINGING', ringing: 2, people: [], place: 'IN', name: expect.stringContaining('Seun') });
+    await seunHears('call', call.id);
+    expect((await seun.get('/calls/current')).body.items[0]).toMatchObject({ place: 'RINGING', person: { firstName: 'Adaeze' }, people: [{ seat: a }] });
+    // Chidi was away, and is told at once.
+    expect((await missed(await t.as('chidi', 'WORKSPACE')))[0].title).toBe('You missed a group call from Adaeze Obi');
+
+    await seun.post(`/calls/${call.id}/answer`, { seat: b }).expect(200);
+    expect((await zainab.post(`/calls/${call.id}/answer`, { seat: c }).expect(200)).body.people.map((p: any) => p.seat).sort()).toEqual([a, b].sort());
+    // What is meant for one does not reach another.
+    await ceo.post(`/calls/${call.id}/signals`, { seat: a, to: b, data: 'for Seun' }).expect(204);
+    expect((await zainab.get(`/calls/${call.id}/signals?seat=${c}`).expect(200)).body.items).toEqual([]);
+    expect((await seun.get(`/calls/${call.id}/signals?seat=${b}`).expect(200)).body.items).toMatchObject([{ from: a, data: 'for Seun' }]);
+
+    // Whoever began it may leave.
+    await ceo.post(`/calls/${call.id}/end`).expect(200);
+    expect((await seun.get(`/calls/${call.id}`)).body).toMatchObject({ state: 'ACTIVE', people: [{ seat: c }] });
+    expect(await t.prisma.callSignal.count()).toBe(0);
+    // And comes back by calling the same people again.
+    const back = randomUUID();
+    expect((await ring(ceo, channelId, back).expect(201)).body).toMatchObject({ id: call.id, seat: back, state: 'ACTIVE' });
+    await ceo.post(`/calls/${call.id}/end`).expect(200);
+    await seun.post(`/calls/${call.id}/end`).expect(200);
+    expect((await zainab.get(`/calls/${call.id}`)).body).toMatchObject({ state: 'ENDED', outcome: 'ANSWERED' });
+  });
+
+  it('goes on when one declines, and drops whoever is gone', async () => {
+    await Promise.all([online('seun'), online('zainab')]);
+    const channelId = await channelOf('seun', 'zainab');
+    const [a, b] = [randomUUID(), randomUUID()];
+    const { body: call } = await ring(ceo, channelId, a).expect(201);
+    await zainab.post(`/calls/${call.id}/end`).expect(200);
+    expect(await place(call.id, 'zainab')).toBe('DECLINED');
+    await seun.post(`/calls/${call.id}/answer`, { seat: b }).expect(200);
+    // Having declined, one can still join.
+    await zainab.post(`/calls/${call.id}/answer`, { seat: randomUUID() }).expect(200);
+    await t.prisma.callPerson.update({ where: { callId_userId: { callId: call.id, userId: t.userId('zainab') } }, data: { seenAt: new Date(Date.now() - 100_000) } });
+    await t.app.get(CallsService).sweep();
+    expect(await place(call.id, 'zainab')).toBe('LEFT');
+    expect((await ceo.get(`/calls/${call.id}`)).body).toMatchObject({ state: 'ACTIVE', people: [{ seat: b }] });
+  });
+
+  it('stops ringing for those who do not answer, and tells them', async () => {
+    await Promise.all([online('seun'), online('zainab')]);
+    const { body: call } = await ring(ceo, await channelOf('seun', 'zainab')).expect(201);
+    await seun.post(`/calls/${call.id}/answer`, { seat: randomUUID() }).expect(200);
+    const before = (await missed(zainab)).length;
+    await t.app.get(CallsService).sweep(Date.now() + 55_000);
+    expect(await place(call.id, 'zainab')).toBe('MISSED');
+    expect(await missed(zainab)).toHaveLength(before + 1);
+    expect((await ceo.get(`/calls/${call.id}`)).body.state).toBe('ACTIVE');
+  });
+
+  it('does not disturb, takes eight at most, and keeps out who left the channel', async () => {
+    await Promise.all([online('seun'), online('zainab')]);
+    const { body: channel } = await ceo.post('/chat/channels', { name: 'Call test', isPrivate: true, organisationId: (await t.prisma.organisation.findFirstOrThrow({ where: { memberships: { some: { userId: t.userId('seun') } } } })).id }).expect(201);
+    expect((await ring(ceo, channel.id).expect(409)).body.code).toBe('NOBODY_HERE');
+    for (const n of ['seun', 'zainab']) await ceo.post(`/chat/channels/${channel.id}/members`, { userId: t.userId(n) }).expect((r) => { if (r.status !== 200) throw new Error(r.text); });
+    await seun.patch('/chat/settings/mine', { quietMinutes: 60 }).expect(200);
+    const { body: call } = await ring(ceo, channel.id).expect(201);
+    expect(call).toMatchObject({ name: 'Call test', ringing: 1 });
+    expect((await seun.get('/calls/current')).body.items[0].place).toBe('MISSED');
+
+    const seven = await t.prisma.user.findMany({ where: { id: { notIn: ['adaeze', 'seun', 'zainab'].map((n) => t.userId(n)) } }, take: 7 });
+    await t.prisma.callPerson.deleteMany({ where: { callId: call.id, userId: { in: seven.map((u) => u.id) } } });
+    await t.prisma.callPerson.createMany({ data: seven.map((u) => ({ callId: call.id, userId: u.id, place: 'IN' as const, seat: randomUUID(), seenAt: new Date() })) });
+    expect((await zainab.post(`/calls/${call.id}/answer`, { seat: randomUUID() }).expect(409)).body.code).toBe('CALL_FULL');
+    await ceo.delete(`/chat/channels/${channel.id}/members/${t.userId('zainab')}`);
+    await zainab.get(`/calls/${call.id}`).expect(404);
+    await zainab.post(`/calls/${call.id}/answer`, { seat: randomUUID() }).expect(404);
   });
 });

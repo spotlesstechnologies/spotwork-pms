@@ -188,9 +188,8 @@ model User {
   savedMessages       SavedMessage[]
   chatSetting         ChatSetting?
   liveConnections     LiveConnection[]
-  callsMade           Call[]                 @relation("Caller")
-  callsReceived       Call[]                 @relation("Callee")
-  callSignals         CallSignal[]
+  callsMade           Call[]
+  callPlaces          CallPerson[]
   notifications       Notification[]
   notificationChoices NotificationChoice[]
   pushDevices         PushDevice[]
@@ -1334,49 +1333,69 @@ enum CallOutcome {
   BUSY
 }
 
-/// A call between the two people of a direct conversation. Its sound and pictures
-/// never pass through here, and the row is deleted a day after it ends.
+enum CallPlace {
+  RINGING
+  IN
+  LEFT
+  DECLINED
+  MISSED
+}
+
+/// A call between the people of a conversation. Its sound and pictures never pass
+/// through here, and the row is deleted a day after it ends.
 model Call {
-  id           String       @id @default(uuid(7)) @db.Uuid
-  channelId    String       @db.Uuid
-  callerId     String       @db.Uuid
-  calleeId     String       @db.Uuid
-  video        Boolean
-  state        CallState    @default(RINGING)
-  outcome      CallOutcome?
-  /// The browser window of each that takes part.
-  callerSeat   String       @db.Uuid
-  calleeSeat   String?      @db.Uuid
-  callerSeenAt DateTime     @default(now()) @db.Timestamptz(3)
-  calleeSeenAt DateTime?    @db.Timestamptz(3)
-  startedAt    DateTime     @default(now()) @db.Timestamptz(3)
-  answeredAt   DateTime?    @db.Timestamptz(3)
-  endedAt      DateTime?    @db.Timestamptz(3)
+  id         String       @id @default(uuid(7)) @db.Uuid
+  channelId  String       @db.Uuid
+  callerId   String       @db.Uuid
+  /// More than two may take part.
+  group      Boolean      @default(false)
+  video      Boolean
+  state      CallState    @default(RINGING)
+  outcome    CallOutcome?
+  startedAt  DateTime     @default(now()) @db.Timestamptz(3)
+  answeredAt DateTime?    @db.Timestamptz(3)
+  endedAt    DateTime?    @db.Timestamptz(3)
 
   channel Channel      @relation(fields: [channelId], references: [id], onDelete: Cascade)
-  caller  User         @relation("Caller", fields: [callerId], references: [id], onDelete: Cascade)
-  callee  User         @relation("Callee", fields: [calleeId], references: [id], onDelete: Cascade)
+  caller  User         @relation(fields: [callerId], references: [id], onDelete: Cascade)
+  people  CallPerson[]
   signals CallSignal[]
 
   @@index([callerId])
-  @@index([calleeId])
   @@index([channelId])
   @@index([state])
   @@index([endedAt])
 }
 
-/// How the two browsers find each other. Deleted when the call ends.
-model CallSignal {
-  id     Int    @id @default(autoincrement())
-  callId String @db.Uuid
-  fromId String @db.Uuid
-  data   String
+/// Whoever was called, and what became of it.
+model CallPerson {
+  callId String    @db.Uuid
+  userId String    @db.Uuid
+  place  CallPlace @default(RINGING)
+  /// The one browser window that takes part. A new one each time someone joins.
+  seat   String?   @unique @db.Uuid
+  seenAt DateTime? @db.Timestamptz(3)
 
   call Call @relation(fields: [callId], references: [id], onDelete: Cascade)
-  from User @relation(fields: [fromId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([callId, id])
-  @@index([fromId])
+  @@id([callId, userId])
+  @@index([userId])
+}
+
+/// How two browsers find each other. Deleted when either leaves.
+model CallSignal {
+  id       Int    @id @default(autoincrement())
+  callId   String @db.Uuid
+  fromSeat String @db.Uuid
+  toSeat   String @db.Uuid
+  data     String
+
+  call Call @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([callId])
+  @@index([toSeat, id])
+  @@index([fromSeat])
 }
 
 enum NotificationTopic {

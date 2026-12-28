@@ -24,9 +24,9 @@ The browser calls the API directly. The two web applications hold no business
 logic, secrets or database access; they decide what to show, and the API decides
 what is allowed.
 
-SpotWork AI calls the API of Anthropic, when it is set up (ADR 0025). Added later: LiveKit for group calls.
+SpotWork AI calls the API of Anthropic, when it is set up (ADR 0025). Added later: LiveKit for calls of more than eight.
 
-Calls between two people go straight from one browser to the other. The API only introduces them (ADR 0030).
+Calls go straight from browser to browser. The API only introduces them (ADR 0030).
 Chat and calls are the same code in both applications, in `shared/chat`.
 
 Browsers of both applications keep one Socket.IO connection open. It says only *that* something changed;
@@ -42,7 +42,7 @@ the browser then asks the API. PostgreSQL carries these events between API insta
 | Projects | `src/projects` | Projects, members, workflows, milestones, labels, epics, releases, sprints, tasks, repeating tasks, templates, checklists, mentions, risks, budgets, board, calendar, timeline, trends, delivery figures |
 | Reports | `src/reports` | Daily reports, their review, the daily summary |
 | Chat | `src/chat` | Channels, direct and group messages, threads, reactions, saved messages, search |
-| Calls | `src/calls` | Ringing, answering and ending calls between two people, and their introductions (ADR 0030) |
+| Calls | `src/calls` | Ringing, joining and leaving calls of two to eight people, and the browsers' introductions (ADR 0030) |
 | Notifications | `src/notifications` | The list, choices, emails, browser notifications, reminders (ADR 0013) |
 | Files | `src/files` | Uploads, scanning, storage, who may open what (ADR 0014) |
 | Events | `src/events` | Calendar events, invitations, availability, their reminders (ADR 0015) |

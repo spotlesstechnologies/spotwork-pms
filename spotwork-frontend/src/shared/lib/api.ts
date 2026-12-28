@@ -41,6 +41,8 @@ interface Options {
   anonymous?: boolean;
   /** Gives up when it says so. */
   signal?: AbortSignal;
+  /** Still arrives when the page closes. */
+  keepalive?: boolean;
 }
 
 /** For the live connection, which signs in with the same token as any request. */
@@ -127,7 +129,7 @@ function refusal(status: number, text: string) {
   return new ApiError(status, data?.code ?? 'ERROR', data?.message ?? 'Something went wrong. Try again.', data?.details);
 }
 
-async function request(path: string, { method = 'GET', body, query, signal }: Options): Promise<Response> {
+async function request(path: string, { method = 'GET', body, query, signal, keepalive }: Options): Promise<Response> {
   const url = new URL(baseUrl + path);
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
@@ -143,6 +145,7 @@ async function request(path: string, { method = 'GET', body, query, signal }: Op
       },
       body: body ? JSON.stringify(body) : undefined,
       signal,
+      keepalive,
     });
   } catch (error) {
     if (signal?.aborted) throw error;

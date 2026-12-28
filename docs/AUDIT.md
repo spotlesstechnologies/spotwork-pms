@@ -19,7 +19,7 @@ missing parts are named and are not shown in the interface.
 | 17–18 | Tasks and workflow | Partly | Subtasks, dependencies, checklists, labels, watchers, repeats, files, history, workflow editor, side panel, copies, many changed at once | Rich text, custom fields, approval gates, escalation |
 | 19 | Agile centre | Partly | Backlog, sprints, points, burndown, velocity, epics, releases | Test cases, burnup, cycle and lead time, GitHub and GitLab |
 | 20–21 | Channels and chat | Partly | Public, private, project and announcement channels, threads, reactions, mentions, pins, search, voice notes, read receipts | Channel tabs, files and tasks of a channel, scheduled messages, polls |
-| 22 | Calls and meetings | Partly | Voice and video calls between two people with screen sharing, a page of meetings, invitations, Join for a link to a call elsewhere | Calls of more than two. Needs a media server |
+| 22 | Calls and meetings | Partly | Voice and video calls of up to eight people with screen sharing, a page of meetings, invitations, Join for a link to a call elsewhere | Calls of more than eight. Needs a media server |
 | 23 | Calendar | Partly | Month, events, invitations, availability, repeats, reminders | Day and week views, rooms, exchange with Google and Outlook |
 | 24 | Documents | Partly | A list of every file one may open, with search | Folders and versions of uploaded files, previews |
 | 25 | Knowledge base | Done | Spaces, pages in a tree, seven kinds, templates, drafts, review, versions, comments, files, search | Two people writing in one page at the same moment |

@@ -11,7 +11,7 @@ import { ErrorState, Loading, QueryView } from '../ui/data';
 import { DropArea } from '../ui/files';
 import { FormError } from '../ui/form';
 import { Button, buttonStyles, Notice } from '../ui/primitives';
-import { CallButtons } from './call-window';
+import { CallButtons, GroupCallButtons } from './call-window';
 import { continues, dayLabel, dayOf, nameList } from './chat-text';
 import { Composer, takeFiles, Unsent } from './composer';
 import { type Channel, changeChannel, loadBackTo, loadOlder, markRead, type Message as MessageDto, useChannel, useMessage, useMessages, useOutbox, useThread } from './data';
@@ -70,7 +70,7 @@ function Header({ channel: c }: { channel: Channel }) {
         <h1 className="truncate text-lg font-semibold">{c.name}</h1>
         {about ? <p className="truncate text-sm text-muted">{about}</p> : null}
       </div>
-      {other && c.canPost ? <CallButtons channelId={c.id} name={c.name} /> : null}
+      {c.kind === 'DIRECT' ? other && c.canPost ? <CallButtons channelId={c.id} name={c.name} /> : null : c.joined ? <GroupCallButtons channelId={c.id} name={c.name} people={c.peopleCount} canCall={c.canPost} /> : null}
       <Button variant="ghost" size="icon" aria-label="Pinned messages" onClick={() => setOpen('pinned')}>
         <Pin />
       </Button>

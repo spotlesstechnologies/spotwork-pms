@@ -20,6 +20,35 @@ const seesPicture = (page: Page, of: string) =>
     .poll(() => page.getByLabel(`Picture of ${of}`).evaluate((v: HTMLVideoElement) => v.videoWidth > 0 && v.currentTime > 0 && !v.paused), { timeout: 30_000 })
     .toBe(true);
 
+/** Someone's sound is really being played, and there is a sound to hear. The made up microphone beeps every second. */
+const hears = (page: Page, people = 1) =>
+  expect
+    .poll(
+      () =>
+        page.locator('section audio').evaluateAll(async (all: HTMLAudioElement[]) => {
+          const context = new AudioContext();
+          await context.resume();
+          const loud = await Promise.all(
+            all.map(async (el) => {
+              if (el.paused || el.currentTime === 0 || !el.srcObject) return false;
+              const meter = context.createAnalyser();
+              context.createMediaStreamSource(el.srcObject as MediaStream).connect(meter);
+              const wave = new Float32Array(meter.fftSize);
+              for (let i = 0; i < 60; i++) {
+                meter.getFloatTimeDomainData(wave);
+                if (wave.some((v) => Math.abs(v) > 0.01)) return true;
+                await new Promise((r) => setTimeout(r, 40));
+              }
+              return false;
+            }),
+          );
+          await context.close();
+          return loud.filter(Boolean).length;
+        }),
+      { timeout: 30_000 },
+    )
+    .toBe(people);
+
 test('the CEO writes to and calls a member of staff from the portal', async ({ browser }) => {
   test.setTimeout(180_000);
   const [ceo, staff] = await Promise.all([person(browser, 'adaeze'), person(browser, 'zainab', STAFF)]);
@@ -52,6 +81,7 @@ test('the CEO writes to and calls a member of staff from the portal', async ({ b
   const adaeze = (await theirWindow.getByRole('heading').innerText()).trim();
   await seesPicture(a, 'Zainab Yusuf');
   await seesPicture(b, adaeze);
+  await Promise.all([hears(a), hears(b)]);
 
   // Each hears about the other's microphone and camera, and the call goes on across pages.
   await theirWindow.getByRole('button', { name: 'Turn microphone off' }).click();
@@ -68,15 +98,112 @@ test('the CEO writes to and calls a member of staff from the portal', async ({ b
   await expect(herWindow).toHaveCount(0);
   await expect(theirWindow).toHaveCount(0);
 
-  // The other way round, by voice only, and declined.
+  // The other way round, by voice only. They hear each other at once, with no camera on.
   await b.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Chat/ }).click();
   await b.getByRole('link', { name: adaeze }).click();
   await b.getByRole('button', { name: `Audio call with ${adaeze}` }).click();
-  await a.getByRole('alertdialog', { name: 'Zainab Yusuf is calling you' }).getByRole('button', { name: 'Decline' }).click();
+  const incoming = a.getByRole('alertdialog', { name: 'Zainab Yusuf is calling you' });
+  await incoming.getByRole('button', { name: 'Answer' }).click();
+  await Promise.all([hears(a), hears(b)]);
+  await expect(a.locator('section video')).toHaveCount(0);
+
+  // The window goes where it is put: dragged, by its button, and by the arrow keys. It never leaves the screen.
+  const at = async () => (await herWindow.boundingBox())!;
+  const start = await at();
+  await a.mouse.move(start.x + 60, start.y + 20);
+  await a.mouse.down();
+  await a.mouse.move(start.x - 200, start.y - 100, { steps: 5 });
+  await a.mouse.move(-300, 200, { steps: 5 });
+  await a.mouse.up();
+  expect((await at()).x).toBeLessThan(20);
+  const move = herWindow.getByRole('button', { name: 'Move the call window' });
+  await move.focus();
+  await a.keyboard.press('ArrowRight');
+  expect((await at()).x).toBeGreaterThan(40);
+  await move.click();
+  const size = a.viewportSize()!;
+  const corner = await at();
+  expect(corner.x < 20 || corner.x + corner.width > size.width - 20).toBe(true);
+  expect(corner.y < 20 || corner.y + corner.height > size.height - 20).toBe(true);
+  await theirWindow.getByRole('button', { name: 'End call' }).click();
+  await expect(herWindow).toHaveCount(0);
+
+  // And declined.
+  await b.getByRole('button', { name: `Audio call with ${adaeze}` }).click();
+  await incoming.getByRole('button', { name: 'Decline' }).click();
   await expect(b.getByText(`${adaeze} cannot talk now`)).toBeVisible();
   await expect(b.getByRole('region', { name: /^Call with/ })).toHaveCount(0);
   ceo.noErrors();
   staff.noErrors();
+});
+
+test('a channel is called, and everyone hears and sees everyone', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const [ceo, one, two] = await Promise.all([person(browser, 'adaeze'), person(browser, 'zainab', STAFF), person(browser, 'seun', STAFF)]);
+  const [a, b, c] = [ceo.page, one.page, two.page];
+  const dialog = a.getByRole('dialog');
+  await a.getByRole('button', { name: 'Create', exact: true }).click();
+  await a.getByRole('menuitem', { name: 'New channel' }).click();
+  await dialog.getByLabel('Name').fill('Launch room');
+  await dialog.getByLabel('For the people of').selectOption({ label: 'SpotEat' });
+  await dialog.getByLabel('Who can read it').selectOption({ label: 'Only people who are added' });
+  await dialog.getByRole('button', { name: 'Create channel' }).click();
+  await expect(a.getByRole('heading', { name: 'Launch room', level: 1 })).toBeVisible();
+  await a.getByRole('button', { name: 'About this channel' }).click();
+  await a.getByRole('button', { name: 'Add people' }).click();
+  const adding = a.getByRole('dialog', { name: 'Add people to Launch room' });
+  for (const name of ['Zainab', 'Seun']) {
+    await adding.getByLabel('Find people').fill(name);
+    await adding.getByRole('checkbox', { name: new RegExp(`^${name}`) }).check();
+  }
+  await adding.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(adding).toHaveCount(0);
+  await a.keyboard.press('Escape');
+
+  await a.getByRole('button', { name: 'Audio call with everyone in Launch room' }).click();
+  const [wa, wb, wc] = [a, b, c].map((p) => p.getByRole('region', { name: 'Call with Launch room' })) as [ReturnType<Page['getByRole']>, ReturnType<Page['getByRole']>, ReturnType<Page['getByRole']>];
+  await expect(wa.getByRole('status')).toContainText('ringing for 2');
+  for (const p of [b, c]) {
+    const ringing = p.getByRole('alertdialog', { name: 'Adaeze Obi is calling you' });
+    await expect(ringing).toContainText('Group audio call, Launch room');
+    await ringing.getByRole('button', { name: 'Answer' }).click();
+  }
+  for (const w of [wa, wb, wc]) {
+    await expect(w.getByRole('status')).toContainText('3 in the call');
+    await expect(w.getByText(/connecting|cannot be reached/)).toHaveCount(0, { timeout: 30_000 });
+  }
+  await hears(a, 2);
+  await hears(b, 2);
+  await hears(c, 2);
+  await wb.getByRole('button', { name: 'Turn camera on' }).click();
+  await Promise.all([seesPicture(a, 'Zainab Yusuf'), seesPicture(c, 'Zainab Yusuf')]);
+  await wa.getByRole('button', { name: 'Turn camera on' }).click();
+  await seesPicture(c, 'Adaeze Obi');
+  await a.waitForTimeout(500);
+  await expectAccessible(a, 'ad-group-call');
+  await wa.getByRole('button', { name: 'Make larger' }).click();
+  await a.waitForTimeout(300);
+  await expectAccessible(a, 'ad-group-call-large');
+
+  // One leaves, the others go on, and the call can be joined again.
+  await wc.getByRole('button', { name: 'Leave call' }).click();
+  await expect(wa.getByRole('status')).toContainText('2 in the call');
+  await hears(a, 1);
+  await c.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Chat/ }).click();
+  await c.getByRole('link', { name: /Launch room/ }).click();
+  await c.getByRole('button', { name: 'Join call (2)' }).click();
+  await expect(wa.getByRole('status')).toContainText('3 in the call');
+  await hears(c, 2);
+  await hears(a, 2);
+
+  // Closing the page is leaving, too. With one left it is over.
+  await b.close();
+  await expect(wa.getByRole('status')).toContainText('2 in the call', { timeout: 15_000 });
+  await wa.getByRole('button', { name: 'Leave call' }).click();
+  await expect(wc).toHaveCount(0);
+  ceo.noErrors();
+  one.noErrors();
+  two.noErrors();
 });
 
 test('leaders give out projects and tasks, and staff cannot give themselves any', async ({ browser }) => {

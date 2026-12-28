@@ -129,8 +129,8 @@ erDiagram
 - A trigger on `Session` announces that one has ended, so its live connections close at once.
 - `LiveConnection` exists only while a browser is connected. It is not a history of who was online.
 
-`Call` holds a call between the two people of a direct conversation and `CallSignal` their browsers' introductions. Signals go when
-the call ends, calls a day later (ADR 0030).
+`Call` holds a call in a conversation, `CallPerson` whoever was called and what became of it, and `CallSignal` the browsers'
+introductions. Signals go when either side leaves, calls a day after they end (ADR 0030).
 
 ## Notifications, implemented
 

@@ -46,7 +46,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Rings the other person of a direct conversation. It is over at once when they cannot be reached. */
+        /** Rings everyone in a conversation who is online, or joins the call a group already has. It is over at once when nobody can be reached. */
         post: operations["Calls_start"];
         delete?: never;
         options?: never;
@@ -79,6 +79,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Answers, or joins a group call that is under way. */
         post: operations["Calls_answer"];
         delete?: never;
         options?: never;
@@ -95,7 +96,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Hangs up, declines, or stops ringing. */
+        /** Leaves, declines, or stops ringing. A group call goes on while two are left. */
         post: operations["Calls_end"];
         delete?: never;
         options?: never;
@@ -129,7 +130,7 @@ export interface paths {
         };
         get: operations["Calls_signals"];
         put?: never;
-        /** Passes on what the two browsers need in order to reach each other. Never the call itself. */
+        /** Passes on what two browsers need in order to reach each other. Never the call itself. */
         post: operations["Calls_signal"];
         delete?: never;
         options?: never;
@@ -4353,27 +4354,56 @@ export interface components {
             /** @description Helpers for browsers that cannot reach each other directly. None are needed within one network. */
             iceServers: components["schemas"]["IceServerDto"][];
             ringSeconds: number;
+            /** @description At once in a group call. Each browser sends its sound and picture to every other. */
+            mostPeople: number;
         };
         /** @enum {string} */
         CallState: "RINGING" | "ACTIVE" | "ENDED";
-        /** @enum {string} */
+        /**
+         * @description How it ended for all, seen from the caller.
+         * @enum {string}
+         */
         CallOutcome: "ANSWERED" | "MISSED" | "DECLINED" | "CANCELLED" | "BUSY";
+        /**
+         * @description The caller's own part in it. Null when they joined the group after it began.
+         * @enum {string}
+         */
+        CallPlace: "RINGING" | "IN" | "LEFT" | "DECLINED" | "MISSED";
         PersonRefDto: {
             id: string;
             firstName: string;
             lastName: string;
             jobTitle: string;
         };
+        CallPersonDto: {
+            id: string;
+            firstName: string;
+            lastName: string;
+            jobTitle: string;
+            /** @description The window they take part with. */
+            seat: string;
+        };
         CallDto: {
             state: components["schemas"]["CallState"];
+            /** @description How it ended for all, seen from the caller. */
             outcome: components["schemas"]["CallOutcome"] | null;
+            /** @description The caller's own part in it. Null when they joined the group after it began. */
+            place: components["schemas"]["CallPlace"] | null;
             id: string;
-            /** @description The direct conversation it belongs to. */
+            /** @description The conversation it belongs to. */
             channelId: string;
-            /** @description Began with cameras. Either person can turn theirs on or off later. */
+            /** @description The other person, or the group. */
+            name: string;
+            /** @description More than two may take part. */
+            group: boolean;
+            /** @description Began with cameras. Everyone can turn their own on or off later. */
             video: boolean;
-            /** @description The other person. */
+            /** @description The other person, or whoever began a group call. */
             person: components["schemas"]["PersonRefDto"];
+            /** @description Everyone else who is in it now. */
+            people: components["schemas"]["CallPersonDto"][];
+            /** @description How many others it still rings for. */
+            ringing: number;
             /** @description The caller began it. */
             mine: boolean;
             /** @description The caller's own window that takes part, among all they may have open. */
@@ -4393,27 +4423,34 @@ export interface components {
             video: boolean;
             /**
              * Format: uuid
-             * @description Chosen at random by the browser window that takes part.
+             * @description Chosen at random by the browser window that takes part. A new one each time.
              */
             seat: string;
         };
         SeatDto: {
             /**
              * Format: uuid
-             * @description Chosen at random by the browser window that takes part.
+             * @description Chosen at random by the browser window that takes part. A new one each time.
              */
             seat: string;
         };
         SendSignalDto: {
             /**
              * Format: uuid
-             * @description Chosen at random by the browser window that takes part.
+             * @description Chosen at random by the browser window that takes part. A new one each time.
              */
             seat: string;
+            /**
+             * Format: uuid
+             * @description The seat of the person it is meant for.
+             */
+            to: string;
             data: string;
         };
         SignalDto: {
             id: number;
+            /** @description The seat it came from. */
+            from: string;
             data: string;
         };
         SignalListDto: {
@@ -8787,7 +8824,7 @@ export interface operations {
     Calls_signals: {
         parameters: {
             query: {
-                /** @description Chosen at random by the browser window that takes part. */
+                /** @description Chosen at random by the browser window that takes part. A new one each time. */
                 seat: string;
                 after: number;
             };

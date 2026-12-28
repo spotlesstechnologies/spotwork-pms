@@ -48,7 +48,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Live updates | Messages, typing, read receipts and who is online appear at once. Messages written while offline are sent once the connection is back |
 | Notifications | A bell on every page, a full list, emails and browser notifications. Each person chooses which, by topic |
 | Reminders | Tasks due tomorrow or overdue, late work to the project's owner, the day's report, and missing reports to managers |
-| Calls | By voice or video between two people, from a conversation, a profile or the staff list, in the staff app and the admin portal. Screen sharing, do not disturb, missed calls. Group calls are not built |
+| Calls | By voice or video, between two people or with everyone in a group or channel, up to eight at once, in the staff app and the admin portal. Screen sharing, do not disturb, missed calls, joining a call that is going on, a window that can be moved |
 | Files | On tasks, daily reports and messages: choose, drop or paste. Pictures show in chat. Only those who can see the task, report or conversation can open them |
 | Voice notes | Recorded in chat, up to ten minutes |
 | Delivery figures | For the CEO and Operations, by company. Every figure opens the list it counts. Twelve weeks of tasks created, finished and still open on the Executive overview |
@@ -201,14 +201,14 @@ The brief also names these for projects and tasks. None of them exists yet:
 
 ## Not started
 
-Calls of more than two people, folders for documents, automation, enterprise search,
+Calls of more than eight people, folders for documents, automation, enterprise search,
 integrations, single sign-on, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
 1. Integrations and automation; then getting ready to go live.
-2. Calls of more than two people need a LiveKit media server. Windows does not allow it to run on this computer, so the
+2. Calls of more than eight people need a LiveKit media server. Windows does not allow it to run on this computer, so the
    owner must first choose where it runs: LiveKit Cloud, or a server of their own.
 
 ## Picking this up again
