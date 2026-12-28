@@ -242,7 +242,7 @@ export function CheckIn({ goal: g, name = 'Update progress', quiet }: { goal: Sc
         </Select>
       </Field>
       <Field label={`Now${k.unit ? `, in ${k.unit}` : ''}`} hint={`From ${amount(k.start, k.unit)} to ${amount(k.target, k.unit)}. It was ${amount(k.current, k.unit)}.`}>
-        <Input key={k.id} name="value" type="number" step="0.01" required defaultValue={k.current} />
+        <Input key={`${k.id} ${k.current}`} name="value" type="number" step="0.01" required defaultValue={k.current} />
       </Field>
       <Field label="What happened?">
         <Textarea name="note" rows={3} maxLength={1000} />
@@ -266,7 +266,8 @@ export function CloseObjective({ goal: g }: { goal: Objective }) {
       }}
     >
       <Field label="How did it end?">
-        <Select name="outcome" defaultValue={g.progress >= 100 ? 'MET' : g.progress >= 50 ? 'PARTLY' : 'MISSED'}>
+        {/* What is proposed follows the progress, also when newer figures arrive while this is open. */}
+        <Select key={g.progress} name="outcome" defaultValue={g.progress >= 100 ? 'MET' : g.progress >= 50 ? 'PARTLY' : 'MISSED'}>
           {Object.entries(OUTCOMES).map(([value, [name]]) => (
             <option key={value} value={value}>
               {name}
