@@ -200,6 +200,29 @@ erDiagram
 - Checks: a request is never given to its sender, one that waits always has an approver, leave stays in one year, a timesheet starts on a Monday, and a form that starts requests is not anonymous.
 - `FormReceipt` has no time and no link to the answer, so that an anonymous answer cannot be traced.
 
+## Goals, reviews and reports, implemented
+
+```mermaid
+erDiagram
+  Organisation ||--o{ Objective : ""
+  Department |o--o{ Objective : ""
+  Team |o--o{ Objective : ""
+  User |o--o{ Objective : "personal"
+  Objective |o--o{ Objective : "contributes to"
+  Objective ||--o{ KeyResult : ""
+  Project |o--o{ KeyResult : "followed by"
+  KeyResult ||--o{ CheckIn : ""
+  Kpi ||--o{ KpiValue : "week or month"
+  User ||--o{ PerformanceReview : about
+  User ||--o{ PerformanceReview : writes
+  User ||--o{ DevelopmentItem : ""
+  User ||--o{ Feedback : receives
+  User ||--o{ SavedReport : ""
+```
+
+- Checks: the place of a goal matches its level, a key result has somewhere to go, nobody reviews themselves or sends feedback to themselves, and a person has one open review at a time.
+- `SavedReport` holds settings, never figures.
+
 ## Changing the schema
 
 1. Edit `schema.prisma`, then `npm run db:migrate:dev -- --name what_changed`.
@@ -228,8 +251,6 @@ erDiagram
   Meeting ||--o{ MeetingParticipant : ""
   Meeting ||--o{ Recording : ""
   Recording ||--o| Transcript : ""
-  User ||--o{ PerformanceReview : ""
-  Objective ||--o{ KeyResult : ""
   Folder ||--o{ Document : ""
   Document ||--o{ DocumentVersion : ""
   AutomationRule ||--o{ AutomationRun : ""
@@ -239,5 +260,4 @@ erDiagram
 |---|---|
 | Not scheduled | Portfolio, CustomField |
 | 3 | Meeting, MeetingParticipant, Recording, Transcript |
-| 4 | PerformanceReview, Objective, KeyResult |
 | 5 | Folder, Document, DocumentVersion, DocumentComment, AutomationRule, AutomationRun, Integration, AiInteraction |

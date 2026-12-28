@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { api } from '@/shared/lib/api';
 import { companyToday, plural } from '@/shared/lib/format';
+import { saveFile } from '@/shared/lib/save-file';
 import { Button } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { type Cell, csvOf } from './csv';
@@ -39,11 +40,7 @@ export function ExportButton({ name, label = 'Export', head, rows }: { name: str
   const save = useMutation({
     mutationFn: rows,
     onSuccess: (all) => {
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob([csvOf([head, ...all])], { type: 'text/csv' }));
-      link.download = `${name}-${companyToday()}.csv`;
-      link.click();
-      URL.revokeObjectURL(link.href);
+      saveFile(new Blob([csvOf([head, ...all])], { type: 'text/csv' }), `${name}-${companyToday()}.csv`);
       toast(all.length >= MOST ? `Only the first ${plural(MOST, 'row')} fit in the file` : `${plural(all.length, 'row')} saved`);
     },
     onError: () => toast('The file could not be made. Try again.'),

@@ -2603,6 +2603,427 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What can be reported, with how each figure is worked out. */
+        get: operations["Analytics_metrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Analytics_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Analytics_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When open work would be finished if it went on as in the last weeks. An estimate, not a promise. */
+        get: operations["Analytics_forecast"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Analytics_list"];
+        put?: never;
+        post: operations["Analytics_save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Analytics_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Analytics_update"];
+        trace?: never;
+    };
+    "/api/v1/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Objectives_list"];
+        put?: never;
+        post: operations["Objectives_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/objectives/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Objectives_places"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/objectives/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Objectives_get"];
+        put?: never;
+        post?: never;
+        delete: operations["Objectives_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Objectives_update"];
+        trace?: never;
+    };
+    "/api/v1/objectives/{id}/check-ins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Objectives_checkIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/objectives/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Objectives_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/objectives/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Objectives_reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kpis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Kpis_list"];
+        put?: never;
+        post: operations["Kpis_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kpis/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Kpis_archive"];
+        options?: never;
+        head?: never;
+        patch: operations["Kpis_update"];
+        trace?: never;
+    };
+    "/api/v1/kpis/{id}/values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enters the figure of one week or month, or corrects it. */
+        post: operations["Kpis_enter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People the caller looks after. */
+        get: operations["Performance_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/people/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Performance_person"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/people/{id}/development": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Performance_addItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/development/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Performance_removeItem"];
+        options?: never;
+        head?: never;
+        patch: operations["Performance_updateItem"];
+        trace?: never;
+    };
+    "/api/v1/performance/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Performance_feedback"];
+        put?: never;
+        post: operations["Performance_give"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/feedback/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Performance_removeFeedback"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Performance_reviews"];
+        put?: never;
+        post: operations["Performance_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Performance_review"];
+        put?: never;
+        post?: never;
+        delete: operations["Performance_cancel"];
+        options?: never;
+        head?: never;
+        patch: operations["Performance_write"];
+        trace?: never;
+    };
+    "/api/v1/performance/reviews/{id}/self": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The part that the person writes about themselves. */
+        post: operations["Performance_writeSelf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/reviews/{id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Performance_share"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/reviews/{id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Performance_acknowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat/channels": {
         parameters: {
             query?: never;
@@ -3655,12 +4076,12 @@ export interface components {
             organisationId: string;
             name: string;
             description: string;
-            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "form.manage" | "channel.manage")[];
+            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "form.manage" | "channel.manage")[];
         };
         UpdateRoleDto: {
             name?: string;
             description?: string;
-            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "form.manage" | "channel.manage")[];
+            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "form.manage" | "channel.manage")[];
         };
         /** @enum {string} */
         ProjectStatus: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
@@ -5726,6 +6147,568 @@ export interface components {
             questions: components["schemas"]["QuestionResultDto"][];
         };
         /** @enum {string} */
+        MetricKey: "TASKS_CREATED" | "TASKS_FINISHED" | "ON_TIME_RATE" | "DAYS_TO_FINISH" | "OPEN_TASKS" | "OVERDUE_TASKS" | "BLOCKED_TASKS" | "REPORTS_SENT" | "REPORT_RATE" | "HOURS_PRESENT" | "HOURS_LOGGED" | "HOURS_APPROVED" | "LEAVE_DAYS" | "REQUESTS_DECIDED" | "DAYS_TO_DECIDE" | "PEOPLE";
+        /** @enum {string} */
+        MetricUnit: "COUNT" | "PERCENT" | "DAYS" | "HOURS";
+        /**
+         * @description What it can be divided by.
+         * @enum {string}
+         */
+        ReportDimension: "TOTAL" | "WEEK" | "MONTH" | "ORGANISATION" | "DEPARTMENT" | "PROJECT" | "PERSON";
+        MetricDto: {
+            key: components["schemas"]["MetricKey"];
+            unit: components["schemas"]["MetricUnit"];
+            /** @description What it can be divided by. */
+            by: components["schemas"]["ReportDimension"][];
+            name: string;
+            /** @description Exactly how it is worked out. */
+            about: string;
+        };
+        MetricListDto: {
+            /** @description Those the caller may see somewhere. */
+            items: components["schemas"]["MetricDto"][];
+            total: number;
+        };
+        /** @enum {string} */
+        ReportPeriod: "THIS_WEEK" | "LAST_WEEK" | "THIS_MONTH" | "LAST_MONTH" | "THIS_QUARTER" | "LAST_QUARTER" | "THIS_YEAR" | "LAST_30_DAYS" | "LAST_12_WEEKS" | "CUSTOM";
+        ReportSettingsDto: {
+            metrics: components["schemas"]["MetricKey"][];
+            /** @description One row for each of these. */
+            by: components["schemas"]["ReportDimension"];
+            period: components["schemas"]["ReportPeriod"];
+            /** @description For CUSTOM only. */
+            from?: string | null;
+            to?: string | null;
+            /**
+             * Format: uuid
+             * @description With everything beneath it.
+             */
+            organisationId?: string | null;
+            /** Format: uuid */
+            departmentId?: string | null;
+            /**
+             * Format: uuid
+             * @description Only for figures that can be divided by project.
+             */
+            projectId?: string | null;
+            /** Format: uuid */
+            personId?: string | null;
+        };
+        ReportRowDto: {
+            /** @description In the order of the columns. Null when there is nothing to work it out from. */
+            values: (number | null)[];
+            /** @description The first day of a week or month, or an id. Empty for whatever belongs to none. */
+            key: string;
+            label: string;
+        };
+        ReportResultDto: {
+            by: components["schemas"]["ReportDimension"];
+            /** @description Worked out over everything, not from the rows: shares and middle values do not add up. */
+            totals: (number | null)[];
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
+            columns: components["schemas"]["MetricDto"][];
+            /** @description At most 500. */
+            rows: components["schemas"]["ReportRowDto"][];
+            truncated: boolean;
+        };
+        /** @enum {string} */
+        ExportFormat: "CSV" | "XLSX" | "PDF";
+        ExportReportDto: {
+            format: components["schemas"]["ExportFormat"];
+            title: string;
+            settings: components["schemas"]["ReportSettingsDto"];
+        };
+        ForecastDto: {
+            projectId: string;
+            key: string;
+            name: string;
+            /** Format: date-time */
+            dueDate: string | null;
+            openTasks: number;
+            /** @description In a middle week of the last eight. */
+            finishedPerWeek: number;
+            /** @description Added in a middle week. More than is finished means the end moves away. */
+            addedPerWeek: number;
+            /**
+             * Format: date-time
+             * @description When the open tasks would be finished at the pace of the better weeks, and of the poorer ones. Null when the pace gives no answer.
+             */
+            earliest: string | null;
+            /** Format: date-time */
+            latest: string | null;
+            /** @description Fewer than three of the last eight weeks saw anything finished. */
+            tooLittleHistory: boolean;
+        };
+        ForecastListDto: {
+            /** @description Open projects with open tasks, the latest first. */
+            items: components["schemas"]["ForecastDto"][];
+            total: number;
+        };
+        SavedReportDto: {
+            id: string;
+            name: string;
+            settings: components["schemas"]["ReportSettingsDto"];
+            /** @description Others who build reports can open it. They see only what they may see themselves. */
+            shared: boolean;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            canEdit: boolean;
+        };
+        SavedReportListDto: {
+            items: components["schemas"]["SavedReportDto"][];
+            total: number;
+        };
+        SaveReportDto: {
+            name: string;
+            settings: components["schemas"]["ReportSettingsDto"];
+            shared: boolean;
+        };
+        UpdateReportDto: {
+            name?: string;
+            settings?: components["schemas"]["ReportSettingsDto"];
+            shared?: boolean;
+        };
+        /** @enum {string} */
+        GoalLevel: "COMPANY" | "DEPARTMENT" | "TEAM" | "PERSON";
+        /** @enum {string} */
+        GoalPace: "DONE" | "ON_TRACK" | "AT_RISK" | "BEHIND";
+        /** @enum {string} */
+        GoalOutcome: "MET" | "PARTLY" | "MISSED" | "DROPPED";
+        KeyResultDto: {
+            id: string;
+            name: string;
+            /** @description Such as "orders" or "%". May be empty. */
+            unit: string;
+            start: number;
+            target: number;
+            current: number;
+            /** @description From the start to the target, 0 to 100. */
+            progress: number;
+            /** @description Follows the finished share of a project's tasks by itself. */
+            automatic: boolean;
+            /** @description Both null when it does not follow a project, or the caller cannot open that. */
+            projectId: string | null;
+            projectName: string | null;
+            /** Format: date-time */
+            lastCheckInAt: string | null;
+        };
+        ObjectiveSummaryDto: {
+            level: components["schemas"]["GoalLevel"];
+            pace: components["schemas"]["GoalPace"];
+            outcome: components["schemas"]["GoalOutcome"] | null;
+            id: string;
+            /** @description The company, department, team or person it belongs to. */
+            placeName: string;
+            title: string;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            startDate: string;
+            /** Format: date-time */
+            endDate: string;
+            /** @description The average of its key results, 0 to 100. */
+            progress: number;
+            keyResults: components["schemas"]["KeyResultDto"][];
+        };
+        ObjectivePageDto: {
+            items: components["schemas"]["ObjectiveSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        PlaceChoiceDto: {
+            level: components["schemas"]["GoalLevel"];
+            name: string;
+            /** Format: uuid */
+            organisationId?: string;
+            /**
+             * Format: uuid
+             * @description For a department or team.
+             */
+            departmentId?: string;
+            /** Format: uuid */
+            teamId?: string;
+            /**
+             * Format: uuid
+             * @description For a personal goal.
+             */
+            personId?: string;
+        };
+        GoalPlacesDto: {
+            /** @description Where the caller may set goals. */
+            items: components["schemas"]["PlaceChoiceDto"][];
+            total: number;
+        };
+        KeyResultInputDto: {
+            /**
+             * Format: uuid
+             * @description Leave out for a new one.
+             */
+            id?: string;
+            name: string;
+            unit: string;
+            start: number;
+            target: number;
+            /**
+             * Format: uuid
+             * @description Follow the finished share of this project's tasks, from 0 to 100 percent.
+             */
+            projectId?: string | null;
+        };
+        CreateObjectiveDto: {
+            level: components["schemas"]["GoalLevel"];
+            title: string;
+            why?: string;
+            startDate: string;
+            endDate: string;
+            /**
+             * Format: uuid
+             * @description Whoever creates it, unless said otherwise.
+             */
+            ownerId?: string;
+            /** Format: uuid */
+            parentId?: string | null;
+            keyResults: components["schemas"]["KeyResultInputDto"][];
+            /** Format: uuid */
+            organisationId?: string;
+            /**
+             * Format: uuid
+             * @description For a department or team.
+             */
+            departmentId?: string;
+            /** Format: uuid */
+            teamId?: string;
+            /**
+             * Format: uuid
+             * @description For a personal goal.
+             */
+            personId?: string;
+        };
+        RelatedObjectiveDto: {
+            id: string;
+            title: string;
+            placeName: string;
+        };
+        CheckInDto: {
+            id: string;
+            keyResultId: string;
+            value: number;
+            note: string;
+            author: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ObjectiveDto: {
+            level: components["schemas"]["GoalLevel"];
+            pace: components["schemas"]["GoalPace"];
+            outcome: components["schemas"]["GoalOutcome"] | null;
+            id: string;
+            /** @description The company, department, team or person it belongs to. */
+            placeName: string;
+            title: string;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            startDate: string;
+            /** Format: date-time */
+            endDate: string;
+            /** @description The average of its key results, 0 to 100. */
+            progress: number;
+            keyResults: components["schemas"]["KeyResultDto"][];
+            why: string;
+            closingNote: string;
+            /** Format: date-time */
+            closedAt: string | null;
+            /** @description What it contributes to, if the caller may see that. */
+            parent: components["schemas"]["RelatedObjectiveDto"] | null;
+            /** @description What contributes to it. */
+            children: components["schemas"]["RelatedObjectiveDto"][];
+            /** @description Latest first, at most 100. */
+            checkIns: components["schemas"]["CheckInDto"][];
+            /** @description Change what it says. */
+            canEdit: boolean;
+            /** @description Say how far it has come. */
+            canCheckIn: boolean;
+        };
+        UpdateObjectiveDto: {
+            title?: string;
+            why?: string;
+            startDate?: string;
+            endDate?: string;
+            /** Format: uuid */
+            ownerId?: string;
+            /** Format: uuid */
+            parentId?: string | null;
+            /** @description All of them. One left out is deleted, with its history. */
+            keyResults?: components["schemas"]["KeyResultInputDto"][];
+        };
+        CreateCheckInDto: {
+            /** Format: uuid */
+            keyResultId: string;
+            value: number;
+            note?: string;
+        };
+        CloseObjectiveDto: {
+            outcome: components["schemas"]["GoalOutcome"];
+            /** @description What was learned. */
+            note?: string;
+        };
+        /** @enum {string} */
+        KpiCadence: "WEEKLY" | "MONTHLY";
+        /**
+         * @description Set when SpotWork works it out by itself.
+         * @enum {string}
+         */
+        KpiMetric: "TASKS_FINISHED" | "ON_TIME_RATE" | "DAYS_TO_FINISH" | "REPORT_RATE";
+        KpiValueDto: {
+            /**
+             * Format: date-time
+             * @description The first day of the week or month.
+             */
+            start: string;
+            /** @description Null when nothing is known for it. */
+            value: number | null;
+            note: string;
+        };
+        KpiDto: {
+            level: components["schemas"]["GoalLevel"];
+            cadence: components["schemas"]["KpiCadence"];
+            /** @description Set when SpotWork works it out by itself. */
+            metric: components["schemas"]["KpiMetric"] | null;
+            id: string;
+            placeName: string;
+            name: string;
+            about: string;
+            unit: string;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            target: number;
+            lowerIsBetter: boolean;
+            /** @description The last twelve weeks or months, the current one last. */
+            values: components["schemas"]["KpiValueDto"][];
+            /** @description For the last period that is over. Null when nothing is known for it. */
+            met: boolean | null;
+            canEdit: boolean;
+            /** @description Enter figures. Never for one that is worked out. */
+            canRecord: boolean;
+        };
+        KpiPageDto: {
+            items: components["schemas"]["KpiDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        CreateKpiDto: {
+            level: components["schemas"]["GoalLevel"];
+            cadence: components["schemas"]["KpiCadence"];
+            metric?: components["schemas"]["KpiMetric"] | null;
+            name: string;
+            about?: string;
+            unit: string;
+            target: number;
+            lowerIsBetter: boolean;
+            /** Format: uuid */
+            ownerId?: string;
+            /** Format: uuid */
+            organisationId?: string;
+            /**
+             * Format: uuid
+             * @description For a department or team.
+             */
+            departmentId?: string;
+            /** Format: uuid */
+            teamId?: string;
+            /**
+             * Format: uuid
+             * @description For a personal goal.
+             */
+            personId?: string;
+        };
+        UpdateKpiDto: {
+            name?: string;
+            about?: string;
+            target?: number;
+            /** Format: uuid */
+            ownerId?: string;
+        };
+        RecordKpiDto: {
+            /** @description Any day of the week or month it is for. */
+            day: string;
+            value: number;
+            note?: string;
+        };
+        LookedAfterDto: {
+            person: components["schemas"]["PersonRefDto"];
+            openGoals: number;
+            /** @description The average of their open goals, 0 to 100. Null without any. */
+            progress: number | null;
+            /** Format: date-time */
+            lastReviewEnd: string | null;
+            openReviewId: string | null;
+        };
+        LookedAfterPageDto: {
+            items: components["schemas"]["LookedAfterDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        WorkFactsDto: {
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
+            finishedTasks: number;
+            /** @description Of those, how many were urgent or high priority. */
+            importantTasks: number;
+            /** @description The points of the finished tasks that had any. */
+            points: number;
+            withDueDate: number;
+            onTime: number;
+            /** @description As things stand now. */
+            openTasks: number;
+            overdueTasks: number;
+            /** @description Open work that cannot go on, which is seldom the person's own doing. */
+            blockedTasks: number;
+            /** @description Daily reports that named a blocker. */
+            reportedBlockers: number;
+            /** @description Working days of approved leave that began in the period. */
+            leaveDays: number;
+        };
+        DevelopmentItemDto: {
+            id: string;
+            title: string;
+            detail: string;
+            /** Format: date-time */
+            dueDate: string | null;
+            /** Format: date-time */
+            doneAt: string | null;
+        };
+        /** @enum {string} */
+        ReviewState: "OPEN" | "SHARED" | "ACKNOWLEDGED";
+        ReviewSummaryDto: {
+            state: components["schemas"]["ReviewState"];
+            id: string;
+            person: components["schemas"]["PersonRefDto"];
+            reviewer: components["schemas"]["PersonRefDto"];
+            /** Format: date-time */
+            startDate: string;
+            /** Format: date-time */
+            endDate: string;
+            /** Format: date-time */
+            sharedAt: string | null;
+        };
+        PersonPerformanceDto: {
+            person: components["schemas"]["PersonRefDto"];
+            facts: components["schemas"]["WorkFactsDto"];
+            objectives: components["schemas"]["ObjectiveSummaryDto"][];
+            kpis: components["schemas"]["KpiDto"][];
+            development: components["schemas"]["DevelopmentItemDto"][];
+            /** @description Latest first. */
+            reviews: components["schemas"]["ReviewSummaryDto"][];
+            /** @description Start a review and set goals. */
+            isManager: boolean;
+            /** @description Change the development plan. */
+            canPlan: boolean;
+        };
+        SaveDevelopmentItemDto: {
+            title: string;
+            detail?: string;
+            dueDate?: string | null;
+        };
+        UpdateDevelopmentItemDto: {
+            title?: string;
+            detail?: string;
+            dueDate?: string | null;
+            done?: boolean;
+        };
+        FeedbackDto: {
+            id: string;
+            from: components["schemas"]["PersonRefDto"] | null;
+            to: components["schemas"]["PersonRefDto"];
+            body: string;
+            /** @description Thanks that colleagues can read. Otherwise only the two of them can. */
+            public: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            canDelete: boolean;
+        };
+        FeedbackPageDto: {
+            items: components["schemas"]["FeedbackDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        GiveFeedbackDto: {
+            /** Format: uuid */
+            toId: string;
+            body: string;
+            public: boolean;
+        };
+        ReviewPageDto: {
+            items: components["schemas"]["ReviewSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        StartReviewDto: {
+            /** Format: uuid */
+            personId: string;
+            startDate: string;
+            endDate: string;
+        };
+        /**
+         * @description Chosen by the reviewer, never worked out.
+         * @enum {string}
+         */
+        ReviewSummary: "ABOVE" | "MEETS" | "BELOW";
+        ReviewDto: {
+            state: components["schemas"]["ReviewState"];
+            /** @description Chosen by the reviewer, never worked out. */
+            summary: components["schemas"]["ReviewSummary"] | null;
+            /** @description In the person's own words. Null to others until it is sent. */
+            selfText: string | null;
+            /** Format: date-time */
+            selfSentAt: string | null;
+            /** @description What the reviewer wrote. All null to the person until it is shared. */
+            quality: string | null;
+            context: string | null;
+            strengths: string | null;
+            growth: string | null;
+            /** @description As they stood when it was shared, or as they stand now. */
+            facts: components["schemas"]["WorkFactsDto"];
+            reply: string;
+            /** Format: date-time */
+            acknowledgedAt: string | null;
+            canWriteSelf: boolean;
+            canWrite: boolean;
+            canAcknowledge: boolean;
+            id: string;
+            person: components["schemas"]["PersonRefDto"];
+            reviewer: components["schemas"]["PersonRefDto"];
+            /** Format: date-time */
+            startDate: string;
+            /** Format: date-time */
+            endDate: string;
+            /** Format: date-time */
+            sharedAt: string | null;
+        };
+        WriteReviewDto: {
+            summary?: components["schemas"]["ReviewSummary"] | null;
+            /** @description How good the work was, with examples. */
+            quality?: string;
+            /** @description How hard the work was, how much there was, and what stood in the way. */
+            context?: string;
+            strengths?: string;
+            growth?: string;
+        };
+        WriteSelfDto: {
+            text: string;
+            /** @description Lets the reviewer read it. After that it stays as it is. */
+            send: boolean;
+        };
+        AcknowledgeDto: {
+            reply?: string;
+        };
+        /** @enum {string} */
         ChannelKind: "CHANNEL" | "GROUP" | "DIRECT";
         ConversationDto: {
             kind: components["schemas"]["ChannelKind"];
@@ -5958,7 +6941,7 @@ export interface components {
             on: boolean;
         };
         /** @enum {string} */
-        NotificationTopic: "TASKS" | "MENTIONS" | "MESSAGES" | "DEADLINES" | "REPORTS" | "ANNOUNCEMENTS" | "EVENTS" | "APPROVALS" | "FORMS" | "SECURITY";
+        NotificationTopic: "TASKS" | "MENTIONS" | "MESSAGES" | "DEADLINES" | "REPORTS" | "ANNOUNCEMENTS" | "EVENTS" | "APPROVALS" | "FORMS" | "GOALS" | "SECURITY";
         NotificationDto: {
             topic: components["schemas"]["NotificationTopic"];
             id: string;
@@ -10990,6 +11973,923 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                };
+            };
+        };
+    };
+    Analytics_metrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricListDto"];
+                };
+            };
+            /** @description Requires analytics.view */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Analytics_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportResultDto"];
+                };
+            };
+            /** @description Requires analytics.view */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Analytics_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportReportDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Requires analytics.view */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Analytics_forecast: {
+        parameters: {
+            query?: {
+                organisationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastListDto"];
+                };
+            };
+            /** @description Requires analytics.view */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Analytics_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedReportListDto"];
+                };
+            };
+            /** @description Requires analytics.view */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Analytics_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveReportDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedReportDto"];
+                };
+            };
+            /** @description Requires analytics.view */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Analytics_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires analytics.view */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Analytics_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateReportDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedReportDto"];
+                };
+            };
+            /** @description Requires analytics.view */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Objectives_list: {
+        parameters: {
+            query: {
+                /** @description MINE are personal or led by the caller, COMPANY those of places, PEOPLE those of people the caller looks after. */
+                view: "MINE" | "COMPANY" | "PEOPLE";
+                state?: "OPEN" | "CLOSED";
+                organisationId?: string;
+                personId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectivePageDto"];
+                };
+            };
+        };
+    };
+    Objectives_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateObjectiveDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectiveDto"];
+                };
+            };
+        };
+    };
+    Objectives_places: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalPlacesDto"];
+                };
+            };
+        };
+    };
+    Objectives_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectiveDto"];
+                };
+            };
+        };
+    };
+    Objectives_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Objectives_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateObjectiveDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectiveDto"];
+                };
+            };
+        };
+    };
+    Objectives_checkIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCheckInDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectiveDto"];
+                };
+            };
+        };
+    };
+    Objectives_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseObjectiveDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectiveDto"];
+                };
+            };
+        };
+    };
+    Objectives_reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectiveDto"];
+                };
+            };
+        };
+    };
+    Kpis_list: {
+        parameters: {
+            query: {
+                view: "MINE" | "COMPANY" | "PEOPLE";
+                organisationId?: string;
+                personId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiPageDto"];
+                };
+            };
+        };
+    };
+    Kpis_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateKpiDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiDto"];
+                };
+            };
+        };
+    };
+    Kpis_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Kpis_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateKpiDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiDto"];
+                };
+            };
+        };
+    };
+    Kpis_enter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordKpiDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiDto"];
+                };
+            };
+        };
+    };
+    Performance_list: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookedAfterPageDto"];
+                };
+            };
+        };
+    };
+    Performance_person: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonPerformanceDto"];
+                };
+            };
+        };
+    };
+    Performance_addItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDevelopmentItemDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevelopmentItemDto"];
+                };
+            };
+        };
+    };
+    Performance_removeItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Performance_updateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDevelopmentItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevelopmentItemDto"];
+                };
+            };
+        };
+    };
+    Performance_feedback: {
+        parameters: {
+            query: {
+                /** @description THANKS are open to colleagues. RECEIVED and GIVEN are the caller's own, private ones included. */
+                view: "THANKS" | "RECEIVED" | "GIVEN";
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackPageDto"];
+                };
+            };
+        };
+    };
+    Performance_give: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveFeedbackDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackDto"];
+                };
+            };
+        };
+    };
+    Performance_removeFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Performance_reviews: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewPageDto"];
+                };
+            };
+        };
+    };
+    Performance_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartReviewDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDto"];
+                };
+            };
+        };
+    };
+    Performance_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDto"];
+                };
+            };
+        };
+    };
+    Performance_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Performance_write: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WriteReviewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDto"];
+                };
+            };
+        };
+    };
+    Performance_writeSelf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WriteSelfDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDto"];
+                };
+            };
+        };
+    };
+    Performance_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDto"];
+                };
+            };
+        };
+    };
+    Performance_acknowledge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcknowledgeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDto"];
                 };
             };
         };

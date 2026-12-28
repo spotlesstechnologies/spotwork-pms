@@ -28,6 +28,9 @@ export const PERMISSIONS = {
   'report.review': ['Reports', 'Read and review the daily reports of people who mainly work here'],
   'request.manage': ['Requests', 'Set up kinds of request, and see and pass on the requests of people who mainly work here. Confidential ones stay private'],
   'workforce.manage': ['Workforce', 'See and look after the leave, attendance and timesheets of people who mainly work here. For the whole company: also kinds of leave, holidays and hours of work'],
+  'analytics.view': ['Reports', 'Build, save and export reports. Each figure covers only what the person may see anyway'],
+  'objective.manage': ['Goals', 'Set the goals and KPIs of the company, departments and teams here'],
+  'performance.manage': ['Workforce', 'See personal goals, reviews and development plans of people who mainly work here'],
   'form.manage': ['Forms', 'Create forms, surveys and polls for the people here. Answers are read only by the owner of a form and the readers they name'],
   'channel.manage': ['Communication', 'Create announcements and company-wide channels, manage public channels, and keep company calendars. Private conversations stay private'],
 } as const satisfies Record<string, readonly [category: string, description: string]>;
@@ -40,8 +43,8 @@ export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
  * comparing rank, so HR can still appoint and manage a project manager without
  * being able to open every project, read every report or address everyone.
  */
-export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication', 'Requests', 'Workforce', 'Forms'].includes(PERMISSIONS[key][0]);
-const DELIVERY = PERMISSION_KEYS.filter((k) => isDelivery(k) && k !== 'request.manage' && k !== 'workforce.manage');
+export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication', 'Requests', 'Workforce', 'Forms', 'Goals'].includes(PERMISSIONS[key][0]);
+const DELIVERY = PERMISSION_KEYS.filter((k) => isDelivery(k) && k !== 'request.manage' && k !== 'workforce.manage' && k !== 'performance.manage');
 
 const DIRECTORY: PermissionKey[] = ['organisation.read', 'department.read', 'team.read', 'employee.read'];
 
@@ -62,8 +65,8 @@ export const SYSTEM_ROLES: SystemRole[] = [
   {
     key: 'super_admin',
     name: 'Super Administrator',
-    description: 'Runs the platform. Does not see executive reporting, daily reports, leave or attendance.',
-    permissions: PERMISSION_KEYS.filter((k) => k !== 'executive.view' && k !== 'report.review' && k !== 'workforce.manage'),
+    description: 'Runs the platform. Does not see executive reporting, daily reports, leave, attendance or performance reviews.',
+    permissions: PERMISSION_KEYS.filter((k) => k !== 'executive.view' && k !== 'report.review' && k !== 'workforce.manage' && k !== 'performance.manage'),
   },
   {
     key: 'head_of_operations',
@@ -74,6 +77,7 @@ export const SYSTEM_ROLES: SystemRole[] = [
       ...DELIVERY,
       'request.manage',
       'workforce.manage',
+      'performance.manage',
       'admin.access',
       'department.manage',
       'team.manage',
@@ -96,6 +100,8 @@ export const SYSTEM_ROLES: SystemRole[] = [
       'role.assign',
       'request.manage',
       'workforce.manage',
+      'performance.manage',
+      'analytics.view',
       'form.manage',
     ],
   },
@@ -109,7 +115,7 @@ export const SYSTEM_ROLES: SystemRole[] = [
     key: 'project_manager',
     name: 'Project Manager',
     description: 'Creates and delivers their own projects.',
-    permissions: [...DIRECTORY, 'project.create'],
+    permissions: [...DIRECTORY, 'project.create', 'analytics.view'],
   },
   { key: 'team_lead', name: 'Team Lead', description: 'Leads a team.', permissions: [...DIRECTORY, 'team.manage'] },
   { key: 'software_developer', name: 'Software Developer', description: 'Builds software.', permissions: DIRECTORY },

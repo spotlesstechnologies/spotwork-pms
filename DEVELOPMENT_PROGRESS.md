@@ -56,6 +56,9 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Attendance | Clock in and out, corrections that someone else agrees to, a view of the day for managers. Nothing is recorded that people did not enter themselves |
 | Timesheets | Hours on tasks and other work by the week, sent for approval. Approved hours can be exported for payroll as CSV |
 | Forms, surveys and polls | Eight kinds of question, conditions, templates, anonymous answers, results with charts, CSV. An answer can start a request |
+| Goals and KPIs | Objectives for a company, department, team or person, with key results, check-ins and pace. A key result can follow a project. Weekly or monthly KPIs, entered or worked out |
+| Reviews, feedback and development | Written by the line manager beside what the person wrote, never scored by SpotWork. Thanks for all to read, private feedback, development plans |
+| Reports and analytics | 16 figures, each with its definition, by week, month, company, department, project or person. Own reports, saved or shared, a forecast for projects, and PDF, Excel and CSV |
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
 
@@ -66,9 +69,9 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 36 passed |
-| Backend API and database, real PostgreSQL | 289 passed |
+| Backend API and database, real PostgreSQL | 309 passed |
 | Frontend unit, admin unit | 77 and 7 passed |
-| Browser, workspace | 44 passed |
+| Browser, workspace | 49 passed |
 | Browser, admin | 6 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
@@ -82,10 +85,11 @@ Automated WCAG checks run inside the browser tests, on every main screen in both
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
 The browser results are from the built applications.
 
-In the last full run two of the 44 workspace tests stopped while the computer was short of memory: a test process crashed, and the accessibility scanner
-ran out of time. Both files passed when run again.
+In the last full run every browser test passed at the first attempt. The test of feedback had stopped twice before that, and was right to: it signed in as a
+contractor, who could not choose the colleague. Looking into it showed a real fault, now fixed: the API let contractors write to, and read thanks about, people
+outside their own directory.
 
-The updates for requests, workforce and forms were rehearsed on an older database with data in it. Nothing that was there changed, except that employee profiles
+The updates for requests, workforce, forms, goals and reports were rehearsed on an older database with data in it. Nothing that was there changed, except that employee profiles
 gained an empty column. Undoing them, as described in docs/AUDIT.md, and applying them again was rehearsed too, and showed two gaps in those instructions, now closed.
 
 Opening tasks in a side panel first broke nine of these tests. Eight only needed the panel closed before going on; one showed a real
@@ -113,8 +117,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 ## Known limits
 
-- **In the prototype but not built, so not in the menu:** knowledge base, whiteboards, notes,
-  personal goals and analytics, integrations, and the AI assistant.
+- **In the prototype but not built, so not in the menu:** knowledge base, whiteboards, notes, integrations, and the AI assistant.
 - The administration portal follows the prototype the owner supplied in December 2026. Its invented figures were not copied.
 - Finance, Integrations and SpotWork AI have pages in the admin portal that say "Not connected". Each needs a real source first.
 - Still missing from that prototype: Performance & KPIs, department and due-date filters on the dashboard, and the attendance export.
@@ -168,6 +171,8 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Someone without a line manager, as the CEO usually is, cannot send a request that a line manager decides.
 - The stages of a request come one after another, never side by side. Leave does not carry over to the next year by itself.
 - Planning of shifts, equipment, checklists for joining and leaving, and HR cases do not exist. Forms cannot ask for a file.
+- Nobody is reminded to check in on a goal. Reports are not sent by email on a schedule.
+- The forecast assumes that no work is added. It is a range, not a promise.
 - The full test run needs about 2.5 GB of free memory. With less, browsers and Prisma fail to start.
 
 ## Left out of Phase 2
@@ -182,13 +187,13 @@ The brief also names these for projects and tasks. None of them exists yet:
 
 ## Not started
 
-Calls, meetings, screen sharing, performance, documents, automation, AI, enterprise search,
-integrations, single sign-on, exports, and Azure infrastructure. Order and acceptance criteria are in
+Calls, meetings, screen sharing, documents, automation, AI, enterprise search,
+integrations, single sign-on, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. Goals and performance reviews, reports and analytics; then the knowledge base, notes and whiteboards; then integrations and SpotWork AI; then getting ready to go live.
+1. The knowledge base, notes and whiteboards; then integrations and SpotWork AI; then getting ready to go live.
 2. Calls, meetings and screen sharing need a LiveKit media server. Windows does not allow it to run on this computer, so the
    owner must first choose where it runs: LiveKit Cloud, or a server of their own.
 

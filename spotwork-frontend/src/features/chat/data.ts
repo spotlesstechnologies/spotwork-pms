@@ -162,6 +162,8 @@ export function applyEvent(queries: QueryClient, event: LiveEvent) {
       stale(['requests']);
       stale(['leave']);
       stale(['forms', 'list']);
+      stale(['objectives']);
+      stale(['performance']);
       stale(['attendance']);
       stale(['timesheets']);
       stale(['notifications', 'list']);

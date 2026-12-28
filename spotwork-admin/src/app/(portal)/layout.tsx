@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Building2, CalendarDays, ClipboardList, Clock, Columns3, FolderKanban, HeartPulse, House, KeyRound, Landmark, ListChecks, Network, Plug, ScrollText, Settings, ShieldCheck, Sparkles, Stamp, TriangleAlert, Users, Video, Workflow } from 'lucide-react';
+import { Activity, Building2, CalendarDays, ChartLine, ClipboardList, Clock, Columns3, FolderKanban, HeartPulse, House, KeyRound, Landmark, ListChecks, Network, Plug, ScrollText, Settings, ShieldCheck, Sparkles, Stamp, TriangleAlert, Users, Video, Workflow } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { GroupCompanies } from '@/features/companies';
 import { CreateDialogs, CreateMenu, useCreations } from '@/features/create';
@@ -41,6 +41,7 @@ const config: ShellConfig = {
     { section: 'Executive', href: '/operations', label: 'Operations Command', icon: Activity, permission: 'project.read', key: 'c' },
     { section: 'Executive', href: '/employees', label: 'Teams & Employees', icon: Users, permission: 'employee.read', key: 'e' },
     { section: 'Executive', href: '/finance', label: 'Finance & Revenue', icon: Landmark, permission: 'executive.view' },
+    { section: 'Executive', href: '/analytics', label: 'Reports & Analytics', icon: ChartLine, permission: 'analytics.view', key: 'y' },
     { section: 'Executive', href: '/requests', label: 'Approvals & Requests', icon: Stamp, Badge: RequestsBadge, key: 'q' },
     { section: 'Executive', href: '/risks', label: 'Risk Register', icon: TriangleAlert, permission: 'project.read', key: 'i' },
     { section: 'Work management', href: '/tasks', label: 'All Tasks', icon: ListChecks, permission: 'project.read', key: 't' },

@@ -15,6 +15,8 @@ What is implemented and tested, and what is not. Tests are in
 | Private events | Seen by the organiser and the people invited. No role opens them. Asking whether someone is free gives times, never what they are doing (ADR 0015) |
 | Requests | Seen by those taking part and by those who run requests there; confidential kinds only by those taking part. Nobody decides on their own (ADR 0017) |
 | Leave and hours | Seen by the person, their manager and HR. Colleagues see that someone is away, never why. No covert recording of any kind (ADR 0018) |
+| Reviews and personal goals | Seen by the person, their line manager and HR. Administrators cannot open them. No score is worked out (ADR 0020) |
+| Reports and exports | Show only what the reader could open anyway. Each export is in the audit log (ADR 0021) |
 | Answers to forms | Read by the owner and named readers only, whatever role others hold. Anonymous ones carry no name or time (ADR 0019) |
 | Live connections | Admitted with the same session check as a request; carry ids, never content; closed the moment the session ends |
 | Notifications | Never contain the words of a message or comment. Browser ones are encrypted for one browser, end with its sign-in, and go only to the known push services |
