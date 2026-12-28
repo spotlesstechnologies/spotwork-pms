@@ -32,7 +32,7 @@ missing parts are named and are not shown in the interface.
 | 32 | Approvals | Done | Kinds of request, stages, stand-ins, escalation, changes asked for, history, files | Stages side by side |
 | 33 | Goals and performance | Done | Objectives with key results, KPIs, thanks and private feedback, reviews in the words of the manager and the person, development plans | Reminders to check in |
 | 34 | Analytics | Partly | Trends, delivery, burndown, report builder with 16 defined figures, saved and shared reports, forecast, PDF, Excel and CSV | Reports sent by email on a schedule |
-| 35 | Automation | **Missing** | | |
+| 35 | Automation | Done | Builder, ten templates, conditions, seven kinds of step, history, failures, trying again, on and off, all projects in the admin portal | Summaries across the company |
 | 37 | Integrations | Partly, never run against the real services | GitHub, GitLab, webhooks, keys for the REST API, calendars that follow SpotWork | Entra ID, Google Drive, OneDrive, Figma, Vercel, Azure; calendars in both directions |
 | 36 | SpotWork AI | Done, never run against the real service | Questions about projects, tasks, pages, chat, notes and calendar; summaries; suggested tasks, risks, comments and notes; daily limit; usage | Reading attached files |
 | 38 | Search | Partly | Projects, tasks, people, files, pages and actions together; messages in Chat | Words inside files, filters |
@@ -98,7 +98,19 @@ The redesign is on its own branch, so `main` still holds the earlier version.
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
 
-The newest update comes first. It takes calls back to two people at a time, and forgets those of the last day.
+The newest update comes first. **This deletes all automations and their history.** What they did stays, but no longer says that an automation did it.
+
+```sql
+BEGIN;
+ALTER TABLE "TaskActivity" DROP COLUMN "automation";
+ALTER TABLE "TaskComment" DROP COLUMN "automation";
+DROP TABLE "AutomationRun", "Automation";
+DROP TYPE "AutomationState";
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270123090000_automations';
+COMMIT;
+```
+
+Group calls are undone next. That takes calls back to two people at a time, and forgets those of the last day.
 
 ```sql
 BEGIN;

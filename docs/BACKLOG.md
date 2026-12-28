@@ -60,7 +60,7 @@ Forms, surveys, polls, the knowledge base, notes and whiteboards work. Still to 
 
 ## Phase 6: Enterprise intelligence
 
-SpotWork AI works, once a key is set. Still to do: automation, search inside files and documents, Microsoft Entra ID, Google Drive and OneDrive. GitHub, GitLab, webhooks, keys for programs and one-way calendars work.
+SpotWork AI works, once a key is set. Automations work. Still to do: search inside files and documents, Microsoft Entra ID, Google Drive and OneDrive. GitHub, GitLab, webhooks, keys for programs and one-way calendars work.
 
 - The assistant answers only from records the asker could open.
 - It has no action that changes employment, status or pay.

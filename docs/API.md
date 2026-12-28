@@ -62,6 +62,8 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `KEY_ENDED`, `KEY_NOT_ALLOWED`, `TOO_MANY_KEYS` | Make a new key; it opens only some routes, or only reads; end one first |
 | `INVALID_ADDRESS`, `TOO_MANY_WEBHOOKS`, `NOT_FAILED` | The message says what is wrong with the address; 50 webhooks a company; only a failed message can be sent again |
 | `BAD_SIGNATURE`, `INVALID_BODY`, `TOO_MANY_REPOSITORIES` | The secret at GitHub or GitLab is wrong; choose JSON there; 10 repositories a project |
+| `INVALID_AUTOMATION`, `NOT_A_MEMBER`, `TOO_MANY_AUTOMATIONS` | The message says what is missing; choose people of the project; 50 a project |
+| `AUTOMATION_CHANGED` | Someone else changed it. Read it again |
 | `RATE_LIMITED` | Wait a minute |
 
 ## Live updates

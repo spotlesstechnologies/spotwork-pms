@@ -21,6 +21,7 @@ What is implemented and tested, and what is not. Tests are in
 | Calls | Only the people of the conversation, and all see who is in it. Encrypted between their browsers, never through the API, never recorded. No role can listen in, and no history is kept (ADR 0030) |
 | Who gives out tasks | Only a project's managers, and leaders who may manage it. The API refuses anyone else, also for themselves |
 | SpotWork AI | Off until set up and turned on. Sees only what the person asking may open, and no records about people. Changes nothing without their yes. What it looks up is sent to Anthropic (ADR 0025) |
+| Automations | Built by managers of a project, seen by its people. Work with the rights of whoever answers for them, checked at each run. No step touches records of people. Changes are in the audit log (ADR 0027) |
 | Keys for programs | Never more than the person who made it, only named parts of the API, never private words or records of people. Stored as hashes, end after a year at most, and appear in the audit log (ADR 0026) |
 | Webhooks | https to the public internet only, checked while connecting; signed; names only, never words. Set up by administrators (ADR 0026) |
 | Messages from GitHub and GitLab | Read only after their signature is found right. They can add links to tasks of one project, and nothing else (ADR 0026) |

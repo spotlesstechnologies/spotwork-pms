@@ -64,6 +64,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | My notes | Notebooks, pins, reminders, sharing with chosen people, links to a project or event, bookmarks. Nobody else can open them, whatever their role |
 | Whiteboards | Sticky notes, shapes, lines, drawing by hand, templates. Several people draw at once and see each other's pointers. Comments. Private until shared |
 | SpotWork AI | Answers questions about what the person may open, summarises, and suggests tasks, risks, comments and notes that wait for a yes. Off until a key is set and an administrator turns it on |
+| Automation Centre | Rules of a project, built from ten templates or from nothing: when, only if, then. History, failures, trying again, on and off. The admin portal shows those of every project one manages |
 | Integrations | Commits and pull requests from GitHub and GitLab on the tasks they name; signed webhooks with retries and a list of messages; keys for own programs; a private address to follow one's calendar in Google Calendar, Outlook or Apple Calendar. The page in the admin portal says "Connected" only for what has really worked |
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
@@ -74,11 +75,11 @@ Run on Windows 11, Node 24.24.
 
 | Suite | Result |
 |---|---|
-| Backend unit | 43 passed |
-| Backend API and database, real PostgreSQL | 421 passed |
-| Frontend unit, admin unit | 96 and 7 passed |
-| Browser, workspace | 58 passed |
-| Browser, admin | 14 passed |
+| Backend unit | 47 passed |
+| Backend API and database, real PostgreSQL | 388 passed. Figures above 390 given here before had counted the unit tests as well |
+| Frontend unit, admin unit | 99 and 7 passed |
+| Browser, workspace | 59 passed, one of them after its test was corrected |
+| Browser, admin | 15 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 
@@ -91,7 +92,8 @@ Automated WCAG checks run inside the browser tests, on every main screen in both
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
 The browser results are from the built applications.
 
-In the last full run, with integrations, everything passed at the first attempt. In an earlier one, 49 of the 53 workspace tests passed. The other four looked for a link called "Board" and now also found "Whiteboards". They were made exact, and their files passed when
+In the last full run, with automations, one of the 59 workspace tests failed: the new one opened a page before it had signed in. Corrected, it passed. An admin test had shown a real fault, now fixed and tested:
+the list of messages of a webhook could say "Waiting" for ever. In an earlier one, 49 of the 53 workspace tests passed. The other four looked for a link called "Board" and now also found "Whiteboards". They were made exact, and their files passed when
 run again. The new tests had first shown tick boxes too small for a finger, now larger. Reading the rules again showed that someone who had left a project was still told of comments on its
 pages. That is fixed, and has a test.
 
@@ -99,7 +101,7 @@ The test of feedback had stopped twice in an earlier run, and was right to: it s
 contractor, who could not choose the colleague. Looking into it showed a real fault, now fixed: the API let contractors write to, and read thanks about, people
 outside their own directory.
 
-The updates for requests, workforce, forms, goals, reports, knowledge, notes, whiteboards, SpotWork AI and integrations were rehearsed on an older database with data in it. Nothing that was there changed, except that employee profiles
+The updates for requests, workforce, forms, goals, reports, knowledge, notes, whiteboards, SpotWork AI, integrations and automations were rehearsed on an older database with data in it. Nothing that was there changed, except that employee profiles
 gained an empty column. Undoing them, as described in docs/AUDIT.md, and applying them again was rehearsed too, and showed two gaps in those instructions, now closed.
 
 Opening tasks in a side panel first broke nine of these tests. Eight only needed the panel closed before going on; one showed a real
@@ -202,13 +204,13 @@ The brief also names these for projects and tasks. None of them exists yet:
 
 ## Not started
 
-Calls of more than eight people, folders for documents, automation, enterprise search,
+Calls of more than eight people, folders for documents, enterprise search,
 integrations with Google Drive, OneDrive, Figma, Vercel and Azure, single sign-on, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. Automation; then getting ready to go live.
+1. getting ready to go live.
 2. Calls of more than eight people need a LiveKit media server. Windows does not allow it to run on this computer, so the
    owner must first choose where it runs: LiveKit Cloud, or a server of their own.
 
