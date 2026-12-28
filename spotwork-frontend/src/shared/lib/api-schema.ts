@@ -6922,6 +6922,8 @@ export interface components {
             canEdit: boolean;
         };
         /** @enum {string} */
+        TaskDue: "NEXT_7_DAYS" | "LAST_7_DAYS" | "OVERDUE";
+        /** @enum {string} */
         TaskState: "OPEN" | "OVERDUE" | "UNASSIGNED" | "CLOSED" | "DUE_TODAY" | "UPCOMING" | "KEPT" | "COMPLETED" | "IN_PROGRESS" | "PENDING" | "BLOCKED";
         /** @enum {string} */
         TaskSort: "DUE" | "PRIORITY" | "NEWEST" | "TITLE";
@@ -12274,6 +12276,8 @@ export interface operations {
                 state?: "OPEN" | "CLOSED" | "ARCHIVED";
                 health?: components["schemas"]["ProjectHealth"];
                 organisationId?: string;
+                /** @description Only this department's projects, and those with a task given to someone who works in it. */
+                departmentId?: string;
                 /** @description Only projects the caller takes part in, leaving out those a role lets them see. */
                 mine?: boolean;
                 /** @description Only the caller's favourites. */
@@ -13424,6 +13428,8 @@ export interface operations {
     Tasks_list: {
         parameters: {
             query: {
+                /** @description By the date a task is due. NEXT_7_DAYS and LAST_7_DAYS both include today; OVERDUE covers open tasks only. */
+                due?: components["schemas"]["TaskDue"];
                 /**
                  * @description COMPLETED, IN_PROGRESS, PENDING and BLOCKED never overlap, and together make KEPT: all but cancelled tasks.
                  *     OVERDUE, UNASSIGNED, DUE_TODAY and UPCOMING (the seven days after today) cover open tasks only. Omit for every task.
@@ -13438,6 +13444,8 @@ export interface operations {
                 projectId?: string;
                 assigneeId?: string;
                 creatorId?: string;
+                /** @description Only tasks given to someone who works in this department. */
+                departmentId?: string;
                 milestoneId?: string;
                 labelId?: string;
                 /** @description Includes the subtasks of tasks in the sprint. The same goes for epics and releases. */
@@ -13469,9 +13477,13 @@ export interface operations {
     Tasks_summary: {
         parameters: {
             query?: {
+                /** @description By the date a task is due. NEXT_7_DAYS and LAST_7_DAYS both include today; OVERDUE covers open tasks only. */
+                due?: components["schemas"]["TaskDue"];
                 organisationId?: string;
                 projectId?: string;
                 assigneeId?: string;
+                /** @description Only tasks given to someone who works in this department. */
+                departmentId?: string;
             };
             header?: never;
             path?: never;
@@ -13492,10 +13504,14 @@ export interface operations {
     Tasks_activity: {
         parameters: {
             query: {
+                /** @description By the date a task is due. NEXT_7_DAYS and LAST_7_DAYS both include today; OVERDUE covers open tasks only. */
+                due?: components["schemas"]["TaskDue"];
                 organisationId?: string;
                 projectId?: string;
                 /** @description Only what happened to this person's tasks. */
                 assigneeId?: string;
+                /** @description Only tasks given to someone who works in this department. */
+                departmentId?: string;
                 page: number;
                 pageSize: number;
             };
@@ -14701,6 +14717,8 @@ export interface operations {
                 from: string;
                 /** @description At most 62 days later. */
                 to: string;
+                organisationId?: string;
+                departmentId?: string;
             };
             header?: never;
             path?: never;

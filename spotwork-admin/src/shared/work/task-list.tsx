@@ -293,7 +293,7 @@ export function PlanFilter({ plan, value, onChange }: { plan: Plan; value: PlanC
 
 /** A searchable, paged list. Remount it with a new `key` to start from a different state. */
 export function TaskList({ scope, initialState = 'OPEN', caption, linked, hideProject, personal, plan, initial, views, bulk }: {
-  scope: { projectId?: string; assigneeId?: string; creatorId?: string; organisationId?: string; watching?: boolean };
+  scope: { projectId?: string; assigneeId?: string; creatorId?: string; organisationId?: string; watching?: boolean; departmentId?: string; due?: Schemas['TaskDue'] };
   initialState?: TaskState;
   caption: string;
   linked?: boolean;

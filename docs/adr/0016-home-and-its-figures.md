@@ -27,3 +27,13 @@ A panel added later appears by itself, and the name of one since removed is pass
 
 Names of projects and tasks can be confidential and computers are shared, so the list lasts as long as the tab, is never sent
 anywhere, and is wiped on signing out.
+
+## Narrowing the executive dashboard
+
+The dashboard can be narrowed to a company, a department and the date tasks are due. A task belongs to the departments of the
+people it is given to, not to that of its project; one nobody has belongs to none. A project counts for its own department and
+for any whose people have a task in it that was not cancelled. "Next 7 days" and "Last 7 days" both include today. "Overdue"
+means open and late, as everywhere else, so nothing completed is left under it.
+
+The API applies this in one place for figures and lists. The choice is kept in the address, and each figure passes it on to the
+list it opens, which shows it and can clear it. A department the caller may not see matches nothing.

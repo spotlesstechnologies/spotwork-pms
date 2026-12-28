@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { addDays, today } from '../../src/common/company-day.js';
 import { createTestApp, type TestApp } from '../support/app.js';
 
 let t: TestApp;
@@ -39,6 +40,60 @@ describe('task summary', () => {
     expect(after.total - before.total).toBe(2);
     expect(after.createdLately - before.createdLately).toBe(2);
     expect((await chidi.get(`/tasks?creatorId=${t.userId('chidi')}&projectId=${project.id}`)).body.total).toBe(2);
+  });
+});
+
+describe('figures of one department, or by due date', () => {
+  const day = (days: number) => addDays(today(), days).toISOString().slice(0, 10);
+
+  it('match their lists, alone and together', async () => {
+    const adaeze = await t.as('adaeze');
+    for (const departmentId of ['', ...t.seed.departments.values()]) {
+      for (const due of ['', 'NEXT_7_DAYS', 'LAST_7_DAYS', 'OVERDUE']) {
+        const scope = `${departmentId && `&departmentId=${departmentId}`}${due && `&due=${due}`}`;
+        const { body: s } = await adaeze.get(`/tasks/summary?${scope.slice(1)}`).expect(200);
+        const totalOf = async (state: string) => (await adaeze.get(`/tasks?state=${state}${scope}&pageSize=1`).expect(200)).body.total;
+        expect(s.total, scope).toBe(await totalOf('KEPT'));
+        expect(s.overdue, scope).toBe(await totalOf('OVERDUE'));
+        expect(s.items.find((i: any) => i.group === 'COMPLETED')?.count ?? 0, scope).toBe(await totalOf('COMPLETED'));
+      }
+    }
+    await adaeze.get('/tasks/summary?due=SOON').expect(400);
+    await adaeze.get('/tasks?departmentId=nonsense').expect(400);
+  });
+
+  it('go by where the person given the task works, and by the days around today', async () => {
+    const chidi = await t.as('chidi');
+    const departmentId = t.seed.departments.get('spoteat/Engineering')!;
+    const project = (await chidi.post('/projects', { name: 'Filters', key: 'FLT', organisationId: t.seed.organisations.get('spoteat'), departmentId }).expect(201)).body;
+    const make = async (title: string, dueDate: string, assigneeIds: string[]) => (await chidi.post(`/projects/${project.id}/tasks`, { title, dueDate, assigneeIds }).expect(201)).body;
+    const mine = [t.userId('chidi')];
+    for (const days of [-8, -7, -1, 0, 7, 8]) await make(`Day ${days}`, day(days), mine);
+    await make('Nobody has it', day(0), []);
+    const titles = async (q: string) => (await chidi.get(`/tasks?projectId=${project.id}&${q}`).expect(200)).body.items.map((i: any) => i.title);
+    expect(await titles('due=NEXT_7_DAYS&departmentId=' + departmentId)).toEqual(['Day 0', 'Day 7']);
+    expect(await titles('due=LAST_7_DAYS&departmentId=' + departmentId)).toEqual(['Day -7', 'Day -1', 'Day 0']);
+    expect(await titles('due=OVERDUE')).toEqual(['Day -8', 'Day -7', 'Day -1']);
+    expect(await titles('due=LAST_7_DAYS')).toContain('Nobody has it');
+
+    const changes = async (q: string) => (await chidi.get(`/tasks/activity?projectId=${project.id}&pageSize=50&${q}`).expect(200)).body.items;
+    const due = await changes('due=NEXT_7_DAYS&departmentId=' + departmentId);
+    expect(new Set(due.map((c: any) => c.taskTitle))).toEqual(new Set(['Day 0', 'Day 7']));
+  });
+
+  it('count a project for its own department and for one whose people work in it', async () => {
+    const adaeze = await t.as('adaeze');
+    const project = (await adaeze.get('/projects?search=FLT')).body.items[0];
+    const has = async (departmentId: string) => (await adaeze.get(`/projects?search=FLT&departmentId=${departmentId}`).expect(200)).body.total;
+    const own = t.seed.departments.get('spoteat/Engineering')!;
+    expect(await has(own)).toBe(1);
+    const halima = await t.prisma.membership.findFirstOrThrow({ where: { userId: t.userId('halima'), departmentId: { not: null } } });
+    expect(halima.departmentId).not.toBe(own);
+    expect(await has(halima.departmentId!)).toBe(0);
+    const task = await t.prisma.task.findFirstOrThrow({ where: { projectId: project.id, title: 'Nobody has it' } });
+    await t.prisma.projectMember.create({ data: { projectId: project.id, userId: t.userId('halima') } });
+    await t.prisma.taskAssignee.create({ data: { taskId: task.id, projectId: project.id, userId: t.userId('halima') } });
+    expect(await has(halima.departmentId!)).toBe(1);
   });
 });
 

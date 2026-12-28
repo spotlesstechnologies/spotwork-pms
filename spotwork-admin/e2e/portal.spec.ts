@@ -202,6 +202,50 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await expect(page.getByRole('heading', { name: 'Welcome, Adaeze' })).toBeVisible();
 });
 
+test('the dashboard narrows to a company, a department and due dates, and its figures open the same lists', async ({ page }) => {
+  await signIn(page, 'adaeze');
+  const filters = page.getByRole('region', { name: 'Filters' });
+  const figure = (name: string) => page.getByRole('region', { name: 'Figures' }).getByRole('link', { name: new RegExp(`^${name}`) });
+  const shown = async (name: string) => {
+    await expect(figure(name)).toContainText(/\d/);
+    return parseInt((await figure(name).innerText()).match(/\d+/)![0]);
+  };
+  const reset = filters.getByRole('button', { name: 'Reset' });
+  await expect(reset).toBeDisabled();
+  const everyone = await shown('Employees');
+
+  await filters.getByLabel('Company').selectOption({ label: 'SpotEat' });
+  await filters.getByLabel('Department').selectOption({ label: 'Engineering' });
+  await expect.poll(() => shown('Employees')).toBeLessThan(everyone);
+  await expectAccessible(page, 'ad-overview-filtered');
+  for (const [name, noun] of [['Open projects', 'projects?'], ['Overdue tasks', 'tasks?'], ['Employees', '(person|people)']] as const) {
+    const count = await shown(name);
+    expect(count, name).toBeGreaterThan(0);
+    await figure(name).click();
+    await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Welcome');
+    await expect(page.getByRole('status').filter({ hasText: new RegExp(`^${count} ${noun}$`) }), name).toBeVisible();
+    await expect(filters.getByLabel('Department').locator('option:checked')).toHaveText('Engineering');
+    await page.goBack();
+    await expect(filters.getByLabel('Department').locator('option:checked')).toHaveText('Engineering');
+  }
+
+  // Finished work is never overdue.
+  await filters.getByLabel('Task due').selectOption({ label: 'Overdue' });
+  await expect(figure('Completed tasks')).toContainText(/\b0\b/);
+  await page.getByRole('link', { name: /^View tasks/ }).click();
+  await expect(filters.getByLabel('Task due')).toHaveValue('OVERDUE');
+  await reset.click();
+  await expect(page).toHaveURL(/\/tasks$/);
+  await page.goBack();
+
+  // A department of another company does not linger.
+  await filters.getByLabel('Company').selectOption({ label: 'SpotRide' });
+  await expect(filters.getByLabel('Department')).toHaveValue('');
+  await reset.click();
+  await expect(filters.getByLabel('Company')).toHaveValue('');
+  await expect.poll(() => shown('Employees')).toBe(everyone);
+});
+
 test('HR sees staff but neither executive reporting nor security', async ({ page }) => {
   await signIn(page, 'halima');
   await expect(page.getByRole('heading', { name: 'Teams & Employees', level: 1 })).toBeVisible();

@@ -215,9 +215,9 @@ function CompanyFigures({ id, delivery: d }: { id: string; delivery: Schemas['De
   );
 }
 
-export const somePeople = (organisationId: string, pageSize: number) => ({
-  queryKey: ['employees', 'some', { organisationId, pageSize }],
-  queryFn: () => api<Schemas['EmployeePageDto']>('/employees', { query: { organisationId, pageSize, status: 'ACTIVE' } }),
+export const somePeople = (organisationId: string, pageSize: number, departmentId?: string) => ({
+  queryKey: ['employees', 'some', { organisationId, departmentId, pageSize }],
+  queryFn: () => api<Schemas['EmployeePageDto']>('/employees', { query: { organisationId, departmentId, pageSize, status: 'ACTIVE' } }),
 });
 
 function People({ organisationId }: { organisationId: string }) {

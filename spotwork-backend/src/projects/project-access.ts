@@ -8,6 +8,11 @@ export const visibleProjects = (me: Principal): Prisma.ProjectWhereInput => ({
   OR: [me.access.projectWhere('project.read'), { members: { some: { userId: me.userId } } }],
 });
 
+/** Tasks given to someone who works in a department, for callers who can see that department. */
+export const tasksOfDepartment = (me: Principal, departmentId: string): Prisma.TaskWhereInput => ({
+  assignees: { some: { member: { user: { memberships: { some: { departmentId, department: me.access.departmentWhere('department.read') } } } } } },
+});
+
 /** Templates of organisations where the caller creates projects, in the whole of one or in a department. */
 export const visibleTemplates = (me: Principal): Prisma.ProjectTemplateWhereInput => ({
   organisation: { OR: [me.access.organisationWhere('project.create'), { departments: { some: me.access.departmentWhere('project.create') } }] },

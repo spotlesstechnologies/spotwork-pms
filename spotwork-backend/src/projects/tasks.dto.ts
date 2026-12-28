@@ -27,6 +27,8 @@ import { NullableOptional, OptionalNotNull, Trim } from '../organisation/organis
 
 export const TASK_STATES = ['OPEN', 'OVERDUE', 'UNASSIGNED', 'CLOSED', 'DUE_TODAY', 'UPCOMING', 'KEPT', 'COMPLETED', 'IN_PROGRESS', 'PENDING', 'BLOCKED'] as const;
 export type TaskState = (typeof TASK_STATES)[number];
+export const TASK_DUE = ['NEXT_7_DAYS', 'LAST_7_DAYS', 'OVERDUE'] as const;
+export type TaskDue = (typeof TASK_DUE)[number];
 export const TASK_SORTS = ['DUE', 'PRIORITY', 'NEWEST', 'TITLE'] as const;
 export type TaskSort = (typeof TASK_SORTS)[number];
 export const TASK_GROUPINGS = ['PROJECT', 'STATUS', 'PRIORITY'] as const;
@@ -42,6 +44,15 @@ export class TaskSummaryQuery {
 
   @IsOptional() @IsUUID()
   assigneeId?: string;
+
+  /** Only tasks given to someone who works in this department. */
+  @IsOptional() @IsUUID()
+  departmentId?: string;
+
+  /** By the date a task is due. NEXT_7_DAYS and LAST_7_DAYS both include today; OVERDUE covers open tasks only. */
+  @ApiProperty({ enum: TASK_DUE, enumName: 'TaskDue', required: false })
+  @IsOptional() @IsIn(TASK_DUE)
+  due?: TaskDue;
 }
 
 export class TaskGroupCountDto {
@@ -74,6 +85,15 @@ export class WorkActivityQuery {
   @IsOptional() @IsUUID()
   assigneeId?: string;
 
+  /** Only tasks given to someone who works in this department. */
+  @IsOptional() @IsUUID()
+  departmentId?: string;
+
+  /** By the date a task is due. NEXT_7_DAYS and LAST_7_DAYS both include today; OVERDUE covers open tasks only. */
+  @ApiProperty({ enum: TASK_DUE, enumName: 'TaskDue', required: false })
+  @IsOptional() @IsIn(TASK_DUE)
+  due?: TaskDue;
+
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(20)
   page: number = 1;
 
@@ -93,6 +113,15 @@ export class TaskQuery extends PageQuery {
 
   @IsOptional() @IsUUID()
   creatorId?: string;
+
+  /** Only tasks given to someone who works in this department. */
+  @IsOptional() @IsUUID()
+  departmentId?: string;
+
+  /** By the date a task is due. NEXT_7_DAYS and LAST_7_DAYS both include today; OVERDUE covers open tasks only. */
+  @ApiProperty({ enum: TASK_DUE, enumName: 'TaskDue', required: false })
+  @IsOptional() @IsIn(TASK_DUE)
+  due?: TaskDue;
 
   /**
    * COMPLETED, IN_PROGRESS, PENDING and BLOCKED never overlap, and together make KEPT: all but cancelled tasks.

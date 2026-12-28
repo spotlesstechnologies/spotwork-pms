@@ -8,7 +8,6 @@ import { useDeferredValue, useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { fullName, label } from '@/shared/lib/format';
 import { useCan } from '@/shared/lib/session';
-import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { EmptyState, Pager, QueryView, Table } from '@/shared/ui/data';
 import { Field, Input, Select } from '@/shared/ui/form';
 import { FormDialog, given } from '@/shared/ui/form-dialog';
@@ -21,6 +20,7 @@ import { OrgChart } from '@/shared/work/org-chart';
 import { ViewSwitch } from '@/shared/work/timeline';
 import { everyPage, ExportButton } from './export';
 import { PlacePicker, RolePicker } from './pickers';
+import { useWorkFilters, WorkFilters } from './work-filters';
 
 export const EMPLOYMENT_TYPES = ['FULL_TIME', 'PART_TIME', 'CONTRACT', 'INTERN', 'GUEST'];
 export const WORK_MODES = ['ONSITE', 'HYBRID', 'REMOTE'];
@@ -44,16 +44,16 @@ export function EmployeesChart() {
 
 export function Employees() {
   const can = useCan();
-  const organisationId = useOrganisationFilter();
+  const { organisationId, departmentId } = useWorkFilters();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const term = useDeferredValue(search.trim());
   const [paging, setPaging] = useState({ key: '', page: 1 });
-  const key = `${organisationId}|${term}|${status}`;
+  const key = `${organisationId}|${departmentId}|${term}|${status}`;
   const page = paging.key === key ? paging.page : 1;
   const people = useQuery({
-    queryKey: ['employees', { organisationId, term, status, page }],
-    queryFn: () => api<Schemas['EmployeePageDto']>('/employees', { query: { organisationId, search: term, status, page } }),
+    queryKey: ['employees', { organisationId, departmentId, term, status, page }],
+    queryFn: () => api<Schemas['EmployeePageDto']>('/employees', { query: { organisationId, departmentId, search: term, status, page } }),
     placeholderData: keepPreviousData,
   });
   return (
@@ -68,7 +68,7 @@ export function Employees() {
               name="employees"
               head={['Staff number', 'Name', 'Job title', 'Email', 'Organisation', 'Department', 'Team', 'Status']}
               rows={async () =>
-                (await everyPage<Schemas['EmployeeSummaryDto']>('/employees', { organisationId, search: term, status })).map((p) => {
+                (await everyPage<Schemas['EmployeeSummaryDto']>('/employees', { organisationId, departmentId, search: term, status })).map((p) => {
                   const at = p.memberships[0];
                   return [p.staffNumber, fullName(p), p.jobTitle, p.email, at?.organisation.name, at?.department?.name, at?.team?.name, p.status && label(p.status)];
                 })
@@ -78,6 +78,9 @@ export function Employees() {
           </>
         }
       />
+      <div className="mb-4">
+        <WorkFilters />
+      </div>
       <Panel>
         <div className="grid gap-4 border-b border-line p-5 sm:grid-cols-[1fr_12rem]">
           <Field label="Find someone">

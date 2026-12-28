@@ -144,7 +144,8 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 - The administration portal follows the prototype the owner supplied in December 2026. Its invented figures were not copied.
 - Finance has a page in the admin portal that says "Not connected". It needs a real source first.
-- Still missing from that prototype: Performance & KPIs, department and due-date filters on the dashboard, and the attendance export.
+- Still missing from that prototype: the attendance export.
+- The dashboard filters (company, department, task due) do not reach revenue, business units, key reports or the calendar. Projects are not narrowed by due date.
 - The dashboard has no meeting buttons, and the overview shows no revenue or expenses, because nothing stands behind them yet.
 - Panels on the dashboard can be hidden and moved, but not resized. People are shown by their initials: there are no pictures yet.
 - The search does not look inside files. Messages are searched in Chat.

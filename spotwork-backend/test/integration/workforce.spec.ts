@@ -43,6 +43,12 @@ describe('leave', () => {
     expect(await annual('seun')).toMatchObject({ pending: 0, taken: 7, left: 13 });
     expect(await away('zainab')).toEqual([{ person: expect.objectContaining({ firstName: 'Seun' }), startDate: monday.toISOString(), endDate: addDays(monday, 8).toISOString(), halfDay: false }]);
     expect(await away('emeka')).toEqual([]);
+    // The dashboard asks about one company or department.
+    const { departmentId, organisationId } = await t.prisma.membership.findFirstOrThrow({ where: { userId: t.userId('seun'), departmentId: { not: null } } });
+    const other = [...t.seed.departments.values()].find((id) => id !== departmentId)!;
+    const among = async (place: string) => (await (await t.as('zainab')).get(`/leave/away?from=${iso(monday)}&to=${iso(monday)}&${place}`).expect(200)).body.total;
+    expect(await among(`organisationId=${organisationId}&departmentId=${departmentId}`)).toBe(1);
+    expect(await among(`departmentId=${other}`)).toBe(0);
     const seun = await t.as('seun');
     expect((await seun.post(`/leave/${res.body.id}/cancel`).expect(200)).body).toMatchObject({ cancelled: true, canCancel: false });
     expect(await annual('seun')).toMatchObject({ taken: 0, left: 20 });

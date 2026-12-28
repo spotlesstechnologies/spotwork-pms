@@ -114,6 +114,12 @@ export class AwayQuery {
   /** At most 62 days later. */
   @IsDay()
   to: string;
+
+  @IsOptional() @IsUUID()
+  organisationId?: string;
+
+  @IsOptional() @IsUUID()
+  departmentId?: string;
 }
 
 export class AwayDto {

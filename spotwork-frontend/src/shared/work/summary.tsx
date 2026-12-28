@@ -17,6 +17,8 @@ export type SummaryScope = {
   organisationId?: string;
   projectId?: string;
   assigneeId?: string;
+  departmentId?: string;
+  due?: Schemas['TaskDue'];
 };
 export const taskSummary = (scope: SummaryScope) => ({
   queryKey: ['tasks', 'summary', scope],
@@ -85,7 +87,7 @@ export function WorkStatus({ title, note, actions, scope, href }: {
     <Panel title={title} icon={ChartPie} note={note} actions={actions}>
       <QueryView query={summary} rows={4}>
         {(s) => {
-          if (!s.total) return <EmptyState title="There are no tasks to show yet." />;
+          if (!s.total) return <EmptyState title="There are no tasks to show." />;
           const counts = GROUPS.map((g) => groupCount(s, g.group)!);
           const shares = percentages(counts);
           const parts = GROUPS.map((g, i) => ({

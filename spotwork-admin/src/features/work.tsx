@@ -16,20 +16,23 @@ import { TaskList } from '@/shared/work/task-list';
 import type { TaskState } from '@/shared/work/task-states';
 import { startNew } from './create';
 import { everyPage, ExportButton } from './export';
+import { useWorkFilters, WorkFilters } from './work-filters';
 
 const VIEWS = [{ name: 'List', href: '/projects' }, { name: 'Timeline', href: '/projects?view=timeline' }];
 
 export function Projects({ state, health, timeline }: { state?: ProjectState; health?: Health; timeline?: boolean }) {
-  const organisationId = useOrganisationFilter();
+  const { organisationId, departmentId } = useWorkFilters();
   const mayCreate = useCan()('project.create');
   return (
     <>
       <PageHeader title="Projects & Portfolio" description="Every project you oversee, with its lead, progress and health." actions={<><ViewSwitch views={VIEWS} current={timeline ? 'Timeline' : 'List'} />{mayCreate ? <NewProject /> : null}</>} />
-      <div className="grid gap-6">
+      <div className="grid gap-4">
+        {timeline ? null : <WorkFilters />}
         {timeline ? <PortfolioTimeline organisationId={organisationId} href={(p) => `/projects/${p.id}`} /> : <ProjectList
           cards
           key={`${state}|${health}`}
           organisationId={organisationId}
+          departmentId={departmentId}
           href={(p) => `/projects/${p.id}`}
           initialState={state}
           initialHealth={health}
@@ -51,7 +54,8 @@ export function Risks({ level }: { level?: RiskRating }) {
 }
 
 export function Tasks({ state, projectId }: { state?: TaskState; projectId?: string }) {
-  const organisationId = useOrganisationFilter();
+  const { organisationId, departmentId, due } = useWorkFilters();
+  const scope = projectId ? { projectId } : { organisationId, departmentId, due };
   const project = useQuery({
     queryKey: ['project', projectId],
     queryFn: () => api<Schemas['ProjectDto']>(`/projects/${projectId}`),
@@ -68,7 +72,7 @@ export function Tasks({ state, projectId }: { state?: TaskState; projectId?: str
               name="tasks"
               head={['Reference', 'Task', 'Project', 'Assigned to', 'Priority', 'Status', 'Due', 'Overdue']}
               rows={async () =>
-                (await everyPage<Schemas['TaskCardDto']>('/tasks', projectId ? { projectId } : { organisationId })).map((t) => [
+                (await everyPage<Schemas['TaskCardDto']>('/tasks', scope)).map((t) => [
                   t.ref,
                   t.title,
                   t.project.name,
@@ -84,14 +88,10 @@ export function Tasks({ state, projectId }: { state?: TaskState; projectId?: str
           </>
         }
       />
-      <TaskList
-        key={`${state}|${projectId}`}
-        scope={projectId ? { projectId } : { organisationId }}
-        initialState={state}
-        caption="Tasks"
-        hideProject={Boolean(projectId)}
-        linked
-      />
+      <div className="grid gap-4">
+        {projectId ? null : <WorkFilters tasks />}
+        <TaskList key={`${state}|${projectId}`} scope={scope} initialState={state} caption="Tasks" hideProject={Boolean(projectId)} linked />
+      </div>
     </>
   );
 }

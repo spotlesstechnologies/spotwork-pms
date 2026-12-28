@@ -11,7 +11,7 @@ import { NotifierService } from '../notifications/notifier.service.js';
 import { archiveChange } from '../organisation/organisations.service.js';
 import { ScopeService } from '../organisation/scope.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
-import { lockProject, rightsOn, visibleProjects, visibleTemplates } from './project-access.js';
+import { lockProject, rightsOn, tasksOfDepartment, visibleProjects, visibleTemplates } from './project-access.js';
 import { scoreOf } from './risk-rules.js';
 import type {
   CreateProjectDto,
@@ -82,6 +82,14 @@ export class ProjectsService {
         visibleProjects(me),
         q.state ? STATE[q.state] : { archivedAt: null },
         { organisationId: q.organisationId, health: q.health },
+        q.departmentId
+          ? {
+              OR: [
+                { departmentId: q.departmentId, department: me.access.departmentWhere('department.read') },
+                { tasks: { some: { AND: [{ status: { category: { not: 'CANCELLED' } } }, tasksOfDepartment(me, q.departmentId)] } } },
+              ],
+            }
+          : {},
         q.search ? { OR: [{ name: match }, { key: match }] } : {},
         q.mine ? { members: { some: { userId: me.userId } } } : {},
         q.favourite ? { favourites: { some: { userId: me.userId } } } : {},

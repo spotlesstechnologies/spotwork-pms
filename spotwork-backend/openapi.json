@@ -2487,6 +2487,16 @@
             }
           },
           {
+            "name": "departmentId",
+            "required": false,
+            "in": "query",
+            "description": "Only this department's projects, and those with a task given to someone who works in it.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "mine",
             "required": false,
             "in": "query",
@@ -4385,6 +4395,15 @@
         "operationId": "Tasks_list",
         "parameters": [
           {
+            "name": "due",
+            "required": false,
+            "in": "query",
+            "description": "By the date a task is due. NEXT_7_DAYS and LAST_7_DAYS both include today; OVERDUE covers open tasks only.",
+            "schema": {
+              "$ref": "#/components/schemas/TaskDue"
+            }
+          },
+          {
             "name": "state",
             "required": false,
             "in": "query",
@@ -4450,6 +4469,16 @@
             "name": "creatorId",
             "required": false,
             "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "required": false,
+            "in": "query",
+            "description": "Only tasks given to someone who works in this department.",
             "schema": {
               "format": "uuid",
               "type": "string"
@@ -4564,6 +4593,15 @@
         "operationId": "Tasks_summary",
         "parameters": [
           {
+            "name": "due",
+            "required": false,
+            "in": "query",
+            "description": "By the date a task is due. NEXT_7_DAYS and LAST_7_DAYS both include today; OVERDUE covers open tasks only.",
+            "schema": {
+              "$ref": "#/components/schemas/TaskDue"
+            }
+          },
+          {
             "name": "organisationId",
             "required": false,
             "in": "query",
@@ -4585,6 +4623,16 @@
             "name": "assigneeId",
             "required": false,
             "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "required": false,
+            "in": "query",
+            "description": "Only tasks given to someone who works in this department.",
             "schema": {
               "format": "uuid",
               "type": "string"
@@ -4613,6 +4661,15 @@
         "operationId": "Tasks_activity",
         "parameters": [
           {
+            "name": "due",
+            "required": false,
+            "in": "query",
+            "description": "By the date a task is due. NEXT_7_DAYS and LAST_7_DAYS both include today; OVERDUE covers open tasks only.",
+            "schema": {
+              "$ref": "#/components/schemas/TaskDue"
+            }
+          },
+          {
             "name": "organisationId",
             "required": false,
             "in": "query",
@@ -4635,6 +4692,16 @@
             "required": false,
             "in": "query",
             "description": "Only what happened to this person's tasks.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "required": false,
+            "in": "query",
+            "description": "Only tasks given to someone who works in this department.",
             "schema": {
               "format": "uuid",
               "type": "string"
@@ -6567,6 +6634,24 @@
             "in": "query",
             "description": "At most 62 days later.",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organisationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -21742,6 +21827,14 @@
           "watching",
           "repeats",
           "canEdit"
+        ]
+      },
+      "TaskDue": {
+        "type": "string",
+        "enum": [
+          "NEXT_7_DAYS",
+          "LAST_7_DAYS",
+          "OVERDUE"
         ]
       },
       "TaskState": {

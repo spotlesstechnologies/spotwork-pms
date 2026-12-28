@@ -69,11 +69,11 @@ export class LeaveService {
   }
 
   /** Who is away, among the people the caller can see. Never why. */
-  async away(me: Principal, { from, to }: AwayQuery): Promise<AwayListDto> {
+  async away(me: Principal, { from, to, organisationId, departmentId }: AwayQuery): Promise<AwayListDto> {
     const [start, end] = [new Date(from), new Date(to)];
     if (end < start || end > addDays(start, LONGEST_LOOK)) throw badRequest('INVALID_DATES', `Look at up to ${LONGEST_LOOK} days at once.`);
     const rows = await this.prisma.leave.findMany({
-      where: { ...agreedLeave(start, end), user: { status: 'ACTIVE', OR: [me.access.userWhere('employee.read'), { profile: { managerId: me.userId } }] } },
+      where: { ...agreedLeave(start, end), user: { status: 'ACTIVE', ...(organisationId || departmentId ? { memberships: { some: { organisationId, departmentId } } } : {}), OR: [me.access.userWhere('employee.read'), { profile: { managerId: me.userId } }] } },
       include: { user: personRefSelect },
       orderBy: [{ startDate: 'asc' }, { id: 'asc' }],
     });

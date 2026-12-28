@@ -10,6 +10,10 @@ export class ProjectQuery extends PageQuery {
   @IsOptional() @IsUUID()
   organisationId?: string;
 
+  /** Only this department's projects, and those with a task given to someone who works in it. */
+  @IsOptional() @IsUUID()
+  departmentId?: string;
+
   /** OPEN is planning, active or on hold. Archived projects appear only under ARCHIVED. */
   @ApiProperty({ enum: ['OPEN', 'CLOSED', 'ARCHIVED'], required: false })
   @IsOptional() @IsIn(['OPEN', 'CLOSED', 'ARCHIVED'])

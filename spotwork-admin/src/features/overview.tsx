@@ -7,33 +7,40 @@ import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
 import { companyToday, formatDay, fullName } from '@/shared/lib/format';
 import { useCan, useMe } from '@/shared/lib/session';
-import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { Avatar, buttonStyles, Panel } from '@/shared/ui/primitives';
 import { ActivityItems, workActivity } from '@/shared/work/activity';
 import { ComingUp } from '@/shared/work/events';
-import { groupCount, StatCard, useTaskSummary, WorkStatus } from '@/shared/work/summary';
+import { groupCount, StatCard, type SummaryScope, useTaskSummary, WorkStatus } from '@/shared/work/summary';
 import { BusinessUnits, more, somePeople } from './companies';
-import { useDelivery } from './delivery';
+import { useWorkFilters, WorkFilters } from './work-filters';
 
 export const useExecutive = () =>
   useQuery({ queryKey: ['executive-overview'], queryFn: () => api<Schemas['ExecutiveOverviewDto']>('/executive/overview') });
 
-/** The figures of the whole group, or of the company chosen in the navigation. */
+/** Everyone but deactivated accounts, in the company or department chosen. */
+function headcount(o: Schemas['ExecutiveOverviewDto'], organisationId: string, departmentId?: string): number | null {
+  if (departmentId) return o.byDepartment.find((d) => d.id === departmentId)?.people ?? null;
+  return organisationId ? (o.byOrganisation.find((x) => x.id === organisationId)?.people ?? null) : o.people;
+}
+
+/** The figures of the whole group, or of the company, department and due date chosen. */
 export function Overview() {
-  const organisationId = useOrganisationFilter();
+  const { organisationId, departmentId, due, to } = useWorkFilters();
+  const scope = { organisationId, departmentId, due };
   const overview = useExecutive();
   return (
     <div className="grid grid-cols-1 gap-3.5">
       <Banner />
+      <WorkFilters company tasks />
       <QueryView query={overview} rows={8}>
         {(o) => (
           <>
             <Figures overview={o} />
             <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] [&>section]:h-full">
               <Revenue />
-              <WorkStatus title="Tasks by Status" actions={<Link href="/tasks" className={more}>View tasks <span aria-hidden>→</span></Link>} scope={{ organisationId }} href={(g) => `/tasks?state=${g}`} />
-              <Latest organisationId={organisationId} />
+              <WorkStatus title="Tasks by Status" actions={<Link href={to('/tasks', true)} className={more}>View tasks <span aria-hidden>→</span></Link>} scope={scope} href={(g) => to(`/tasks?state=${g}`, true)} />
+              <Latest scope={scope} />
               <BusinessUnits />
               <Team overview={o} />
               <ComingUp />
@@ -72,20 +79,21 @@ function Banner() {
 }
 
 function Figures({ overview: o }: { overview: Schemas['ExecutiveOverviewDto'] }) {
-  const organisationId = useOrganisationFilter();
-  const delivery = useDelivery();
-  const summary = useTaskSummary({ organisationId });
-  const d = delivery.isError && !delivery.data ? null : delivery.data;
-  const done = summary.isError && !summary.data ? null : groupCount(summary.data, 'COMPLETED');
-  const people = organisationId ? (o.byOrganisation.find((x) => x.id === organisationId)?.people ?? null) : o.people;
+  const { organisationId, departmentId, due, to } = useWorkFilters();
+  const projects = useQuery({
+    queryKey: ['projects', 'open', { organisationId, departmentId }],
+    queryFn: () => api<Schemas['ProjectPageDto']>('/projects', { query: { organisationId, departmentId, state: 'OPEN', pageSize: 1 } }),
+  });
+  const summary = useTaskSummary({ organisationId, departmentId, due });
+  const s = summary.isError && !summary.data ? null : summary.data;
   return (
     <section aria-label="Figures" className="grid grid-cols-2 gap-3 max-md:*:last:col-span-2 md:grid-cols-3 xl:grid-cols-5">
       {/* No finance system supplies this yet, and no estimate may stand in for it. */}
       <StatCard name="Group revenue" value={null} href="/finance" icon={Landmark} tone="warn" note="No verified source" />
-      <StatCard name="Open projects" value={d && d.openProjects} href="/projects?state=OPEN" icon={FolderKanban} />
-      <StatCard name="Completed tasks" value={done} href="/tasks?state=COMPLETED" icon={CircleCheckBig} tone="good" note={summary.data && `${summary.data.completedLately} this week`} />
-      <StatCard name="Employees" value={people} href="/employees" icon={Users} note={`${o.joinedLast30Days} new in 30 days`} />
-      <StatCard name="Overdue tasks" value={d && d.overdueTasks} href="/tasks?state=OVERDUE" icon={CalendarClock} tone="bad" note={d ? (d.overdueTasks ? 'Needs review' : 'Nothing is late') : undefined} />
+      <StatCard name="Open projects" value={projects.isError && !projects.data ? null : projects.data?.total} href={to('/projects?state=OPEN')} icon={FolderKanban} note={due && 'Any date'} />
+      <StatCard name="Completed tasks" value={s && groupCount(s, 'COMPLETED')} href={to('/tasks?state=COMPLETED', true)} icon={CircleCheckBig} tone="good" note={s ? `${s.completedLately} this week` : undefined} />
+      <StatCard name="Employees" value={headcount(o, organisationId, departmentId)} href={to('/employees')} icon={Users} note={organisationId || departmentId ? undefined : `${o.joinedLast30Days} new in 30 days`} />
+      <StatCard name="Overdue tasks" value={s && s.overdue} href={to('/tasks?state=OVERDUE', true)} icon={CalendarClock} tone="bad" note={s ? (s.overdue ? 'Needs review' : 'Nothing is late') : undefined} />
     </section>
   );
 }
@@ -112,13 +120,13 @@ export function NoFinance() {
   );
 }
 
-function Latest({ organisationId }: { organisationId: string }) {
-  const activity = useQuery(workActivity({ organisationId, pageSize: 4 }));
+function Latest({ scope }: { scope: SummaryScope }) {
+  const activity = useQuery(workActivity({ ...scope, pageSize: 4 }));
   const audit = useCan()('audit.read');
   return (
     <Panel title="Recent Activities" icon={Activity} actions={audit ? <Link href="/audit-logs" className={more}>Audit log <span aria-hidden>→</span></Link> : null}>
       <QueryView query={activity} rows={4}>
-        {({ items }) => (items.length ? <ActivityItems items={items} linked /> : <EmptyState title="Nothing has happened yet." />)}
+        {({ items }) => (items.length ? <ActivityItems items={items} linked /> : <EmptyState title={scope.departmentId || scope.due ? 'Nothing has happened to these tasks.' : 'Nothing has happened yet.'} />)}
       </QueryView>
     </Panel>
   );
@@ -126,17 +134,16 @@ function Latest({ organisationId }: { organisationId: string }) {
 
 function Team({ overview: o }: { overview: Schemas['ExecutiveOverviewDto'] }) {
   const today = companyToday();
-  const organisationId = useOrganisationFilter();
-  const people = useQuery(somePeople(organisationId, 7));
-  const away = useQuery({ queryKey: ['leave', 'away', today, today], queryFn: () => api<Schemas['AwayListDto']>('/leave/away', { query: { from: today, to: today } }) });
-  const active = o.byStatus.find((s) => s.status === 'ACTIVE')?.count ?? 0;
-  const figures: [name: string, value: number | undefined, tone: string][] = [
-    ['Employees', o.people, ''],
-    ['Active', active, 'text-good'],
+  const { organisationId, departmentId, to } = useWorkFilters();
+  const people = useQuery(somePeople(organisationId, 7, departmentId));
+  const away = useQuery({ queryKey: ['leave', 'away', today, today, { organisationId, departmentId }], queryFn: () => api<Schemas['AwayListDto']>('/leave/away', { query: { from: today, to: today, organisationId, departmentId } }) });
+  const figures: [name: string, value: number | null | undefined, tone: string][] = [
+    ['Employees', headcount(o, organisationId, departmentId), ''],
+    ['Active', people.data?.total, 'text-good'],
     ['Away today', away.data?.total, 'text-warn'],
   ];
   return (
-    <Panel title="Team Overview" icon={Users} note="Whole group" actions={<Link href="/employees" className={more}>Workforce <span aria-hidden>→</span></Link>}>
+    <Panel title="Team Overview" icon={Users} note={organisationId || departmentId ? undefined : 'Whole group'} actions={<Link href={to('/employees')} className={more}>Workforce <span aria-hidden>→</span></Link>}>
       <div className="p-4">
         <dl className="flex justify-between gap-3 pt-1 pb-4">
           {figures.map(([name, value, tone]) => (
@@ -158,7 +165,7 @@ function Team({ overview: o }: { overview: Schemas['ExecutiveOverviewDto'] }) {
             ))}
             {people.data.total > people.data.items.length ? (
               <li>
-                <Link href="/employees" className="inline-flex size-9 items-center justify-center rounded-full bg-sunken text-xs font-bold">
+                <Link href={to('/employees')} className="inline-flex size-9 items-center justify-center rounded-full bg-sunken text-xs font-bold">
                   +{people.data.total - people.data.items.length}
                   <span className="sr-only"> more</span>
                 </Link>

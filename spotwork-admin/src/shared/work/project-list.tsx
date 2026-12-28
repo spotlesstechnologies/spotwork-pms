@@ -91,8 +91,10 @@ export function Progress({ project }: { project: Pick<Project, 'openTasks' | 'do
 }
 
 /** A searchable, paged list. Remount it with a new `key` to start from different filters. */
-export function ProjectList({ organisationId, only, href, initialState = 'OPEN', initialHealth = '', empty, Mark, cards }: {
+export function ProjectList({ organisationId, departmentId, only, href, initialState = 'OPEN', initialHealth = '', empty, Mark, cards }: {
   organisationId: string;
+  /** Its projects, and those its people have tasks in. */
+  departmentId?: string;
   only?: { mine?: boolean; favourite?: boolean };
   /** Something to do with a project, before its name. */
   Mark?: ComponentType<{ project: Project }>;
@@ -109,11 +111,11 @@ export function ProjectList({ organisationId, only, href, initialState = 'OPEN',
   const [search, setSearch] = useState('');
   const term = useDeferredValue(search.trim());
   const [paging, setPaging] = useState({ key: '', page: 1 });
-  const key = JSON.stringify([organisationId, only, state, health, term]);
+  const key = JSON.stringify([organisationId, departmentId, only, state, health, term]);
   const page = paging.key === key ? paging.page : 1;
   const projects = useQuery({
-    queryKey: ['projects', { organisationId, ...only, state, health, term, page }],
-    queryFn: () => api<Schemas['ProjectPageDto']>('/projects', { query: { organisationId, ...only, state, health, search: term, page } }),
+    queryKey: ['projects', { organisationId, departmentId, ...only, state, health, term, page }],
+    queryFn: () => api<Schemas['ProjectPageDto']>('/projects', { query: { organisationId, departmentId, ...only, state, health, search: term, page } }),
     placeholderData: keepPreviousData,
   });
   return (
@@ -176,7 +178,7 @@ export function ProjectList({ organisationId, only, href, initialState = 'OPEN',
               </Table>}
               <Pager {...data} noun={['project', 'projects']} onPage={(n) => setPaging({ key, page: n })} />
             </>
-          ) : term || health || state !== 'OPEN' ? (
+          ) : term || health || departmentId || state !== 'OPEN' ? (
             <EmptyState title="No projects match." />
           ) : (
             empty

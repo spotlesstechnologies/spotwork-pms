@@ -9,9 +9,9 @@ import { filesInclude, toFile } from '../files/files.dto.js';
 import type { Prisma, StatusCategory } from '../generated/prisma/client.js';
 import { type Notice, NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
-import { lockProject, rightsInclude, rightsOn, visibleProjects } from './project-access.js';
+import { lockProject, rightsInclude, rightsOn, tasksOfDepartment, visibleProjects } from './project-access.js';
 import { assertDates, toDate } from './projects.service.js';
-import type { AddCommentDto, BulkResultDto, BulkTasksDto, CopyTaskDto, CreateTaskDto, MoveTaskDto, PlanTaskDto, TaskCardDto, TaskDto, TaskLinkDto, TaskPageDto, TaskQuery, TaskSummaryDto, TaskSummaryQuery, UpdateTaskDto, WorkActivityPageDto, WorkActivityQuery } from './tasks.dto.js';
+import type { AddCommentDto, BulkResultDto, BulkTasksDto, CopyTaskDto, CreateTaskDto, MoveTaskDto, PlanTaskDto, TaskCardDto, TaskDto, TaskDue, TaskLinkDto, TaskPageDto, TaskQuery, TaskSummaryDto, TaskSummaryQuery, UpdateTaskDto, WorkActivityPageDto, WorkActivityQuery } from './tasks.dto.js';
 import { followersOf } from './task-audience.js';
 import { recordSprintDay } from './sprint-days.js';
 import { CLOSED, isClosed, openTask, overdueTask, TASK_GROUPS, type TaskGroup } from './workflow.js';
@@ -40,6 +40,17 @@ type Card = Prisma.TaskGetPayload<{ include: typeof cardInclude }>;
 const keptTask: Prisma.TaskWhereInput = { status: { category: { not: 'CANCELLED' } } };
 /** Small corrections stay in the task's own history. */
 const NOTEWORTHY = ['created', 'recurring', 'status', 'assignees', 'dueDate', 'priority', 'milestone', 'sprint', 'release', 'file', 'blockedBy'];
+
+const DUE: Record<TaskDue, () => Prisma.TaskWhereInput> = {
+  NEXT_7_DAYS: () => ({ dueDate: { gte: today(), lte: addDays(today(), 7) } }),
+  LAST_7_DAYS: () => ({ dueDate: { gte: addDays(today(), -7), lte: today() } }),
+  OVERDUE: overdueTask,
+};
+/** Shared by the lists and the figures, so that they agree. */
+const narrowed = (me: Principal, q: { departmentId?: string; due?: TaskDue }): Prisma.TaskWhereInput[] => [
+  q.departmentId ? tasksOfDepartment(me, q.departmentId) : {},
+  q.due ? DUE[q.due]() : {},
+];
 
 const STATE: Record<NonNullable<TaskQuery['state']>, () => Prisma.TaskWhereInput> = {
   OPEN: () => openTask,
@@ -101,6 +112,7 @@ export class TasksService {
         q.labelId ? { labels: { some: { labelId: q.labelId } } } : {},
         q.assigneeId ? { assignees: { some: { userId: q.assigneeId } } } : {},
         { creatorId: q.creatorId },
+        ...narrowed(me, q),
         q.state ? STATE[q.state]() : {},
         ref ?? (search ? { title: { contains: search, mode: 'insensitive' } } : {}),
       ],
@@ -123,7 +135,7 @@ export class TasksService {
     return {
       projectId: q.projectId,
       project: { AND: [visibleProjects(me), { archivedAt: q.projectId ? undefined : null, organisationId: q.organisationId }] },
-      ...(q.assigneeId ? { assignees: { some: { userId: q.assigneeId } } } : {}),
+      AND: [q.assigneeId ? { assignees: { some: { userId: q.assigneeId } } } : {}, ...narrowed(me, q)],
     };
   }
 
