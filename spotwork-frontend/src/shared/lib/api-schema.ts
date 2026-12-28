@@ -2979,6 +2979,167 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hr-cases/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own: what they raised, and what HR shared with them. */
+        get: operations["HrCases_mine"];
+        put?: never;
+        post: operations["HrCases_raise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr-cases/mine/readers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HrCases_readers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr-cases/mine/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HrCases_myCase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr-cases/mine/{id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HrCases_reply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr-cases/mine/{id}/reader": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HrCases_chooseReader"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HrCases_list"];
+        put?: never;
+        post: operations["HrCases_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr-cases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HrCases_get"];
+        put?: never;
+        post?: never;
+        delete: operations["HrCases_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["HrCases_update"];
+        trace?: never;
+    };
+    "/api/v1/hr-cases/{id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HrCases_addEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr-cases/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HrCases_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hr-cases/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HrCases_reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/forms": {
         parameters: {
             query?: never;
@@ -5782,12 +5943,12 @@ export interface components {
             organisationId: string;
             name: string;
             description: string;
-            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "equipment.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
+            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "equipment.manage" | "hr_case.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
         };
         UpdateRoleDto: {
             name?: string;
             description?: string;
-            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "equipment.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
+            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "equipment.manage" | "hr_case.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
         };
         /** @enum {string} */
         ProjectStatus: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
@@ -8122,6 +8283,153 @@ export interface components {
         };
         OfferShiftDto: {
             offer: boolean;
+        };
+        MyHrCaseSummaryDto: {
+            id: string;
+            number: number;
+            /** @description Empty unless the caller raised it: HR's own words are not for them. */
+            title: string;
+            open: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastEntryAt: string | null;
+        };
+        MyHrCasesDto: {
+            items: components["schemas"]["MyHrCaseSummaryDto"][];
+            total: number;
+        };
+        HrReadersDto: {
+            items: components["schemas"]["PersonRefDto"][];
+            total: number;
+        };
+        HrCaseEntryDto: {
+            id: string;
+            author: components["schemas"]["PersonRefDto"] | null;
+            text: string;
+            /** @description The person it is about reads it too. */
+            shared: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            files: components["schemas"]["FileDto"][];
+        };
+        MyHrCaseDto: {
+            id: string;
+            number: number;
+            /** @description Empty unless the caller raised it: HR's own words are not for them. */
+            title: string;
+            open: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastEntryAt: string | null;
+            /** @description The one reader the caller chose cannot open it any more. */
+            needsReader: boolean;
+            /** @description Those the caller wrote, and those shared with them. */
+            entries: components["schemas"]["HrCaseEntryDto"][];
+        };
+        RaiseHrCaseDto: {
+            title: string;
+            /**
+             * Format: uuid
+             * @description Only this person in HR reads it.
+             */
+            readerId?: string;
+            text: string;
+            fileIds?: string[];
+        };
+        HrCaseCreatedDto: {
+            id: string;
+        };
+        ReplyHrCaseDto: {
+            text: string;
+            fileIds?: string[];
+        };
+        ChooseReaderDto: {
+            /**
+             * Format: uuid
+             * @description Leave out for everyone in HR who looks after the caller.
+             */
+            readerId?: string;
+        };
+        /** @enum {string} */
+        HrCaseState: "OPEN" | "CLOSED" | "EXPIRED";
+        /** @enum {string} */
+        HrCaseKind: "CONCERN" | "CONDUCT" | "PERFORMANCE" | "HEALTH" | "ADJUSTMENT" | "PAY" | "OTHER";
+        HrCaseSummaryDto: {
+            kind: components["schemas"]["HrCaseKind"];
+            /** @description EXPIRED is closed, and past the day until which it is kept. */
+            state: components["schemas"]["HrCaseState"];
+            id: string;
+            number: number;
+            title: string;
+            about: components["schemas"]["PersonRefDto"] | null;
+            raisedByThem: boolean;
+            onlyNamed: boolean;
+            handlers: components["schemas"]["PersonRefDto"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastEntryAt: string | null;
+        };
+        HrCasePageDto: {
+            items: components["schemas"]["HrCaseSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        CreateHrCaseDto: {
+            kind: components["schemas"]["HrCaseKind"];
+            /** Format: uuid */
+            userId: string;
+            title: string;
+            /** @description Then nobody else in HR can open it. The caller is one of them. */
+            onlyNamed?: boolean;
+            text: string;
+            fileIds?: string[];
+        };
+        HrCaseDto: {
+            kind: components["schemas"]["HrCaseKind"];
+            /** @description EXPIRED is closed, and past the day until which it is kept. */
+            state: components["schemas"]["HrCaseState"];
+            id: string;
+            number: number;
+            title: string;
+            about: components["schemas"]["PersonRefDto"] | null;
+            raisedByThem: boolean;
+            onlyNamed: boolean;
+            handlers: components["schemas"]["PersonRefDto"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastEntryAt: string | null;
+            outcome: string;
+            /** Format: date-time */
+            closedAt: string | null;
+            /** Format: date-time */
+            keepUntil: string | null;
+            /** @description Oldest first. */
+            entries: components["schemas"]["HrCaseEntryDto"][];
+            /** @description Whom it may be given to. */
+            possibleHandlers: components["schemas"]["PersonRefDto"][];
+        };
+        UpdateHrCaseDto: {
+            kind?: components["schemas"]["HrCaseKind"];
+            title?: string;
+            onlyNamed?: boolean;
+            handlerIds?: string[];
+        };
+        AddHrEntryDto: {
+            /** @description Tells the person, who can read this entry from then on. It cannot be taken back. */
+            shared: boolean;
+            text: string;
+            fileIds?: string[];
+        };
+        CloseHrCaseDto: {
+            /** @description Read by HR only. */
+            outcome: string;
+            /** @description It can be deleted after this day. */
+            keepUntil: string;
         };
         /** @enum {string} */
         FormKind: "FORM" | "SURVEY" | "POLL" | "REQUEST" | "INCIDENT";
@@ -15757,6 +16065,366 @@ export interface operations {
         };
         responses: {
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HrCases_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyHrCasesDto"];
+                };
+            };
+        };
+    };
+    HrCases_raise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RaiseHrCaseDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrCaseCreatedDto"];
+                };
+            };
+        };
+    };
+    HrCases_readers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrReadersDto"];
+                };
+            };
+        };
+    };
+    HrCases_myCase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyHrCaseDto"];
+                };
+            };
+        };
+    };
+    HrCases_reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyHrCaseDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HrCases_chooseReader: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChooseReaderDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HrCases_list: {
+        parameters: {
+            query: {
+                state?: components["schemas"]["HrCaseState"];
+                organisationId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrCasePageDto"];
+                };
+            };
+            /** @description Requires hr_case.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HrCases_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHrCaseDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrCaseCreatedDto"];
+                };
+            };
+            /** @description Requires hr_case.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HrCases_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrCaseDto"];
+                };
+            };
+            /** @description Requires hr_case.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HrCases_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires hr_case.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HrCases_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateHrCaseDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires hr_case.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HrCases_addEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddHrEntryDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires hr_case.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HrCases_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseHrCaseDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires hr_case.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HrCases_reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires hr_case.manage */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

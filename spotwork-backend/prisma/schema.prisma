@@ -63,6 +63,7 @@ model Organisation {
   staffTemplateSteps StaffTemplateStep[]
   equipment          Equipment[]
   shifts             Shift[]
+  hrCases            HrCase[]
   colour             String              @default("#0f5c6e") @db.VarChar(7)
   timezone           String              @default("Africa/Lagos") @db.VarChar(64)
   archivedAt         DateTime?           @db.Timestamptz(3)
@@ -261,6 +262,9 @@ model User {
   shifts              Shift[]                @relation("ShiftOf")
   shiftsPlanned       Shift[]                @relation("ShiftBy")
   shiftOffers         ShiftOffer[]
+  hrCases             HrCase[]
+  hrCasesHandled      HrCaseHandler[]
+  hrEntries           HrCaseEntry[]
   formsRead           FormReader[]
   formReceipts        FormReceipt[]
   formResponses       FormResponse[]
@@ -1516,12 +1520,13 @@ model StoredFile {
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
   /// Of a page: not published yet, so only its writers can open it.
   onlyDraft    Boolean   @default(false)
-  /// At most one of these five. With none, it waits to be used or deleted.
+  /// At most one of these six. With none, it waits to be used or deleted.
   taskId       String?   @db.Uuid
   reportId     String?   @db.Uuid
   messageId    String?   @db.Uuid
   requestId    String?   @db.Uuid
   pageId       String?   @db.Uuid
+  hrEntryId    String?   @db.Uuid
 
   uploadedBy User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
   task       Task?        @relation(fields: [taskId], references: [id], onDelete: SetNull)
@@ -1529,8 +1534,10 @@ model StoredFile {
   message    Message?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
   request    WorkRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
   page       WikiPage?    @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  hrEntry    HrCaseEntry? @relation(fields: [hrEntryId], references: [id], onDelete: SetNull)
 
   @@index([pageId])
+  @@index([hrEntryId])
   @@index([uploadedById])
   @@index([taskId])
   @@index([reportId])
@@ -3008,6 +3015,70 @@ model ShiftOffer {
 
   @@id([shiftId, userId])
   @@index([userId])
+}
+
+enum HrCaseKind {
+  CONCERN
+  CONDUCT
+  PERFORMANCE
+  HEALTH
+  ADJUSTMENT
+  PAY
+  OTHER
+}
+
+/// A confidential record of HR. Who may open it is in hr-case-access.ts.
+model HrCase {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  number         Int        @unique @default(autoincrement())
+  organisationId String     @db.Uuid
+  aboutId        String     @db.Uuid
+  raisedByThem   Boolean    @default(false)
+  kind           HrCaseKind
+  title          String     @db.VarChar(160)
+  /// Only its handlers can open it.
+  onlyNamed      Boolean    @default(false)
+  outcome        String     @default("") @db.VarChar(4000)
+  closedAt       DateTime?  @db.Timestamptz(3)
+  /// Set exactly when it is closed. It can be deleted after this day.
+  keepUntil      DateTime?  @db.Date
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation    @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  about        User            @relation(fields: [aboutId], references: [id], onDelete: Restrict)
+  handlers     HrCaseHandler[]
+  entries      HrCaseEntry[]
+
+  @@index([aboutId])
+  @@index([organisationId])
+}
+
+model HrCaseHandler {
+  caseId String @db.Uuid
+  userId String @db.Uuid
+
+  case HrCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  user User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([caseId, userId])
+  @@index([userId])
+}
+
+model HrCaseEntry {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  caseId    String   @db.Uuid
+  authorId  String?  @db.Uuid
+  text      String   @db.VarChar(10000)
+  /// The person it is about reads it too.
+  shared    Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  case   HrCase       @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  author User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  files  StoredFile[]
+
+  @@index([caseId])
+  @@index([authorId])
 }
 
 /// A day on which an event that repeats does not take place.

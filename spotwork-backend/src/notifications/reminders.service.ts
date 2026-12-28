@@ -1,6 +1,8 @@
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
+import { AccessService } from '../access/access.service.js';
 import { addDays, DAY, dayOf, endOf, isWorkingDay, minuteOfDay, today } from '../common/company-day.js';
 import { ENV, type Env } from '../config/env.js';
+import { readersFor, withoutReader } from '../hr-cases/hr-case-access.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { openTask } from '../projects/workflow.js';
 import { expected } from '../reports/report-access.js';
@@ -32,6 +34,7 @@ export class RemindersService implements OnApplicationBootstrap, OnModuleDestroy
     @Inject(ENV) private readonly env: Env,
     private readonly prisma: PrismaService,
     private readonly notifier: NotifierService,
+    private readonly access: AccessService,
   ) {}
 
   onApplicationBootstrap() {
@@ -49,7 +52,7 @@ export class RemindersService implements OnApplicationBootstrap, OnModuleDestroy
   async run(): Promise<void> {
     const day = today();
     const minute = minuteOfDay();
-    if (minute >= MORNING) await this.send([...(await this.deadlines(day)), ...(await this.staffSteps(day))]);
+    if (minute >= MORNING) await this.send([...(await this.deadlines(day)), ...(await this.staffSteps(day)), ...(await this.lostReaders())]);
     if (!isWorkingDay(day) || (await this.isHoliday(day))) return;
     if (minute >= MORNING) await this.waitingRequests(day);
     if (minute >= MISSING_REPORTS) await this.send(await this.missingReports(day));
@@ -99,6 +102,23 @@ export class RemindersService implements OnApplicationBootstrap, OnModuleDestroy
       const late = s.dueDate < day;
       return { topic: 'DEADLINES', to: [s.assigneeId], key: `step:${late ? 'late' : 'due'}:${s.id}:${dayKey(s.dueDate)}`, title: late ? `“${s.title}” was due on ${formatDay(s.dueDate)}` : `“${s.title}” is due today`, link: '/checklists' };
     });
+  }
+
+  /** What someone raised with one person in HR who cannot read it any more. They choose again; if their account is closed, the rest of HR is told. */
+  private async lostReaders(): Promise<Reminder[]> {
+    const lost = await withoutReader(this.prisma, this.access, { raisedByThem: true, closedAt: null });
+    return Promise.all(
+      lost.map(async (c): Promise<Reminder> => {
+        const gone = c.about.status === 'DEACTIVATED';
+        return {
+          topic: 'APPROVALS',
+          to: gone ? (await readersFor(this.prisma, this.access, c.aboutId)).map((p) => p.id) : [c.aboutId],
+          key: `hr-reader:${c.id}:${c.handlers.map((h) => h.user.id).join()}${gone ? ':gone' : ''}`,
+          title: gone ? `HR case #${c.number} needs someone to handle it` : 'Choose who in HR should read what you wrote',
+          link: `/hr-cases/${c.id}`,
+        };
+      }),
+    );
   }
 
   /** Once for each approver a request waits for. */

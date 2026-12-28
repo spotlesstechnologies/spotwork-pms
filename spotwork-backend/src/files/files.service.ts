@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { AccessService } from '../access/access.service.js';
 import type { Principal } from '../access/decorators.js';
 import { chatLink, placesOf, readable } from '../chat/channel-access.js';
 import { personRefSelect } from '../common/person.dto.js';
@@ -14,6 +15,7 @@ import { ENV, type Env } from '../config/env.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { pageFiles } from '../knowledge/knowledge-access.js';
+import { caseFiles } from '../hr-cases/hr-case-access.js';
 import { visibleProjects } from '../projects/project-access.js';
 import { overseen } from '../reports/report-access.js';
 import { standingInFor, visibleRequests } from '../requests/approval-route.js';
@@ -23,8 +25,8 @@ import { ScannerService } from './scanner.service.js';
 import { STORAGE, type Storage } from './storage.js';
 
 /** Where a file is used. Until then only whoever uploaded it can see it. */
-type Place = { taskId: string } | { reportId: string } | { messageId: string } | { requestId: string } | { pageId: string };
-const UNUSED = { taskId: null, reportId: null, messageId: null, requestId: null, pageId: null };
+type Place = { taskId: string } | { reportId: string } | { messageId: string } | { requestId: string } | { pageId: string } | { hrEntryId: string };
+const UNUSED = { taskId: null, reportId: null, messageId: null, requestId: null, pageId: null, hrEntryId: null };
 
 /** Uploads nobody used are deleted after this long. */
 const WAIT = 24 * 3_600_000;
@@ -42,6 +44,7 @@ export class FilesService implements OnApplicationBootstrap, OnModuleDestroy {
     @Inject(STORAGE) private readonly storage: Storage,
     private readonly prisma: PrismaService,
     private readonly scanner: ScannerService,
+    private readonly access: AccessService,
   ) {
     this.maxBytes = env.MAX_FILE_MB * 1024 * 1024;
   }
@@ -162,7 +165,7 @@ export class FilesService implements OnApplicationBootstrap, OnModuleDestroy {
     const file = await this.prisma.storedFile.findFirst({
       where: {
         id,
-        OR: [{ uploadedById: me.userId, ...UNUSED }, ...(await this.places(me))],
+        OR: [{ uploadedById: me.userId, ...UNUSED }, ...(await this.places(me)), await caseFiles(this.prisma, this.access, me)],
       },
     });
     if (!file) throw notFound('That file');
