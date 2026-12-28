@@ -9,6 +9,7 @@ import { Badge, Notice, OrgName, PageHeader, statusTone } from '@/shared/ui/prim
 import { TaskList } from '@/shared/work/task-list';
 import type { TaskState } from '@/shared/work/task-states';
 import { Board } from '@/shared/work/board';
+import { AskAbout } from './assistant/assistant';
 import { Budget } from './budget';
 import { Calendar } from '@/shared/work/calendar';
 import { FavouriteButton } from './favourites';
@@ -66,7 +67,7 @@ export function Project({ id, state, view: requested, milestoneId, sprintId, epi
                   <Badge tone={statusTone(p.health)}>{label(p.health)}</Badge>
                 </span>
               }
-              actions={<><FavouriteButton project={p} />{p.canContribute ? <NewTask project={p} /> : null}</>}
+              actions={<><AskAbout about={{ kind: 'PROJECT', id: p.id }} /><FavouriteButton project={p} />{p.canContribute ? <NewTask project={p} /> : null}</>}
             />
             {p.archived ? (
               <div className="mb-5">

@@ -241,6 +241,8 @@ model User {
   whiteboards         Whiteboard[]
   whiteboardsShared   WhiteboardShare[]
   whiteboardComments  WhiteboardComment[]
+  aiConversations     AiConversation[]
+  aiUsage             AiUsage[]
   formsRead           FormReader[]
   formReceipts        FormReceipt[]
   formResponses       FormResponse[]
@@ -2180,6 +2182,108 @@ model WhiteboardComment {
 
   @@index([boardId, id])
   @@index([authorId])
+}
+
+enum AiRole {
+  PERSON
+  ASSISTANT
+  /// What was looked up for it.
+  TOOLS
+  /// From SpotWork itself, and never sent on.
+  NOTICE
+}
+
+enum AiProposalKind {
+  TASKS
+  RISK
+  COMMENT
+  NOTE
+}
+
+enum AiProposalState {
+  WAITING
+  WORKING
+  DONE
+  DECLINED
+}
+
+/// The only row says whether SpotWork AI may be used.
+model AiSettings {
+  id             Int     @id @default(1)
+  enabled        Boolean @default(false)
+  /// For each person.
+  dailyQuestions Int     @default(40)
+}
+
+/// How much, never what.
+model AiUsage {
+  userId       String   @db.Uuid
+  day          DateTime @db.Date
+  questions    Int      @default(0)
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@index([day])
+}
+
+/// One person's own. Deleted after 90 days without a question.
+model AiConversation {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  ownerId   String    @db.Uuid
+  title     String    @db.VarChar(120)
+  /// In tokens, when it was last answered.
+  size      Int       @default(0)
+  /// Being answered until then at the latest.
+  busyUntil DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  owner     User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  messages  AiMessage[]
+  proposals AiProposal[]
+
+  @@index([ownerId, updatedAt])
+  @@index([updatedAt])
+}
+
+/// Exactly as sent and received. Only ever added to.
+model AiMessage {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  conversationId String   @db.Uuid
+  position       Int
+  role           AiRole
+  /// Of the instructions it was written with. See src/ai/ai-client.ts.
+  version        Int
+  content        Json
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, position])
+}
+
+/// Something it suggested. Nothing is made until the person accepts.
+model AiProposal {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  conversationId String          @db.Uuid
+  /// The position of the question.
+  turn           Int
+  kind           AiProposalKind
+  state          AiProposalState @default(WAITING)
+  /// See src/ai/proposals.ts.
+  data           Json
+  /// What it became, so that trying again never makes it twice.
+  made           Json            @default("{}")
+  /// The assistant knows what was decided.
+  told           Boolean         @default(false)
+  decidedAt      DateTime?       @db.Timestamptz(3)
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
 }
 
 enum GoalLevel {

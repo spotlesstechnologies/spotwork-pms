@@ -7,7 +7,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { type ReactNode, Suspense, useCallback } from 'react';
 import { Button, buttonStyles } from '../ui/primitives';
 import { OpenTask } from './task-list';
-import { Task } from './task';
+import { BesideTask, Task, type TaskButtons } from './task';
 
 /** The open task is part of the address, so that it can be shared and the back button closes it. */
 function show(ref: string | null) {
@@ -19,20 +19,22 @@ function show(ref: string | null) {
   else window.history.replaceState(null, '', address);
 }
 
-export function TaskDrawer({ children }: { children: ReactNode }) {
+export function TaskDrawer({ Beside, children }: { /** Buttons that only this app has for a task. */ Beside?: TaskButtons; children: ReactNode }) {
   const path = usePathname();
   const open = useCallback((ref: string) => show(ref), []);
   // On the page of a task, links to others lead to their pages.
   const alone = path.startsWith('/tasks/');
   return (
-    <OpenTask value={alone ? null : open}>
-      {children}
-      {alone ? null : (
-        <Suspense>
-          <Drawer />
-        </Suspense>
-      )}
-    </OpenTask>
+    <BesideTask value={Beside ?? null}>
+      <OpenTask value={alone ? null : open}>
+        {children}
+        {alone ? null : (
+          <Suspense>
+            <Drawer />
+          </Suspense>
+        )}
+      </OpenTask>
+    </BesideTask>
   );
 }
 

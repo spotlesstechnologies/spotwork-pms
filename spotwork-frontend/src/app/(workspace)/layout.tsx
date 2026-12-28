@@ -1,9 +1,10 @@
 'use client';
 
-import { Activity, BookOpen, Building2, ChartNoAxesColumn, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FileQuestion, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, NotebookPen, Presentation, RefreshCw, Settings, Stamp, Target, Users, Video } from 'lucide-react';
+import { Activity, BookOpen, Building2, ChartNoAxesColumn, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FileQuestion, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, NotebookPen, Presentation, RefreshCw, Settings, Sparkles, Stamp, Target, Users, Video } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { LiveUpdates, MessagesLink, UnreadBadge } from '@/shared/chat/live-updates';
 import { Presence, PresenceMenu } from '@/shared/chat/presence';
+import { AskAbout } from '@/features/assistant/assistant';
 import { CreateDialogs, CreateMenu, useCreations } from '@/features/create';
 import { Favourites } from '@/features/favourites';
 import { OpenTasksBadge } from '@/features/my-tasks';
@@ -157,6 +158,7 @@ const config: ShellConfig = {
     },
     { section: 'Workforce', href: '/workload', label: 'Workload', icon: Gauge, key: 'l' },
     { section: 'Workforce', href: '/people', label: 'Employees', icon: Users, permission: 'employee.read', key: 'e' },
+    { section: 'Tools', href: '/assistant', label: 'SpotWork AI', icon: Sparkles, key: 'u' },
     { section: 'Tools', href: '/settings', label: 'Settings', icon: Settings },
   ],
 };
@@ -179,12 +181,14 @@ function Header() {
   );
 }
 
+const AskAboutTask = ({ taskRef }: { taskRef: string }) => <AskAbout about={{ kind: 'TASK', id: taskRef }} />;
+
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   return (
     <AppShell config={config}>
       <LiveUpdates />
       <CreateDialogs />
-      <TaskDrawer>{children}</TaskDrawer>
+      <TaskDrawer Beside={AskAboutTask}>{children}</TaskDrawer>
     </AppShell>
   );
 }

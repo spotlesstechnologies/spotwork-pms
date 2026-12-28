@@ -252,6 +252,11 @@ erDiagram
 - Checks: a space or board has one kind of place, a page is not beneath itself, a published page has its words, and a bookmark is an address that can be opened safely.
 - `StoredFile.onlyDraft` hides a file from readers until its page is published.
 
+## SpotWork AI, implemented
+
+`AiConversation` belongs to one person and holds `AiMessage` rows, exactly as sent and received, and `AiProposal` rows, which wait for a yes. `AiUsage` counts questions and
+tokens by person and day, never words. `AiSettings` has one row.
+
 ## Changing the schema
 
 1. Edit `schema.prisma`, then `npm run db:migrate:dev -- --name what_changed`.
@@ -289,4 +294,4 @@ erDiagram
 |---|---|
 | Not scheduled | Portfolio, CustomField |
 | 3 | Meeting, MeetingParticipant, Recording, Transcript |
-| 5 | Folder, Document, DocumentVersion, DocumentComment, AutomationRule, AutomationRun, Integration, AiInteraction |
+| 5 | Folder, Document, DocumentVersion, DocumentComment, AutomationRule, AutomationRun, Integration |

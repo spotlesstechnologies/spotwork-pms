@@ -20,6 +20,7 @@ What is implemented and tested, and what is not. Tests are in
 | Notes and private whiteboards | Open only to their owner and those they share them with. No role opens them (ADR 0023, 0024) |
 | Calls | Only the two people of a direct conversation. Encrypted between their browsers, never through the API, never recorded. No role can listen in, and no history is kept (ADR 0030) |
 | Who gives out tasks | Only a project's managers, and leaders who may manage it. The API refuses anyone else, also for themselves |
+| SpotWork AI | Off until set up and turned on. Sees only what the person asking may open, and no records about people. Changes nothing without their yes. What it looks up is sent to Anthropic (ADR 0025) |
 | Knowledge base | Readers see only what was published. Written text is a checked tree, never HTML (ADR 0022) |
 | Answers to forms | Read by the owner and named readers only, whatever role others hold. Anonymous ones carry no name or time (ADR 0019) |
 | Live connections | Admitted with the same session check as a request; carry ids, never content; closed the moment the session ends |

@@ -44,5 +44,6 @@ import { WorkflowService } from './workflow.service.js';
     CalendarController,
   ],
   providers: [ProjectsService, PlanningService, PlanChange, SprintsService, TasksService, TaskNotesService, WorkflowService, RisksService, BudgetService, TimelineService, GoalsService, RecurringService, TemplatesService, UpdatesService, ViewsService],
+  exports: [ProjectsService, TasksService, RisksService, UpdatesService],
 })
 export class ProjectsModule {}

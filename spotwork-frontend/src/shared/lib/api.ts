@@ -39,6 +39,8 @@ interface Options {
   query?: Record<string, string | number | boolean | null | undefined>;
   /** Sign-in and emailed-link routes, which must not trigger a token refresh. */
   anonymous?: boolean;
+  /** Gives up when it says so. */
+  signal?: AbortSignal;
 }
 
 /** For the live connection, which signs in with the same token as any request. */
@@ -68,6 +70,9 @@ async function signedIn<T>(work: () => Promise<T>): Promise<T> {
 
 /** The contents of a file. Its address alone opens nothing, so it cannot be used as a link. */
 export const download = (path: string, options: Options = {}): Promise<Blob> => signedIn(async () => (await request(path, options)).blob());
+
+/** An answer that is read while it is still being written. */
+export const stream = (path: string, options: Options): Promise<Response> => signedIn(() => request(path, options));
 
 /** Sends a file, telling how far it is from 0 to 1. Only XMLHttpRequest knows that. */
 export const upload = <T>(path: string, file: Blob, onProgress: (part: number) => void, signal: AbortSignal): Promise<T> =>
@@ -122,7 +127,7 @@ function refusal(status: number, text: string) {
   return new ApiError(status, data?.code ?? 'ERROR', data?.message ?? 'Something went wrong. Try again.', data?.details);
 }
 
-async function request(path: string, { method = 'GET', body, query }: Options): Promise<Response> {
+async function request(path: string, { method = 'GET', body, query, signal }: Options): Promise<Response> {
   const url = new URL(baseUrl + path);
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
@@ -137,8 +142,10 @@ async function request(path: string, { method = 'GET', body, query }: Options): 
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
+      signal,
     });
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw error;
     throw unreachable();
   }
   if (!response.ok) throw refusal(response.status, await response.text());

@@ -24,7 +24,7 @@ The browser calls the API directly. The two web applications hold no business
 logic, secrets or database access; they decide what to show, and the API decides
 what is allowed.
 
-Added in later phases: LiveKit for group calls (3), an AI provider (5).
+SpotWork AI calls the API of Anthropic, when it is set up (ADR 0025). Added later: LiveKit for group calls.
 
 Calls between two people go straight from one browser to the other. The API only introduces them (ADR 0030).
 Chat and calls are the same code in both applications, in `shared/chat`.
@@ -54,6 +54,7 @@ the browser then asks the API. PostgreSQL carries these events between API insta
 | Knowledge | `src/knowledge` | Spaces, pages, review, versions, comments (ADR 0022) |
 | Notes | `src/notes` | Personal notes, notebooks, bookmarks, their reminders (ADR 0023) |
 | Whiteboards | `src/whiteboards` | Boards, what is on them, drawing together, comments (ADR 0024) |
+| SpotWork AI | `src/ai` | Conversations, look-ups, suggestions, limits (ADR 0025) |
 | Security | `src/security` | Sign-in attempts, live sessions, audit log |
 | Insights | `src/insights` | Executive overview |
 | System | `src/system` | Health checks and status |

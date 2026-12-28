@@ -21,6 +21,7 @@ export const PERMISSIONS = {
   'security.read': ['Security', 'View sign-in attempts and active sessions'],
   'session.revoke': ['Security', "End other people's sessions"],
   'audit.read': ['Security', 'View the audit log'],
+  'integration.manage': ['Administration', 'Connect other services, and decide about SpotWork AI'],
   'system.read': ['Administration', 'View system health'],
   'project.read': ['Projects', 'View every project and its tasks, not only your own'],
   'project.create': ['Projects', 'Create projects'],

@@ -4,7 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Copy, Eye, EyeOff, Repeat, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, use } from 'react';
+import { type ComponentType, createContext, type ReactNode, use } from 'react';
 import { api, type Schemas } from '../lib/api';
 import { formatDate, formatDateTime, fullName, label, plural } from '../lib/format';
 import { useVisit } from '../lib/recent';
@@ -24,12 +24,16 @@ import { letIn, NewTask, taskBody, TaskFields, useRefreshWork } from './task-for
 
 type TaskDto = Schemas['TaskDto'];
 
+export type TaskButtons = ComponentType<{ taskRef: string }>;
+export const BesideTask = createContext<TaskButtons | null>(null);
+
 export function Task({ taskRef }: { taskRef: string }) {
   const task = useQuery({ queryKey: ['task', taskRef], queryFn: () => api<TaskDto>(`/tasks/${encodeURIComponent(taskRef)}`) });
   return <QueryView query={task}>{(t) => <TaskPage task={t} />}</QueryView>;
 }
 
 function TaskPage({ task }: { task: TaskDto }) {
+  const Beside = use(BesideTask);
   useVisit(`/tasks/${task.ref}`, `${task.ref} ${task.title}`);
   const project = useProject(task.project.id).data;
   const refresh = useRefreshWork();
@@ -58,6 +62,7 @@ function TaskPage({ task }: { task: TaskDto }) {
         description={`${task.ref}, ${label(task.type).toLowerCase()}`}
         actions={
           <>
+          {Beside ? <Beside taskRef={task.ref} /> : null}
           <Watch task={task} />
           {task.canEdit ? <CopyTask task={task} mayAssign={project?.canManage ?? false} /> : null}
           {task.canEdit ? <NewRequest trigger="Ask for approval" taskRef={task.ref} /> : null}

@@ -30,6 +30,11 @@ const schema = z
     STUN_URLS: z.string().default(''),
     TURN_URLS: z.string().default(''),
     TURN_SECRET: z.string().default(''),
+    /** Without a key, SpotWork AI says that it is not set up. An administrator still has to turn it on. */
+    ANTHROPIC_API_KEY: z.string().default(''),
+    /** Only to go through a proxy, or for tests. */
+    ANTHROPIC_BASE_URL: z.union([z.literal(''), z.url()]).default(''),
+    AI_MODEL: z.string().min(1).default('claude-opus-5-6'),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   })
   .superRefine((env, ctx) => {

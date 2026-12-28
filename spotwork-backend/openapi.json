@@ -11264,6 +11264,295 @@
         ]
       }
     },
+    "/api/v1/ai/status": {
+      "get": {
+        "operationId": "Ai_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SpotWork AI"
+        ]
+      }
+    },
+    "/api/v1/ai/settings": {
+      "get": {
+        "operationId": "Ai_settings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettingsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires integration.manage"
+          }
+        },
+        "tags": [
+          "SpotWork AI"
+        ]
+      },
+      "patch": {
+        "operationId": "Ai_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAiSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettingsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires integration.manage"
+          }
+        },
+        "tags": [
+          "SpotWork AI"
+        ]
+      }
+    },
+    "/api/v1/ai/conversations": {
+      "get": {
+        "operationId": "Ai_conversations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiConversationListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SpotWork AI"
+        ]
+      }
+    },
+    "/api/v1/ai/conversations/{id}": {
+      "get": {
+        "operationId": "Ai_conversation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiConversationDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SpotWork AI"
+        ]
+      },
+      "patch": {
+        "operationId": "Ai_rename",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameAiConversationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiConversationDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SpotWork AI"
+        ]
+      },
+      "delete": {
+        "operationId": "Ai_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "SpotWork AI"
+        ]
+      }
+    },
+    "/api/v1/ai/messages": {
+      "post": {
+        "operationId": "Ai_ask",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskAiDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lines of JSON: start, step, text, done or error",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Answers while it writes: one JSON object on each line. Closing the connection stops it.",
+        "tags": [
+          "SpotWork AI"
+        ]
+      }
+    },
+    "/api/v1/ai/proposals/{id}/accept": {
+      "post": {
+        "operationId": "Ai_accept",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptProposalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiProposalDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SpotWork AI"
+        ]
+      }
+    },
+    "/api/v1/ai/proposals/{id}/decline": {
+      "post": {
+        "operationId": "Ai_decline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiProposalDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "SpotWork AI"
+        ]
+      }
+    },
     "/api/v1/chat/channels": {
       "get": {
         "operationId": "Chat_mine",
@@ -14959,6 +15248,7 @@
                 "security.read",
                 "session.revoke",
                 "audit.read",
+                "integration.manage",
                 "system.read",
                 "project.read",
                 "project.create",
@@ -15019,6 +15309,7 @@
                 "security.read",
                 "session.revoke",
                 "audit.read",
+                "integration.manage",
                 "system.read",
                 "project.read",
                 "project.create",
@@ -26732,6 +27023,371 @@
         "required": [
           "resolved"
         ]
+      },
+      "AiState": {
+        "type": "string",
+        "enum": [
+          "READY",
+          "OFF",
+          "NO_KEY"
+        ]
+      },
+      "AiStatusDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiState"
+              }
+            ]
+          },
+          "left": {
+            "type": "number",
+            "description": "Questions the caller can still ask today."
+          },
+          "daily": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "state",
+          "left",
+          "daily"
+        ]
+      },
+      "AiSettingsDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiState"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "dailyQuestions": {
+            "type": "number"
+          },
+          "model": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "number",
+            "description": "The last 30 days, everyone together."
+          },
+          "people": {
+            "type": "number"
+          },
+          "inputTokens": {
+            "type": "number"
+          },
+          "outputTokens": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "state",
+          "enabled",
+          "dailyQuestions",
+          "model",
+          "questions",
+          "people",
+          "inputTokens",
+          "outputTokens"
+        ]
+      },
+      "UpdateAiSettingsDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "dailyQuestions": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        }
+      },
+      "AiConversationSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "updatedAt"
+        ]
+      },
+      "AiConversationListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiConversationSummaryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "AiAuthor": {
+        "type": "string",
+        "enum": [
+          "PERSON",
+          "ASSISTANT",
+          "NOTICE"
+        ],
+        "description": "NOTICE is from SpotWork itself, such as that an answer was stopped."
+      },
+      "AiProposalKind": {
+        "type": "string",
+        "enum": [
+          "TASKS",
+          "RISK",
+          "COMMENT",
+          "NOTE"
+        ]
+      },
+      "AiProposalState": {
+        "type": "string",
+        "enum": [
+          "WAITING",
+          "WORKING",
+          "DONE",
+          "DECLINED"
+        ]
+      },
+      "AiMadeDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "link"
+        ]
+      },
+      "AiProposalDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiProposalKind"
+              }
+            ]
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiProposalState"
+              }
+            ]
+          },
+          "data": {
+            "type": "object",
+            "description": "What would be made. See src/ai/proposals.ts.",
+            "additionalProperties": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "made": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiMadeDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "state",
+          "data",
+          "id",
+          "made"
+        ]
+      },
+      "AiMessageDto": {
+        "type": "object",
+        "properties": {
+          "author": {
+            "description": "NOTICE is from SpotWork itself, such as that an answer was stopped.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiAuthor"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "steps": {
+            "description": "What it looked at on the way.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "proposals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiProposalDto"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "author",
+          "id",
+          "text",
+          "steps",
+          "proposals",
+          "createdAt"
+        ]
+      },
+      "AiConversationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiMessageDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "updatedAt",
+          "messages"
+        ]
+      },
+      "RenameAiConversationDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "AiAboutKind": {
+        "type": "string",
+        "enum": [
+          "TASK",
+          "PROJECT",
+          "CHANNEL",
+          "PAGE",
+          "NOTE"
+        ]
+      },
+      "AiAboutDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiAboutKind"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "description": "An id, or the reference of a task.",
+            "minLength": 3,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ]
+      },
+      "AskAiDto": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "description": "Left out for a new conversation.",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000
+          },
+          "about": {
+            "description": "What the person was looking at when they asked.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiAboutDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "AcceptProposalDto": {
+        "type": "object",
+        "properties": {
+          "leaveOut": {
+            "description": "Places in the list of what not to make.",
+            "uniqueItems": true,
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
       },
       "ChannelKind": {
         "type": "string",

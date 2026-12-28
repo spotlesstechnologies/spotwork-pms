@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Assistant } from '@/features/planned';
+import { AssistantSettings } from '@/features/assistant';
 
 export const metadata: Metadata = { title: 'SpotWork AI' };
 
 export default function Page() {
-  return <Assistant />;
+  return <AssistantSettings />;
 }

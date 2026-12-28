@@ -1,6 +1,6 @@
 'use client';
 
-import { BadgeCheck, CalendarClock, CircleHelp, CloudUpload, CodeXml, FileText, KeyRound, Landmark, type LucideIcon, Mail, PenTool, Sparkles, TriangleAlert, Video, Webhook } from 'lucide-react';
+import { CloudUpload, CodeXml, FileText, KeyRound, Landmark, type LucideIcon, Mail, PenTool, Video, Webhook } from 'lucide-react';
 import Link from 'next/link';
 import { useCan } from '@/shared/lib/session';
 import { Badge, Notice, PageHeader, Panel } from '@/shared/ui/primitives';
@@ -44,7 +44,7 @@ const SERVICES: [name: string, about: string, icon: LucideIcon][] = [
   ['Google Workspace', 'Company files and team calendars', FileText],
   ['Figma', 'Design review and handover', PenTool],
   ['Identity provider', 'Single sign-on for staff', KeyRound],
-  ['Meeting service', 'Calls held inside SpotWork', Video],
+  ['Meeting service', 'Calls of more than two people', Video],
   ['Webhooks', 'Telling other systems what happened here', Webhook],
 ];
 export function Integrations() {
@@ -76,41 +76,6 @@ export function Integrations() {
             </Link>
           </p>
         ) : null}
-      </div>
-    </>
-  );
-}
-
-export function Assistant() {
-  const can = useCan();
-  const questions: [may: boolean, text: string, href: string, icon: LucideIcon][] = [
-    [can('project.read'), 'How are operations going?', '/operations', CircleHelp],
-    [can('project.read'), 'Which tasks are overdue?', '/tasks?state=OVERDUE', CalendarClock],
-    [can('project.read'), 'Which risks need review?', '/risks?level=HIGH', TriangleAlert],
-    [can('report.review'), 'Who has not reported?', '/reports?state=MISSING', FileText],
-    [true, 'What waits for my decision?', '/requests', BadgeCheck],
-  ];
-  return (
-    <>
-      <PageHeader title="SpotWork AI" description="An assistant that answers questions about work." />
-      <div className="grid grid-cols-1 items-start gap-3.5 xl:grid-cols-2">
-        <Panel title="Assistant" icon={Sparkles} actions={<Badge>Not connected</Badge>}>
-          <div className="grid gap-3 p-4 text-sm">
-            <p>No AI service is connected, so nothing here writes answers.</p>
-            <p className="text-muted">The questions beside this open the page that holds the answer.</p>
-          </div>
-        </Panel>
-        <Panel title="Common questions">
-          <ul className="divide-y divide-line">
-            {questions.filter(([may]) => may).map(([, text, href, Icon]) => (
-              <li key={href}>
-                <Link href={href} className="flex items-center gap-3 px-4 py-3 font-medium hover:bg-canvas hover:text-primary">
-                  <Icon aria-hidden className="size-4.5 text-muted" /> {text}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Panel>
       </div>
     </>
   );

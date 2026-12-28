@@ -13,8 +13,8 @@ import { RequestsBadge } from '@/shared/work/requests';
 import { TaskDrawer } from '@/shared/work/task-drawer';
 
 /**
- * In the order of the owner's executive prototype. Finance, integrations and the
- * assistant are there at the owner's wish, and say themselves that nothing is connected.
+ * In the order of the owner's executive prototype. Finance and integrations
+ * are there at the owner's wish, and say themselves that nothing is connected.
  */
 const config: ShellConfig = {
   accountHref: '/settings',
@@ -63,7 +63,7 @@ const config: ShellConfig = {
     { section: 'Administration', href: '/security', label: 'Security', icon: ShieldCheck, permission: 'security.read', key: 's' },
     { section: 'Administration', href: '/audit-logs', label: 'Audit Log', icon: ScrollText, permission: 'audit.read', key: 'a' },
     { section: 'Administration', href: '/system', label: 'System Health', icon: HeartPulse, permission: 'system.read' },
-    { section: 'Administration', href: '/ai', label: 'SpotWork AI', icon: Sparkles },
+    { section: 'Administration', href: '/assistant', label: 'SpotWork AI', icon: Sparkles, permission: 'integration.manage', key: 'u' },
     { section: 'Administration', href: '/settings', label: 'Settings', icon: Settings },
   ],
 };

@@ -25,6 +25,7 @@
     "openapi": "node dist/cli/export-openapi.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@azure/storage-blob": "^12.34.0",
     "@nestjs/common": "^12.7.6",
     "@nestjs/core": "^12.7.6",
