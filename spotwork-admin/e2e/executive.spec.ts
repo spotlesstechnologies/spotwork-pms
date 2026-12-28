@@ -62,13 +62,16 @@ test('news about a page of the staff app is told, not linked to a page the porta
   const item = (id: string, title: string, link: string) => ({ id, topic: 'KNOWLEDGE', title, detail: null, link, read: false, createdAt: new Date().toISOString() });
   await page.route(/\/notifications\?/, async (route) => {
     if (route.request().resourceType() !== 'fetch' || new URL(route.request().url()).searchParams.has('_rsc')) return route.fallback();
-    await route.fulfill({ json: { items: [item('1', 'A page waits for you', '/knowledge/1'), item('2', 'A task is late', '/tasks/EAT-4')], total: 2, unread: 2, page: 1, pageSize: 20 } });
+    await route.fulfill({ json: { items: [item('1', 'A page waits for you', '/knowledge/1'), item('2', 'A task is late', '/tasks/EAT-4'), item('3', 'A review is ready', '/goals/reviews/1'), item('4', 'You lead a goal', '/goals/1')], total: 4, unread: 2, page: 1, pageSize: 20 } });
   });
   await signIn(page, 'adaeze');
   await page.getByRole('button', { name: 'Notifications, 2 unread' }).click();
   const menu = page.getByRole('menu', { name: 'Notifications' });
   await expect(menu.getByRole('menuitem', { name: /A page waits for you.*Open this in the staff app/ })).not.toHaveAttribute('href');
   await expect(menu.getByRole('menuitem', { name: /A task is late/ })).toHaveAttribute('href', '/tasks/EAT-4');
+  // The portal has a page for goals, not for reviews.
+  await expect(menu.getByRole('menuitem', { name: /A review is ready.*Open this in the staff app/ })).not.toHaveAttribute('href');
+  await expect(menu.getByRole('menuitem', { name: /You lead a goal/ })).toHaveAttribute('href', '/goals/1');
   await menu.getByRole('menuitem', { name: 'All notifications' }).click();
   await expect(page.getByRole('listitem').filter({ hasText: 'A page waits for you' })).toContainText('Open this in the staff app');
   await expect(page.getByRole('link', { name: /A page waits for you/ })).toHaveCount(0);
