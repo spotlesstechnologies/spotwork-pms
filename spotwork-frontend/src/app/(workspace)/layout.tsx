@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, BookOpen, Building2, ChartNoAxesColumn, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FileQuestion, FolderKanban, GanttChart, Gauge, House, Laptop, ListChecks, ListTodo, MessagesSquare, NotebookPen, Presentation, RefreshCw, Settings, Sparkles, Stamp, Target, UserCheck, Users, Video } from 'lucide-react';
+import { Activity, BookOpen, Building2, ChartNoAxesColumn, CalendarClock, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FileQuestion, FolderKanban, GanttChart, Gauge, House, Laptop, ListChecks, ListTodo, MessagesSquare, NotebookPen, Presentation, RefreshCw, Settings, Sparkles, Stamp, Target, UserCheck, Users, Video } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { LiveUpdates, MessagesLink, UnreadBadge } from '@/shared/chat/live-updates';
 import { Presence, PresenceMenu } from '@/shared/chat/presence';
@@ -157,6 +157,7 @@ const config: ShellConfig = {
         { href: '/analytics?view=forecast', label: 'Forecast' },
       ],
     },
+    { section: 'Workforce', href: '/shifts', label: 'Shifts', icon: CalendarClock },
     { section: 'Workforce', href: '/checklists', label: 'Joining & Leaving', icon: UserCheck, Badge: StaffStepsBadge },
     { section: 'Workforce', href: '/equipment', label: 'My Equipment', icon: Laptop },
     { section: 'Workforce', href: '/workload', label: 'Workload', icon: Gauge, key: 'l' },

@@ -2850,6 +2850,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shifts/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Shifts_week"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Shifts_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Shifts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Shifts_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Shifts_copy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Shifts_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Shifts_update"];
+        trace?: never;
+    };
+    "/api/v1/shifts/{id}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Shifts_offer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/forms": {
         parameters: {
             query?: never;
@@ -7837,6 +7949,158 @@ export interface components {
         };
         ReturnEquipmentDto: {
             note?: string;
+        };
+        ShiftDayDto: {
+            /** Format: date-time */
+            day: string;
+            holiday: string | null;
+        };
+        /** @enum {string} */
+        ShiftWarning: "LEAVE" | "HOLIDAY" | "REST";
+        PlannedShiftDto: {
+            warnings: components["schemas"]["ShiftWarning"][];
+            /** @description Who would take it, while it is open. */
+            offers: components["schemas"]["PersonRefDto"][];
+            id: string;
+            /** @description Null when it is still open. */
+            person: components["schemas"]["PersonRefDto"] | null;
+            organisationId: string;
+            organisation: string;
+            departmentId: string | null;
+            department: string | null;
+            /** Format: date-time */
+            day: string;
+            /** @description Since midnight, in the company's time. */
+            startMinute: number;
+            /** @description Above 1440 when it ends on the next day. */
+            endMinute: number;
+            breakMinutes: number;
+            name: string;
+            note: string;
+            /** @description Before that, only those who plan see it. */
+            published: boolean;
+        };
+        PersonShiftsDto: {
+            person: components["schemas"]["PersonRefDto"];
+            shifts: components["schemas"]["PlannedShiftDto"][];
+            /** @description Days of agreed leave in this week. */
+            leave: string[];
+            /** @description Without breaks. */
+            minutes: number;
+        };
+        ShiftWeekDto: {
+            days: components["schemas"]["ShiftDayDto"][];
+            items: components["schemas"]["PersonShiftsDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+            open: components["schemas"]["PlannedShiftDto"][];
+            /** @description Not published yet, of everyone the caller plans for. */
+            drafts: number;
+            canPlanOpen: boolean;
+        };
+        ShiftDto: {
+            id: string;
+            /** @description Null when it is still open. */
+            person: components["schemas"]["PersonRefDto"] | null;
+            organisationId: string;
+            organisation: string;
+            departmentId: string | null;
+            department: string | null;
+            /** Format: date-time */
+            day: string;
+            /** @description Since midnight, in the company's time. */
+            startMinute: number;
+            /** @description Above 1440 when it ends on the next day. */
+            endMinute: number;
+            breakMinutes: number;
+            name: string;
+            note: string;
+            /** @description Before that, only those who plan see it. */
+            published: boolean;
+        };
+        OpenShiftDto: {
+            id: string;
+            /** @description Null when it is still open. */
+            person: components["schemas"]["PersonRefDto"] | null;
+            organisationId: string;
+            organisation: string;
+            departmentId: string | null;
+            department: string | null;
+            /** Format: date-time */
+            day: string;
+            /** @description Since midnight, in the company's time. */
+            startMinute: number;
+            /** @description Above 1440 when it ends on the next day. */
+            endMinute: number;
+            breakMinutes: number;
+            name: string;
+            note: string;
+            /** @description Before that, only those who plan see it. */
+            published: boolean;
+            offered: boolean;
+        };
+        MyShiftsDto: {
+            items: components["schemas"]["ShiftDto"][];
+            total: number;
+            open: components["schemas"]["OpenShiftDto"][];
+        };
+        CreateShiftsDto: {
+            /**
+             * Format: uuid
+             * @description Leave out for an open shift.
+             */
+            userId?: string;
+            /**
+             * Format: uuid
+             * @description For an open shift.
+             */
+            organisationId?: string;
+            /** Format: uuid */
+            departmentId?: string;
+            days: string[];
+            startMinute: number;
+            endMinute: number;
+            breakMinutes: number;
+            name: string;
+            note?: string;
+        };
+        PublishShiftsDto: {
+            day: string;
+            /** Format: uuid */
+            organisationId?: string;
+        };
+        PublishedShiftsDto: {
+            shifts: number;
+            people: number;
+        };
+        CopyShiftsDto: {
+            /** @description Any day of the week to copy from. */
+            from: string;
+            to: string;
+            /** Format: uuid */
+            organisationId?: string;
+        };
+        CopiedShiftsDto: {
+            made: number;
+            /** @description Because of leave, or another shift at that time. */
+            skipped: number;
+        };
+        UpdateShiftDto: {
+            /**
+             * Format: uuid
+             * @description Null makes it an open shift.
+             */
+            userId?: string | null;
+            day?: string;
+            startMinute?: number;
+            endMinute?: number;
+            breakMinutes?: number;
+            name?: string;
+            note?: string;
+        };
+        OfferShiftDto: {
+            offer: boolean;
         };
         /** @enum {string} */
         FormKind: "FORM" | "SURVEY" | "POLL" | "REQUEST" | "INCIDENT";
@@ -15267,6 +15531,183 @@ export interface operations {
             };
             /** @description Requires equipment.manage */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Shifts_week: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+                /** @description Any day of the week. */
+                day: string;
+                organisationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftWeekDto"];
+                };
+            };
+        };
+    };
+    Shifts_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyShiftsDto"];
+                };
+            };
+        };
+    };
+    Shifts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateShiftsDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Shifts_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishShiftsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedShiftsDto"];
+                };
+            };
+        };
+    };
+    Shifts_copy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopyShiftsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopiedShiftsDto"];
+                };
+            };
+        };
+    };
+    Shifts_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Shifts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateShiftDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Shifts_offer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferShiftDto"];
+            };
+        };
+        responses: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -163,7 +163,7 @@ export function Panel({ title, icon: Icon, note, actions, children, className }:
             {title}
             {note ? <span className="ml-2 text-sm font-normal text-muted">{note}</span> : null}
           </h2>
-          {actions}
+          {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
         </header>
       ) : null}
       {children}

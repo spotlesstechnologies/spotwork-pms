@@ -1,4 +1,4 @@
-import { ValidateBy } from 'class-validator';
+import { ValidateBy, type ValidationOptions } from 'class-validator';
 
 export const DAY = 86_400_000;
 const ZONE = 'Africa/Lagos';
@@ -19,11 +19,11 @@ export const endOf = (date: Date) => startOf(addDays(date, 1));
 export const isWorkingDay = (date: Date) => date.getUTCDay() >= 1 && date.getUTCDay() <= 5;
 
 /** A real calendar date such as 2027-01-31, with no time. */
-export const IsDay = () =>
+export const IsDay = (options?: ValidationOptions) =>
   ValidateBy({
     name: 'isDay',
     validator: {
       validate: (v) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v),
       defaultMessage: (args) => `${args?.property} must be a date such as 2027-01-31`,
     },
-  });
+  }, options);

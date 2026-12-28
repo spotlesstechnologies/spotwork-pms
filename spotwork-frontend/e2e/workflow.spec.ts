@@ -8,6 +8,8 @@ test('a manager changes the board, and tasks follow it', async ({ page }) => {
   await signIn(page, 'folake');
   await page.getByRole('link', { name: 'Projects', exact: true }).click();
   await page.getByRole('link', { name: 'One Spotless campaign' }).click();
+  // Other pages have a button of the same name.
+  await expect(page.getByRole('heading', { name: 'One Spotless campaign', level: 1 })).toBeVisible();
   const views = page.getByRole('navigation', { name: 'Project views' });
   const dialog = page.getByRole('dialog');
   const save = page.getByRole('button', { name: 'Save workflow' });

@@ -381,6 +381,22 @@ describe('live updates', () => {
     expect(missed.map((m: any) => m.body)).toEqual(['While away', 'Back']);
   });
 
+  it('marks as read without blocking an answer that is being saved', async () => {
+    const { amara, seun } = people;
+    const talk = await direct(amara, 'seun');
+    const { seq } = (await send(amara, talk.id, 'Are you there?').expect(201)).body;
+    const link = (await t.prisma.notification.findFirstOrThrow({ where: { userId: id('seun') }, orderBy: { id: 'desc' } })).link;
+    // What saving an answer does, in its order, with the other request in the middle.
+    const read = await t.prisma.$transaction(async (tx) => {
+      await tx.channelMember.update({ where: { channelId_userId: { channelId: talk.id, userId: id('seun') } }, data: { muted: false } });
+      const waiting = seun.post(`/chat/channels/${talk.id}/read`, { seq }).then((r) => r.status);
+      await new Promise((r) => setTimeout(r, 400));
+      await tx.notification.updateMany({ where: { userId: id('seun'), link, readAt: null }, data: { readAt: new Date() } });
+      return { waiting };
+    });
+    expect(await read.waiting).toBe(204);
+  });
+
   it('passes on typing to the others, and to no one outside', async () => {
     const { chidi } = people;
     const talk = await direct(chidi, 'amara');

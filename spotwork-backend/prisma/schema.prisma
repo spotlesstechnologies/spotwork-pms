@@ -62,6 +62,7 @@ model Organisation {
   path               String              @unique
   staffTemplateSteps StaffTemplateStep[]
   equipment          Equipment[]
+  shifts             Shift[]
   colour             String              @default("#0f5c6e") @db.VarChar(7)
   timezone           String              @default("Africa/Lagos") @db.VarChar(64)
   archivedAt         DateTime?           @db.Timestamptz(3)
@@ -114,6 +115,7 @@ model Department {
   kpis            Kpi[]
   wikiSpaces      WikiSpace[]
   whiteboards     Whiteboard[]
+  shifts          Shift[]
 
   @@unique([organisationId, name])
   /// Target of composite foreign keys that keep children in the same organisation.
@@ -256,6 +258,9 @@ model User {
   equipment           EquipmentLoan[]        @relation("LoanTo")
   equipmentGiven      EquipmentLoan[]        @relation("LoanBy")
   equipmentTaken      EquipmentLoan[]        @relation("LoanBack")
+  shifts              Shift[]                @relation("ShiftOf")
+  shiftsPlanned       Shift[]                @relation("ShiftBy")
+  shiftOffers         ShiftOffer[]
   formsRead           FormReader[]
   formReceipts        FormReceipt[]
   formResponses       FormResponse[]
@@ -2958,6 +2963,51 @@ model EquipmentLoan {
   @@index([userId])
   @@index([givenById])
   @@index([returnedToId])
+}
+
+/// Who works when. The migration also checks its times.
+model Shift {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organisationId String    @db.Uuid
+  departmentId   String?   @db.Uuid
+  /// Null while it is open.
+  userId         String?   @db.Uuid
+  /// On which it begins, in the company's time.
+  day            DateTime  @db.Date
+  startMinute    Int
+  /// Above 1440 when it ends on the next day.
+  endMinute      Int
+  breakMinutes   Int       @default(0)
+  name           String    @db.VarChar(60)
+  note           String    @default("") @db.VarChar(300)
+  /// Null for a draft.
+  publishedAt    DateTime? @db.Timestamptz(3)
+  createdById    String?   @db.Uuid
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  user         User?        @relation("ShiftOf", fields: [userId], references: [id], onDelete: Restrict)
+  createdBy    User?        @relation("ShiftBy", fields: [createdById], references: [id], onDelete: SetNull)
+  offers       ShiftOffer[]
+
+  @@index([userId, day])
+  @@index([organisationId, day])
+  @@index([departmentId])
+  @@index([createdById])
+}
+
+/// Someone who would take an open shift.
+model ShiftOffer {
+  shiftId   String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  shift Shift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([shiftId, userId])
+  @@index([userId])
 }
 
 /// A day on which an event that repeats does not take place.

@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Building2, CalendarDays, ChartLine, ClipboardList, Clock, Columns3, FolderKanban, HeartPulse, House, KeyRound, Landmark, Laptop, ListChecks, MessagesSquare, Network, Plug, ScrollText, Settings, ShieldCheck, Sparkles, Stamp, TriangleAlert, UserCheck, Users, Video, Workflow, Zap } from 'lucide-react';
+import { Activity, Building2, CalendarClock, CalendarDays, ChartLine, ClipboardList, Clock, Columns3, FolderKanban, HeartPulse, House, KeyRound, Landmark, Laptop, ListChecks, MessagesSquare, Network, Plug, ScrollText, Settings, ShieldCheck, Sparkles, Stamp, TriangleAlert, UserCheck, Users, Video, Workflow, Zap } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { GroupCompanies } from '@/features/companies';
 import { CreateDialogs, CreateMenu, useCreations } from '@/features/create';
@@ -54,6 +54,7 @@ const config: ShellConfig = {
     { section: 'Work management', href: '/boards', label: 'Workflow Boards', icon: Columns3, permission: 'project.read', key: 'b' },
     { section: 'Work management', href: '/reports', label: 'Daily Work Reports', icon: ClipboardList, permission: 'report.review', key: 'r' },
     { section: 'Work management', href: '/workforce', label: 'Attendance & Leave', icon: Clock, permission: 'workforce.manage', key: 'l' },
+    { section: 'Work management', href: '/shifts', label: 'Shift Planning', icon: CalendarClock, permission: 'workforce.manage' },
     { section: 'Work management', href: '/checklists', label: 'Joining & Leaving', icon: UserCheck, permission: 'employee.manage', key: 'j', Badge: StaffStepsBadge },
     { section: 'Work management', href: '/equipment', label: 'Equipment', icon: Laptop, permission: 'equipment.manage' },
     { section: 'Work management', href: '/departments', label: 'Departments & Teams', icon: Building2, permission: 'department.read', key: 'd' },
