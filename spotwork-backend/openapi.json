@@ -17628,12 +17628,17 @@
           },
           "revokeSessions": {
             "type": "boolean"
+          },
+          "resetPassword": {
+            "type": "boolean",
+            "description": "Make a link to pass on, with which they choose a new password."
           }
         },
         "required": [
           "manage",
           "assignRoles",
-          "revokeSessions"
+          "revokeSessions",
+          "resetPassword"
         ]
       },
       "EmployeeDto": {

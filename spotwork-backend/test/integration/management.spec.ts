@@ -112,6 +112,17 @@ describe('employee life cycle', () => {
     await link(chidi, id).expect(403);
     expect((await link(halima, t.userId('adaeze')).expect(403)).body.code).toBe('OUTRANKED');
     expect((await link(halima, t.userId('halima')).expect(403)).body.code).toBe('OWN_ACCOUNT');
+    // Whoever holds the link reads what they read: no work the maker may not see, and never HR cases.
+    const refused = async (who: typeof ceo, of: string) => {
+      expect((await who.get(`/employees/${of}`).expect(200)).body.actions).toMatchObject({ manage: true, resetPassword: false });
+      expect((await link(who, of).expect(403)).body.code).toBe('CONFIDENTIAL');
+    };
+    await refused(ceo, t.userId('halima'));
+    await refused(halima, t.userId('amara'));
+    const hr = await t.prisma.roleAssignment.create({ data: { userId: id, roleId: await t.roleId('hr_manager'), organisationId: orgId('spotless'), includeDescendants: true } });
+    await refused(halima, id);
+    await t.prisma.roleAssignment.delete({ where: { id: hr.id } });
+    expect((await halima.get(`/employees/${id}`).expect(200)).body.actions.resetPassword).toBe(true);
 
     const signIn = (secret: string) => t.http().post('/api/v1/auth/login').send({ email, password: secret, client: 'WORKSPACE' });
     const reset = (token: string, secret: string) => t.http().post('/api/v1/auth/password/reset').send({ token, password: secret });
@@ -136,6 +147,10 @@ describe('employee life cycle', () => {
     await mine('/auth/me').expect(401);
     await signIn(password).expect(401);
     await reset(token, password).expect(400);
+    // One made before someone was given a role does not open what the role does.
+    const early = (await link(halima, id).expect(200)).body.url.split('#')[1];
+    await ceo.post(`/employees/${id}/roles`, { roleId: await t.roleId('employee'), organisationId: orgId('spotcloud') }).expect(201);
+    await reset(early, password).expect(400);
     // Back to what the other tests expect.
     await reset((await link(halima, id).expect(200)).body.url.split('#')[1], password).expect(204);
     await signIn(password).expect(200);
@@ -187,6 +202,7 @@ describe('employee life cycle', () => {
     await me().expect(200);
     const res = await ceo.post(`/employees/${id}/status`, { status: 'SUSPENDED', reason: 'Security review' }).expect(200);
     expect(res.body.status).toBe('SUSPENDED');
+    expect((await ceo.post(`/employees/${id}/password/link`).expect(409)).body.code).toBe('NOT_ACTIVE');
     await me().expect(401);
     await t.http().post('/api/v1/auth/login').send({ email, password, client: 'WORKSPACE' }).expect(401);
     await ceo.post(`/employees/${id}/status`, { status: 'ACTIVE', reason: 'Review complete' }).expect(200);

@@ -76,6 +76,8 @@ export class RoleGrantsService {
     });
     await settleChannels(tx, this.live, userId);
     const { name } = await tx.organisation.findUniqueOrThrow({ where: { id: scope.organisationId } });
+    // A link to a new password was made for someone who could open less.
+    await tx.userToken.updateMany({ where: { userId, type: 'PASSWORD_RESET', usedAt: null }, data: { usedAt: new Date() } });
     await this.notifier.tell(tx, [userId], { topic: 'SECURITY', by: me.userId, title: (who) => `${who} gave you the role ${role.name}`, detail: name, link: '/settings' });
   }
 

@@ -5862,6 +5862,8 @@ export interface components {
             manage: boolean;
             assignRoles: boolean;
             revokeSessions: boolean;
+            /** @description Make a link to pass on, with which they choose a new password. */
+            resetPassword: boolean;
         };
         EmployeeDto: {
             workMode: components["schemas"]["WorkMode"];

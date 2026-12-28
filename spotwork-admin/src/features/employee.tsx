@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { formatDate, formatDateTime, fullName, label } from '@/shared/lib/format';
-import { useCan, useMe } from '@/shared/lib/session';
+import { useCan } from '@/shared/lib/session';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { CopyField } from '@/shared/ui/copy-field';
 import { ConfirmButton, Dialog } from '@/shared/ui/dialog';
@@ -95,7 +95,7 @@ const LINKS = {
     path: 'password/link',
     button: 'Get password reset link',
     name: 'Password reset link',
-    about: 'Make sure that they asked for it themselves, and send it to this person only: whoever opens it first chooses the new password. It works once, for 24 hours, and replaces any link sent before.',
+    about: 'Make sure that they asked for it themselves, and send it to this person only: whoever opens it first chooses the new password. It works once, for 24 hours, and replaces any link sent before. If they ask for a link by email meanwhile, only that one works.',
     words: (p: EmployeeDto) => `Hello ${p.firstName}, open this link to choose a new password for SpotWork. It works once, for 24 hours. Your sign-in name is ${p.email}.`,
   },
 };
@@ -144,7 +144,6 @@ function HandedLink({ person: p, kind }: { person: EmployeeDto; kind: keyof type
 
 function AccountActions({ person: p, act }: { person: EmployeeDto; act: Act }) {
   const queries = useQueryClient();
-  const me = useMe();
   const statusAction = (status: string, verb: string, description: string, done: string) => (
     <FormDialog
       trigger={verb}
@@ -175,7 +174,7 @@ function AccountActions({ person: p, act }: { person: EmployeeDto; act: Act }) {
         </Button>
       ) : null}
       {p.actions.manage && p.status === 'INVITED' ? <HandedLink person={p} kind="invitation" /> : null}
-      {p.actions.manage && p.status === 'ACTIVE' && p.id !== me.id ? <HandedLink person={p} kind="password" /> : null}
+      {p.actions.resetPassword ? <HandedLink person={p} kind="password" /> : null}
       {p.actions.revokeSessions ? (
         <ConfirmButton
           trigger="End sessions"

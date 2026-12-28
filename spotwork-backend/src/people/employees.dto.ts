@@ -197,6 +197,8 @@ export class EmployeeActionsDto {
   manage: boolean;
   assignRoles: boolean;
   revokeSessions: boolean;
+  /** Make a link to pass on, with which they choose a new password. */
+  resetPassword: boolean;
 }
 
 export class EmployeeDto extends EmployeeSummaryDto {

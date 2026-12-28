@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { AccessContext } from '../access/access-context.js';
 import { AccessService } from '../access/access.service.js';
 import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -207,6 +208,9 @@ export class EmployeesService {
     if (id === me.userId) throw forbidden('Change your own password in Settings.', 'OWN_ACCOUNT');
     const user = await this.loadManaged(this.prisma, me, id);
     if (user.status !== 'ACTIVE') throw conflict('NOT_ACTIVE', 'Only someone with an active account can choose a new password.');
+    if (!mayOpenAccountOf(me, await this.access.contextFor(this.prisma, id))) {
+      throw forbidden('This person can open things that you may not see, so they reset their password by email.', 'CONFIDENTIAL');
+    }
     const url = await this.prisma.$transaction(async (tx) => {
       await this.record(tx, user, 'password.reset_link_made');
       await this.notifier.tell(tx, [id], {
@@ -405,7 +409,9 @@ export class EmployeesService {
     const own = u.id === me.userId;
     const primary = u.memberships.find((m) => m.isPrimary);
     const scope = primary && scopeOf(primary);
-    const within = own || (await this.outranked(this.prisma, me, u.id));
+    const theirs = await this.access.contextFor(this.prisma, u.id);
+    const within = own || theirs.isWithin(me.access);
+    const manage = Boolean(scope && within && me.access.can('employee.manage', scope));
     return {
       ...toSummary(me, u),
       manager: toPersonRef(u.profile?.manager ?? null),
@@ -432,13 +438,21 @@ export class EmployeesService {
             }
           : null,
       actions: {
-        manage: Boolean(scope && within && me.access.can('employee.manage', scope)),
+        manage,
         assignRoles: !own && me.access.hasAnywhere('role.assign'),
         revokeSessions: Boolean(scope && within && me.access.can('session.revoke', scope)),
+        resetPassword: manage && !own && u.status === 'ACTIVE' && mayOpenAccountOf(me, theirs),
       },
     };
   }
 }
+
+/**
+ * A link to a new password opens the whole account. So work counts here too, and
+ * nobody gets into one that reads HR cases: some letters are for one reader in
+ * HR only, and may be about another (ADR 0034).
+ */
+const mayOpenAccountOf = (me: Principal, theirs: AccessContext) => theirs.isWithin(me.access, true) && !theirs.hasAnywhere('hr_case.manage');
 
 /** Ordinary staff see active colleagues; account states need employee.read_details. */
 const visibleTo = (me: Principal): Prisma.UserWhereInput => ({

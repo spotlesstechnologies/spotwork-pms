@@ -57,10 +57,11 @@ export class AccessContext {
   /**
    * No permission this person holds, anywhere, exceeds what `actor` holds in the
    * same place. Stops an HR manager from suspending or altering the CEO.
+   * Authority over work is left out, unless `everything` counts.
    */
-  isWithin(actor: AccessContext): boolean {
+  isWithin(actor: AccessContext, everything = false): boolean {
     return this.grants.every((g) =>
-      actor.canAll(g.permissions.filter((p) => !isDelivery(p)), {
+      actor.canAll(g.permissions.filter((p) => everything || !isDelivery(p)), {
         organisationId: g.organisationId,
         organisationPath: g.organisationPath,
         departmentId: g.departmentId,
