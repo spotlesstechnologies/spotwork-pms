@@ -58,6 +58,9 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Goals and KPIs | Objectives for a company, department, team or person, with key results, check-ins and pace. A key result can follow a project. Weekly or monthly KPIs, entered or worked out |
 | Reviews, feedback and development | Written by the line manager beside what the person wrote, never scored by SpotWork. Thanks for all to read, private feedback, development plans |
 | Reports and analytics | 16 figures, each with its definition, by week, month, company, department, project or person. Own reports, saved or shared, a forecast for projects, and PDF, Excel and CSV |
+| Knowledge base | Spaces for a company, department or project. Pages in a tree with headings, tables, checklists, code, pictures and files. Drafts, review before publishing, every version kept, comments, search in what was published |
+| My notes | Notebooks, pins, reminders, sharing with chosen people, links to a project or event, bookmarks. Nobody else can open them, whatever their role |
+| Whiteboards | Sticky notes, shapes, lines, drawing by hand, templates. Several people draw at once and see each other's pointers. Comments. Private until shared |
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
 
@@ -68,9 +71,9 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 36 passed |
-| Backend API and database, real PostgreSQL | 309 passed |
-| Frontend unit, admin unit | 77 and 6 passed |
-| Browser, workspace | 49 passed |
+| Backend API and database, real PostgreSQL | 336 passed |
+| Frontend unit, admin unit | 87 and 6 passed |
+| Browser, workspace | 53 passed |
 | Browser, admin | 6 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
@@ -84,11 +87,15 @@ Automated WCAG checks run inside the browser tests, on every main screen in both
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
 The browser results are from the built applications.
 
-In the last full run every browser test passed at the first attempt. The test of feedback had stopped twice before that, and was right to: it signed in as a
+In the last full run 49 of the 53 workspace tests passed. The other four looked for a link called "Board" and now also found "Whiteboards". They were made exact, and their files passed when
+run again. The new tests had first shown tick boxes too small for a finger, now larger. Reading the rules again showed that someone who had left a project was still told of comments on its
+pages. That is fixed, and has a test.
+
+The test of feedback had stopped twice in an earlier run, and was right to: it signed in as a
 contractor, who could not choose the colleague. Looking into it showed a real fault, now fixed: the API let contractors write to, and read thanks about, people
 outside their own directory.
 
-The updates for requests, workforce, forms, goals and reports were rehearsed on an older database with data in it. Nothing that was there changed, except that employee profiles
+The updates for requests, workforce, forms, goals, reports, knowledge, notes and whiteboards were rehearsed on an older database with data in it. Nothing that was there changed, except that employee profiles
 gained an empty column. Undoing them, as described in docs/AUDIT.md, and applying them again was rehearsed too, and showed two gaps in those instructions, now closed.
 
 Opening tasks in a side panel first broke nine of these tests. Eight only needed the panel closed before going on; one showed a real
@@ -116,7 +123,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 ## Known limits
 
-- **In the prototype but not built, so not in the menu:** knowledge base, whiteboards, notes, integrations, and the AI assistant.
+- **In the prototype but not built, so not in the menu:** integrations and the AI assistant.
 - The administration portal keeps its own look. The two reference pictures of the brief were not received.
 - The dashboard has no AI panel or meeting buttons, and the overview shows no revenue or expenses, because nothing stands behind them yet.
 - Panels on the dashboard can be hidden and moved, but not resized. People are shown by their initials: there are no pictures yet.
@@ -171,6 +178,9 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Planning of shifts, equipment, checklists for joining and leaving, and HR cases do not exist. Forms cannot ask for a file.
 - Nobody is reminded to check in on a goal. Reports are not sent by email on a schedule.
 - The forecast assumes that no work is added. It is a range, not a promise.
+- Two people cannot write in one page or note at the same moment. The second is told, and keeps their text to copy. Whiteboards do work live.
+- Notes and whiteboards hold no pictures. A whiteboard holds 5,000 things, a space 2,000 pages.
+- The knowledge base reads every page it may search, as Chat does, so it will need a text index one day.
 - The full test run needs about 2.5 GB of free memory. With less, browsers and Prisma fail to start.
 
 ## Left out of Phase 2
@@ -185,13 +195,13 @@ The brief also names these for projects and tasks. None of them exists yet:
 
 ## Not started
 
-Calls, meetings, screen sharing, documents, automation, AI, enterprise search,
+Calls, meetings, screen sharing, folders for documents, automation, AI, enterprise search,
 integrations, single sign-on, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. The knowledge base, notes and whiteboards; then integrations and SpotWork AI; then getting ready to go live.
+1. SpotWork AI, integrations and automation; then getting ready to go live.
 2. Calls, meetings and screen sharing need a LiveKit media server. Windows does not allow it to run on this computer, so the
    owner must first choose where it runs: LiveKit Cloud, or a server of their own.
 

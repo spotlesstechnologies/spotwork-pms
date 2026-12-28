@@ -54,7 +54,7 @@ Requests and approvals, leave, attendance, timesheets, goals, reviews, reports a
 
 ## Phase 5: Enterprise productivity
 
-Forms, surveys and polls work. Still to do: wiki, notes, whiteboards, documents with folders and versions, files as answers in forms, reminders to check in on goals.
+Forms, surveys, polls, the knowledge base, notes and whiteboards work. Still to do: folders and versions for uploaded documents, files as answers in forms, reminders to check in on goals.
 
 - A document is found and opened only by those it is shared with.
 
