@@ -118,7 +118,7 @@ describe('employee life cycle', () => {
       expect((await link(who, of).expect(403)).body.code).toBe('CONFIDENTIAL');
     };
     await refused(ceo, t.userId('halima'));
-    await refused(halima, t.userId('amara'));
+    await refused(halima, t.userId('chidi'));
     const hr = await t.prisma.roleAssignment.create({ data: { userId: id, roleId: await t.roleId('hr_manager'), organisationId: orgId('spotless'), includeDescendants: true } });
     await refused(halima, id);
     await t.prisma.roleAssignment.delete({ where: { id: hr.id } });
@@ -141,9 +141,9 @@ describe('employee life cycle', () => {
     expect(log.map((l) => l.actorId)).toEqual([t.userId('halima'), t.userId('halima')]);
     expect(JSON.stringify(log)).not.toContain(token);
 
-    await reset(first.url.split('#')[1], 'granite-willow-compass-7').expect(400);
+    await reset(first.url.split('#')[1], 'meadow-copper-lighthouse-9').expect(400);
     await signIn(password).expect(200);
-    await reset(token, 'granite-willow-compass-7').expect(204);
+    await reset(token, 'meadow-copper-lighthouse-9').expect(204);
     await mine('/auth/me').expect(401);
     await signIn(password).expect(401);
     await reset(token, password).expect(400);
