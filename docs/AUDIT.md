@@ -38,7 +38,7 @@ missing parts are named and are not shown in the interface.
 | 38 | Search | Partly | Projects, tasks, people, files, pages and actions together; messages in Chat | Words inside files, filters |
 | 39 | Notifications | Done | In the app, email, browser, by topic | |
 | 40–41 | Personalisation, shortcuts | Partly | Theme, Home arrangement, favourites, recent, shortcuts that can be switched off | Text size, language, choosing own shortcuts |
-| 44–45 | Administration and security | Partly | Audit log, sessions, health, scoped access | Multi-factor sign-in (removed at the owner's request), single sign-on, retention |
+| 44–45 | Administration and security | Partly | Audit log, sessions, health, scoped access | Multi-factor sign-in (removed at the owner's request), single sign-on, rules for the records of people who left |
 
 ## Elements that did nothing
 

@@ -59,7 +59,7 @@ the browser then asks the API. PostgreSQL carries these events between API insta
 | Integrations | `src/integrations` | Webhooks, repositories, keys for programs, calendar addresses (ADR 0026) |
 | Security | `src/security` | Sign-in attempts, live sessions, audit log |
 | Insights | `src/insights` | Executive overview |
-| System | `src/system` | Health checks and status |
+| System | `src/system` | Health checks, status, figures for monitoring, removing old records of signing in (ADR 0028) |
 | Core | `src/access`, `audit`, `live`, `mail`, `prisma`, `config` | Shared infrastructure |
 
 A module uses another only through a service that its Nest module exports. That is
@@ -93,10 +93,12 @@ one resource, `...Where()` filters for lists.
 |---|---|---|---|
 | Local | Embedded PostgreSQL, or Docker | `next dev` | Files in `.local/mail`, or Mailpit |
 | Test | Throwaway, cloned per test file | Built output | Files |
-| Staging, production | Azure Database for PostgreSQL | Containers | SMTP |
+| Production | PostgreSQL 18 | Containers | SMTP |
 
-Target on Azure: Container Apps for the three images and the migration job,
-Database for PostgreSQL, Key Vault, Front Door, Log Analytics. The templates are
-Phase 6 work and do not exist yet. The API and both web applications must share a
+`deploy/` is for one Linux server; see [OPERATIONS.md](OPERATIONS.md) and ADR 0028.
+
+A later target on Azure: Container Apps for the three images and the migration job,
+Database for PostgreSQL, Key Vault, Front Door, Log Analytics. The templates
+do not exist yet. The API and both web applications must share a
 registrable domain (for example `app.`, `admin.` and `api.spotwork.example`), because
 the refresh cookie is `SameSite=Strict`.

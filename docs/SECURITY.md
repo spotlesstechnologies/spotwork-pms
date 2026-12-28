@@ -37,6 +37,12 @@ What is implemented and tested, and what is not. Tests are in
 | Audit | Same transaction as the change; append-only; viewing someone's employment details is recorded |
 | Secrets | Environment only, validated at start, never logged; one-time tokens stored as hashes |
 
+## In production
+
+- The API signs in to the database as `spotwork_app`, which cannot change tables, or edit or remove audit records. `deploy/` sets this up; anywhere else, run `npm run db:grant-app-role` after each update and give the API that role.
+- `/health/checks` and `/health/metrics` need `MONITOR_TOKEN`. They hold figures, never names or content.
+- Downloading one's own data asks for the password again, and is in the audit log.
+
 ## Not done yet
 
 - **Multi-factor authentication.** It was built, then removed at the owner's request on 27 December 2026.
@@ -45,9 +51,9 @@ What is implemented and tested, and what is not. Tests are in
   they do not replace a second step. Decide this again before real staff data goes in. Single sign-on, below, would bring one.
 - **Single sign-on** (Entra ID, Google): needs application registrations. Phase 5.
 - **Shared rate limits**: counters are per API instance, so the real limit grows with the number of instances. Phase 6. Account locking is already shared.
-- **Breached-password check** and automatic cleanup of old sessions and sign-in attempts. Phase 6.
-- **Database role separation**: production must run the API as a role that does not own the tables; otherwise it could drop the audit trigger. Phase 6.
+- **Breached-password check.**
 - **Messages are not encrypted end to end.** Someone with access to the database itself could read them.
 - **Encryption at rest and in transit** come from the hosting platform. Not configured here.
-- **NDPA and GDPR**: data export, erasure and retention tools do not exist. Nobody has made a legal assessment.
+- **NDPA and GDPR**: people can download their own data, and records of signing in are deleted after 180 days. Erasing someone, and rules for the records of people who left, do not exist. Nobody has made a legal assessment.
+- **Backups are not encrypted** by SpotWork and hold everything, private messages included. See [OPERATIONS.md](OPERATIONS.md).
 - No independent penetration test.

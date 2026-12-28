@@ -66,6 +66,11 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `AUTOMATION_CHANGED` | Someone else changed it. Read it again |
 | `RATE_LIMITED` | Wait a minute |
 
+## Watching and own data
+
+- `GET /health/checks` and `GET /health/metrics` take `Authorization: Bearer <MONITOR_TOKEN>`. The first answers 503 with `NEEDS_ATTENTION` when something is wrong; the second is in the format of Prometheus.
+- `POST /auth/my-data` with one's `password` answers with what SpotWork holds about the caller, as listed in `my-data.service.ts`. Files are named, not contained.
+
 ## Live updates
 
 Connect with Socket.IO, WebSocket only, at `/api/v1/live` with `auth: { token }`. The server sends `event`, whose
