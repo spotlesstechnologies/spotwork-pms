@@ -4,6 +4,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
+import { refuseNullCharacters } from './common/null-characters.js';
 import { requestContextMiddleware } from './common/request-context.js';
 import { ENV, type Env } from './config/env.js';
 import { countRequests } from './system/metrics.js';
@@ -22,6 +23,7 @@ export function setupApp(app: NestExpressApplication) {
   app.useBodyParser('json', { limit: '256kb' });
   app.use(cookieParser());
   app.use(requestContextMiddleware);
+  app.use(refuseNullCharacters);
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   app.enableShutdownHooks();
   return app;
