@@ -50,6 +50,8 @@ the browser then asks the API. PostgreSQL carries these events between API insta
 | Workforce | `src/workforce` | Leave, holidays, hours of work, attendance, timesheets, the export for payroll (ADR 0018) |
 | Joining and leaving | `src/staff-checklists` | Checklists for people who start or leave, standard steps, handing over (ADR 0029) |
 | Equipment | `src/equipment` | What belongs to each company, who has it and had it (ADR 0031) |
+| HR cases | `src/hr-cases` | Confidential records about a person, and writing to HR (ADR 0034) |
+| Shifts | `src/shifts` | Planning by the week, publishing, open shifts and offers (ADR 0033) |
 | Forms | `src/forms` | Forms, surveys, polls, answers, results (ADR 0019) |
 | Performance | `src/performance` | Objectives, key results, KPIs, feedback, reviews, development plans (ADR 0020) |
 | Analytics | `src/analytics` | Definitions of the figures, report builder, saved reports, forecast, PDF, Excel and CSV (ADR 0021) |

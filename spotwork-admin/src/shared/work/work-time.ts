@@ -21,6 +21,10 @@ export const fromClock = (time: string) => {
   return h * 60 + m;
 };
 
+const written = (minute: number) => toClock(minute % 1440);
+/** Such as "22:00 to 06:00, next day". Midnight itself still belongs to the day. */
+export const shiftHours = (s: { startMinute: number; endMinute: number }) => `${written(s.startMinute)} to ${written(s.endMinute)}${s.endMinute > 1440 ? ', next day' : ''}`;
+
 /** The Monday of its week; the day itself when steps are single days. */
 export const weekOf = (day: string, by: 1 | 7 = 7) => (by === 1 ? day : shiftDay(day, -((new Date(day).getUTCDay() + 6) % 7)));
 

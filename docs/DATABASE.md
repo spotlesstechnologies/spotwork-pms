@@ -270,6 +270,16 @@ tokens by person and day, never words. `AiSettings` has one row.
 - `StaffChecklist` has at most one open row for each person, by a partial index. `StaffStep` is a copy, so standard steps can change without changing what goes on.
 - `Equipment` is never deleted, only retired. `EquipmentLoan` is its history; a partial index allows one open row for each thing.
 
+## Shifts, implemented
+
+- `Shift` without a person is open; without `publishedAt` it is a draft. The end may pass 1440, on the next day. The database checks its times.
+- `ShiftOffer` says who would take an open shift. The rows go when someone gets it.
+
+## HR cases, implemented
+
+- `HrCase` is about one person, `HrCaseHandler` says who handles it, and `HrCaseEntry` holds each thing written. `shared` opens an entry to the person.
+- `keepUntil` is set exactly while a case is closed; the database checks it. Deleting a case deletes its entries and releases its files.
+
 ## Automations, implemented
 
 - `Automation` keeps its settings as JSON. The API checks them when they are saved and again before each run, because a status or person may have gone since.

@@ -86,7 +86,7 @@ function Chart({ people, personHref }: { people: Person[]; personHref: (id: stri
       note={plural(people.length, 'person', 'people')}
       actions={
         <>
-          <Input type="search" aria-label="Find in the chart" placeholder="Name, job title or department" className="h-9 w-60" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input type="search" aria-label="Find in the chart" placeholder="Name, job, department" className="h-9 w-60" value={search} onChange={(e) => setSearch(e.target.value)} />
           <Button size="sm" variant="secondary" disabled={Boolean(term)} onClick={() => setOpen(new Set(people.map((p) => p.id)))}>Open all</Button>
           <Button size="sm" variant="secondary" disabled={Boolean(term)} onClick={() => setOpen(new Set())}>Close all</Button>
         </>

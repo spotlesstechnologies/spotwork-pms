@@ -30,6 +30,7 @@ export const PERMISSIONS = {
   'request.manage': ['Requests', 'Set up kinds of request, and see and pass on the requests of people who mainly work here. Confidential ones stay private'],
   'workforce.manage': ['Workforce', 'See and look after the leave, attendance and timesheets of people who mainly work here. For the whole company: also kinds of leave, holidays and hours of work'],
   'equipment.manage': ['Workforce', 'Keep the list of equipment of the companies here, and who has what'],
+  'hr_case.manage': ['Workforce', 'Open and handle confidential HR cases about people who mainly work here, never about oneself'],
   'analytics.view': ['Reports', 'Build, save and export reports. Each figure covers only what the person may see anyway'],
   'objective.manage': ['Goals', 'Set the goals and KPIs of the company, departments and teams here'],
   'performance.manage': ['Workforce', 'See personal goals, reviews and development plans of people who mainly work here'],
@@ -47,7 +48,7 @@ export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
  * being able to open every project, read every report or address everyone.
  */
 export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication', 'Requests', 'Workforce', 'Forms', 'Goals', 'Knowledge'].includes(PERMISSIONS[key][0]);
-const DELIVERY = PERMISSION_KEYS.filter((k) => isDelivery(k) && k !== 'request.manage' && k !== 'workforce.manage' && k !== 'performance.manage' && k !== 'equipment.manage');
+const DELIVERY = PERMISSION_KEYS.filter((k) => isDelivery(k) && k !== 'request.manage' && k !== 'workforce.manage' && k !== 'performance.manage' && k !== 'equipment.manage' && k !== 'hr_case.manage');
 
 const DIRECTORY: PermissionKey[] = ['organisation.read', 'department.read', 'team.read', 'employee.read'];
 
@@ -62,14 +63,14 @@ export const SYSTEM_ROLES: SystemRole[] = [
   {
     key: 'ceo',
     name: 'CEO / Executive Owner',
-    description: 'Company-wide visibility and authority.',
-    permissions: PERMISSION_KEYS,
+    description: 'Company-wide visibility and authority. HR cases stay with HR.',
+    permissions: PERMISSION_KEYS.filter((k) => k !== 'hr_case.manage'),
   },
   {
     key: 'super_admin',
     name: 'Super Administrator',
-    description: 'Runs the platform. Does not see executive reporting, daily reports, leave, attendance or performance reviews.',
-    permissions: PERMISSION_KEYS.filter((k) => k !== 'executive.view' && k !== 'report.review' && k !== 'workforce.manage' && k !== 'performance.manage'),
+    description: 'Runs the platform. Does not see executive reporting, daily reports, leave, attendance, performance reviews or HR cases.',
+    permissions: PERMISSION_KEYS.filter((k) => k !== 'executive.view' && k !== 'report.review' && k !== 'workforce.manage' && k !== 'performance.manage' && k !== 'hr_case.manage'),
   },
   {
     key: 'head_of_operations',
@@ -106,6 +107,7 @@ export const SYSTEM_ROLES: SystemRole[] = [
       'workforce.manage',
       'performance.manage',
       'equipment.manage',
+      'hr_case.manage',
       'analytics.view',
       'form.manage',
       'knowledge.manage',

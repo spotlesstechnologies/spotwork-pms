@@ -260,13 +260,14 @@ export class ChannelsService {
   /** Only ever moves forward. */
   async read(me: Principal, id: string, seq: number): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      await this.notifier.seen(tx, me.userId, chatLink(id));
       const moved = await tx.$queryRaw<{ kind: string }[]>`
         UPDATE "ChannelMember" m SET "readSeq" = LEAST(${seq}::int, c."lastSeq")
         FROM "Channel" c
         WHERE c."id" = m."channelId" AND m."channelId" = ${id}::uuid AND m."userId" = ${me.userId}::uuid
           AND m."readSeq" < LEAST(${seq}::int, c."lastSeq")
         RETURNING c."kind"::text AS "kind"`;
+      // After the place in the channel, as saving a message does: the other way round the two can block each other.
+      await this.notifier.seen(tx, me.userId, chatLink(id));
       if (!moved.length) {
         if (!(await tx.channelMember.count({ where: { channelId: id, userId: me.userId } }))) throw notFound('That channel');
         return;

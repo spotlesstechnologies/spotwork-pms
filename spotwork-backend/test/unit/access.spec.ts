@@ -68,6 +68,10 @@ describe('role catalogue', () => {
     for (const role of SYSTEM_ROLES) expect(PERMISSION_KEYS).toEqual(expect.arrayContaining(role.permissions));
   });
 
+  it('gives HR cases to HR only', () => {
+    expect(SYSTEM_ROLES.filter((r) => r.permissions.includes('hr_case.manage')).map((r) => r.key)).toEqual(['hr_manager']);
+  });
+
   it('gives executive reporting to the CEO only', () => {
     const holders = SYSTEM_ROLES.filter((r) => r.permissions.includes('executive.view')).map((r) => r.key);
     expect(holders).toEqual(['ceo']);
