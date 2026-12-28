@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Integrations } from '@/features/planned';
+import { Integrations } from '@/features/integrations';
 
 export const metadata: Metadata = { title: 'Integrations' };
 

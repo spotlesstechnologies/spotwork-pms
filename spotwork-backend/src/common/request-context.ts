@@ -7,6 +7,8 @@ export interface RequestContext {
   userAgent: string | null;
   actorId?: string;
   actorEmail?: string;
+  /** The name of the key, when a program did it for them. */
+  viaKey?: string;
 }
 
 const storage = new AsyncLocalStorage<RequestContext>();

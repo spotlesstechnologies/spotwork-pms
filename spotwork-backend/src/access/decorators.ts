@@ -9,6 +9,7 @@ import type { PermissionKey } from './catalog.js';
 export class Principal {
   userId: string;
   email: string;
+  /** Of a program, the id of its key. A key reaches no route that has to do with sessions. */
   sessionId: string;
   client: ClientApp;
   access: AccessContext;

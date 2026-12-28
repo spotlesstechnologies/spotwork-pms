@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CalendarAddress, Keys } from '@/features/connections';
 import { NotificationSettings } from '@/features/notifications/settings';
 import { ProfileSettings } from '@/features/profile-settings';
 import { SecuritySettings } from '@/shared/account/security';
@@ -13,7 +14,9 @@ export default function Page() {
       <div className="grid max-w-3xl gap-6">
         <ProfileSettings />
         <NotificationSettings />
+        <CalendarAddress />
         <SecuritySettings />
+        <Keys />
       </div>
     </>
   );

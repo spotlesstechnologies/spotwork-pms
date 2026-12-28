@@ -27,6 +27,7 @@ import { AnalyticsModule } from './analytics/analytics.module.js';
 import { PerformanceModule } from './performance/performance.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { KnowledgeModule } from './knowledge/knowledge.module.js';
+import { IntegrationsModule } from './integrations/integrations.module.js';
 import { NotesModule } from './notes/notes.module.js';
 import { WhiteboardsModule } from './whiteboards/whiteboards.module.js';
 import { FormsModule } from './forms/forms.module.js';
@@ -42,6 +43,8 @@ import { WorkforceModule } from './workforce/workforce.module.js';
           level: env.LOG_LEVEL,
           genReqId: () => randomUUID(),
           redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
+          // The address of a calendar is a secret in itself.
+          serializers: { req: (req: { url?: string }) => ({ ...req, url: req.url?.replace(/(\/integrations\/calendar\/)[^/?]+/i, '$1[hidden]') }) },
           autoLogging: { ignore: (req) => req.url?.startsWith('/api/v1/health') ?? false },
         },
       }),
@@ -68,6 +71,7 @@ import { WorkforceModule } from './workforce/workforce.module.js';
     NotesModule,
     WhiteboardsModule,
     AiModule,
+    IntegrationsModule,
     ChatModule,
     NotificationsModule,
     SecurityModule,
