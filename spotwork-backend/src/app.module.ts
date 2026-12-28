@@ -22,6 +22,7 @@ import { ProjectsModule } from './projects/projects.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { RequestsModule } from './requests/requests.module.js';
 import { SecurityModule } from './security/security.module.js';
+import { StaffChecklistsModule } from './staff-checklists/staff-checklists.module.js';
 import { SystemModule } from './system/system.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
 import { PerformanceModule } from './performance/performance.module.js';
@@ -65,6 +66,7 @@ import { WorkforceModule } from './workforce/workforce.module.js';
     ReportsModule,
     RequestsModule,
     WorkforceModule,
+    StaffChecklistsModule,
     FormsModule,
     AnalyticsModule,
     PerformanceModule,

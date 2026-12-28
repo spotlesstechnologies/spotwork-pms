@@ -11,5 +11,6 @@ import { RolesService } from './roles.service.js';
   imports: [IdentityModule, OrganisationModule],
   controllers: [EmployeesController, RolesController],
   providers: [EmployeesService, RoleGrantsService, RolesService],
+  exports: [EmployeesService],
 })
 export class PeopleModule {}

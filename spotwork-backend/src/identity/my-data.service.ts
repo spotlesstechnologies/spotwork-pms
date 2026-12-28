@@ -53,6 +53,8 @@ export class MyDataService {
       ['Bookmarks', () => p.bookmark.findMany({ where: { ownerId: userId }, select: { title: true, url: true, createdAt: true } })],
       ['Events', () => p.eventInvitation.findMany({ ...mine, select: { reply: true, event } })],
       ['Answers to forms', () => p.formResponse.findMany({ ...mine, select: { submittedAt: true, answers: true, form: { select: { title: true } } } })],
+      ['Checklists for joining and leaving', () => p.staffChecklist.findMany({ ...mine, select: { kind: true, day: true, createdAt: true, closedAt: true } })],
+      ['Steps of such checklists given to me', () => p.staffStep.findMany({ where: { assigneeId: userId }, select: { title: true, dueDate: true, doneAt: true, note: true } })],
       ['Goals', () => p.objective.findMany({ where: { personId: userId }, select: { title: true, why: true, startDate: true, endDate: true, outcome: true, closingNote: true } })],
       ['Feedback to me', () => p.feedback.findMany({ where: { toId: userId }, select: { body: true, public: true, createdAt: true } })],
       ['Feedback from me', () => p.feedback.findMany({ where: { fromId: userId }, select: { body: true, public: true, createdAt: true } })],

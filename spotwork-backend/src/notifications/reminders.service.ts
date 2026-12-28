@@ -49,7 +49,7 @@ export class RemindersService implements OnApplicationBootstrap, OnModuleDestroy
   async run(): Promise<void> {
     const day = today();
     const minute = minuteOfDay();
-    if (minute >= MORNING) await this.send(await this.deadlines(day));
+    if (minute >= MORNING) await this.send([...(await this.deadlines(day)), ...(await this.staffSteps(day))]);
     if (!isWorkingDay(day) || (await this.isHoliday(day))) return;
     if (minute >= MORNING) await this.waitingRequests(day);
     if (minute >= MISSING_REPORTS) await this.send(await this.missingReports(day));
@@ -86,6 +86,18 @@ export class RemindersService implements OnApplicationBootstrap, OnModuleDestroy
         reminders.push({ ...rest, to: [project.ownerId], key: `late:${key}`, title: `${ref} in your project has been late since ${formatDay(due)}` });
       }
       return reminders;
+    });
+  }
+
+  /** Steps for someone who joins or leaves: on their day, and once more when it went by. */
+  private async staffSteps(day: Date): Promise<Reminder[]> {
+    const rows = await this.prisma.staffStep.findMany({
+      where: { doneAt: null, checklist: { closedAt: null }, dueDate: { gte: addDays(day, -LOOK_BACK), lte: day } },
+      select: { id: true, title: true, dueDate: true, assigneeId: true },
+    });
+    return rows.map((s) => {
+      const late = s.dueDate < day;
+      return { topic: 'DEADLINES', to: [s.assigneeId], key: `step:${late ? 'late' : 'due'}:${s.id}:${dayKey(s.dueDate)}`, title: late ? `“${s.title}” was due on ${formatDay(s.dueDate)}` : `“${s.title}” is due today`, link: '/checklists' };
     });
   }
 

@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { api, type Schemas } from '@/shared/lib/api';
 import { formatDate, formatDateTime, fullName, label } from '@/shared/lib/format';
 import { useCan } from '@/shared/lib/session';
@@ -16,6 +17,7 @@ import { Badge, Button, Facts, OrgName, PageHeader, Panel, statusTone } from '@/
 import { toast } from '@/shared/ui/toast';
 import { EMPLOYMENT_TYPES, options, WORK_MODES } from './employees';
 import { PlacePicker, RolePicker } from './pickers';
+import { StartChecklist } from './staff-checklist';
 
 type EmployeeDto = Schemas['EmployeeDto'];
 type Act = (path: string, method: 'POST' | 'PATCH' | 'DELETE', body: object | undefined, done: string) => Promise<void>;
@@ -47,6 +49,7 @@ export function Employee({ id }: { id: string }) {
               actions={
                 <>
                   {p.status === 'ACTIVE' ? <><MessageButton userId={p.id} /><CallButtons userId={p.id} name={fullName(p)} labelled /></> : null}
+                  {p.actions.manage ? <Checklist person={p} /> : null}
                   <AccountActions person={p} act={act} />
                 </>
               }
@@ -60,6 +63,20 @@ export function Employee({ id }: { id: string }) {
         )}
       </QueryView>
     </>
+  );
+}
+
+/** The one that is going on, or a button to start one. */
+function Checklist({ person: p }: { person: EmployeeDto }) {
+  const router = useRouter();
+  const open = useQuery({ queryKey: ['staff-checklists', 'of', p.id], queryFn: () => api<Schemas['StaffChecklistPageDto']>('/staff-checklists', { query: { userId: p.id } }) });
+  const running = open.data?.items[0];
+  if (!open.data) return null;
+  if (!running) return p.status === 'DEACTIVATED' ? null : <StartChecklist person={p} onStarted={(c) => router.push(`/checklists/${c.id}`)} />;
+  return (
+    <Link href={`/checklists/${running.id}`} className="text-sm font-medium text-primary underline">
+      {running.kind === 'JOINING' ? 'Joining' : 'Leaving'}: {running.done} of {running.total} done
+    </Link>
   );
 }
 
