@@ -2,12 +2,14 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { api, type Schemas } from '../lib/api';
 import { fullName, label } from '../lib/format';
 import { Checkbox, Field, Input, Select, Textarea } from '../ui/form';
 import { FormDialog, type FormValues } from '../ui/form-dialog';
 import { toast } from '../ui/toast';
+import { useCan } from '../lib/session';
+import { PeopleChoice } from './people-choice';
 
 type Project = Schemas['ProjectDto'];
 type Task = Schemas['TaskDto'];
@@ -167,6 +169,7 @@ export function TaskFields({ project, task, subtask }: { project: Project; task?
             />
           ))}
         </div>
+        <OthersChoice project={project} />
       </fieldset> : <p className="text-sm text-muted">{task?.assignees.length ? `Given to ${task.assignees.map(fullName).join(', ')}. ` : ''}A manager of the project chooses who does it.</p>}
       {project.labels.length ? (
         <fieldset className="grid gap-1.5">
@@ -182,9 +185,42 @@ export function TaskFields({ project, task, subtask }: { project: Project; task?
   );
 }
 
+/** Colleagues outside the project. Giving them the task brings them into it. */
+function OthersChoice({ project }: { project: Project }) {
+  const seesDirectory = useCan()('employee.read');
+  const [open, setOpen] = useState(false);
+  const [chosen, setChosen] = useState<Schemas['PersonRefDto'][]>([]);
+  if (!seesDirectory) return null;
+  return (
+    <>
+      {chosen.map((p) => (
+        <span key={p.id}>
+          <input type="hidden" name="joinIds" value={p.id} />
+          <input type="hidden" name="assigneeIds" value={p.id} />
+        </span>
+      ))}
+      {open ? (
+        <div className="mt-2">
+          <PeopleChoice chosen={chosen} onChange={setChosen} exclude={project.members.map((m) => m.id)} withMe hint="They join the project as members, and are given this task" />
+        </div>
+      ) : (
+        <button type="button" className="justify-self-start text-sm font-medium text-primary underline" onClick={() => setOpen(true)}>
+          Give it to someone outside the project
+        </button>
+      )}
+    </>
+  );
+}
+
+/** Before the task itself, which only people of the project can be given. */
+export async function letIn(projectId: string, data: FormData) {
+  for (const userId of data.getAll('joinIds')) await api(`/projects/${projectId}/members`, { method: 'POST', body: { userId, role: 'MEMBER' } });
+}
+
 export function useCreateTask() {
   const refresh = useRefreshWork();
   return async (projectId: string, values: FormValues, data: FormData, parentId?: string) => {
+    await letIn(projectId, data);
     const task = await api<Task>(`/projects/${projectId}/tasks`, { method: 'POST', body: { ...taskBody(values, data), ...(parentId ? { parentId } : {}) } });
     await refresh();
     return task;

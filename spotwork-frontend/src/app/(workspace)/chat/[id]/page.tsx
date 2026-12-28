@@ -1,4 +1,4 @@
-import { ConversationScreen } from '@/features/chat/conversation';
+import { ConversationScreen } from '@/shared/chat/conversation';
 
 const one = (value: string | string[] | undefined) => (typeof value === 'string' ? value : undefined);
 

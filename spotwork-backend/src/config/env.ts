@@ -26,10 +26,15 @@ const schema = z
     CLAMAV_HOST: z.string().default(''),
     CLAMAV_PORT: z.coerce.number().int().default(3310),
     MAX_FILE_MB: z.coerce.number().int().min(1).max(200).default(25),
+    /** For calls between different networks, comma separated: stun:host:3478, and turn:host:3478 with the secret it shares with SpotWork. */
+    STUN_URLS: z.string().default(''),
+    TURN_URLS: z.string().default(''),
+    TURN_SECRET: z.string().default(''),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   })
   .superRefine((env, ctx) => {
     if (!env.VAPID_PUBLIC_KEY !== !env.VAPID_PRIVATE_KEY) ctx.addIssue({ code: 'custom', path: ['VAPID_PRIVATE_KEY'], message: 'must be set together with VAPID_PUBLIC_KEY' });
+    if (env.TURN_URLS && env.TURN_SECRET.length < 16) ctx.addIssue({ code: 'custom', path: ['TURN_SECRET'], message: 'of at least 16 characters is needed with TURN_URLS' });
     if (env.NODE_ENV !== 'production') return;
     const check = (ok: boolean, path: string, message: string) => {
       if (!ok) ctx.addIssue({ code: 'custom', path: [path], message });

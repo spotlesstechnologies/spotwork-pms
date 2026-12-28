@@ -1,10 +1,9 @@
 'use client';
 
 import { Activity, BookOpen, Building2, ChartNoAxesColumn, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FileQuestion, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, NotebookPen, Presentation, RefreshCw, Settings, Stamp, Target, Users, Video } from 'lucide-react';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { LiveUpdates, UnreadBadge, useUnread } from '@/features/chat/live-updates';
-import { Presence, PresenceMenu } from '@/features/chat/presence';
+import { LiveUpdates, MessagesLink, UnreadBadge } from '@/shared/chat/live-updates';
+import { Presence, PresenceMenu } from '@/shared/chat/presence';
 import { CreateDialogs, CreateMenu, useCreations } from '@/features/create';
 import { Favourites } from '@/features/favourites';
 import { OpenTasksBadge } from '@/features/my-tasks';
@@ -13,7 +12,6 @@ import { RequestsBadge } from '@/shared/work/requests';
 import { TaskDrawer } from '@/shared/work/task-drawer';
 import { NotificationBell } from '@/shared/work/notifications';
 import { AppShell, type ShellConfig } from '@/shared/shell/app-shell';
-import { buttonStyles } from '@/shared/ui/primitives';
 
 /** Later phases add their entry here when the module works, not before. */
 const config: ShellConfig = {
@@ -172,18 +170,10 @@ function useActions() {
 }
 
 function Header() {
-  const unread = useUnread();
   return (
     <>
       <CreateMenu />
-      <Link href="/chat" aria-label={unread ? `Messages, ${unread} unread` : 'Messages'} className={buttonStyles({ variant: 'ghost', size: 'icon', className: 'relative max-sm:hidden' })}>
-        <MessagesSquare aria-hidden className="size-5" />
-        {unread ? (
-          <span aria-hidden className="absolute top-0.5 right-0.5 min-w-5 rounded-full bg-alert px-1 text-center text-xs leading-5 font-bold text-white">
-            {unread > 99 ? '99+' : unread}
-          </span>
-        ) : null}
-      </Link>
+      <MessagesLink />
       <NotificationBell />
     </>
   );

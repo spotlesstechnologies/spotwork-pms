@@ -1,6 +1,6 @@
 import { io, type Socket } from 'socket.io-client';
 import { create } from 'zustand';
-import { api, apiOrigin, currentToken } from '@/shared/lib/api';
+import { api, apiOrigin, currentToken } from '../lib/api';
 
 /** What the API sends: ids only, and where others point on a whiteboard. The same as LiveEvent in spotwork-backend/src/live/live.dto.ts. */
 export type LiveEvent =
@@ -9,6 +9,8 @@ export type LiveEvent =
   | { type: 'read'; channelId: string }
   | { type: 'channels'; channelId: string }
   | { type: 'typing'; channelId: string; userId: string }
+  | { type: 'call'; callId: string }
+  | { type: 'signal'; callId: string }
   | { type: 'whiteboard'; boardId: string; seq: number }
   | { type: 'pointer'; boardId: string; userId: string; x: number; y: number }
   | { type: 'whiteboardClosed'; boardId: string }

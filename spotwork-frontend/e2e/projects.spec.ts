@@ -27,8 +27,9 @@ test('a project manager plans a project, and a colleague works on it', async ({ 
   await expect(page.getByRole('heading', { name: 'Fleet upkeep' })).toBeVisible();
 
   await page.getByRole('link', { name: 'About and people' }).click();
-  await page.getByRole('button', { name: 'Add someone' }).click();
-  await page.getByLabel('Person').selectOption({ label: 'Emeka Duru' });
+  await page.getByRole('button', { name: 'Add people' }).click();
+  await page.getByRole('dialog').getByLabel('Find people').fill('Emeka');
+  await page.getByRole('dialog').getByRole('checkbox', { name: 'Emeka Duru' }).check();
   await page.getByRole('dialog').getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'Emeka Duru', exact: true })).toBeVisible();
   await expectAccessible(page, 'ws-project-about');

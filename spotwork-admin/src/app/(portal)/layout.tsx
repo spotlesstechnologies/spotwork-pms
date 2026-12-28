@@ -1,10 +1,12 @@
 'use client';
 
-import { Activity, Building2, CalendarDays, ChartLine, ClipboardList, Clock, Columns3, FolderKanban, HeartPulse, House, KeyRound, Landmark, ListChecks, Network, Plug, ScrollText, Settings, ShieldCheck, Sparkles, Stamp, TriangleAlert, Users, Video, Workflow } from 'lucide-react';
+import { Activity, Building2, CalendarDays, ChartLine, ClipboardList, Clock, Columns3, FolderKanban, HeartPulse, House, KeyRound, Landmark, ListChecks, MessagesSquare, Network, Plug, ScrollText, Settings, ShieldCheck, Sparkles, Stamp, TriangleAlert, Users, Video, Workflow } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { GroupCompanies } from '@/features/companies';
 import { CreateDialogs, CreateMenu, useCreations } from '@/features/create';
 import { STAFF_ONLY } from '@/features/staff-only';
+import { LiveUpdates, MessagesLink, UnreadBadge } from '@/shared/chat/live-updates';
+import { Presence, PresenceMenu } from '@/shared/chat/presence';
 import { AppShell, type ShellConfig } from '@/shared/shell/app-shell';
 import { NotificationBell } from '@/shared/work/notifications';
 import { RequestsBadge } from '@/shared/work/requests';
@@ -22,6 +24,8 @@ const config: ShellConfig = {
   homeHref: '/overview',
   Header,
   SidebarExtra: GroupCompanies,
+  Presence,
+  PresenceMenu,
   useActions,
   records: { project: (p) => `/projects/${p.id}`, task: (t) => `/tasks/${t.ref}`, person: (p) => `/employees/${p.id}` },
   nav: [
@@ -50,6 +54,7 @@ const config: ShellConfig = {
     { section: 'Work management', href: '/reports', label: 'Daily Work Reports', icon: ClipboardList, permission: 'report.review', key: 'r' },
     { section: 'Work management', href: '/workforce', label: 'Attendance & Leave', icon: Clock, permission: 'workforce.manage', key: 'l' },
     { section: 'Work management', href: '/departments', label: 'Departments & Teams', icon: Building2, permission: 'department.read', key: 'd' },
+    { section: 'Work management', href: '/chat', label: 'Chat & Calls', icon: MessagesSquare, Badge: UnreadBadge, key: 'h' },
     { section: 'Work management', href: '/meetings', label: 'Meetings', icon: Video, key: 'm' },
     { section: 'Work management', href: '/calendar', label: 'Calendar', icon: CalendarDays, key: 'k' },
     { section: 'Administration', href: '/roles', label: 'Roles & Permissions', icon: KeyRound, permission: 'role.read' },
@@ -75,6 +80,7 @@ function Header() {
   return (
     <>
       <CreateMenu />
+      <MessagesLink />
       <NotificationBell staffOnly={STAFF_ONLY} />
     </>
   );
@@ -83,6 +89,7 @@ function Header() {
 export default function PortalLayout({ children }: { children: ReactNode }) {
   return (
     <AppShell config={config}>
+      <LiveUpdates />
       <CreateDialogs />
       <TaskDrawer>{children}</TaskDrawer>
     </AppShell>

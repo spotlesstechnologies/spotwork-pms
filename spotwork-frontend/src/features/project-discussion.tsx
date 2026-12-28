@@ -3,7 +3,7 @@
 import type { Schemas } from '@/shared/lib/api';
 import { EmptyState } from '@/shared/ui/data';
 import { Panel } from '@/shared/ui/primitives';
-import { ConversationScreen } from './chat/conversation';
+import { ConversationScreen } from '@/shared/chat/conversation';
 import { ProjectChat } from './project-about';
 
 /** The project's own channel, read and written here as in Chat. Only its people are in it. */

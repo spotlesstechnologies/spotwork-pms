@@ -1,8 +1,12 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
+import { MessagesSquare } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect } from 'react';
-import { NavCount } from '@/shared/shell/nav-count';
+import { NavCount } from '../shell/nav-count';
+import { buttonStyles } from '../ui/primitives';
+import { Calls } from './call-window';
 import { applyEvent, useConversations } from './data';
 import { connect } from './live';
 
@@ -19,7 +23,7 @@ export function LiveUpdates() {
       close();
     };
   }, [queries]);
-  return null;
+  return <Calls />;
 }
 
 /** Unread messages everywhere. Muted channels count only when they name the reader. */
@@ -29,3 +33,18 @@ export function useUnread() {
 }
 
 export const UnreadBadge = ({ collapsed }: { collapsed: boolean }) => <NavCount n={useUnread()} of="unread" collapsed={collapsed} />;
+
+/** Messages, in the header of every page. */
+export function MessagesLink() {
+  const unread = useUnread();
+  return (
+    <Link href="/chat" aria-label={unread ? `Messages, ${unread} unread` : 'Messages'} className={buttonStyles({ variant: 'ghost', size: 'icon', className: 'relative max-sm:hidden' })}>
+      <MessagesSquare aria-hidden className="size-5" />
+      {unread ? (
+        <span aria-hidden className="absolute top-0.5 right-0.5 min-w-5 rounded-full bg-alert px-1 text-center text-xs leading-5 font-bold text-white">
+          {unread > 99 ? '99+' : unread}
+        </span>
+      ) : null}
+    </Link>
+  );
+}

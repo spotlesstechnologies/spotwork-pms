@@ -3,11 +3,11 @@
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BellOff, BellRing } from 'lucide-react';
-import { api, type Schemas } from '@/shared/lib/api';
-import { cn } from '@/shared/lib/cn';
-import { formatDateTime } from '@/shared/lib/format';
-import { menuItem } from '@/shared/shell/app-shell';
-import { toast } from '@/shared/ui/toast';
+import { api, type Schemas } from '../lib/api';
+import { cn } from '../lib/cn';
+import { formatDateTime } from '../lib/format';
+import { menuItem } from '../shell/app-shell';
+import { toast } from '../ui/toast';
 import { useLive } from './live';
 
 /** Do not disturb. Others see until when. */

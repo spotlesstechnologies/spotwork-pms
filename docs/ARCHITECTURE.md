@@ -10,7 +10,7 @@ flowchart LR
   ad -- HTTPS, JSON --> api
   subgraph api[spotwork-backend, NestJS modular monolith]
     identity[Identity] ~~~ organisation[Organisation] ~~~ people[People and roles]
-    projects[Projects and tasks] ~~~ reports[Daily reports] ~~~ chat[Chat] ~~~ notifications[Notifications] ~~~ stored[Files] ~~~ events[Calendar events] ~~~ requests[Requests] ~~~ workforce[Leave and hours] ~~~ forms[Forms] ~~~ performance[Goals and reviews] ~~~ analytics[Analytics] ~~~ knowledge[Knowledge, notes and whiteboards]
+    projects[Projects and tasks] ~~~ reports[Daily reports] ~~~ chat[Chat and calls] ~~~ notifications[Notifications] ~~~ stored[Files] ~~~ events[Calendar events] ~~~ requests[Requests] ~~~ workforce[Leave and hours] ~~~ forms[Forms] ~~~ performance[Goals and reviews] ~~~ analytics[Analytics] ~~~ knowledge[Knowledge, notes and whiteboards]
     security[Security and audit] ~~~ insights[Executive insights] ~~~ system[System]
   end
   api --> db[(PostgreSQL)]
@@ -24,9 +24,12 @@ The browser calls the API directly. The two web applications hold no business
 logic, secrets or database access; they decide what to show, and the API decides
 what is allowed.
 
-Added in later phases: LiveKit with TURN (3), an AI provider (5).
+Added in later phases: LiveKit for group calls (3), an AI provider (5).
 
-Browsers of the workspace keep one Socket.IO connection open. It says only *that* something changed;
+Calls between two people go straight from one browser to the other. The API only introduces them (ADR 0030).
+Chat and calls are the same code in both applications, in `shared/chat`.
+
+Browsers of both applications keep one Socket.IO connection open. It says only *that* something changed;
 the browser then asks the API. PostgreSQL carries these events between API instances (ADR 0012).
 
 ## Backend modules
@@ -39,6 +42,7 @@ the browser then asks the API. PostgreSQL carries these events between API insta
 | Projects | `src/projects` | Projects, members, workflows, milestones, labels, epics, releases, sprints, tasks, repeating tasks, templates, checklists, mentions, risks, budgets, board, calendar, timeline, trends, delivery figures |
 | Reports | `src/reports` | Daily reports, their review, the daily summary |
 | Chat | `src/chat` | Channels, direct and group messages, threads, reactions, saved messages, search |
+| Calls | `src/calls` | Ringing, answering and ending calls between two people, and their introductions (ADR 0030) |
 | Notifications | `src/notifications` | The list, choices, emails, browser notifications, reminders (ADR 0013) |
 | Files | `src/files` | Uploads, scanning, storage, who may open what (ADR 0014) |
 | Events | `src/events` | Calendar events, invitations, availability, their reminders (ADR 0015) |

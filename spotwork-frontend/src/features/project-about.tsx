@@ -3,16 +3,12 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, type Schemas } from '@/shared/lib/api';
-import { formatDate, fullName, label } from '@/shared/lib/format';
-import { useCan } from '@/shared/lib/session';
-import { Table } from '@/shared/ui/data';
+import { formatDate, fullName } from '@/shared/lib/format';
 import { ConfirmButton } from '@/shared/ui/dialog';
-import { Field, Select } from '@/shared/ui/form';
-import { FormDialog } from '@/shared/ui/form-dialog';
-import { PersonPicker } from '@/shared/ui/person-picker';
-import { Badge, buttonStyles, Facts, Panel } from '@/shared/ui/primitives';
+import { buttonStyles, Facts, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { EditProject } from '@/shared/work/edit-project';
+import { ProjectMembers } from '@/shared/work/project-members';
 import { Progress } from '@/shared/work/project-list';
 import { LabelsPanel } from './labels';
 import { RecurringPanel } from './recurring';
@@ -21,11 +17,6 @@ import { SaveTemplate } from '@/shared/work/templates';
 import { WorkflowPanel } from './workflow';
 
 type Project = Schemas['ProjectDto'];
-const ROLES = [
-  ['MEMBER', 'Member: creates and changes tasks'],
-  ['MANAGER', 'Manager: also runs the project and its people'],
-  ['VIEWER', 'Viewer: reads only'],
-] as const;
 
 export function ProjectAbout({ project: p }: { project: Project }) {
   const refresh = useRefreshWork();
@@ -71,7 +62,7 @@ export function ProjectAbout({ project: p }: { project: Project }) {
           ]}
         />
       </Panel>
-      <Members project={p} save={save} />
+      <ProjectMembers project={p} />
       <WorkflowPanel project={p} />
       <LabelsPanel project={p} />
       <RecurringPanel project={p} />
@@ -98,76 +89,5 @@ export function ProjectChat({ project: p }: { project: Project }) {
         router.push(`/chat/${channel.id}`);
       }}
     />
-  );
-}
-
-type Save = (path: string, method: 'POST' | 'PATCH' | 'DELETE', body: object | undefined, done: string) => Promise<void>;
-
-function RoleField({ value = 'MEMBER' }: { value?: string }) {
-  return (
-    <Field label="What they can do">
-      <Select name="role" defaultValue={value}>
-        {ROLES.map(([role, text]) => (
-          <option key={role} value={role}>
-            {text}
-          </option>
-        ))}
-      </Select>
-    </Field>
-  );
-}
-
-function Members({ project: p, save }: { project: Project; save: Save }) {
-  const seesDirectory = useCan()('employee.read');
-  const manage = p.canManage && !p.archived;
-  return (
-    <Panel
-      title="People"
-      actions={
-        manage && seesDirectory ? (
-          <FormDialog trigger="Add someone" title={`Add someone to ${p.name}`} submit="Add" onSubmit={(v) => save('/members', 'POST', v, 'Added to the project')}>
-            <PersonPicker name="userId" label="Person" required exclude={p.members.map((m) => m.id)} />
-            <RoleField />
-          </FormDialog>
-        ) : null
-      }
-    >
-      <Table caption="People in this project" head={['Name', 'Job title', 'Role', ...(manage ? ['Actions'] : [])]}>
-        {p.members.map((m) => (
-          <tr key={m.id}>
-            <td className="font-medium whitespace-nowrap">{fullName(m)}</td>
-            <td>{m.jobTitle}</td>
-            <td>{m.id === p.owner?.id ? <Badge tone="primary">Owner</Badge> : label(m.role)}</td>
-            {manage ? (
-              <td>
-                {m.id === p.owner?.id ? null : (
-                  <div className="flex gap-2">
-                    <FormDialog
-                      trigger="Change"
-                      label={`Change what ${fullName(m)} can do`}
-                      title={`Change ${fullName(m)}'s role`}
-                      description="Someone who becomes a viewer is taken off this project's tasks."
-                      submit="Save"
-                      onSubmit={(v) => save('/members', 'POST', { userId: m.id, role: v.role }, 'Role changed')}
-                    >
-                      <RoleField value={m.role} />
-                    </FormDialog>
-                    <ConfirmButton
-                      variant="ghost"
-                      trigger="Remove"
-                      label={`Remove ${fullName(m)}`}
-                      title={`Remove ${fullName(m)}?`}
-                      description="They lose access to the project at once and are taken off its tasks."
-                      confirm="Remove"
-                      onConfirm={() => save(`/members/${m.id}`, 'DELETE', undefined, 'Removed from the project')}
-                    />
-                  </div>
-                )}
-              </td>
-            ) : null}
-          </tr>
-        ))}
-      </Table>
-    </Panel>
   );
 }

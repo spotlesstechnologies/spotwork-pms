@@ -11,7 +11,13 @@ import { Checkbox, Field, Input } from '../ui/form';
 type Person = Schemas['PersonRefDto'];
 
 /** Search for people and tick them. */
-export function PeopleChoice({ chosen, onChange }: { chosen: Person[]; onChange: (people: Person[]) => void }) {
+export function PeopleChoice({ chosen, onChange, exclude = [], withMe, hint = 'One person, or several for a group' }: {
+  chosen: Person[];
+  onChange: (people: Person[]) => void;
+  exclude?: string[];
+  withMe?: boolean;
+  hint?: string;
+}) {
   const me = useMe();
   const [search, setSearch] = useState('');
   const found = useQuery({
@@ -19,10 +25,10 @@ export function PeopleChoice({ chosen, onChange }: { chosen: Person[]; onChange:
     queryFn: () => api<Schemas['EmployeePageDto']>('/employees', { query: { search, pageSize: 20 } }),
     placeholderData: (old) => old,
   });
-  const others = (found.data?.items ?? []).filter((p) => p.id !== me.id && !chosen.some((c) => c.id === p.id));
+  const others = (found.data?.items ?? []).filter((p) => (withMe || p.id !== me.id) && !exclude.includes(p.id) && !chosen.some((c) => c.id === p.id));
   return (
     <div className="grid gap-3">
-      <Field label="Find people" hint={chosen.length ? `Chosen: ${chosen.map(fullName).join(', ')}` : 'One person, or several for a group'}>
+      <Field label="Find people" hint={chosen.length ? `Chosen: ${chosen.map(fullName).join(', ')}` : hint}>
         <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name or job title" />
       </Field>
       <ul aria-label="People" className="grid max-h-60 gap-1 overflow-y-auto rounded-md border border-line p-3">

@@ -2,9 +2,10 @@
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, FolderPlus, type LucideIcon, Plus, TriangleAlert, UserPlus, Video } from 'lucide-react';
+import { ChevronDown, FolderPlus, Hash, type LucideIcon, MessageSquarePlus, Plus, TriangleAlert, UserPlus, Video } from 'lucide-react';
 import { useState } from 'react';
 import { create } from 'zustand';
+import { NewChannel, NewConversation } from '@/shared/chat/start';
 import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
 import { useCan } from '@/shared/lib/session';
@@ -21,7 +22,7 @@ import { riskBody, RiskFields } from '@/shared/work/risk-form';
 import { useRefreshWork } from '@/shared/work/task-form';
 import { Invite } from './employees';
 
-type Kind = 'task' | 'project' | 'person' | 'event' | 'risk';
+type Kind = 'task' | 'project' | 'person' | 'event' | 'risk' | 'message' | 'channel';
 
 /** One dialog, whichever button, shortcut or search result opened it. */
 const useOpened = create<{ kind: Kind | null }>(() => ({ kind: null }));
@@ -36,6 +37,8 @@ export function useCreations(): { name: string; icon: LucideIcon; keys: string; 
     [can('employee.manage') && can('role.assign'), 'person', 'Add employee', UserPlus, 'c e'],
     [true, 'event', 'Schedule meeting', Video, 'c m'],
     [can('project.read'), 'risk', 'Register risk', TriangleAlert, 'c r'],
+    [can('employee.read'), 'message', 'New message', MessageSquarePlus, 'c h'],
+    [true, 'channel', 'New channel', Hash, 'c n'],
   ];
   return all.filter(([may]) => may).map(([, kind, name, icon, keys]) => ({ name, icon, keys, start: () => startNew(kind) }));
 }
@@ -75,6 +78,10 @@ export function CreateDialogs() {
       return <NewEvent {...opened} />;
     case 'risk':
       return <NewRisk {...opened} />;
+    case 'message':
+      return <NewConversation {...opened} />;
+    case 'channel':
+      return <NewChannel {...opened} />;
     default:
       return null;
   }

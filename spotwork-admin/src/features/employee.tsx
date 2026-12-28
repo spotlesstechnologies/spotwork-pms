@@ -9,6 +9,8 @@ import { EmptyState, QueryView } from '@/shared/ui/data';
 import { ConfirmButton } from '@/shared/ui/dialog';
 import { Checkbox, Field, Input, Select } from '@/shared/ui/form';
 import { FormDialog, given } from '@/shared/ui/form-dialog';
+import { CallButtons } from '@/shared/chat/call-window';
+import { MessageButton } from '@/shared/chat/start';
 import { PersonPicker } from '@/shared/ui/person-picker';
 import { Badge, Button, Facts, OrgName, PageHeader, Panel, statusTone } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
@@ -42,7 +44,12 @@ export function Employee({ id }: { id: string }) {
                   {p.status ? <Badge tone={statusTone(p.status)}>{label(p.status)}</Badge> : null}
                 </span>
               }
-              actions={<AccountActions person={p} act={act} />}
+              actions={
+                <>
+                  {p.status === 'ACTIVE' ? <><MessageButton userId={p.id} /><CallButtons userId={p.id} name={fullName(p)} labelled /></> : null}
+                  <AccountActions person={p} act={act} />
+                </>
+              }
             />
             <div className="grid gap-6">
               <Details person={p} act={act} />

@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 /** A fresh nonce per response: only scripts this server rendered may run. */
-export function withSecurityHeaders(request: NextRequest, { microphone = false } = {}): NextResponse {
+export function withSecurityHeaders(request: NextRequest): NextResponse {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const dev = process.env.NODE_ENV === 'development';
   const api = process.env.API_URL ?? 'http://localhost:4000';
@@ -29,7 +29,7 @@ export function withSecurityHeaders(request: NextRequest, { microphone = false }
   response.headers.set('X-Content-Type-Options', 'nosniff');
   // Invitation and reset links must never leak through the Referer header.
   response.headers.set('Referrer-Policy', 'no-referrer');
-  response.headers.set('Permissions-Policy', `camera=(), microphone=(${microphone ? 'self' : ''}), geolocation=()`);
+  response.headers.set('Permissions-Policy', 'camera=(self), microphone=(self), display-capture=(self), geolocation=()');
   if (!dev) response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   return response;
 }

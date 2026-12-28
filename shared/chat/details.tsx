@@ -2,14 +2,14 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { formatDateTime, fullName, plural } from '@/shared/lib/format';
-import { useMe } from '@/shared/lib/session';
-import { EmptyState, QueryView } from '@/shared/ui/data';
-import { ConfirmButton, Dialog } from '@/shared/ui/dialog';
-import { Field, Input } from '@/shared/ui/form';
-import { FormDialog } from '@/shared/ui/form-dialog';
-import { Avatar, Badge, Button } from '@/shared/ui/primitives';
-import { toast } from '@/shared/ui/toast';
+import { formatDateTime, fullName, plural } from '../lib/format';
+import { useMe } from '../lib/session';
+import { EmptyState, QueryView } from '../ui/data';
+import { ConfirmButton, Dialog } from '../ui/dialog';
+import { Field, Input } from '../ui/form';
+import { FormDialog } from '../ui/form-dialog';
+import { Avatar, Badge, Button } from '../ui/primitives';
+import { toast } from '../ui/toast';
 import Link from 'next/link';
 import { type Channel, changeChannel, usePinned } from './data';
 import { authorOf, Body } from './message';

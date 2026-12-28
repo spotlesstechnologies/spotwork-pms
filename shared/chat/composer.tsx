@@ -3,12 +3,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { SendHorizontal } from 'lucide-react';
 import { type FormEvent, useEffect, useRef } from 'react';
-import { useMe } from '@/shared/lib/session';
-import { addFiles, clearUploads, useUploadsOf } from '@/shared/lib/uploads';
-import { FileButton, Uploads } from '@/shared/ui/files';
-import { Button } from '@/shared/ui/primitives';
-import { mentioned } from '@/shared/work/mention';
-import { MentionBox } from '@/shared/work/mention-box';
+import { useMe } from '../lib/session';
+import { addFiles, clearUploads, useUploadsOf } from '../lib/uploads';
+import { FileButton, Uploads } from '../ui/files';
+import { Button } from '../ui/primitives';
+import { mentioned } from '../work/mention';
+import { MentionBox } from '../work/mention-box';
 import { type Channel, deliver, discard, send, setDraft, useOutbox } from './data';
 import { sayTyping } from './live';
 import { RecordButton, Recording, useRecorder } from './recorder';

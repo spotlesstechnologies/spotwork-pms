@@ -16,7 +16,7 @@ import { Checkbox, Field, FormError, Input, Select, Textarea } from '@/shared/ui
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Badge, Button, Notice, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { joinBoard, leaveBoard, onBoard, sayPointer, useLive } from '../chat/live';
+import { joinBoard, leaveBoard, onBoard, sayPointer, useLive } from '@/shared/chat/live';
 import { chosenShares, ShareFields } from '../sharing';
 import { useRefreshBoards } from '../whiteboards';
 import { Canvas, type Guest, ThingList } from './canvas';

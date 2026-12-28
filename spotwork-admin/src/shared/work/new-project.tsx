@@ -5,9 +5,14 @@ import { Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api, type Schemas } from '../lib/api';
+import { fullName } from '../lib/format';
+import { useCan, useMe } from '../lib/session';
 import { useOrganisations } from '../shell/organisation';
 import { Field, Input, Select, Textarea } from '../ui/form';
 import { FormDialog, given } from '../ui/form-dialog';
+import { PersonPicker } from '../ui/person-picker';
+import { toast } from '../ui/toast';
+import { PeopleChoice } from './people-choice';
 import { TemplateField } from './templates';
 
 /** "Checkout refresh" becomes CHEC, "Driver onboarding app" becomes DOA. */
@@ -19,12 +24,22 @@ export function suggestKey(name: string): string {
 export function NewProject(opened: { open?: boolean; onOpenChange?: (open: boolean) => void }) {
   const router = useRouter();
   const queries = useQueryClient();
+  const me = useMe();
+  const seesDirectory = useCan()('employee.read');
+  const [people, setPeople] = useState<Schemas['PersonRefDto'][]>([]);
   const create = async ({ place = '', ...values }: Record<string, string>) => {
     const [organisationId, departmentId] = place.split('|');
     const project = await api<Schemas['ProjectDto']>('/projects', {
       method: 'POST',
       body: { ...given(values), organisationId, departmentId: departmentId || null },
     });
+    // The project is there by now, so whoever cannot be added is named and nothing is lost.
+    const left: string[] = [];
+    for (const p of people) {
+      if (p.id === project.owner?.id) continue;
+      await api(`/projects/${project.id}/members`, { method: 'POST', body: { userId: p.id, role: 'MEMBER' } }).catch(() => left.push(fullName(p)));
+    }
+    if (left.length) toast(`${left.join(', ')} could not be added. Try again on the project's page.`);
     await queries.invalidateQueries({ queryKey: ['projects'] });
     router.push(`/projects/${project.id}`);
   };
@@ -34,7 +49,11 @@ export function NewProject(opened: { open?: boolean; onOpenChange?: (open: boole
       variant="primary"
       trigger={<><Plus aria-hidden /> New project</>}
       title="Create a project"
-      description="You will be its owner. You can add people, or hand it over, afterwards."
+      description={seesDirectory ? 'Choose who owns it and who works on it. Both can change afterwards.' : 'You will be its owner. You can add people, or hand it over, afterwards.'}
+      onOpenChange={(open) => {
+        setPeople([]);
+        opened.onOpenChange?.(open);
+      }}
       submit="Create project"
       onSubmit={create}
     >
@@ -52,6 +71,15 @@ export function NewProject(opened: { open?: boolean; onOpenChange?: (open: boole
           <Input type="date" name="dueDate" />
         </Field>
       </div>
+      {seesDirectory ? (
+        <>
+          <PersonPicker name="ownerId" label="Owner" required defaultValue={me} />
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium">Assign people</legend>
+            <PeopleChoice chosen={people} onChange={setPeople} withMe hint="They join the project and are told at once" />
+          </fieldset>
+        </>
+      ) : null}
     </FormDialog>
   );
 }

@@ -1,6 +1,306 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/api/v1/calls/setup": {
+      "get": {
+        "operationId": "Calls_setup",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallSetupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Calls"
+        ]
+      }
+    },
+    "/api/v1/calls/current": {
+      "get": {
+        "operationId": "Calls_current",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The caller's calls that ring or are under way.",
+        "tags": [
+          "Calls"
+        ]
+      }
+    },
+    "/api/v1/calls": {
+      "post": {
+        "operationId": "Calls_start",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartCallDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rings the other person of a direct conversation. It is over at once when they cannot be reached.",
+        "tags": [
+          "Calls"
+        ]
+      }
+    },
+    "/api/v1/calls/{id}": {
+      "get": {
+        "operationId": "Calls_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Calls"
+        ]
+      }
+    },
+    "/api/v1/calls/{id}/answer": {
+      "post": {
+        "operationId": "Calls_answer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Calls"
+        ]
+      }
+    },
+    "/api/v1/calls/{id}/end": {
+      "post": {
+        "operationId": "Calls_end",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hangs up, declines, or stops ringing.",
+        "tags": [
+          "Calls"
+        ]
+      }
+    },
+    "/api/v1/calls/{id}/here": {
+      "post": {
+        "operationId": "Calls_here",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Said every so often by a window that takes part, so that a call does not outlive it.",
+        "tags": [
+          "Calls"
+        ]
+      }
+    },
+    "/api/v1/calls/{id}/signals": {
+      "post": {
+        "operationId": "Calls_signal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendSignalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Passes on what the two browsers need in order to reach each other. Never the call itself.",
+        "tags": [
+          "Calls"
+        ]
+      },
+      "get": {
+        "operationId": "Calls_signals",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "seat",
+            "required": true,
+            "in": "query",
+            "description": "Chosen at random by the browser window that takes part.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 2147483647,
+              "default": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Calls"
+        ]
+      }
+    },
     "/api/v1/events": {
       "get": {
         "operationId": "Events_list",
@@ -12326,15 +12626,62 @@
       }
     },
     "schemas": {
-      "EventReply": {
+      "IceServerDto": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "username": {
+            "type": "string"
+          },
+          "credential": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "urls"
+        ]
+      },
+      "CallSetupDto": {
+        "type": "object",
+        "properties": {
+          "iceServers": {
+            "description": "Helpers for browsers that cannot reach each other directly. None are needed within one network.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IceServerDto"
+            }
+          },
+          "ringSeconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "iceServers",
+          "ringSeconds"
+        ]
+      },
+      "CallState": {
         "type": "string",
         "enum": [
-          "WAITING",
-          "YES",
-          "NO",
-          "MAYBE"
-        ],
-        "description": "Null when the caller was not invited."
+          "RINGING",
+          "ACTIVE",
+          "ENDED"
+        ]
+      },
+      "CallOutcome": {
+        "type": "string",
+        "enum": [
+          "ANSWERED",
+          "MISSED",
+          "DECLINED",
+          "CANCELLED",
+          "BUSY"
+        ]
       },
       "PersonRefDto": {
         "type": "object",
@@ -12358,6 +12705,190 @@
           "lastName",
           "jobTitle"
         ]
+      },
+      "CallDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CallState"
+              }
+            ]
+          },
+          "outcome": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CallOutcome"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string",
+            "description": "The direct conversation it belongs to."
+          },
+          "video": {
+            "type": "boolean",
+            "description": "Began with cameras. Either person can turn theirs on or off later."
+          },
+          "person": {
+            "description": "The other person.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "The caller began it."
+          },
+          "seat": {
+            "type": "string",
+            "nullable": true,
+            "description": "The caller's own window that takes part, among all they may have open."
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "answeredAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "state",
+          "outcome",
+          "id",
+          "channelId",
+          "video",
+          "person",
+          "mine",
+          "seat",
+          "startedAt",
+          "answeredAt"
+        ]
+      },
+      "CallListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "StartCallDto": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "video": {
+            "type": "boolean"
+          },
+          "seat": {
+            "type": "string",
+            "description": "Chosen at random by the browser window that takes part.",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "channelId",
+          "video",
+          "seat"
+        ]
+      },
+      "SeatDto": {
+        "type": "object",
+        "properties": {
+          "seat": {
+            "type": "string",
+            "description": "Chosen at random by the browser window that takes part.",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "seat"
+        ]
+      },
+      "SendSignalDto": {
+        "type": "object",
+        "properties": {
+          "seat": {
+            "type": "string",
+            "description": "Chosen at random by the browser window that takes part.",
+            "format": "uuid"
+          },
+          "data": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30000
+          }
+        },
+        "required": [
+          "seat",
+          "data"
+        ]
+      },
+      "SignalDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "data"
+        ]
+      },
+      "SignalListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignalDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "EventReply": {
+        "type": "string",
+        "enum": [
+          "WAITING",
+          "YES",
+          "NO",
+          "MAYBE"
+        ],
+        "description": "Null when the caller was not invited."
       },
       "EventDto": {
         "type": "object",
@@ -27005,6 +27536,7 @@
           "FORMS",
           "GOALS",
           "KNOWLEDGE",
+          "CALLS",
           "SECURITY"
         ]
       },

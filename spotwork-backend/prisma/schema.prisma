@@ -188,6 +188,9 @@ model User {
   savedMessages       SavedMessage[]
   chatSetting         ChatSetting?
   liveConnections     LiveConnection[]
+  callsMade           Call[]                 @relation("Caller")
+  callsReceived       Call[]                 @relation("Callee")
+  callSignals         CallSignal[]
   notifications       Notification[]
   notificationChoices NotificationChoice[]
   pushDevices         PushDevice[]
@@ -1195,6 +1198,7 @@ model Channel {
   project      Project?        @relation(fields: [projectId], references: [id], onDelete: Cascade)
   createdBy    User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
   members      ChannelMember[]
+  calls        Call[]
   messages     Message[]
 
   @@index([organisationId])
@@ -1314,6 +1318,65 @@ model LiveConnection {
   @@index([instance])
 }
 
+enum CallState {
+  RINGING
+  ACTIVE
+  ENDED
+}
+
+enum CallOutcome {
+  ANSWERED
+  MISSED
+  DECLINED
+  CANCELLED
+  BUSY
+}
+
+/// A call between the two people of a direct conversation. Its sound and pictures
+/// never pass through here, and the row is deleted a day after it ends.
+model Call {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  channelId    String       @db.Uuid
+  callerId     String       @db.Uuid
+  calleeId     String       @db.Uuid
+  video        Boolean
+  state        CallState    @default(RINGING)
+  outcome      CallOutcome?
+  /// The browser window of each that takes part.
+  callerSeat   String       @db.Uuid
+  calleeSeat   String?      @db.Uuid
+  callerSeenAt DateTime     @default(now()) @db.Timestamptz(3)
+  calleeSeenAt DateTime?    @db.Timestamptz(3)
+  startedAt    DateTime     @default(now()) @db.Timestamptz(3)
+  answeredAt   DateTime?    @db.Timestamptz(3)
+  endedAt      DateTime?    @db.Timestamptz(3)
+
+  channel Channel      @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  caller  User         @relation("Caller", fields: [callerId], references: [id], onDelete: Cascade)
+  callee  User         @relation("Callee", fields: [calleeId], references: [id], onDelete: Cascade)
+  signals CallSignal[]
+
+  @@index([callerId])
+  @@index([calleeId])
+  @@index([channelId])
+  @@index([state])
+  @@index([endedAt])
+}
+
+/// How the two browsers find each other. Deleted when the call ends.
+model CallSignal {
+  id     Int    @id @default(autoincrement())
+  callId String @db.Uuid
+  fromId String @db.Uuid
+  data   String
+
+  call Call @relation(fields: [callId], references: [id], onDelete: Cascade)
+  from User @relation(fields: [fromId], references: [id], onDelete: Cascade)
+
+  @@index([callId, id])
+  @@index([fromId])
+}
+
 enum NotificationTopic {
   TASKS
   MENTIONS
@@ -1326,6 +1389,7 @@ enum NotificationTopic {
   FORMS
   GOALS
   KNOWLEDGE
+  CALLS
   SECURITY
 }
 

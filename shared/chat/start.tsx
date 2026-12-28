@@ -4,15 +4,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageSquare } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { api, type Schemas } from '@/shared/lib/api';
-import { useCan, useMe } from '@/shared/lib/session';
-import { EmptyState, QueryView } from '@/shared/ui/data';
-import { Dialog } from '@/shared/ui/dialog';
-import { Checkbox, Field, FormError, Input, Select, Textarea } from '@/shared/ui/form';
-import { FormDialog } from '@/shared/ui/form-dialog';
-import { Button } from '@/shared/ui/primitives';
-import { toast } from '@/shared/ui/toast';
-import { PeopleChoice, usePlaces } from '@/shared/work/people-choice';
+import { api, type Schemas } from '../lib/api';
+import { useCan, useMe } from '../lib/session';
+import { EmptyState, QueryView } from '../ui/data';
+import { Dialog } from '../ui/dialog';
+import { Checkbox, Field, FormError, Input, Select, Textarea } from '../ui/form';
+import { FormDialog } from '../ui/form-dialog';
+import { Button } from '../ui/primitives';
+import { toast } from '../ui/toast';
+import { PeopleChoice, usePlaces } from '../work/people-choice';
 import { type Channel, changeChannel, type Message, useConversations } from './data';
 
 type Person = Schemas['PersonRefDto'];
@@ -33,15 +33,15 @@ function useOpenConversation() {
 }
 
 /** Direct messages with one person. Not shown to someone about themselves. */
-export function MessageButton({ userId, name }: { userId: string; /** Where there are several. */ name?: string }) {
+export function MessageButton({ userId, name, icon }: { userId: string; /** Where there are several. */ name?: string; icon?: boolean }) {
   const me = useMe();
   const open = useOpenConversation();
   const start = useMutation({ mutationFn: () => open(api<Channel>('/chat/conversations', { method: 'POST', body: { userIds: [userId] } })) });
   if (userId === me.id) return null;
   return (
     <div className="grid justify-items-end gap-2">
-      <Button variant={name ? 'primary' : 'secondary'} size={name ? 'sm' : 'md'} busy={start.isPending} onClick={() => start.mutate()}>
-        <MessageSquare aria-hidden /> Message{name ? <span className="sr-only"> {name}</span> : null}
+      <Button variant={icon ? 'ghost' : name ? 'primary' : 'secondary'} size={icon ? 'icon' : name ? 'sm' : 'md'} busy={start.isPending} onClick={() => start.mutate()}>
+        <MessageSquare aria-hidden /> <span className={icon ? 'sr-only' : undefined}>Message{name ? <span className="sr-only"> {name}</span> : null}</span>
       </Button>
       <FormError error={start.error} />
     </div>

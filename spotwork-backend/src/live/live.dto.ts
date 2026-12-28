@@ -9,6 +9,10 @@ export type LiveEvent =
   /** The caller's list of channels, or the settings or people of one, changed. */
   | { type: 'channels'; channelId: string }
   | { type: 'typing'; channelId: string; userId: string }
+  /** A call of the caller began to ring, was answered or ended. */
+  | { type: 'call'; callId: string }
+  /** The other browser in a call has something to say about how to reach it. */
+  | { type: 'signal'; callId: string }
   /** Something on a whiteboard that is open here changed. */
   | { type: 'whiteboard'; boardId: string; seq: number }
   | { type: 'pointer'; boardId: string; userId: string; x: number; y: number }

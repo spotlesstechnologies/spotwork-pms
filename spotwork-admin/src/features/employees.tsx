@@ -12,6 +12,8 @@ import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { EmptyState, Pager, QueryView, Table } from '@/shared/ui/data';
 import { Field, Input, Select } from '@/shared/ui/form';
 import { FormDialog, given } from '@/shared/ui/form-dialog';
+import { CallButtons } from '@/shared/chat/call-window';
+import { MessageButton } from '@/shared/chat/start';
 import { PersonPicker } from '@/shared/ui/person-picker';
 import { Avatar, Badge, OrgName, PageHeader, Panel, statusTone } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
@@ -78,7 +80,7 @@ export function Employees() {
           {(data) =>
             data.items.length ? (
               <>
-                <Table caption="Employees" head={['Name', 'Staff number', 'Organisation', 'Department and team', 'Status']}>
+                <Table caption="Employees" head={['Name', 'Staff number', 'Organisation', 'Department and team', 'Status', 'Contact']}>
                   {data.items.map((p) => {
                     const at = p.memberships[0];
                     return (
@@ -96,6 +98,14 @@ export function Employees() {
                         <td className="whitespace-nowrap">{at ? <OrgName org={at.organisation} /> : null}</td>
                         <td>{[at?.department?.name, at?.team?.name].filter(Boolean).join(', ') || 'Whole organisation'}</td>
                         <td>{p.status ? <Badge tone={statusTone(p.status)}>{label(p.status)}</Badge> : null}</td>
+                        <td>
+                          {p.status === 'ACTIVE' ? (
+                            <div className="flex">
+                              <MessageButton userId={p.id} name={fullName(p)} icon />
+                              <CallButtons userId={p.id} name={fullName(p)} />
+                            </div>
+                          ) : null}
+                        </td>
                       </tr>
                     );
                   })}

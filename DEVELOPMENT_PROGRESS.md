@@ -13,18 +13,18 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Dashboard | Welcome, five figures that open their lists, projects with progress, tasks by status, schedule, calendar, own tasks, activity, what is coming up, quick actions. My work or everything I can see. Each person chooses the panels and their order |
 | Getting around | Navy sidebar with views, favourites and recently opened; search for records, pages and actions with `Ctrl K`; one Create menu; keyboard shortcuts that can be switched off |
 | Boards, Sprints, Roadmap | One page each across all projects: the board of a chosen project, running and planned sprints with progress, and the timeline of projects and milestones |
-| Meetings | The next 60 days, scheduling, answers, and Join when the organiser gave a link to a call elsewhere. SpotWork holds no calls itself |
+| Meetings | The next 60 days, scheduling, answers, and Join when the organiser gave a link to a call elsewhere |
 | Documents | Every file a person may open, from tasks, conversations and reports, with search. Files of direct messages are listed only for the people in them |
 | Activity | What changed in the projects a person can see, by everyone or in their own tasks |
 | Accounts | Email invitations, sign-in, password reset and change, device list, sign-out |
 | Organisations | Parent, subsidiaries, brands to any depth; departments; teams; archive and restore |
 | People | Directory with search, profiles, several positions per person, reporting lines, invite, edit, suspend, reactivate, deactivate |
 | Access | 15 built-in roles, custom roles, grants per organisation, department or team, expiry, no-escalation rules |
-| Admin portal | Follows the owner's prototype of the executive portal, with real data only: dashboard, a page for each company and project, Operations Command, boards, meetings, calendar, requests, notifications and settings. Leaders assign tasks, register risks, start projects and schedule meetings there. Tasks, staff, reports and the audit log can be exported |
+| Admin portal | Follows the owner's prototype of the executive portal, with real data only: dashboard, a page for each company and project, Operations Command, boards, meetings, calendar, requests, notifications and settings. Leaders assign tasks, register risks, start projects with their owner and people, chat, call and schedule meetings there. Tasks, staff, reports and the audit log can be exported |
 | Executive overview | Headcount by organisation and department, employment, work mode, structural gaps |
 | Security | Sign-in attempts, live sessions, forced sign-out, append-only audit log, system health |
 | Projects | Create, people with manager, member or viewer rights, owner, stage, health, dates, archive |
-| Tasks | References such as EAT-4, type, priority, dates, estimate, several assignees, subtasks, dependencies, comments, history |
+| Tasks | References such as EAT-4, type, priority, dates, estimate, several assignees chosen only by the project's managers and leaders, subtasks, dependencies, comments, history |
 | Board and lists | Ten-status workflow enforced by the API, drag and drop, keyboard and touch menu, search and filters, My work |
 | Workflow editor | Managers add, rename, reorder and delete statuses, and choose the moves allowed. Tasks in a deleted status move with it |
 | Milestones and labels | Per project, run by its managers. Progress per milestone; filters on the board and list |
@@ -48,6 +48,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Live updates | Messages, typing, read receipts and who is online appear at once. Messages written while offline are sent once the connection is back |
 | Notifications | A bell on every page, a full list, emails and browser notifications. Each person chooses which, by topic |
 | Reminders | Tasks due tomorrow or overdue, late work to the project's owner, the day's report, and missing reports to managers |
+| Calls | By voice or video between two people, from a conversation, a profile or the staff list, in the staff app and the admin portal. Screen sharing, do not disturb, missed calls. Group calls are not built |
 | Files | On tasks, daily reports and messages: choose, drop or paste. Pictures show in chat. Only those who can see the task, report or conversation can open them |
 | Voice notes | Recorded in chat, up to ten minutes |
 | Delivery figures | For the CEO and Operations, by company. Every figure opens the list it counts. Twelve weeks of tasks created, finished and still open on the Executive overview |
@@ -153,6 +154,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - People who see an event on a company calendar are not notified of it unless they are invited. Contractors see only events they are invited to.
 - There are no team calendars and no exchange with Google or Outlook calendars (Phase 5).
 - Chat search shows the newest 50 matches and reads every message it may search, so it will slow down with years of messages. It then needs a text index.
+- Calls need `https`, except on the computer that runs SpotWork. Between different networks they need a STUN server, and often a TURN relay, neither of which is set up. See docs/adr/0030-calls.md.
 - Nobody, administrators and the CEO included, can read other people's private conversations. See docs/adr/0012-chat-and-live-updates.md.
 - Contractors and guests see only the channels they are added to.
 - Reading a channel also clears mentions inside its threads.
@@ -197,14 +199,14 @@ The brief also names these for projects and tasks. None of them exists yet:
 
 ## Not started
 
-Calls, meetings, screen sharing, folders for documents, automation, AI, enterprise search,
+Calls of more than two people, folders for documents, automation, AI, enterprise search,
 integrations, single sign-on, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
 1. SpotWork AI, integrations and automation; then getting ready to go live.
-2. Calls, meetings and screen sharing need a LiveKit media server. Windows does not allow it to run on this computer, so the
+2. Calls of more than two people need a LiveKit media server. Windows does not allow it to run on this computer, so the
    owner must first choose where it runs: LiveKit Cloud, or a server of their own.
 
 ## Picking this up again

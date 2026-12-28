@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { ChatFrame } from '@/features/chat/chat';
+import { ChatFrame } from '@/shared/chat/chat';
 
 export const metadata: Metadata = { title: 'Chat' };
 

@@ -8,6 +8,7 @@ import { QueryView } from '@/shared/ui/data';
 import { Avatar, Badge, buttonStyles, OrgName, PageHeader, Panel, statusTone } from '@/shared/ui/primitives';
 import { EditProject } from '@/shared/work/edit-project';
 import { ProjectBar, shareDone } from '@/shared/work/project-list';
+import { ProjectMembers } from '@/shared/work/project-members';
 import { Risks } from '@/shared/work/project-risks';
 import { NewTask } from '@/shared/work/task-form';
 import { TaskList } from '@/shared/work/task-list';
@@ -82,6 +83,7 @@ export function Project({ id }: { id: string }) {
                 </Panel>
               </div>
               <TaskList scope={{ projectId: p.id }} caption="Tasks" hideProject linked />
+              <ProjectMembers project={p} />
               <Risks project={p} />
             </div>
           </>

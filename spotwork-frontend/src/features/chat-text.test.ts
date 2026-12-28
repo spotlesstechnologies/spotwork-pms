@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Schemas } from '@/shared/lib/api';
-import { continues, dayLabel, merge, nameList, parts } from './chat-text';
+import { continues, dayLabel, merge, nameList, parts } from '@/shared/chat/chat-text';
 
 const seun = { id: 'u1', firstName: 'Seun', lastName: 'Alabi', jobTitle: '' };
 const message = (seq: number, rest: Partial<Schemas['MessageDto']> = {}) =>

@@ -9,7 +9,7 @@ import { useCan } from '@/shared/lib/session';
 import { menuBox, menuItem } from '@/shared/shell/app-shell';
 import { Button, buttonStyles } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { NewChannel, NewConversation } from './chat/start';
+import { NewChannel, NewConversation } from '@/shared/chat/start';
 import { NewEvent } from '@/shared/work/events';
 import { NewProject } from '@/shared/work/new-project';
 import { AskLeave } from './leave';

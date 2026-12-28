@@ -2,9 +2,9 @@
 
 import { Mic } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { formatLength } from '@/shared/lib/format';
-import { FormError } from '@/shared/ui/form';
-import { Button } from '@/shared/ui/primitives';
+import { formatLength } from '../lib/format';
+import { FormError } from '../ui/form';
+import { Button } from '../ui/primitives';
 
 const LONGEST = 600;
 /** The first can be played by every browser; the others by most. */

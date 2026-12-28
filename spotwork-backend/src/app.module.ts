@@ -4,6 +4,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { randomUUID } from 'node:crypto';
 import { LoggerModule } from 'nestjs-pino';
 import { AuthGuard } from './access/auth.guard.js';
+import { CallsModule } from './calls/calls.module.js';
 import { ChatModule } from './chat/chat.module.js';
 import { ErrorFilter } from './common/errors.js';
 import { RateLimitGuard } from './common/rate-limit.guard.js';
@@ -48,6 +49,7 @@ import { WorkforceModule } from './workforce/workforce.module.js';
       inject: [ENV],
       useFactory: (env: Env) => [{ ttl: 60_000, limit: env.RATE_LIMIT_DEFAULT }],
     }),
+    CallsModule,
     EventsModule,
     FilesModule,
     HomeModule,

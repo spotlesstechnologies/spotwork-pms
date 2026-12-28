@@ -20,7 +20,7 @@ import { Comments, useSeeMentions } from './comments';
 import { useProject } from './use-project';
 import { NewRequest } from './requests';
 import { TaskFiles } from './task-files';
-import { NewTask, taskBody, TaskFields, useRefreshWork } from './task-form';
+import { letIn, NewTask, taskBody, TaskFields, useRefreshWork } from './task-form';
 
 type TaskDto = Schemas['TaskDto'];
 
@@ -67,6 +67,7 @@ function TaskPage({ task }: { task: TaskDto }) {
               title={`Edit ${task.ref}`}
               submit="Save changes"
               onSubmit={async (values, data) => {
+                await letIn(project.id, data);
                 await api(`/tasks/${task.id}`, { method: 'PATCH', body: taskBody(values, data) });
                 await refresh();
                 toast(`${task.ref} saved`);

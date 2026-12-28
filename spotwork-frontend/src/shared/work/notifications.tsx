@@ -2,7 +2,7 @@
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { keepPreviousData, type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AtSign, Bell, BookOpen, CalendarDays, ClipboardPen, Clock, ListChecks, type LucideIcon, Megaphone, MessagesSquare, FileQuestion, ShieldAlert, Stamp, Target } from 'lucide-react';
+import { AtSign, Bell, BookOpen, CalendarDays, ClipboardPen, Clock, ListChecks, type LucideIcon, Megaphone, MessagesSquare, FileQuestion, PhoneMissed, ShieldAlert, Stamp, Target } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -28,6 +28,7 @@ const ICONS: Record<Item['topic'], LucideIcon> = {
   FORMS: FileQuestion,
   GOALS: Target,
   KNOWLEDGE: BookOpen,
+  CALLS: PhoneMissed,
   ANNOUNCEMENTS: Megaphone,
   SECURITY: ShieldAlert,
 };

@@ -9,7 +9,7 @@ import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { EmptyState, Pager, QueryView } from '@/shared/ui/data';
 import { Field, Input } from '@/shared/ui/form';
 import { Avatar, OrgName, PageHeader, Panel } from '@/shared/ui/primitives';
-import { MessageButton } from './chat/start';
+import { MessageButton } from '@/shared/chat/start';
 
 export function People() {
   const organisationId = useOrganisationFilter();

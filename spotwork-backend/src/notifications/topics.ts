@@ -26,6 +26,7 @@ export const TOPICS: Record<NotificationTopic, TopicRules> = {
   REPORTS: { defaults: { inApp: true, email: false, push: false }, emailAfterMinutes: 10 },
   EVENTS: { defaults: { inApp: true, email: true, push: true }, emailAfterMinutes: 10 },
   APPROVALS: { defaults: { inApp: true, email: true, push: true }, emailAfterMinutes: 10 },
+  CALLS: { defaults: { inApp: true, email: false, push: true }, emailAfterMinutes: HOUR },
   KNOWLEDGE: { defaults: { inApp: true, email: false, push: false }, emailAfterMinutes: 60 },
   GOALS: { defaults: { inApp: true, email: true, push: false }, emailAfterMinutes: 60 },
   FORMS: { defaults: { inApp: true, email: true, push: false }, emailAfterMinutes: 60 },

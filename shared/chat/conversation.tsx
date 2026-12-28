@@ -4,13 +4,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowLeft, Info, Pin, X } from 'lucide-react';
 import Link from 'next/link';
 import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { api, ApiError } from '@/shared/lib/api';
-import { formatDateTime, plural } from '@/shared/lib/format';
-import { useMe } from '@/shared/lib/session';
-import { ErrorState, Loading, QueryView } from '@/shared/ui/data';
-import { DropArea } from '@/shared/ui/files';
-import { FormError } from '@/shared/ui/form';
-import { Button, buttonStyles, Notice } from '@/shared/ui/primitives';
+import { api, ApiError } from '../lib/api';
+import { formatDateTime, plural } from '../lib/format';
+import { useMe } from '../lib/session';
+import { ErrorState, Loading, QueryView } from '../ui/data';
+import { DropArea } from '../ui/files';
+import { FormError } from '../ui/form';
+import { Button, buttonStyles, Notice } from '../ui/primitives';
+import { CallButtons } from './call-window';
 import { continues, dayLabel, dayOf, nameList } from './chat-text';
 import { Composer, takeFiles, Unsent } from './composer';
 import { type Channel, changeChannel, loadBackTo, loadOlder, markRead, type Message as MessageDto, useChannel, useMessage, useMessages, useOutbox, useThread } from './data';
@@ -69,6 +70,7 @@ function Header({ channel: c }: { channel: Channel }) {
         <h1 className="truncate text-lg font-semibold">{c.name}</h1>
         {about ? <p className="truncate text-sm text-muted">{about}</p> : null}
       </div>
+      {other && c.canPost ? <CallButtons channelId={c.id} name={c.name} /> : null}
       <Button variant="ghost" size="icon" aria-label="Pinned messages" onClick={() => setOpen('pinned')}>
         <Pin />
       </Button>

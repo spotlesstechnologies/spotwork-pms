@@ -1,6 +1,7 @@
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { create } from 'zustand';
-import { api, ApiError, type Schemas } from '@/shared/lib/api';
+import { api, ApiError, type Schemas } from '../lib/api';
+import { catchUpCalls, heardOfCall, heardSignal } from './calls';
 import { merge } from './chat-text';
 import { type LiveEvent, useLive } from './live';
 
@@ -137,6 +138,7 @@ export function applyEvent(queries: QueryClient, event: LiveEvent) {
       stale(['requests']);
       stale(['notifications', 'list']);
       resend(queries);
+      void catchUpCalls();
       break;
     case 'message':
       stale(keys.list);
@@ -171,6 +173,12 @@ export function applyEvent(queries: QueryClient, event: LiveEvent) {
       stale(['timesheets']);
       stale(['notifications', 'list']);
       stale(['mentions']);
+      break;
+    case 'call':
+      void heardOfCall(event.callId);
+      break;
+    case 'signal':
+      heardSignal(event.callId);
       break;
     // An open whiteboard hears of its own changes itself.
     case 'typing':

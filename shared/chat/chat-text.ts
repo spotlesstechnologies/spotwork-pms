@@ -1,5 +1,5 @@
-import type { Schemas } from '@/shared/lib/api';
-import { pieces } from '@/shared/work/mention';
+import type { Schemas } from '../lib/api';
+import { pieces } from '../work/mention';
 
 type Message = Schemas['MessageDto'];
 type Person = Schemas['PersonRefDto'];

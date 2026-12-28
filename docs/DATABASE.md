@@ -61,7 +61,7 @@ erDiagram
 ```
 
 - Composite foreign keys keep a task's status, parent, dependencies and assignees in its own project.
-  Only members can be assigned; removing a member removes their assignments.
+  Only a project's managers assign. Only members can be assigned; removing a member removes their assignments.
 - Circular dependencies are refused by the API under the project's lock (ADR 0007), not by a constraint.
 - A task is overdue when its due date is before today in Lagos, and it is still open.
 
@@ -128,6 +128,9 @@ erDiagram
 - One direct or group conversation for each set of people (`directKey`), one channel a project, and one public channel of each name in a company.
 - A trigger on `Session` announces that one has ended, so its live connections close at once.
 - `LiveConnection` exists only while a browser is connected. It is not a history of who was online.
+
+`Call` holds a call between the two people of a direct conversation and `CallSignal` their browsers' introductions. Signals go when
+the call ends, calls a day later (ADR 0030).
 
 ## Notifications, implemented
 

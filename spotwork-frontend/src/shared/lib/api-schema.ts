@@ -4,6 +4,139 @@
  */
 
 export interface paths {
+    "/api/v1/calls/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Calls_setup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calls/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's calls that ring or are under way. */
+        get: operations["Calls_current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rings the other person of a direct conversation. It is over at once when they cannot be reached. */
+        post: operations["Calls_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calls/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Calls_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calls/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Calls_answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calls/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hangs up, declines, or stops ringing. */
+        post: operations["Calls_end"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calls/{id}/here": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Said every so often by a window that takes part, so that a call does not outlive it. */
+        post: operations["Calls_here"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calls/{id}/signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Calls_signals"];
+        put?: never;
+        /** Passes on what the two browsers need in order to reach each other. Never the call itself. */
+        post: operations["Calls_signal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events": {
         parameters: {
             query?: never;
@@ -4098,17 +4231,87 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /**
-         * @description Null when the caller was not invited.
-         * @enum {string}
-         */
-        EventReply: "WAITING" | "YES" | "NO" | "MAYBE";
+        IceServerDto: {
+            urls: string[];
+            username?: string;
+            credential?: string;
+        };
+        CallSetupDto: {
+            /** @description Helpers for browsers that cannot reach each other directly. None are needed within one network. */
+            iceServers: components["schemas"]["IceServerDto"][];
+            ringSeconds: number;
+        };
+        /** @enum {string} */
+        CallState: "RINGING" | "ACTIVE" | "ENDED";
+        /** @enum {string} */
+        CallOutcome: "ANSWERED" | "MISSED" | "DECLINED" | "CANCELLED" | "BUSY";
         PersonRefDto: {
             id: string;
             firstName: string;
             lastName: string;
             jobTitle: string;
         };
+        CallDto: {
+            state: components["schemas"]["CallState"];
+            outcome: components["schemas"]["CallOutcome"] | null;
+            id: string;
+            /** @description The direct conversation it belongs to. */
+            channelId: string;
+            /** @description Began with cameras. Either person can turn theirs on or off later. */
+            video: boolean;
+            /** @description The other person. */
+            person: components["schemas"]["PersonRefDto"];
+            /** @description The caller began it. */
+            mine: boolean;
+            /** @description The caller's own window that takes part, among all they may have open. */
+            seat: string | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            answeredAt: string | null;
+        };
+        CallListDto: {
+            items: components["schemas"]["CallDto"][];
+            total: number;
+        };
+        StartCallDto: {
+            /** Format: uuid */
+            channelId: string;
+            video: boolean;
+            /**
+             * Format: uuid
+             * @description Chosen at random by the browser window that takes part.
+             */
+            seat: string;
+        };
+        SeatDto: {
+            /**
+             * Format: uuid
+             * @description Chosen at random by the browser window that takes part.
+             */
+            seat: string;
+        };
+        SendSignalDto: {
+            /**
+             * Format: uuid
+             * @description Chosen at random by the browser window that takes part.
+             */
+            seat: string;
+            data: string;
+        };
+        SignalDto: {
+            id: number;
+            data: string;
+        };
+        SignalListDto: {
+            items: components["schemas"]["SignalDto"][];
+            total: number;
+        };
+        /**
+         * @description Null when the caller was not invited.
+         * @enum {string}
+         */
+        EventReply: "WAITING" | "YES" | "NO" | "MAYBE";
         EventDto: {
             /** @description Null when the caller was not invited. */
             reply: components["schemas"]["EventReply"] | null;
@@ -8042,7 +8245,7 @@ export interface components {
             on: boolean;
         };
         /** @enum {string} */
-        NotificationTopic: "TASKS" | "MENTIONS" | "MESSAGES" | "DEADLINES" | "REPORTS" | "ANNOUNCEMENTS" | "EVENTS" | "APPROVALS" | "FORMS" | "GOALS" | "KNOWLEDGE" | "SECURITY";
+        NotificationTopic: "TASKS" | "MENTIONS" | "MESSAGES" | "DEADLINES" | "REPORTS" | "ANNOUNCEMENTS" | "EVENTS" | "APPROVALS" | "FORMS" | "GOALS" | "KNOWLEDGE" | "CALLS" | "SECURITY";
         NotificationDto: {
             topic: components["schemas"]["NotificationTopic"];
             id: string;
@@ -8217,6 +8420,207 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    Calls_setup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallSetupDto"];
+                };
+            };
+        };
+    };
+    Calls_current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallListDto"];
+                };
+            };
+        };
+    };
+    Calls_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartCallDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallDto"];
+                };
+            };
+        };
+    };
+    Calls_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallDto"];
+                };
+            };
+        };
+    };
+    Calls_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeatDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallDto"];
+                };
+            };
+        };
+    };
+    Calls_end: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallDto"];
+                };
+            };
+        };
+    };
+    Calls_here: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeatDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallDto"];
+                };
+            };
+        };
+    };
+    Calls_signals: {
+        parameters: {
+            query: {
+                /** @description Chosen at random by the browser window that takes part. */
+                seat: string;
+                after: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignalListDto"];
+                };
+            };
+        };
+    };
+    Calls_signal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendSignalDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     Events_list: {
         parameters: {
             query: {
