@@ -54,7 +54,7 @@ function Ringing({ call, busy }: { call: Call; busy: boolean }) {
   const name = fullName(call.person);
   useRinging(`${name} is calling you`);
   return (
-    <section role="alertdialog" aria-label={`${name} is calling you`} className="fixed top-20 left-1/2 z-[55] flex w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl border border-line bg-raised p-4 shadow-xl">
+    <section role="alertdialog" aria-label={`${name} is calling you`} className="fixed top-20 left-1/2 z-[55] flex w-[min(31rem,calc(100vw-2rem))] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl border border-line bg-raised p-4 shadow-xl">
       <Avatar person={call.person} tinted className="size-11" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold break-words">{name}</p>
@@ -122,7 +122,7 @@ function CallWindow({ talk }: { talk: Talk }) {
       aria-label={call ? `Call with ${name}` : 'New call'}
       className={cn(
         'fixed z-[45] flex flex-col overflow-hidden rounded-xl border border-white/15 bg-[#0b1833] text-white shadow-2xl',
-        large ? 'inset-3 sm:inset-6' : 'right-4 bottom-4 w-[min(23rem,calc(100vw-2rem))]',
+        large ? 'inset-3 sm:inset-6' : 'right-4 bottom-24 w-[min(23rem,calc(100vw-2rem))]',
       )}
     >
       <header className="flex items-center gap-3 px-4 py-3">

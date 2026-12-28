@@ -76,8 +76,8 @@ Run on Windows 11, Node 24.24.
 | Backend unit | 36 passed |
 | Backend API and database, real PostgreSQL | 395 passed |
 | Frontend unit, admin unit | 96 and 7 passed |
-| Browser, workspace | 53 passed |
-| Browser, admin | 8 passed |
+| Browser, workspace | 56 passed, one of them after its test was corrected |
+| Browser, admin | 12 passed, two of them after their tests were corrected |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 

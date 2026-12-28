@@ -69,9 +69,8 @@ test('the CEO writes to and calls a member of staff from the portal', async ({ b
   await expect(theirWindow).toHaveCount(0);
 
   // The other way round, by voice only, and declined.
-  await b.goto('/people');
-  await b.getByLabel('Find someone').fill('Adaeze');
-  await b.getByRole('link', { name: adaeze }).first().click();
+  await b.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Chat/ }).click();
+  await b.getByRole('link', { name: adaeze }).click();
   await b.getByRole('button', { name: `Audio call with ${adaeze}` }).click();
   await a.getByRole('alertdialog', { name: 'Zainab Yusuf is calling you' }).getByRole('button', { name: 'Decline' }).click();
   await expect(b.getByText(`${adaeze} cannot talk now`)).toBeVisible();
@@ -114,7 +113,7 @@ test('leaders give out projects and tasks, and staff cannot give themselves any'
 
   const staff = await person(browser, 'emeka', STAFF);
   await staff.page.getByRole('link', { name: /^My Work/ }).click();
-  await expect(staff.page.getByRole('link', { name: 'Paint the pier' })).toBeVisible();
+  await expect(staff.page.getByRole('link', { name: 'Paint the pier' }).first()).toBeVisible();
   await staff.page.goto(path);
   await staff.page.getByRole('button', { name: 'New task' }).click();
   const form = staff.page.getByRole('dialog');

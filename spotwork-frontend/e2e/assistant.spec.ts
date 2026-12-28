@@ -63,6 +63,8 @@ test('an answer can be stopped, and goes on being written while one looks elsewh
 
 test('it can be asked from a task', async ({ page }) => {
   await signIn(page, 'seun');
+  // Leaving at once would cut the sign-in short.
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   await page.goto('/tasks/EAT-1');
   await page.getByRole('link', { name: 'Ask SpotWork AI' }).click();
   await expect(page.getByRole('heading', { name: 'About EAT-1' })).toBeVisible();

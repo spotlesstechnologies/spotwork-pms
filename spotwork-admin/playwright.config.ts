@@ -7,5 +7,5 @@ export default defineConfig({
   retries: 0,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: process.env.ADMIN_URL ?? 'http://localhost:3101', trace: 'retain-on-failure', ...devices['Desktop Chrome'] },
+  use: { baseURL: process.env.ADMIN_URL ?? 'http://localhost:3101', trace: 'retain-on-failure', actionTimeout: 15_000, ...devices['Desktop Chrome'] },
 });
