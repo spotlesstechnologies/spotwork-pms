@@ -694,6 +694,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/employees/{id}/password/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A link to choose a new password, to pass on by hand. The person is told who made it. */
+        post: operations["Employees_passwordLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/employees/{id}/memberships": {
         parameters: {
             query?: never;
@@ -5894,7 +5911,7 @@ export interface components {
             /** @description Kept in the audit log. */
             reason: string;
         };
-        InvitationLinkDto: {
+        HandedLinkDto: {
             /** @description Works once, and replaces every link given before. */
             url: string;
         };
@@ -11757,7 +11774,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["InvitationLinkDto"];
+                    "application/json": components["schemas"]["HandedLinkDto"];
+                };
+            };
+            /** @description Requires employee.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Employees_passwordLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandedLinkDto"];
                 };
             };
             /** @description Requires employee.manage */

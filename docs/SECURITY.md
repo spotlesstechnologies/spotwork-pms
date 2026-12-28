@@ -14,6 +14,7 @@ What is implemented and tested, and what is not. Tests are in
 | Private conversations | Open only to the people in them. No role, the CEO and administrators included, can read or search them (ADR 0012) |
 | Private events | Seen by the organiser and the people invited. No role opens them. Asking whether someone is free gives times, never what they are doing (ADR 0015) |
 | Invitations | One link works at a time, once, for 7 days. Emailed, or given to an administrator who manages that person to pass on; each such link is in the audit log, without the link itself. Until it is used, whoever holds it can open the account |
+| Password resets | A link works once: 30 minutes when emailed. One that an administrator passes on works for 24 hours, only for people they manage who hold no more permissions than they do, never for themselves. Whoever holds it can open the account, so the person is told who made it, it is in the audit log, and using it ends every session |
 | Requests | Seen by those taking part and by those who run requests there; confidential kinds only by those taking part. Nobody decides on their own (ADR 0017) |
 | Leave and hours | Seen by the person, their manager and HR. Colleagues see that someone is away, never why. No covert recording of any kind (ADR 0018) |
 | Reviews and personal goals | Seen by the person, their line manager and HR. Administrators cannot open them. No score is worked out (ADR 0020) |

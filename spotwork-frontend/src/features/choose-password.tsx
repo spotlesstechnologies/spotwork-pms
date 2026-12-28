@@ -57,7 +57,7 @@ export function ChoosePassword({ purpose }: { purpose: 'invite' | 'reset' }) {
         description={
           purpose === 'invite'
             ? 'It has expired or was already used. Ask your manager or HR to send a new invitation.'
-            : 'It has expired or was already used.'
+            : 'It has expired or was already used. Without email, ask HR or your administrator for a new one.'
         }
       >
         <Link href={purpose === 'invite' ? '/sign-in' : '/forgot-password'} className="font-medium text-primary underline">

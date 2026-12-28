@@ -9,6 +9,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { InvitationService } from '../identity/invitation.service.js';
 import { SessionService } from '../identity/session.service.js';
 import { LiveService } from '../live/live.service.js';
+import { NotifierService } from '../notifications/notifier.service.js';
 import { ScopeService } from '../organisation/scope.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import type {
@@ -18,7 +19,7 @@ import type {
   EmployeePageDto,
   EmployeeQuery,
   EmployeeSummaryDto,
-  InvitationLinkDto,
+  HandedLinkDto,
   InvitedEmployeeDto,
   OrgChartDto,
   OrgChartQuery,
@@ -64,6 +65,7 @@ export class EmployeesService {
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
     private readonly live: LiveService,
+    private readonly notifier: NotifierService,
   ) {}
 
   async list(me: Principal, q: EmployeeQuery): Promise<EmployeePageDto> {
@@ -185,7 +187,7 @@ export class EmployeesService {
     return { employee: await this.get(me, id), invitationSent };
   }
 
-  async invitationLink(me: Principal, id: string): Promise<InvitationLinkDto> {
+  async invitationLink(me: Principal, id: string): Promise<HandedLinkDto> {
     const user = await this.loadManaged(this.prisma, me, id);
     if (user.status !== 'INVITED') throw conflict('ALREADY_ACTIVE', 'This person has already set up their account.');
     const token = await this.prisma.$transaction(async (tx) => {
@@ -193,6 +195,30 @@ export class EmployeesService {
       return this.invitations.issue(tx, id, 'INVITATION');
     });
     return { url: this.invitations.invitationLink(token) };
+  }
+
+  /**
+   * Whoever holds the link can open the account and read what is private in it.
+   * So the person is told, with a name, before anyone can have used it. What
+   * they are signed in to goes on until the password is really changed.
+   */
+  async passwordLink(me: Principal, id: string): Promise<HandedLinkDto> {
+    // Their own password is changed with the current one, or by email.
+    if (id === me.userId) throw forbidden('Change your own password in Settings.', 'OWN_ACCOUNT');
+    const user = await this.loadManaged(this.prisma, me, id);
+    if (user.status !== 'ACTIVE') throw conflict('NOT_ACTIVE', 'Only someone with an active account can choose a new password.');
+    const url = await this.prisma.$transaction(async (tx) => {
+      await this.record(tx, user, 'password.reset_link_made');
+      await this.notifier.tell(tx, [id], {
+        topic: 'SECURITY',
+        by: me.userId,
+        title: (who) => `${who} made a link to reset your password`,
+        detail: 'If you did not ask for it, tell your manager or HR. Your password stays the same until the link is used.',
+        link: '/settings',
+      });
+      return this.invitations.handedResetLink(tx, id);
+    });
+    return { url };
   }
 
   async resendInvitation(me: Principal, id: string): Promise<InvitedEmployeeDto> {

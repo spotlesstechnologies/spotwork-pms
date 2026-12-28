@@ -1786,7 +1786,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvitationLinkDto"
+                  "$ref": "#/components/schemas/HandedLinkDto"
                 }
               }
             }
@@ -1796,6 +1796,40 @@
           }
         },
         "summary": "A new link to pass on by hand. Nothing is emailed.",
+        "tags": [
+          "Employees"
+        ]
+      }
+    },
+    "/api/v1/employees/{id}/password/link": {
+      "post": {
+        "operationId": "Employees_passwordLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandedLinkDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires employee.manage"
+          }
+        },
+        "summary": "A link to choose a new password, to pass on by hand. The person is told who made it.",
         "tags": [
           "Employees"
         ]
@@ -17801,7 +17835,7 @@
           "reason"
         ]
       },
-      "InvitationLinkDto": {
+      "HandedLinkDto": {
         "type": "object",
         "properties": {
           "url": {

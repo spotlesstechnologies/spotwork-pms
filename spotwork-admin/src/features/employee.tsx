@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { formatDate, formatDateTime, fullName, label } from '@/shared/lib/format';
-import { useCan } from '@/shared/lib/session';
+import { useCan, useMe } from '@/shared/lib/session';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { CopyField } from '@/shared/ui/copy-field';
 import { ConfirmButton, Dialog } from '@/shared/ui/dialog';
@@ -83,36 +83,56 @@ function Checklist({ person: p }: { person: EmployeeDto }) {
 }
 
 /** For staff who are not reached by email: the administrator sends the link in any other way. */
-function InvitationLink({ person: p }: { person: EmployeeDto }) {
+const LINKS = {
+  invitation: {
+    path: 'invitation/link',
+    button: 'Get invitation link',
+    name: 'Invitation link',
+    about: 'Send it to this person only: whoever opens it first chooses the password. It works once, for 7 days, and replaces any link sent before.',
+    words: (p: EmployeeDto) => `Hello ${p.firstName}, you are invited to SpotWork. Open this link to choose your password. It works once, for 7 days. Your sign-in name is ${p.email}.`,
+  },
+  password: {
+    path: 'password/link',
+    button: 'Get password reset link',
+    name: 'Password reset link',
+    about: 'Make sure that they asked for it themselves, and send it to this person only: whoever opens it first chooses the new password. It works once, for 24 hours, and replaces any link sent before.',
+    words: (p: EmployeeDto) => `Hello ${p.firstName}, open this link to choose a new password for SpotWork. It works once, for 24 hours. Your sign-in name is ${p.email}.`,
+  },
+};
+
+function HandedLink({ person: p, kind }: { person: EmployeeDto; kind: keyof typeof LINKS }) {
+  const about = LINKS[kind];
   const [url, setUrl] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const make = async () => {
+  const make = async () => setUrl((await api<Schemas['HandedLinkDto']>(`/employees/${p.id}/${about.path}`, { method: 'POST' })).url);
+  const invite = () => {
     setBusy(true);
-    try {
-      setUrl((await api<Schemas['InvitationLinkDto']>(`/employees/${p.id}/invitation/link`, { method: 'POST' })).url);
-    } catch (e) {
-      toast(e instanceof Error ? e.message : 'The link could not be made. Try again.');
-    } finally {
-      setBusy(false);
-    }
+    make()
+      .catch((e: Error) => toast(e.message))
+      .finally(() => setBusy(false));
   };
-  const words = `Hello ${p.firstName}, you are invited to SpotWork. Open this link to choose your password. It works once, for 7 days. Your sign-in name is ${p.email}. ${url}`;
   return (
     <>
-      <Button size="sm" variant="secondary" busy={busy} onClick={() => void make()}>
-        Get invitation link
-      </Button>
-      <Dialog
-        open={Boolean(url)}
-        onOpenChange={(open) => (open ? undefined : setUrl(undefined))}
-        title={`Invitation link for ${fullName(p)}`}
-        description="Send it to this person only: whoever opens it first chooses the password. It works once, for 7 days, and replaces any link sent before."
-      >
+      {kind === 'password' ? (
+        <ConfirmButton
+          trigger={about.button}
+          title={`Reset the password of ${fullName(p)}?`}
+          description="They are told in SpotWork that you made the link, and it is kept in the audit log. Their password stays the same until they use it. Then they are signed out everywhere."
+          confirm="Make the link"
+          tone="primary"
+          onConfirm={make}
+        />
+      ) : (
+        <Button size="sm" variant="secondary" busy={busy} onClick={invite}>
+          {about.button}
+        </Button>
+      )}
+      <Dialog open={Boolean(url)} onOpenChange={(open) => (open ? undefined : setUrl(undefined))} title={`${about.name} for ${fullName(p)}`} description={about.about}>
         {url ? (
           <div className="grid gap-4">
             {['localhost', '127.0.0.1'].includes(new URL(url).hostname) ? <Notice tone="warn">This link opens only on the computer that runs SpotWork. Staff elsewhere cannot use it yet.</Notice> : null}
-            <CopyField label="Invitation link" value={url} />
-            <a href={`https://wa.me/?text=${encodeURIComponent(words)}`} target="_blank" rel="noopener noreferrer" className={buttonStyles({ variant: 'secondary' })}>
+            <CopyField label={about.name} value={url} />
+            <a href={`https://wa.me/?text=${encodeURIComponent(`${about.words(p)} ${url}`)}`} target="_blank" rel="noopener noreferrer" className={buttonStyles({ variant: 'secondary' })}>
               Send with WhatsApp
             </a>
           </div>
@@ -124,6 +144,7 @@ function InvitationLink({ person: p }: { person: EmployeeDto }) {
 
 function AccountActions({ person: p, act }: { person: EmployeeDto; act: Act }) {
   const queries = useQueryClient();
+  const me = useMe();
   const statusAction = (status: string, verb: string, description: string, done: string) => (
     <FormDialog
       trigger={verb}
@@ -153,7 +174,8 @@ function AccountActions({ person: p, act }: { person: EmployeeDto; act: Act }) {
           Resend invitation
         </Button>
       ) : null}
-      {p.actions.manage && p.status === 'INVITED' ? <InvitationLink person={p} /> : null}
+      {p.actions.manage && p.status === 'INVITED' ? <HandedLink person={p} kind="invitation" /> : null}
+      {p.actions.manage && p.status === 'ACTIVE' && p.id !== me.id ? <HandedLink person={p} kind="password" /> : null}
       {p.actions.revokeSessions ? (
         <ConfirmButton
           trigger="End sessions"

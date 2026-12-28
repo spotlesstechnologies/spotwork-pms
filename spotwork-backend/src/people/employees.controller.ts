@@ -8,7 +8,7 @@ import {
   EmployeePageDto,
   EmployeeQuery,
   GrantRoleDto,
-  InvitationLinkDto,
+  HandedLinkDto,
   InvitedEmployeeDto,
   OrgChartDto,
   OrgChartQuery,
@@ -80,8 +80,14 @@ export class EmployeesController {
 
   /** A new link to pass on by hand. Nothing is emailed. */
   @Post(':id/invitation/link') @HttpCode(200) @Header('Cache-Control', 'no-store') @RequirePermission('employee.manage')
-  invitationLink(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string): Promise<InvitationLinkDto> {
+  invitationLink(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string): Promise<HandedLinkDto> {
     return this.employees.invitationLink(me, id);
+  }
+
+  /** A link to choose a new password, to pass on by hand. The person is told who made it. */
+  @Post(':id/password/link') @HttpCode(200) @Header('Cache-Control', 'no-store') @RequirePermission('employee.manage')
+  passwordLink(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string): Promise<HandedLinkDto> {
+    return this.employees.passwordLink(me, id);
   }
 
   @Post(':id/memberships') @RequirePermission('employee.manage')

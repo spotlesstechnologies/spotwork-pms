@@ -9,6 +9,8 @@ const LIFETIME_MS: Record<UserTokenType, number> = {
   INVITATION: 7 * 24 * 3_600_000,
   PASSWORD_RESET: 30 * 60_000,
 };
+/** One passed on by hand may wait for the person to read a message. */
+const HANDED_RESET_MS = 24 * 3_600_000;
 
 /** One-time emailed links. Tokens travel in the URL fragment, which servers never see or log. */
 @Injectable()
@@ -19,11 +21,11 @@ export class InvitationService {
   ) {}
 
   /** Replaces any earlier unused token of the same type. */
-  async issue(tx: Tx, userId: string, type: UserTokenType): Promise<string> {
+  async issue(tx: Tx, userId: string, type: UserTokenType, lifetime = LIFETIME_MS[type]): Promise<string> {
     const token = randomToken();
     await tx.userToken.updateMany({ where: { userId, type, usedAt: null }, data: { usedAt: new Date() } });
     await tx.userToken.create({
-      data: { userId, type, tokenHash: sha256(token), expiresAt: new Date(Date.now() + LIFETIME_MS[type]) },
+      data: { userId, type, tokenHash: sha256(token), expiresAt: new Date(Date.now() + lifetime) },
     });
     return token;
   }
@@ -46,6 +48,15 @@ export class InvitationService {
     return `${this.env.WORKSPACE_URL}/accept-invite#${token}`;
   }
 
+  resetLink(token: string): string {
+    return `${this.env.WORKSPACE_URL}/reset-password#${token}`;
+  }
+
+  /** For an administrator to pass on. */
+  async handedResetLink(tx: Tx, userId: string): Promise<string> {
+    return this.resetLink(await this.issue(tx, userId, 'PASSWORD_RESET', HANDED_RESET_MS));
+  }
+
   sendInvitation(to: string, firstName: string, token: string): Promise<boolean> {
     return this.mail.send(this.compose(to, firstName, 'Set up your SpotWork account', [
       'You have been invited to SpotWork, the workplace for everyone at Spotless Technologies.',
@@ -56,7 +67,7 @@ export class InvitationService {
 
   sendPasswordReset(to: string, firstName: string, token: string): Promise<boolean> {
     return this.mail.send(this.compose(to, firstName, 'Reset your SpotWork password', [
-      `Choose a new password:\n${this.env.WORKSPACE_URL}/reset-password#${token}`,
+      `Choose a new password:\n${this.resetLink(token)}`,
       'The link works once and expires in 30 minutes. If you did not ask for this, ignore this message.',
     ]));
   }

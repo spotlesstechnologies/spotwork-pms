@@ -25,6 +25,7 @@ export function ForgotPassword() {
       setError(e);
     }
   });
+  const otherwise = <p className="mt-5 text-sm text-muted">No email? Ask HR or your administrator for a link. They can send it to you in another way.</p>;
   const back = (
     <Link href="/sign-in" className="mt-5 inline-block font-medium text-primary underline">
       Back to sign in
@@ -36,6 +37,7 @@ export function ForgotPassword() {
         title="Check your email"
         description={`If ${sentTo} has an active account, a link to choose a new password is on its way. It works for 30 minutes.`}
       >
+        {otherwise}
         {back}
       </AuthCard>
     );
@@ -51,6 +53,7 @@ export function ForgotPassword() {
           Send link
         </Button>
       </form>
+      {otherwise}
       {back}
     </AuthCard>
   );

@@ -221,8 +221,8 @@ export class InvitedEmployeeDto {
   invitationSent: boolean;
 }
 
-/** For someone who cannot be reached by email. Whoever has the link can set the password, so it is given to that person only. */
-export class InvitationLinkDto {
+/** An invitation or a password reset for someone who cannot be reached by email. Whoever has the link can set the password, so it is given to that person only. */
+export class HandedLinkDto {
   /** Works once, and replaces every link given before. */
   url: string;
 }

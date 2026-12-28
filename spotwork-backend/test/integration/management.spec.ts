@@ -105,6 +105,42 @@ describe('employee life cycle', () => {
     await halima.post(`/employees/${id}/invitation/link`).expect(409);
   });
 
+  it('gives a link to reset a password to those who manage the person, and says so to them', async () => {
+    const halima = await t.as('halima');
+    const chidi = await t.as('chidi');
+    const link = (who: typeof ceo, of: string) => who.post(`/employees/${of}/password/link`);
+    await link(chidi, id).expect(403);
+    expect((await link(halima, t.userId('adaeze')).expect(403)).body.code).toBe('OUTRANKED');
+    expect((await link(halima, t.userId('halima')).expect(403)).body.code).toBe('OWN_ACCOUNT');
+
+    const signIn = (secret: string) => t.http().post('/api/v1/auth/login').send({ email, password: secret, client: 'WORKSPACE' });
+    const reset = (token: string, secret: string) => t.http().post('/api/v1/auth/password/reset').send({ token, password: secret });
+    const theirs = (await signIn(password).expect(200)).body.accessToken;
+    const mine = (path: string) => t.http().get(`/api/v1${path}`).set('Authorization', `Bearer ${theirs}`);
+    const { body: first } = await link(halima, id).expect(200);
+    const { body: made, headers } = await link(halima, id).expect(200);
+    expect(headers['cache-control']).toBe('no-store');
+    expect(made.url).toMatch(/\/reset-password#[\w-]{43}$/);
+    const token = made.url.split('#')[1];
+    const kept = await t.prisma.userToken.findFirstOrThrow({ where: { userId: id, type: 'PASSWORD_RESET', usedAt: null } });
+    expect(kept.expiresAt.getTime() - Date.now()).toBeGreaterThan(23 * 3_600_000);
+    expect(kept.expiresAt.getTime() - Date.now()).toBeLessThanOrEqual(24 * 3_600_000);
+    expect((await mine('/notifications').expect(200)).body.items[0]).toMatchObject({ topic: 'SECURITY', title: 'Halima Sani made a link to reset your password' });
+    const log = await t.prisma.auditLog.findMany({ where: { resourceId: id, action: 'password.reset_link_made' } });
+    expect(log.map((l) => l.actorId)).toEqual([t.userId('halima'), t.userId('halima')]);
+    expect(JSON.stringify(log)).not.toContain(token);
+
+    await reset(first.url.split('#')[1], 'granite-willow-compass-7').expect(400);
+    await signIn(password).expect(200);
+    await reset(token, 'granite-willow-compass-7').expect(204);
+    await mine('/auth/me').expect(401);
+    await signIn(password).expect(401);
+    await reset(token, password).expect(400);
+    // Back to what the other tests expect.
+    await reset((await link(halima, id).expect(200)).body.url.split('#')[1], password).expect(204);
+    await signIn(password).expect(200);
+  });
+
   it('refuses a duplicate email and a reporting loop', async () => {
     const base = { firstName: 'A', lastName: 'B', jobTitle: 'Tester', organisationId: orgId('spoteat') };
     const roleId = await t.roleId('employee');
@@ -169,6 +205,7 @@ describe('employee life cycle', () => {
       })
       .expect(201);
     const pending = invited.body.employee.id;
+    expect((await ceo.post(`/employees/${pending}/password/link`).expect(409)).body.code).toBe('NOT_ACTIVE');
     await ceo.post(`/employees/${pending}/status`, { status: 'SUSPENDED', reason: 'Offer paused' }).expect(200);
     expect((await ceo.post(`/employees/${pending}/status`, { status: 'ACTIVE', reason: 'Resumed' })).body.status).toBe('INVITED');
   });

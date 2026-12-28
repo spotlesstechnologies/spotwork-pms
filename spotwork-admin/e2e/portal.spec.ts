@@ -160,8 +160,30 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await guest.getByRole('button', { name: 'Sign in' }).click();
   await expect(guest.getByRole('heading', { name: 'Welcome, Efe!' })).toBeVisible();
 
-  // Suspending takes effect on the very next request the person makes.
+  // A forgotten password, for someone without email.
   await page.reload();
+  await page.getByRole('button', { name: 'Get password reset link' }).click();
+  await expectAccessible(page, 'ad-password-link-ask');
+  await page.getByRole('dialog').getByRole('button', { name: 'Make the link' }).click();
+  const reset = page.getByRole('dialog', { name: 'Password reset link for Efe Martins' });
+  const resetLink = await reset.getByLabel('Password reset link', { exact: true }).inputValue();
+  expect(resetLink.startsWith(`${WORKSPACE}/reset-password#`)).toBe(true);
+  expect(new URL((await reset.getByRole('link', { name: 'Send with WhatsApp' }).getAttribute('href'))!).searchParams.get('text')).toContain(resetLink);
+  await expectAccessible(page, 'ad-password-link');
+  await page.keyboard.press('Escape');
+  await guest.goto(`${WORKSPACE}/notifications`);
+  await expect(guest.getByRole('main').getByText('Adaeze Obi made a link to reset your password')).toBeVisible();
+  await guest.goto(resetLink);
+  await guest.getByLabel('New password').fill('meadow-copper-lighthouse-9');
+  await guest.getByLabel('Repeat the password').fill('meadow-copper-lighthouse-9');
+  await guest.getByRole('button', { name: 'Save password' }).click();
+  await guest.getByRole('link', { name: 'Sign in' }).click();
+  await guest.getByLabel('Work email').fill(email);
+  await guest.getByLabel('Password').fill('meadow-copper-lighthouse-9');
+  await guest.getByRole('button', { name: 'Sign in' }).click();
+  await expect(guest.getByRole('heading', { name: 'Welcome, Efe!' })).toBeVisible();
+
+  // Suspending takes effect on the very next request the person makes.
   await page.getByRole('button', { name: 'Suspend' }).click();
   await page.getByLabel('Reason').fill('Security review');
   await page.getByRole('dialog').getByRole('button', { name: 'Suspend' }).click();
