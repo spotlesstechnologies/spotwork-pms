@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { requestContextMiddleware } from './common/request-context.js';
 import { ENV, type Env } from './config/env.js';
+import { countRequests } from './system/metrics.js';
 
 /** Create the application with `{ bodyParser: false }`: only JSON is accepted. */
 export function setupApp(app: NestExpressApplication) {
@@ -13,6 +14,7 @@ export function setupApp(app: NestExpressApplication) {
   app.useLogger(app.get(Logger));
   app.set('trust proxy', env.TRUST_PROXY_HOPS);
   app.setGlobalPrefix('api/v1');
+  app.use(countRequests);
   app.use(helmet());
   app.enableCors({ origin: [env.WORKSPACE_URL, env.ADMIN_URL], credentials: true, maxAge: 600 });
   // What a repository sends is signed as it stands, so it must not be read as JSON first.

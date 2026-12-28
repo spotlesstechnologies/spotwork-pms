@@ -69,8 +69,8 @@ SpotWork AI works, once a key is set. Automations work. Still to do: search insi
 
 ## Phase 7: Production readiness
 
-Multi-factor sign-in if the owner wants it back, Azure templates, staging, load tests, monitoring and alerts, a rehearsed restore, retention and
-data-subject tools, rollback, penetration test, screen reader review.
+Built: files for one server, backups with a rehearsed restore, checks and figures for monitoring, a restricted database role, a load test, download of one's own data, removal of old records of signing in.
+Still to do: a first real start with Docker, multi-factor sign-in if the owner wants it back, Azure templates, staging, rules and erasure for people who left, penetration test, screen reader review.
 
 - A restore into an empty environment is timed and checked against the source.
 - A failed release returns to the previous version without data loss.

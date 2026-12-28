@@ -66,6 +66,8 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | SpotWork AI | Answers questions about what the person may open, summarises, and suggests tasks, risks, comments and notes that wait for a yes. Off until a key is set and an administrator turns it on |
 | Automation Centre | Rules of a project, built from ten templates or from nothing: when, only if, then. History, failures, trying again, on and off. The admin portal shows those of every project one manages |
 | Integrations | Commits and pull requests from GitHub and GitLab on the tasks they name; signed webhooks with retries and a list of messages; keys for own programs; a private address to follow one's calendar in Google Calendar, Outlook or Apple Calendar. The page in the admin portal says "Connected" only for what has really worked |
+| Own data | Everyone can download what SpotWork holds about them, after typing their password |
+| Running it | Files for one Linux server, nightly backups with a checked restore, health checks and figures for monitoring, a database role that cannot change tables or the audit log. System health in the admin portal shows it. Not yet run on a server |
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
 
@@ -76,10 +78,10 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 47 passed |
-| Backend API and database, real PostgreSQL | 388 passed. Figures above 390 given here before had counted the unit tests as well |
+| Backend API and database, real PostgreSQL | 393 passed on version 18, which servers will use. Figures above 390 given here before had counted the unit tests as well |
 | Frontend unit, admin unit | 99 and 7 passed |
-| Browser, workspace | 59 passed, one of them after its test was corrected |
-| Browser, admin | 15 passed |
+| Browser, workspace | 60 passed |
+| Browser, admin | 16 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 
@@ -92,7 +94,7 @@ Automated WCAG checks run inside the browser tests, on every main screen in both
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
 The browser results are from the built applications.
 
-In the last full run, with automations, one of the 59 workspace tests failed: the new one opened a page before it had signed in. Corrected, it passed. An admin test had shown a real fault, now fixed and tested:
+In an earlier full run, with automations, one of the 59 workspace tests failed: the new one opened a page before it had signed in. Corrected, it passed. An admin test had shown a real fault, now fixed and tested:
 the list of messages of a webhook could say "Waiting" for ever. In an earlier one, 49 of the 53 workspace tests passed. The other four looked for a link called "Board" and now also found "Whiteboards". They were made exact, and their files passed when
 run again. The new tests had first shown tick boxes too small for a finger, now larger. Reading the rules again showed that someone who had left a project was still told of comments on its
 pages. That is fixed, and has a test.
@@ -118,6 +120,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 ## Not verified
 
+- **SpotWork on a server.** What was and was not tried is at the end of docs/OPERATIONS.md.
 - **Docker images, Compose and the GitHub Actions pipelines have never been run.** Neither Docker nor a GitHub repository was available.
 - **Email over SMTP** has not been sent to a real server. Messages were written to files.
 - **Real browser notifications.** Encryption, delivery and the browser's side are each tested, but against a stand-in for the services of Google, Mozilla, Apple and Microsoft. Turn it on in Settings and have a colleague assign you a task to try the real one.
@@ -127,7 +130,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - **Azure itself.** Storing, reading back and deleting a 24 MB file worked against Azurite, Microsoft's local copy of Azure Blob Storage, but not against a real account.
 - **Voice notes from a real microphone**, and playing them on an iPhone. The tests record a beep made by Chromium.
 - **Several API instances at once.** Live updates are built to pass between them through PostgreSQL, but only one instance has been run at a time.
-- No load test, screen reader review or independent security review.
+- No screen reader review or independent security review. A short load test with 100 people had no failures; its limits are in docs/OPERATIONS.md.
 
 ## Known limits
 
@@ -210,7 +213,7 @@ integrations with Google Drive, OneDrive, Figma, Vercel and Azure, single sign-o
 
 ## Next steps
 
-1. getting ready to go live.
+1. The owner chooses where SpotWork runs, a domain and a mail account. Then a first start with test data, following docs/OPERATIONS.md.
 2. Calls of more than eight people need a LiveKit media server. Windows does not allow it to run on this computer, so the
    owner must first choose where it runs: LiveKit Cloud, or a server of their own.
 

@@ -10,6 +10,16 @@ FROM build AS migrate
 USER node
 CMD ["sh", "-c", "npx prisma migrate deploy && node dist/cli/sync-catalog.js"]
 
+# Makes the nightly backup. pg_dump must be of the same major version as the server.
+FROM postgres:18 AS backup
+COPY --from=node:24-slim /usr/local/bin/node /usr/local/bin/node
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY package.json ./
+COPY scripts/ops ./scripts/ops
+ENTRYPOINT []
+CMD ["node", "scripts/ops/nightly.mjs"]
+
 FROM node:24-slim AS dependencies
 WORKDIR /app
 COPY package*.json ./

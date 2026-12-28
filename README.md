@@ -57,5 +57,5 @@ Browser tests need a freshly started `--e2e` stack, because they add records. It
 ## Documentation
 
 [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [API](docs/API.md) ·
-[Security](docs/SECURITY.md) · [Audit against the brief](docs/AUDIT.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Backlog](docs/BACKLOG.md) ·
+[Security](docs/SECURITY.md) · [Running it](docs/OPERATIONS.md) · [Audit against the brief](docs/AUDIT.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Backlog](docs/BACKLOG.md) ·
 [Decisions](docs/adr)

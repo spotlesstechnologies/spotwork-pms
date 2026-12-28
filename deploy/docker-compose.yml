@@ -1,0 +1,120 @@
+# SpotWork on one server of your own, with https. See docs/OPERATIONS.md.
+#   cp .env.example .env      then fill it in
+#   docker compose up -d --build
+# Only ports 80 and 443 are open to the outside.
+name: spotwork
+x-always: &always
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  logging: { driver: json-file, options: { max-size: 20m, max-file: '10' } }
+x-node: &node
+  <<: *always
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: [/tmp]
+
+services:
+  proxy:
+    <<: *always
+    image: caddy:2
+    ports: ['80:80', '443:443', '443:443/udp']
+    environment: { WORKSPACE_HOST: "${WORKSPACE_HOST:?}", ADMIN_HOST: "${ADMIN_HOST:?}", API_HOST: "${API_HOST:?}", ACME_EMAIL: "${ACME_EMAIL:?}" }
+    volumes: ['./Caddyfile:/etc/caddy/Caddyfile:ro', 'caddy:/data']
+    networks: [front]
+    depends_on: [backend, frontend, admin]
+
+  postgres:
+    <<: *always
+    image: postgres:18
+    shm_size: 256mb
+    environment: { POSTGRES_USER: spotwork, POSTGRES_PASSWORD: "${DB_OWNER_PASSWORD:?}", POSTGRES_DB: spotwork }
+    volumes: ['postgres:/var/lib/postgresql']
+    networks: [data]
+    healthcheck: { test: [CMD-SHELL, pg_isready -U spotwork -d spotwork], interval: 5s, retries: 20 }
+
+  # Before each start: schema, permissions, and the role the API works with.
+  migrate:
+    build: { context: ../spotwork-backend, target: migrate }
+    environment: &backend
+      NODE_ENV: production
+      DATABASE_URL: "postgresql://spotwork:${DB_OWNER_PASSWORD}@postgres:5432/spotwork"
+      APP_DB_PASSWORD: "${APP_DB_PASSWORD:?}"
+      JWT_SECRET: "${JWT_SECRET:?}"
+      WORKSPACE_URL: "https://${WORKSPACE_HOST}"
+      ADMIN_URL: "https://${ADMIN_HOST}"
+      SMTP_URL: "${SMTP_URL:?}"
+      MAIL_FROM: "${MAIL_FROM:?}"
+      STORAGE_DIR: /data/files
+      CLAMAV_HOST: clamav
+      TRUST_PROXY_HOPS: 1
+      VAPID_PUBLIC_KEY: "${VAPID_PUBLIC_KEY:-}"
+      VAPID_PRIVATE_KEY: "${VAPID_PRIVATE_KEY:-}"
+      STUN_URLS: "${STUN_URLS:-}"
+      TURN_URLS: "${TURN_URLS:-}"
+      TURN_SECRET: "${TURN_SECRET:-}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      MONITOR_TOKEN: "${MONITOR_TOKEN:-}"
+      BACKUP_STATUS_FILE: /backup-status/last.json
+    command: [sh, -c, npx prisma migrate deploy && node dist/cli/sync-catalog.js && node dist/cli/grant-app-role.js]
+    networks: [data]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  backend:
+    <<: *node
+    build: { context: ../spotwork-backend, target: runtime }
+    environment:
+      <<: *backend
+      # Not the owner of the tables, whose password this container does not have.
+      DATABASE_URL: "postgresql://spotwork_app:${APP_DB_PASSWORD}@postgres:5432/spotwork"
+      APP_DB_PASSWORD: ''
+    volumes: ['files:/data/files', 'backup-status:/backup-status:ro']
+    networks: [front, data]
+    stop_grace_period: 30s
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  frontend:
+    <<: *node
+    build: ../spotwork-frontend
+    environment: { API_URL: "https://${API_HOST}" }
+    tmpfs: [/tmp, /app/.next/cache]
+    networks: [front]
+
+  admin:
+    <<: *node
+    build: ../spotwork-admin
+    environment: { API_URL: "https://${API_HOST}" }
+    tmpfs: [/tmp, /app/.next/cache]
+    networks: [front]
+
+  clamav:
+    <<: *always
+    image: clamav/clamav:stable
+    volumes: ['clamav:/var/lib/clamav']
+    networks: [front, data]
+
+  # Every night. The disk under BACKUP_DIR must be encrypted, and copied to another place.
+  backup:
+    <<: *always
+    build: { context: ../spotwork-backend, target: backup }
+    environment:
+      DATABASE_URL: "postgresql://spotwork:${DB_OWNER_PASSWORD}@postgres:5432/spotwork"
+      BACKUP_DIR: /backups
+      BACKUP_KEEP: "${BACKUP_KEEP:-14}"
+      BACKUP_AT: "${BACKUP_AT:-02:00}"
+      BACKUP_STATUS_FILE: /backup-status/last.json
+      STORAGE_DIR: /data/files
+    volumes: ['files:/data/files:ro', '${BACKUP_DIR:?}:/backups', 'backup-status:/backup-status']
+    networks: [data]
+    depends_on: { postgres: { condition: service_healthy } }
+
+networks:
+  front:
+  # Nothing in it can be reached from outside, or reach out.
+  data: { internal: true }
+
+volumes:
+  caddy:
+  postgres:
+  files:
+  clamav:
+  backup-status:

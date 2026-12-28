@@ -18,6 +18,9 @@ const PUBLIC = new Set([
   'post /api/v1/auth/invitations/accept',
   'get /api/v1/health/live',
   'get /api/v1/health/ready',
+  // With a key of their own, and hidden without it: operations.spec.ts.
+  'get /api/v1/health/checks',
+  'get /api/v1/health/metrics',
 ]);
 /** Signed in, but holding no permission at all. */
 const OWN_ACCOUNT = [/^\w+ \/api\/v1\/integrations\/(keys(\/|$)|calendar$)/, /^get \/api\/v1\/ai\/status$/, /^post \/api\/v1\/notes$/, /^\w+ \/api\/v1\/auth\//, /^patch \/api\/v1\/employees\/me$/, /^get \/api\/v1\/employees\/\{id\}$/, /^get \/api\/v1\/daily-reports\/(mine|draft)$/, /^\w+ \/api\/v1\/chat\/settings\/mine$/, /^\w+ \/api\/v1\/notifications/, /^get \/api\/v1\/calls\/(setup|current)$/, /^get \/api\/v1\/files\/limits$/, /^\w+ \/api\/v1\/home\/layout$/, /^get \/api\/v1\/requests\/(counts|types|delegations)$/, /^get \/api\/v1\/(leave|attendance)\/mine$/, /^get \/api\/v1\/timesheets\/week$/, /^post \/api\/v1\/attendance\/clock-(in|out)$/, /^get \/api\/v1\/workforce\/setup$/, /^get \/api\/v1\/objectives\/places$/, /^get \/api\/v1\/(knowledge|whiteboards)\/templates$/];

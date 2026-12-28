@@ -3,7 +3,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { api, type Schemas } from '@/shared/lib/api';
 import { QueryView } from '@/shared/ui/data';
-import { Badge, Facts, Notice, PageHeader, Panel } from '@/shared/ui/primitives';
+import { Badge, Facts, Notice, PageHeader, Panel, type Tone } from '@/shared/ui/primitives';
+
+const STATES: Record<Schemas['CheckState'], [string, Tone]> = { OK: ['Works', 'good'], WARN: ['Look into it', 'warn'], BAD: ['Does not work', 'bad'], OFF: ['Not used', 'neutral'] };
 
 function duration(seconds: number) {
   const [d, h, m] = [Math.floor(seconds / 86_400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60];
@@ -30,6 +32,18 @@ export function System() {
             {s.mailConfigured ? null : (
               <Notice tone="warn">Email is not configured. Invitations and password resets are written to a folder on the server instead.</Notice>
             )}
+            <Panel title="What runs in the background">
+              <ul aria-label="Checks" className="divide-y divide-line">
+                {s.checks.map((c) => (
+                  <li key={c.name} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3">
+                    <span>
+                      <span className="font-medium">{c.name}</span> <span className="text-muted">{c.detail}</span>
+                    </span>
+                    <Badge tone={STATES[c.state][1]}>{STATES[c.state][0]}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
             <Panel title="API" actions={<Badge tone={status.isError ? 'bad' : 'good'}>{status.isError ? 'Not responding' : 'Responding'}</Badge>}>
               <Facts
                 items={[
