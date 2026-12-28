@@ -264,6 +264,12 @@ tokens by person and day, never words. `AiSettings` has one row.
 - `CodeConnection` is a repository of a project, and `CodeLink` a commit or pull request on a task. A connection has a repository exactly when it has been heard from.
 - `ApiKey` and `CalendarFeed` hold only hashes.
 
+## Joining, leaving and equipment, implemented
+
+- `StaffTemplateStep` holds the standard steps of a company. Without any, those of the nearest company above count, else the ones in `default-steps.ts`.
+- `StaffChecklist` has at most one open row for each person, by a partial index. `StaffStep` is a copy, so standard steps can change without changing what goes on.
+- `Equipment` is never deleted, only retired. `EquipmentLoan` is its history; a partial index allows one open row for each thing.
+
 ## Automations, implemented
 
 - `Automation` keeps its settings as JSON. The API checks them when they are saved and again before each run, because a status or person may have gone since.

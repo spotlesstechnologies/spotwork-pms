@@ -46,7 +46,7 @@ Chat, notifications, files and events work. Still to do:
 
 ## Phase 4: Workforce and executive management
 
-Requests and approvals, leave, attendance, timesheets, goals, reviews, reports and exports work. Still to do: a chart of the organisation, an Operations dashboard, planning of shifts, equipment, HR cases, approval gates in workflows.
+Requests and approvals, leave, attendance, timesheets, goals, reviews, reports and exports work. Still to do: a chart of the organisation, an Operations dashboard, planning of shifts, HR cases, approval gates in workflows.
 
 - Nobody can approve their own request.
 - Online presence is never an input to a performance figure.
