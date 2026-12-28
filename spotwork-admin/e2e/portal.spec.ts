@@ -233,7 +233,7 @@ test('the dashboard narrows to a company, a department and due dates, and its fi
 
   // Finished work is never overdue.
   await filters.getByLabel('Task due').selectOption({ label: 'Overdue' });
-  await expect(figure('Completed tasks')).toContainText(/\b0\b/);
+  await expect(figure('Completed tasks')).toContainText(/^Completed tasks0/);
   await page.getByRole('link', { name: /^View tasks/ }).click();
   await expect(filters.getByLabel('Task due')).toHaveValue('OVERDUE');
   await reset.click();

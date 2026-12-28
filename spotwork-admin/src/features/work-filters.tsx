@@ -101,6 +101,7 @@ export function WorkFilters({ company, tasks }: { company?: boolean; tasks?: boo
         </Field>
       ) : null}
       <Button
+        variant="secondary"
         disabled={!chosen}
         onClick={() => {
           if (company) setOrganisation('');
