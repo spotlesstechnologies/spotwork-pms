@@ -59,6 +59,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Forms, surveys and polls | Eight kinds of question, conditions, templates, anonymous answers, results with charts, CSV. An answer can start a request |
 | Goals and KPIs | Objectives for a company, department, team or person, with key results, check-ins and pace. A key result can follow a project. Weekly or monthly KPIs, entered or worked out |
 | Joining and leaving | Checklists for people who start or leave, from the standard steps of each company. Everyone sees and ticks only their own steps and is reminded. When someone leaves: what stays behind, and handing over people, projects and tasks to a colleague. No account changes by itself |
+| Organisation chart | Who reports to whom, drawn from the line managers in the profiles, for the people one may see |
 | Equipment | What belongs to each company, by the number on its label, and who has it. The person confirms that they got it. The history stays, and the leaving checklist lists what must come back |
 | Reviews, feedback and development | Written by the line manager beside what the person wrote, never scored by SpotWork. Thanks for all to read, private feedback, development plans |
 | Reports and analytics | 16 figures, each with its definition, by week, month, company, department, project or person. Own reports, saved or shared, a forecast for projects, and PDF, Excel and CSV |
@@ -80,10 +81,10 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 47 passed |
-| Backend API and database, real PostgreSQL | 405 passed. The 393 of before the checklists for joining and leaving also passed on version 18, which servers will use |
+| Backend API and database, real PostgreSQL | 408 passed. The 393 of before the checklists for joining and leaving also passed on version 18, which servers will use |
 | Frontend unit, admin unit | 99 and 7 passed |
-| Browser, workspace | 62 passed |
-| Browser, admin | 18 passed |
+| Browser, workspace | 63 passed |
+| Browser, admin | 19 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 
