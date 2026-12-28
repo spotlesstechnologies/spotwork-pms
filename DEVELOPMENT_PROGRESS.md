@@ -78,7 +78,7 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 47 passed |
-| Backend API and database, real PostgreSQL | 393 passed on version 18, which servers will use. Figures above 390 given here before had counted the unit tests as well |
+| Backend API and database, real PostgreSQL | 394 passed on version 19, with administrators alone creating channels and adding people. Before that, 393 on version 18, which servers will use. Figures above 390 given here before had counted the unit tests as well |
 | Frontend unit, admin unit | 99 and 7 passed |
 | Browser, workspace | 60 passed |
 | Browser, admin | 16 passed |
