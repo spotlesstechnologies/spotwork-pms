@@ -206,12 +206,14 @@ export class EmployeesService {
   async passwordLink(me: Principal, id: string): Promise<HandedLinkDto> {
     // Their own password is changed with the current one, or by email.
     if (id === me.userId) throw forbidden('Change your own password in Settings.', 'OWN_ACCOUNT');
-    const user = await this.loadManaged(this.prisma, me, id);
-    if (user.status !== 'ACTIVE') throw conflict('NOT_ACTIVE', 'Only someone with an active account can choose a new password.');
-    if (!mayOpenAccountOf(me, await this.access.contextFor(this.prisma, id))) {
-      throw forbidden('This person can open things that you may not see, so they reset their password by email.', 'CONFIDENTIAL');
-    }
     const url = await this.prisma.$transaction(async (tx) => {
+      // A role given at the same moment waits for this, and then ends the link.
+      await tx.$queryRaw`SELECT 1 FROM "User" WHERE "id" = ${id}::uuid FOR UPDATE`;
+      const user = await this.loadManaged(tx, me, id);
+      if (user.status !== 'ACTIVE') throw conflict('NOT_ACTIVE', 'Only someone with an active account can choose a new password.');
+      if (!mayOpenAccountOf(me, await this.access.contextFor(tx, id))) {
+        throw forbidden('This person can open things that you may not see, so they reset their password by email.', 'CONFIDENTIAL');
+      }
       await this.record(tx, user, 'password.reset_link_made');
       await this.notifier.tell(tx, [id], {
         topic: 'SECURITY',
