@@ -25,6 +25,12 @@ const written = (minute: number) => toClock(minute % 1440);
 /** Such as "22:00 to 06:00, next day". Midnight itself still belongs to the day. */
 export const shiftHours = (s: { startMinute: number; endMinute: number }) => `${written(s.startMinute)} to ${written(s.endMinute)}${s.endMinute > 1440 ? ', next day' : ''}`;
 
+type Shift = { day: string; startMinute: number; endMinute: number };
+/** The instant of a minute of the company's day. Lagos is always an hour ahead of UTC. */
+const instant = (day: string, minute: number) => Date.parse(day) + (minute - 60) * 60_000;
+export const shiftStarts = (s: Shift) => instant(s.day, s.startMinute);
+export const shiftEnds = (s: Shift) => instant(s.day, s.endMinute);
+
 /** The Monday of its week; the day itself when steps are single days. */
 export const weekOf = (day: string, by: 1 | 7 = 7) => (by === 1 ? day : shiftDay(day, -((new Date(day).getUTCDay() + 6) % 7)));
 

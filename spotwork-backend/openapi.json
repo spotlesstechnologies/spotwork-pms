@@ -8463,6 +8463,240 @@
         ]
       }
     },
+    "/api/v1/shifts/calendar": {
+      "get": {
+        "operationId": "Shifts_calendar",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Included. At most 62 days after `from`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Shifts"
+        ]
+      }
+    },
+    "/api/v1/shifts/swaps/mine": {
+      "get": {
+        "operationId": "Shifts_mySwaps",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySwapsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Shifts"
+        ]
+      }
+    },
+    "/api/v1/shifts/swaps": {
+      "get": {
+        "operationId": "Shifts_swapsToDecide",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwapsToDecideDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Those the caller may decide.",
+        "tags": [
+          "Shifts"
+        ]
+      }
+    },
+    "/api/v1/shifts/swaps/{id}/answer": {
+      "post": {
+        "operationId": "Shifts_answerSwap",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerSwapDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shifts"
+        ]
+      }
+    },
+    "/api/v1/shifts/swaps/{id}/withdraw": {
+      "post": {
+        "operationId": "Shifts_withdrawSwap",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shifts"
+        ]
+      }
+    },
+    "/api/v1/shifts/swaps/{id}/decide": {
+      "post": {
+        "operationId": "Shifts_decideSwap",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideSwapDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shifts"
+        ]
+      }
+    },
+    "/api/v1/shifts/{id}/colleagues": {
+      "get": {
+        "operationId": "Shifts_colleagues",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftColleaguesDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Shifts"
+        ]
+      }
+    },
+    "/api/v1/shifts/{id}/swap": {
+      "post": {
+        "operationId": "Shifts_askSwap",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskSwapDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Shifts"
+        ]
+      }
+    },
     "/api/v1/shifts": {
       "post": {
         "operationId": "Shifts_create",
@@ -26773,6 +27007,287 @@
           "items",
           "total",
           "open"
+        ]
+      },
+      "ShiftListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShiftDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "ShiftSwapState": {
+        "type": "string",
+        "enum": [
+          "ASKED",
+          "ACCEPTED",
+          "APPROVED",
+          "DECLINED",
+          "REFUSED",
+          "WITHDRAWN",
+          "LAPSED"
+        ]
+      },
+      "ShiftSwapDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShiftSwapState"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "shift": {
+            "$ref": "#/components/schemas/ShiftDto"
+          },
+          "returnShift": {
+            "nullable": true,
+            "description": "What `from` takes for it. Null when the shift is given away.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShiftDto"
+              }
+            ]
+          },
+          "from": {
+            "$ref": "#/components/schemas/PersonRefDto"
+          },
+          "to": {
+            "$ref": "#/components/schemas/PersonRefDto"
+          },
+          "note": {
+            "type": "string",
+            "description": "From whoever asked."
+          },
+          "reason": {
+            "type": "string",
+            "description": "From whoever decided."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "id",
+          "shift",
+          "returnShift",
+          "from",
+          "to",
+          "note",
+          "reason",
+          "createdAt"
+        ]
+      },
+      "MySwapsDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShiftSwapDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "SwapToDecideDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShiftSwapState"
+              }
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "description": "About `to` taking the shift.",
+            "items": {
+              "$ref": "#/components/schemas/ShiftWarning"
+            }
+          },
+          "returnWarnings": {
+            "type": "array",
+            "description": "About `from` taking the other one.",
+            "items": {
+              "$ref": "#/components/schemas/ShiftWarning"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "shift": {
+            "$ref": "#/components/schemas/ShiftDto"
+          },
+          "returnShift": {
+            "nullable": true,
+            "description": "What `from` takes for it. Null when the shift is given away.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShiftDto"
+              }
+            ]
+          },
+          "from": {
+            "$ref": "#/components/schemas/PersonRefDto"
+          },
+          "to": {
+            "$ref": "#/components/schemas/PersonRefDto"
+          },
+          "note": {
+            "type": "string",
+            "description": "From whoever asked."
+          },
+          "reason": {
+            "type": "string",
+            "description": "From whoever decided."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "warnings",
+          "returnWarnings",
+          "id",
+          "shift",
+          "returnShift",
+          "from",
+          "to",
+          "note",
+          "reason",
+          "createdAt"
+        ]
+      },
+      "SwapsToDecideDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SwapToDecideDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "AnswerSwapDto": {
+        "type": "object",
+        "properties": {
+          "accept": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accept"
+        ]
+      },
+      "DecideSwapDto": {
+        "type": "object",
+        "properties": {
+          "approve": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Read by both.",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "approve"
+        ]
+      },
+      "ColleagueShiftsDto": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "$ref": "#/components/schemas/PersonRefDto"
+          },
+          "shifts": {
+            "description": "Published ones that have not begun.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShiftDto"
+            }
+          }
+        },
+        "required": [
+          "person",
+          "shifts"
+        ]
+      },
+      "ShiftColleaguesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColleagueShiftsDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "AskSwapDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "returnShiftId": {
+            "type": "string",
+            "description": "A shift of theirs to take for it. Leave out to give the shift away.",
+            "format": "uuid"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "userId"
         ]
       },
       "CreateShiftsDto": {

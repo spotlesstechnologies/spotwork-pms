@@ -7,6 +7,7 @@ import { randomToken, sha256 } from '../common/crypto.js';
 import { notFound } from '../common/errors.js';
 import { ENV, type Env } from '../config/env.js';
 import { EventsService } from '../events/events.service.js';
+import { beginsAt, endsAt, shiftInclude } from '../shifts/shift-parts.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { toIcs } from './ics.js';
 import type { CalendarFeedCountDto, CalendarFeedDto, NewCalendarFeedDto } from './personal.dto.js';
@@ -74,6 +75,11 @@ export class CalendarFeedService {
         const id = `${e.id}-${e.day.toISOString().slice(0, 10)}`;
         found.set(id, { id, title: e.title, start: e.start, end: e.end, allDay: e.allDay, place: e.place, link: `${this.env.WORKSPACE_URL}/calendar/${e.id}` });
       }
+    }
+    const shifts = await this.prisma.shift.findMany({ where: { userId, publishedAt: { not: null }, day: { gte: addDays(today(), -BEHIND), lt: addDays(today(), AHEAD) } }, include: shiftInclude });
+    for (const s of shifts) {
+      const id = `shift-${s.id}`;
+      found.set(id, { id, title: `Shift: ${s.name}`, start: beginsAt(s), end: endsAt(s), allDay: false, place: s.department?.name ?? s.organisation.name, link: `${this.env.WORKSPACE_URL}/shifts` });
     }
     return toIcs([...found.values()]);
   }

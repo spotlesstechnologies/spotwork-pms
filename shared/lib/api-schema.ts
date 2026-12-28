@@ -2916,6 +2916,135 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shifts/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Shifts_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/swaps/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Shifts_mySwaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/swaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Those the caller may decide. */
+        get: operations["Shifts_swapsToDecide"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/swaps/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Shifts_answerSwap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/swaps/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Shifts_withdrawSwap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/swaps/{id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Shifts_decideSwap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/{id}/colleagues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Shifts_colleagues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/{id}/swap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Shifts_askSwap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shifts": {
         parameters: {
             query?: never;
@@ -8245,6 +8374,81 @@ export interface components {
             items: components["schemas"]["ShiftDto"][];
             total: number;
             open: components["schemas"]["OpenShiftDto"][];
+        };
+        ShiftListDto: {
+            items: components["schemas"]["ShiftDto"][];
+            total: number;
+        };
+        /** @enum {string} */
+        ShiftSwapState: "ASKED" | "ACCEPTED" | "APPROVED" | "DECLINED" | "REFUSED" | "WITHDRAWN" | "LAPSED";
+        ShiftSwapDto: {
+            state: components["schemas"]["ShiftSwapState"];
+            id: string;
+            shift: components["schemas"]["ShiftDto"];
+            /** @description What `from` takes for it. Null when the shift is given away. */
+            returnShift: components["schemas"]["ShiftDto"] | null;
+            from: components["schemas"]["PersonRefDto"];
+            to: components["schemas"]["PersonRefDto"];
+            /** @description From whoever asked. */
+            note: string;
+            /** @description From whoever decided. */
+            reason: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MySwapsDto: {
+            items: components["schemas"]["ShiftSwapDto"][];
+            total: number;
+        };
+        SwapToDecideDto: {
+            state: components["schemas"]["ShiftSwapState"];
+            /** @description About `to` taking the shift. */
+            warnings: components["schemas"]["ShiftWarning"][];
+            /** @description About `from` taking the other one. */
+            returnWarnings: components["schemas"]["ShiftWarning"][];
+            id: string;
+            shift: components["schemas"]["ShiftDto"];
+            /** @description What `from` takes for it. Null when the shift is given away. */
+            returnShift: components["schemas"]["ShiftDto"] | null;
+            from: components["schemas"]["PersonRefDto"];
+            to: components["schemas"]["PersonRefDto"];
+            /** @description From whoever asked. */
+            note: string;
+            /** @description From whoever decided. */
+            reason: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SwapsToDecideDto: {
+            items: components["schemas"]["SwapToDecideDto"][];
+            total: number;
+        };
+        AnswerSwapDto: {
+            accept: boolean;
+        };
+        DecideSwapDto: {
+            approve: boolean;
+            /** @description Read by both. */
+            reason?: string;
+        };
+        ColleagueShiftsDto: {
+            person: components["schemas"]["PersonRefDto"];
+            /** @description Published ones that have not begun. */
+            shifts: components["schemas"]["ShiftDto"][];
+        };
+        ShiftColleaguesDto: {
+            items: components["schemas"]["ColleagueShiftsDto"][];
+            total: number;
+        };
+        AskSwapDto: {
+            /** Format: uuid */
+            userId: string;
+            /**
+             * Format: uuid
+             * @description A shift of theirs to take for it. Leave out to give the shift away.
+             */
+            returnShiftId?: string;
+            note?: string;
         };
         CreateShiftsDto: {
             /**
@@ -15986,6 +16190,176 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MyShiftsDto"];
                 };
+            };
+        };
+    };
+    Shifts_calendar: {
+        parameters: {
+            query: {
+                from: string;
+                /** @description Included. At most 62 days after `from`. */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftListDto"];
+                };
+            };
+        };
+    };
+    Shifts_mySwaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySwapsDto"];
+                };
+            };
+        };
+    };
+    Shifts_swapsToDecide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapsToDecideDto"];
+                };
+            };
+        };
+    };
+    Shifts_answerSwap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerSwapDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Shifts_withdrawSwap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Shifts_decideSwap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideSwapDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Shifts_colleagues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftColleaguesDto"];
+                };
+            };
+        };
+    };
+    Shifts_askSwap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskSwapDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
