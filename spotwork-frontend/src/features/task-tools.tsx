@@ -108,7 +108,7 @@ function OfProject({ id }: { id: string }) {
   if (!p) return null;
   const lists: [name: string, field: string, options: { id: string; name: string }[], none?: string][] = [
     ['Status', 'statusId', p.statuses],
-    ['Assigned to', 'assigneeId', p.members.filter((m) => m.role !== 'VIEWER').map((m) => ({ id: m.id, name: fullName(m) })), 'Nobody'],
+    ['Assigned to', 'assigneeId', p.canManage ? p.members.filter((m) => m.role !== 'VIEWER').map((m) => ({ id: m.id, name: fullName(m) })) : [], 'Nobody'],
     ['Sprint', 'sprintId', p.sprints.filter((s) => s.state !== 'COMPLETED'), 'None, in the backlog'],
     ['Milestone', 'milestoneId', p.milestones.filter((m) => !m.completedAt), 'None'],
     ['Add a label', 'addLabelId', p.labels],

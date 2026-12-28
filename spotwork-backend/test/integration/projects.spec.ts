@@ -142,8 +142,9 @@ describe('tasks', () => {
   it('keeps a history of what changed, from what, to what', async () => {
     const task = await newTask('Write release notes');
     await seun
-      .patch(`/tasks/${task.id}`, { priority: 'HIGH', dueDate: '2027-02-01', estimateHours: 2.5, assigneeIds: [t.userId('seun')] })
+      .patch(`/tasks/${task.id}`, { priority: 'HIGH', dueDate: '2027-02-01', estimateHours: 2.5 })
       .expect(200);
+    await chidi.patch(`/tasks/${task.id}`, { assigneeIds: [t.userId('seun')] }).expect(200);
     await move(seun, task.id, 'In Progress').expect(200);
     const { body } = await seun.post(`/tasks/${task.id}/comments`, { body: ' Started ' }).expect(201);
     expect(body).toMatchObject({ estimateHours: 2.5, comments: [{ body: 'Started', author: { firstName: 'Seun' }, canDelete: true }] });
@@ -158,6 +159,28 @@ describe('tasks', () => {
     // Saving the same values again is not a change.
     const again = await seun.patch(`/tasks/${task.id}`, { priority: 'HIGH', assigneeIds: [t.userId('seun')] }).expect(200);
     expect(again.body.activity).toHaveLength(6);
+  });
+
+  it('is handed out by managers and leaders, never by members, not even to themselves', async () => {
+    const [seunId, zainabId] = [t.userId('seun'), t.userId('zainab')];
+    const refused = await seun.post(`/projects/${eat}/tasks`, { title: 'For me', assigneeIds: [seunId] }).expect(403);
+    expect(refused.body.code).toBe('MANAGERS_ASSIGN');
+    const { body: task } = await seun.post(`/projects/${eat}/tasks`, { title: 'Found a fault' }).expect(201);
+    expect(task.assignees).toEqual([]);
+    for (const assigneeIds of [[seunId], [zainabId]]) await seun.patch(`/tasks/${task.id}`, { title: 'Taken', assigneeIds }).expect(403);
+    expect((await seun.post('/tasks/bulk', { ids: [task.id], assigneeIds: [seunId] }).expect(200)).body).toMatchObject({ changed: 0, left: [{ ref: task.ref }] });
+    expect((await seun.get(`/tasks/${task.id}`)).body).toMatchObject({ title: 'Found a fault', assignees: [] });
+
+    await chidi.patch(`/tasks/${task.id}`, { assigneeIds: [seunId] }).expect(200);
+    // A member keeps working on it, but cannot hand it on, give it back or copy it to someone.
+    await seun.patch(`/tasks/${task.id}`, { title: 'Fault found', assigneeIds: [seunId] }).expect(200);
+    for (const assigneeIds of [[], [zainabId], [seunId, zainabId]]) await seun.patch(`/tasks/${task.id}`, { assigneeIds }).expect(403);
+    await seun.post(`/tasks/${task.id}/copy`, { title: 'Another', subtasks: false, assignees: true }).expect(403);
+    expect((await seun.post(`/tasks/${task.id}/copy`, { title: 'Another', subtasks: false, assignees: false }).expect(201)).body.assignees).toEqual([]);
+
+    // Authority over every project is enough, without being in this one.
+    const ceo = await t.as('adaeze');
+    expect((await ceo.patch(`/tasks/${task.id}`, { assigneeIds: [zainabId] }).expect(200)).body.assignees).toMatchObject([{ firstName: 'Zainab' }]);
   });
 
   it("lets people remove their own comments, and managers anyone's", async () => {

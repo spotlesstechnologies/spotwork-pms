@@ -28,7 +28,8 @@ export function taskBody(v: FormValues, data: FormData) {
     startDate: v.startDate || null,
     dueDate: v.dueDate || null,
     estimateHours: v.estimateHours ? Number(v.estimateHours) : null,
-    assigneeIds: data.getAll('assigneeIds'),
+    // Only the managers of a project hand out its tasks, so others have no such choice in the form.
+    ...(v.assigns ? { assigneeIds: data.getAll('assigneeIds') } : {}),
     milestoneId: v.milestoneId || null,
     labelIds: data.getAll('labelIds'),
     // Subtasks have none of these: they go with their main task.
@@ -152,8 +153,9 @@ export function TaskFields({ project, task, subtask }: { project: Project; task?
           </Field>
         ) : null}
       </div>
-      <fieldset className="grid gap-1.5">
+      {project.canManage ? <fieldset className="grid gap-1.5">
         <legend className="mb-1.5 text-sm font-medium">Assigned to</legend>
+        <input type="hidden" name="assigns" value="yes" />
         <div className="grid max-h-48 overflow-y-auto rounded-md border border-line px-3 py-2 sm:grid-cols-2">
           {able.map((m) => (
             <Checkbox
@@ -165,7 +167,7 @@ export function TaskFields({ project, task, subtask }: { project: Project; task?
             />
           ))}
         </div>
-      </fieldset>
+      </fieldset> : <p className="text-sm text-muted">{task?.assignees.length ? `Given to ${task.assignees.map(fullName).join(', ')}. ` : ''}A manager of the project chooses who does it.</p>}
       {project.labels.length ? (
         <fieldset className="grid gap-1.5">
           <legend className="mb-1.5 text-sm font-medium">Labels</legend>

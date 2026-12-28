@@ -73,6 +73,11 @@ interface Change {
   to?: string | null;
 }
 
+/** Work is handed out by the managers of a project and by leaders with authority over it. Nobody else gives or takes it, not even for themselves. */
+const assertMayAssign = (canManage: boolean) => {
+  if (!canManage) throw forbidden('Only a manager of the project can choose who a task is given to.', 'MANAGERS_ASSIGN');
+};
+
 @Injectable()
 export class TasksService {
   constructor(
@@ -256,7 +261,8 @@ export class TasksService {
     const dates = { startDate: toDate(startDate), dueDate: toDate(dueDate) };
     assertDates(dates);
     const id = await this.prisma.$transaction(async (tx) => {
-      await lockProject(tx, me, projectId, 'contribute');
+      const { canManage } = await lockProject(tx, me, projectId, 'contribute');
+      if (assigneeIds.length) assertMayAssign(canManage);
       const start = await this.startStatus(tx, projectId, statusId);
       if (parentId) {
         const parent = await tx.task.findFirst({ where: { id: parentId, projectId }, include: { status: true } });
@@ -344,9 +350,11 @@ export class TasksService {
       { field: 'estimate', from: task.estimateHours?.toString() ?? null, to: updated.estimateHours?.toString() ?? null },
     ].filter((c) => c.from !== c.to);
     if (task.description !== updated.description) changes.push({ field: 'description' });
-    if (assigneeIds) {
+    const before = assigneeIds ? await tx.taskAssignee.findMany({ where: { taskId: id }, select: { userId: true } }) : [];
+    // Sending the same people again is not a change, so a form may do it.
+    if (assigneeIds && (assigneeIds.length !== before.length || before.some((b) => !assigneeIds.includes(b.userId)))) {
+      assertMayAssign(task.canManage);
       const from = await this.assigneeNames(tx, id);
-      const before = await tx.taskAssignee.findMany({ where: { taskId: id }, select: { userId: true } });
       await tx.taskAssignee.deleteMany({ where: { taskId: id } });
       await this.assign(tx, task.projectId, id, assigneeIds);
       const to = await this.assigneeNames(tx, id);
@@ -445,13 +453,14 @@ export class TasksService {
   /** A new task like this one, not started. Comments, files, history and what it waits for stay behind. */
   async copy(me: Principal, id: string, dto: CopyTaskDto): Promise<TaskDto> {
     const copyId = await this.prisma.$transaction(async (tx) => {
-      const { projectId, sprint, release } = await this.open(tx, me, id);
+      const { projectId, sprint, release, canManage } = await this.open(tx, me, id);
       const parts = {
         labels: true,
         assignees: true,
         checklist: { orderBy: [{ position: 'asc' }, { id: 'asc' }] },
         parent: { include: { status: true } },
       } satisfies Prisma.TaskInclude;
+      if (dto.assignees) assertMayAssign(canManage);
       const from = await tx.task.findUniqueOrThrow({ where: { id }, include: { ...parts, subtasks: { where: keptTask, include: parts, orderBy: { number: 'asc' } } } });
       if (from.parent && isClosed(from.parent.status.category)) throw conflict('PARENT_CLOSED', 'Reopen the main task before adding subtasks to it.');
       const start = await this.startStatus(tx, projectId);

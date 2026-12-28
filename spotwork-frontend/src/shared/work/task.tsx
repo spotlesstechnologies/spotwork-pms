@@ -59,7 +59,7 @@ function TaskPage({ task }: { task: TaskDto }) {
         actions={
           <>
           <Watch task={task} />
-          {task.canEdit ? <CopyTask task={task} /> : null}
+          {task.canEdit ? <CopyTask task={task} mayAssign={project?.canManage ?? false} /> : null}
           {task.canEdit ? <NewRequest trigger="Ask for approval" taskRef={task.ref} /> : null}
           {task.canEdit && project ? (
             <FormDialog
@@ -144,7 +144,7 @@ function TaskPage({ task }: { task: TaskDto }) {
   );
 }
 
-function CopyTask({ task }: { task: TaskDto }) {
+function CopyTask({ task, mayAssign }: { task: TaskDto; mayAssign: boolean }) {
   const refresh = useRefreshWork();
   const router = useRouter();
   const open = use(OpenTask);
@@ -167,7 +167,7 @@ function CopyTask({ task }: { task: TaskDto }) {
       </Field>
       <div>
         {task.subtasks.length ? <Checkbox name="subtasks" label="Copy its subtasks too" defaultChecked /> : null}
-        {task.assignees.length ? <Checkbox name="assignees" label="Give it to the same people" defaultChecked /> : null}
+        {mayAssign && task.assignees.length ? <Checkbox name="assignees" label="Give it to the same people" defaultChecked /> : null}
       </div>
     </FormDialog>
   );
