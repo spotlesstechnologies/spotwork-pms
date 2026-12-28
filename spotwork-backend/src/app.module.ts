@@ -22,6 +22,8 @@ import { ReportsModule } from './reports/reports.module.js';
 import { RequestsModule } from './requests/requests.module.js';
 import { SecurityModule } from './security/security.module.js';
 import { SystemModule } from './system/system.module.js';
+import { AnalyticsModule } from './analytics/analytics.module.js';
+import { PerformanceModule } from './performance/performance.module.js';
 import { FormsModule } from './forms/forms.module.js';
 import { WorkforceModule } from './workforce/workforce.module.js';
 
@@ -54,6 +56,8 @@ import { WorkforceModule } from './workforce/workforce.module.js';
     RequestsModule,
     WorkforceModule,
     FormsModule,
+    AnalyticsModule,
+    PerformanceModule,
     ChatModule,
     NotificationsModule,
     SecurityModule,

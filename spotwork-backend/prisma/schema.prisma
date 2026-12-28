@@ -80,6 +80,8 @@ model Organisation {
   events           CalendarEvent[]
   requestTypes     RequestType[]
   forms            Form[]
+  objectives       Objective[]
+  kpis             Kpi[]
 
   @@index([parentId])
 }
@@ -103,6 +105,8 @@ model Department {
   channels        Channel[]
   events          CalendarEvent[]
   forms           Form[]
+  objectives      Objective[]
+  kpis            Kpi[]
 
   @@unique([organisationId, name])
   /// Target of composite foreign keys that keep children in the same organisation.
@@ -124,6 +128,8 @@ model Team {
   department      Department       @relation(fields: [departmentId, organisationId], references: [id, organisationId], onDelete: Restrict)
   lead            User?            @relation("TeamLead", fields: [leadId], references: [id], onDelete: SetNull)
   memberships     Membership[]
+  objectives      Objective[]
+  kpis            Kpi[]
   roleAssignments RoleAssignment[]
 
   @@unique([departmentId, name])
@@ -205,6 +211,19 @@ model User {
   timeEntries         TimeEntry[]
   timesheets          Timesheet[]
   formsOwned          Form[]
+  objectives          Objective[]            @relation("ObjectivesAbout")
+  objectivesOwned     Objective[]            @relation("ObjectivesOwned")
+  checkIns            CheckIn[]
+  kpis                Kpi[]                  @relation("KpisAbout")
+  kpisOwned           Kpi[]                  @relation("KpisOwned")
+  kpiValues           KpiValue[]
+  feedbackGiven       Feedback[]             @relation("FeedbackFrom")
+  feedbackReceived    Feedback[]             @relation("FeedbackTo")
+  reviewsAbout        PerformanceReview[]    @relation("ReviewAbout")
+  reviewsWritten      PerformanceReview[]    @relation("ReviewWriter")
+  development         DevelopmentItem[]      @relation("DevelopmentOf")
+  developmentSet      DevelopmentItem[]      @relation("DevelopmentBy")
+  savedReports        SavedReport[]
   formsRead           FormReader[]
   formReceipts        FormReceipt[]
   formResponses       FormResponse[]
@@ -489,6 +508,7 @@ model Project {
   favourites   ProjectFavourite[]
   savedViews   SavedView[]
   updates      ProjectUpdate[]
+  keyResults   KeyResult[]
 
   @@index([organisationId])
   @@index([departmentId])
@@ -1287,6 +1307,7 @@ enum NotificationTopic {
   EVENTS
   APPROVALS
   FORMS
+  GOALS
   SECURITY
 }
 
@@ -1798,6 +1819,245 @@ model FormResponse {
 
   @@index([formId])
   @@index([userId])
+}
+
+enum GoalLevel {
+  COMPANY
+  DEPARTMENT
+  TEAM
+  PERSON
+}
+
+enum GoalOutcome {
+  MET
+  PARTLY
+  MISSED
+  /// No longer worth reaching.
+  DROPPED
+}
+
+enum KpiCadence {
+  WEEKLY
+  MONTHLY
+}
+
+enum ReviewState {
+  OPEN
+  SHARED
+  ACKNOWLEDGED
+}
+
+/// Chosen by the reviewer. Never worked out from figures.
+enum ReviewSummary {
+  ABOVE
+  MEETS
+  BELOW
+}
+
+/// Something to reach by a date. Its key results say when it is reached.
+model Objective {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  level          GoalLevel
+  organisationId String       @db.Uuid
+  departmentId   String?      @db.Uuid
+  teamId         String?      @db.Uuid
+  /// For PERSON only.
+  personId       String?      @db.Uuid
+  /// Whoever is accountable for it.
+  ownerId        String?      @db.Uuid
+  /// What it contributes to.
+  parentId       String?      @db.Uuid
+  title          String       @db.VarChar(200)
+  why            String       @default("") @db.VarChar(2000)
+  startDate      DateTime     @db.Date
+  endDate        DateTime     @db.Date
+  outcome        GoalOutcome?
+  closingNote    String       @default("") @db.VarChar(2000)
+  closedAt       DateTime?    @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  team         Team?        @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  person       User?        @relation("ObjectivesAbout", fields: [personId], references: [id], onDelete: Restrict)
+  owner        User?        @relation("ObjectivesOwned", fields: [ownerId], references: [id], onDelete: SetNull)
+  parent       Objective?   @relation("Contributes", fields: [parentId], references: [id], onDelete: SetNull)
+  children     Objective[]  @relation("Contributes")
+  keyResults   KeyResult[]
+
+  @@index([organisationId])
+  @@index([departmentId])
+  @@index([teamId])
+  @@index([personId])
+  @@index([ownerId])
+  @@index([parentId])
+}
+
+model KeyResult {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  objectiveId String  @db.Uuid
+  position    Int
+  name        String  @db.VarChar(200)
+  unit        String  @default("") @db.VarChar(20)
+  start       Decimal @db.Decimal(14, 2)
+  target      Decimal @db.Decimal(14, 2)
+  /// The latest check-in. For one that follows a project, set only when the objective is closed.
+  current     Decimal @db.Decimal(14, 2)
+  /// Follows the finished share of this project's tasks.
+  projectId   String? @db.Uuid
+
+  objective Objective @relation(fields: [objectiveId], references: [id], onDelete: Cascade)
+  project   Project?  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  checkIns  CheckIn[]
+
+  @@index([objectiveId, position])
+  @@index([projectId])
+}
+
+/// How far a key result had come, as someone said at the time. Never changed.
+model CheckIn {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  keyResultId String   @db.Uuid
+  value       Decimal  @db.Decimal(14, 2)
+  note        String   @default("") @db.VarChar(1000)
+  authorId    String?  @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  keyResult KeyResult @relation(fields: [keyResultId], references: [id], onDelete: Cascade)
+  author    User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([keyResultId, id])
+  @@index([authorId])
+}
+
+/// A figure to keep at its target, week after week or month after month.
+model Kpi {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  level          GoalLevel
+  organisationId String     @db.Uuid
+  departmentId   String?    @db.Uuid
+  teamId         String?    @db.Uuid
+  /// For PERSON only.
+  personId       String?    @db.Uuid
+  /// Whoever is accountable for it.
+  ownerId        String?    @db.Uuid
+  name           String     @db.VarChar(120)
+  about          String     @default("") @db.VarChar(500)
+  unit           String     @default("") @db.VarChar(20)
+  cadence        KpiCadence
+  target         Decimal    @db.Decimal(14, 2)
+  lowerIsBetter  Boolean    @default(false)
+  /// A key of src/analytics/metrics.ts when it is worked out. Null when people enter it.
+  metric         String?    @db.VarChar(40)
+  archivedAt     DateTime?  @db.Timestamptz(3)
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  team         Team?        @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  person       User?        @relation("KpisAbout", fields: [personId], references: [id], onDelete: Restrict)
+  owner        User?        @relation("KpisOwned", fields: [ownerId], references: [id], onDelete: SetNull)
+  values       KpiValue[]
+
+  @@index([organisationId])
+  @@index([departmentId])
+  @@index([teamId])
+  @@index([personId])
+  @@index([ownerId])
+}
+
+model KpiValue {
+  kpiId     String   @db.Uuid
+  /// The first day of the week or month.
+  start     DateTime @db.Date
+  value     Decimal  @db.Decimal(14, 2)
+  note      String   @default("") @db.VarChar(300)
+  byId      String?  @db.Uuid
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  kpi Kpi   @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+  by  User? @relation(fields: [byId], references: [id], onDelete: SetNull)
+
+  @@id([kpiId, start])
+  @@index([byId])
+}
+
+/// Thanks for colleagues to read, or a private word between two people.
+model Feedback {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  fromId    String?  @db.Uuid
+  toId      String   @db.Uuid
+  body      String   @db.VarChar(2000)
+  public    Boolean
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  from User? @relation("FeedbackFrom", fields: [fromId], references: [id], onDelete: SetNull)
+  to   User  @relation("FeedbackTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@index([toId])
+  @@index([fromId])
+}
+
+/// Written by a line manager about a period, next to what the person wrote. Frozen once shared.
+model PerformanceReview {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  personId       String         @db.Uuid
+  reviewerId     String         @db.Uuid
+  startDate      DateTime       @db.Date
+  endDate        DateTime       @db.Date
+  state          ReviewState    @default(OPEN)
+  selfText       String         @default("") @db.VarChar(5000)
+  selfSentAt     DateTime?      @db.Timestamptz(3)
+  quality        String         @default("") @db.VarChar(5000)
+  /// How hard the work was, how much there was, and what stood in the way.
+  context        String         @default("") @db.VarChar(5000)
+  strengths      String         @default("") @db.VarChar(5000)
+  growth         String         @default("") @db.VarChar(5000)
+  summary        ReviewSummary?
+  /// The figures as they stood when it was shared.
+  facts          Json?
+  sharedAt       DateTime?      @db.Timestamptz(3)
+  reply          String         @default("") @db.VarChar(2000)
+  acknowledgedAt DateTime?      @db.Timestamptz(3)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+
+  person   User @relation("ReviewAbout", fields: [personId], references: [id], onDelete: Restrict)
+  reviewer User @relation("ReviewWriter", fields: [reviewerId], references: [id], onDelete: Restrict)
+
+  @@index([personId, endDate])
+  @@index([reviewerId])
+}
+
+/// Something a person wants to learn or do better.
+model DevelopmentItem {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  personId    String    @db.Uuid
+  createdById String?   @db.Uuid
+  title       String    @db.VarChar(200)
+  detail      String    @default("") @db.VarChar(2000)
+  dueDate     DateTime? @db.Date
+  doneAt      DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  person    User  @relation("DevelopmentOf", fields: [personId], references: [id], onDelete: Cascade)
+  createdBy User? @relation("DevelopmentBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([personId])
+  @@index([createdById])
+}
+
+/// What a report shows, never its figures. Those are worked out for whoever opens it.
+model SavedReport {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  ownerId   String   @db.Uuid
+  name      String   @db.VarChar(120)
+  settings  Json
+  shared    Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
 }
 
 enum EventReply {

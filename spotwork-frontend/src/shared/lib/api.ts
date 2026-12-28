@@ -67,7 +67,7 @@ async function signedIn<T>(work: () => Promise<T>): Promise<T> {
 }
 
 /** The contents of a file. Its address alone opens nothing, so it cannot be used as a link. */
-export const download = (path: string): Promise<Blob> => signedIn(async () => (await request(path, {})).blob());
+export const download = (path: string, options: Options = {}): Promise<Blob> => signedIn(async () => (await request(path, options)).blob());
 
 /** Sends a file, telling how far it is from 0 to 1. Only XMLHttpRequest knows that. */
 export const upload = <T>(path: string, file: Blob, onProgress: (part: number) => void, signal: AbortSignal): Promise<T> =>

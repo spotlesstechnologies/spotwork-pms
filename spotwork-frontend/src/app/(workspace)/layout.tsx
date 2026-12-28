@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Building2, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FileQuestion, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, RefreshCw, Settings, Stamp, Users, Video } from 'lucide-react';
+import { Activity, Building2, ChartNoAxesColumn, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FileQuestion, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, RefreshCw, Settings, Stamp, Target, Users, Video } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LiveUpdates, UnreadBadge, useUnread } from '@/features/chat/live-updates';
@@ -123,6 +123,35 @@ const config: ShellConfig = {
         { href: '/leave', label: 'My leave' },
         { href: '/leave?view=away', label: 'Who is away' },
         { href: '/leave?view=people', label: 'My people' },
+      ],
+    },
+    {
+      section: 'Workforce',
+      href: '/goals',
+      label: 'Goals & KPIs',
+      icon: Target,
+      key: 'g',
+      viewsOnPage: true,
+      views: [
+        { href: '/goals', label: 'Mine' },
+        { href: '/goals?view=company', label: 'Company' },
+        { href: '/goals?view=people', label: 'My people' },
+        { href: '/goals?view=reviews', label: 'Reviews' },
+        { href: '/goals?view=feedback', label: 'Feedback' },
+      ],
+    },
+    {
+      section: 'Workforce',
+      href: '/analytics',
+      label: 'Reports & Analytics',
+      icon: ChartNoAxesColumn,
+      permission: 'analytics.view',
+      key: 'y',
+      viewsOnPage: true,
+      views: [
+        { href: '/analytics', label: 'Overview' },
+        { href: '/analytics?view=build', label: 'Build a report' },
+        { href: '/analytics?view=forecast', label: 'Forecast' },
       ],
     },
     { section: 'Workforce', href: '/workload', label: 'Workload', icon: Gauge, key: 'l' },
