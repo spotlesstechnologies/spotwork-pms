@@ -98,7 +98,17 @@ The redesign is on its own branch, so `main` still holds the earlier version.
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
 
-The newest update comes first. **This deletes the list of equipment, and who has what.** Export or write it down first.
+The newest update comes first. **This deletes all planned shifts and offers for them.**
+
+```sql
+BEGIN;
+DROP TABLE "ShiftOffer", "Shift";
+DELETE FROM "Notification" WHERE "link" LIKE '/shifts%';
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270126090000_shifts';
+COMMIT;
+```
+
+Equipment is undone next. **This deletes the list of equipment, and who has what.** Export or write it down first.
 
 ```sql
 BEGIN;

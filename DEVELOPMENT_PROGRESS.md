@@ -60,6 +60,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Goals and KPIs | Objectives for a company, department, team or person, with key results, check-ins and pace. A key result can follow a project. Weekly or monthly KPIs, entered or worked out |
 | Joining and leaving | Checklists for people who start or leave, from the standard steps of each company. Everyone sees and ticks only their own steps and is reminded. When someone leaves: what stays behind, and handing over people, projects and tasks to a colleague. No account changes by itself |
 | Organisation chart | Who reports to whom, drawn from the line managers in the profiles, for the people one may see |
+| Shift planning | Who works when, a week at a time. Drafts are seen only by those who plan; publishing tells people. Two shifts at once are refused; leave, holidays and short rest give a warning. People can offer for open shifts, and the planner decides |
 | Equipment | What belongs to each company, by the number on its label, and who has it. The person confirms that they got it. The history stays, and the leaving checklist lists what must come back |
 | Reviews, feedback and development | Written by the line manager beside what the person wrote, never scored by SpotWork. Thanks for all to read, private feedback, development plans |
 | Reports and analytics | 16 figures, each with its definition, by week, month, company, department, project or person. Own reports, saved or shared, a forecast for projects, and PDF, Excel and CSV |
@@ -80,11 +81,11 @@ Run on Windows 11, Node 24.24.
 
 | Suite | Result |
 |---|---|
-| Backend unit | 47 passed |
-| Backend API and database, real PostgreSQL | 408 passed. The 393 of before the checklists for joining and leaving also passed on version 18, which servers will use |
-| Frontend unit, admin unit | 99 and 7 passed |
-| Browser, workspace | 63 passed |
-| Browser, admin | 19 passed |
+| Backend unit | 49 passed |
+| Backend API and database, real PostgreSQL | 414 passed with shift planning. The tests for chat, shifts, notifications and permissions passed again after the last fixes |
+| Frontend unit, admin unit | 103 and 7 passed |
+| Browser, workspace | All 65 passed, in a copy that also held HR cases, which are not part of this version |
+| Browser, admin | All 22 passed, in the same copy |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 
@@ -96,6 +97,9 @@ channel hears nothing more at once, and a message written while disconnected app
 Automated WCAG checks run inside the browser tests, on every main screen in both themes. To check
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
 The browser results are from the built applications.
+
+The first full browser run with shift planning showed two real faults, both now fixed. Opening a conversation at the moment an answer in it was being saved could
+make the answer fail with "Not sent"; a server test now forces that moment. And a click made while the next week of the shift plan was still loading was used for the week before; the plan now waits.
 
 In an earlier full run, with automations, one of the 59 workspace tests failed: the new one opened a page before it had signed in. Corrected, it passed. An admin test had shown a real fault, now fixed and tested:
 the list of messages of a webhook could say "Waiting" for ever. In an earlier one, 49 of the 53 workspace tests passed. The other four looked for a link called "Board" and now also found "Whiteboards". They were made exact, and their files passed when
@@ -190,7 +194,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Someone removed from a company keeps their projects until a manager removes them. Suspending or deactivating them ends all access.
 - Someone without a line manager, as the CEO usually is, cannot send a request that a line manager decides.
 - The stages of a request come one after another, never side by side. Leave does not carry over to the next year by itself.
-- Planning of shifts and HR cases do not exist. Forms cannot ask for a file.
+- HR cases do not exist. Colleagues cannot swap shifts themselves, and planned shifts do not change the hours expected in attendance. Forms cannot ask for a file.
 - Nobody is reminded to check in on a goal. Reports are not sent by email on a schedule.
 - The forecast assumes that no work is added. It is a range, not a promise.
 - Two people cannot write in one page or note at the same moment. The second is told, and keeps their text to copy. Whiteboards do work live.

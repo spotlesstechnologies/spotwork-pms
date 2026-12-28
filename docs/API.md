@@ -66,6 +66,7 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `AUTOMATION_CHANGED` | Someone else changed it. Read it again |
 | `CHECKLIST_RUNNING`, `CHECKLIST_CLOSED` | One checklist for joining or leaving at a time; open a finished one again to change it |
 | `STILL_GIVEN`, `NOT_GIVEN`, `RETIRED` | Take the thing back first; nobody has it; it is no longer used |
+| `SHIFT_OVERLAP`, `INVALID_TIMES`, `SAME_WEEK` | Someone works then already; the times make no shift; copy to another week |
 | `RATE_LIMITED` | Wait a minute |
 
 ## Watching and own data
