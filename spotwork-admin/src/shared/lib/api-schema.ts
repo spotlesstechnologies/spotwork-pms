@@ -595,6 +595,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/employees/chart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Employees_chart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/employees/me": {
         parameters: {
             query?: never;
@@ -5470,6 +5486,19 @@ export interface components {
             total: number;
             page: number;
             pageSize: number;
+        };
+        ChartPersonDto: {
+            id: string;
+            firstName: string;
+            lastName: string;
+            jobTitle: string;
+            /** @description Not always among the people shown. */
+            managerId: string | null;
+            organisation: components["schemas"]["OrganisationRefDto"];
+            department: string | null;
+        };
+        OrgChartDto: {
+            items: components["schemas"]["ChartPersonDto"][];
         };
         /** @enum {string} */
         EmploymentType: "FULL_TIME" | "PART_TIME" | "CONTRACT" | "INTERN" | "GUEST";
@@ -10945,6 +10974,34 @@ export interface operations {
                 };
             };
             /** @description Requires employee.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Employees_chart: {
+        parameters: {
+            query?: {
+                organisationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgChartDto"];
+                };
+            };
+            /** @description Requires employee.read */
             403: {
                 headers: {
                     [name: string]: unknown;

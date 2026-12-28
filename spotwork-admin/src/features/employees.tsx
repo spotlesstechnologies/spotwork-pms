@@ -17,6 +17,8 @@ import { MessageButton } from '@/shared/chat/start';
 import { PersonPicker } from '@/shared/ui/person-picker';
 import { Avatar, Badge, OrgName, PageHeader, Panel, statusTone } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
+import { OrgChart } from '@/shared/work/org-chart';
+import { ViewSwitch } from '@/shared/work/timeline';
 import { everyPage, ExportButton } from './export';
 import { PlacePicker, RolePicker } from './pickers';
 
@@ -28,6 +30,17 @@ export const options = (values: string[]) =>
       {label(v)}
     </option>
   ));
+
+const VIEWS = [{ name: 'List', href: '/employees' }, { name: 'Chart', href: '/employees?view=chart' }];
+
+export function EmployeesChart() {
+  return (
+    <>
+      <PageHeader title="Teams & Employees" description="Who reports to whom. Change it on someone’s own page." actions={<ViewSwitch views={VIEWS} current="Chart" />} />
+      <OrgChart personHref={(id) => `/employees/${id}`} />
+    </>
+  );
+}
 
 export function Employees() {
   const can = useCan();
@@ -50,6 +63,7 @@ export function Employees() {
         description="Everyone who works here, and where."
         actions={
           <>
+            <ViewSwitch views={VIEWS} current="List" />
             <ExportButton
               name="employees"
               head={['Staff number', 'Name', 'Job title', 'Email', 'Organisation', 'Department', 'Team', 'Status']}

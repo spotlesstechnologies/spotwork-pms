@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { People } from '@/features/people';
+import { People, PeopleChart } from '@/features/people';
 
 export const metadata: Metadata = { title: 'Employees' };
 
-export default function Page() {
-  return <People />;
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  return (await searchParams).view === 'chart' ? <PeopleChart /> : <People />;
 }

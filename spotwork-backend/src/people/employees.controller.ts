@@ -9,6 +9,8 @@ import {
   EmployeeQuery,
   GrantRoleDto,
   InvitedEmployeeDto,
+  OrgChartDto,
+  OrgChartQuery,
   SetStatusDto,
   UpdateEmployeeDto,
   UpdateOwnProfileDto,
@@ -27,6 +29,11 @@ export class EmployeesController {
   @Get() @RequirePermission('employee.read')
   list(@Me() me: Principal, @Query() query: EmployeeQuery): Promise<EmployeePageDto> {
     return this.employees.list(me, query);
+  }
+
+  @Get('chart') @RequirePermission('employee.read')
+  chart(@Me() me: Principal, @Query() query: OrgChartQuery): Promise<OrgChartDto> {
+    return this.employees.chart(me, query);
   }
 
   /** Creates the account and emails an invitation to set a password. */

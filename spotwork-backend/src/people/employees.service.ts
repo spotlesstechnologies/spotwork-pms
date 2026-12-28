@@ -19,6 +19,8 @@ import type {
   EmployeeQuery,
   EmployeeSummaryDto,
   InvitedEmployeeDto,
+  OrgChartDto,
+  OrgChartQuery,
   SetStatusDto,
   UpdateEmployeeDto,
   UpdateOwnProfileDto,
@@ -93,6 +95,25 @@ export class EmployeesService {
       }),
     ]);
     return { items: rows.map((u) => toSummary(me, u)), total, page: q.page, pageSize: q.pageSize };
+  }
+
+  /** Everyone who works here now and whom the caller may see, their own manager and reports included. */
+  async chart(me: Principal, { organisationId }: OrgChartQuery): Promise<OrgChartDto> {
+    const rows = await this.prisma.user.findMany({
+      where: {
+        status: 'ACTIVE',
+        profile: { isNot: null },
+        memberships: { some: { isPrimary: true, organisationId } },
+        OR: [me.access.userWhere('employee.read'), { id: me.userId }, { directReports: { some: { userId: me.userId } } }, { profile: { managerId: me.userId } }],
+      },
+      select: {
+        id: true,
+        profile: { select: { firstName: true, lastName: true, jobTitle: true, managerId: true } },
+        memberships: { where: { isPrimary: true }, select: { organisation: { select: { id: true, name: true, colour: true } }, department: { select: { name: true } } } },
+      },
+      orderBy: { id: 'asc' },
+    });
+    return { items: rows.map(({ id, profile, memberships: [at] }) => ({ id, ...profile!, organisation: at!.organisation, department: at!.department?.name ?? null })) };
   }
 
   async view(me: Principal, id: string): Promise<EmployeeDto> {
