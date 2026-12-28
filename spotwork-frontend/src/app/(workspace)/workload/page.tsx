@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Workload } from '@/features/workload';
+import { Workload } from '@/shared/work/workload';
 
 export const metadata: Metadata = { title: 'Workload' };
 

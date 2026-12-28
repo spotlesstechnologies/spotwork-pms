@@ -9,9 +9,9 @@ import { CreateDialogs, CreateMenu, useCreations } from '@/features/create';
 import { Favourites } from '@/features/favourites';
 import { OpenTasksBadge } from '@/features/my-tasks';
 import { FormsBadge } from '@/features/forms';
-import { RequestsBadge } from '@/features/requests';
-import { TaskDrawer } from '@/features/task-drawer';
-import { NotificationBell } from '@/features/notifications/notifications';
+import { RequestsBadge } from '@/shared/work/requests';
+import { TaskDrawer } from '@/shared/work/task-drawer';
+import { NotificationBell } from '@/shared/work/notifications';
 import { AppShell, type ShellConfig } from '@/shared/shell/app-shell';
 import { buttonStyles } from '@/shared/ui/primitives';
 

@@ -37,7 +37,7 @@ export function Departments() {
   return (
     <>
       <PageHeader
-        title="Departments and teams"
+        title="Departments & Teams"
         actions={
           organisations.length ? (
             <FormDialog

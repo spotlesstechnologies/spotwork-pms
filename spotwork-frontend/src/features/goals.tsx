@@ -13,7 +13,7 @@ import { FormDialog } from '@/shared/ui/form-dialog';
 import { Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { Progress } from '@/shared/work/project-list';
-import { useRefreshWork } from './task-form';
+import { useRefreshWork } from '@/shared/work/task-form';
 
 type Project = Schemas['ProjectDto'];
 type Epic = Schemas['EpicDto'];

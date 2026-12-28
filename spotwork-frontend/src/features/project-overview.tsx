@@ -13,8 +13,8 @@ import { Avatar, Badge, Panel, statusTone } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { ActivityItems, workActivity } from '@/shared/work/activity';
 import { groupCount, StatCard, useTaskSummary, WorkStatus } from '@/shared/work/summary';
-import { useRefreshWork } from './task-form';
-import { WorkloadTable } from './workload';
+import { useRefreshWork } from '@/shared/work/task-form';
+import { WorkloadTable } from '@/shared/work/workload';
 
 type Project = Schemas['ProjectDto'];
 const HEALTH = ['ON_TRACK', 'AT_RISK', 'OFF_TRACK'] as const;

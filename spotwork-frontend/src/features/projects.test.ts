@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { place } from './board-order';
-import { suggestKey } from './projects';
+import { place } from '@/shared/work/board-order';
+import { suggestKey } from '@/shared/work/new-project';
 
 describe('suggestKey', () => {
   it.each([

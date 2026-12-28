@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Task } from '@/features/task';
+import { Task } from '@/shared/work/task';
 
 type Props = { params: Promise<{ ref: string }> };
 

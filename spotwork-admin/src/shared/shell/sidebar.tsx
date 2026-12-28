@@ -44,8 +44,10 @@ export function isOpen(href: string, path: string, query: URLSearchParams): bool
   return at === path && [...new URLSearchParams(wanted)].every(([k, v]) => query.get(k) === v);
 }
 
-export function Sidebar({ items, suffix, tagline = 'Enterprise Work Platform', Extra, shown, onClose }: {
+export function Sidebar({ items, name, suffix, tagline = 'Enterprise Work Platform', Extra, shown, onClose }: {
   items: NavItem[];
+  /** In place of SpotWork, beside the mark. */
+  name?: string;
   suffix?: string;
   tagline?: string;
   /** More links below, such as favourites. */
@@ -69,7 +71,7 @@ export function Sidebar({ items, suffix, tagline = 'Enterprise Work Platform', E
     >
       <div className={cn('flex h-19 shrink-0 items-center justify-between px-4.5', collapsed && 'lg:px-3.5')}>
         <Link href="/" className={cn('overflow-hidden rounded-xl', collapsed && 'lg:w-10')}>
-          <Logo suffix={suffix} tagline={tagline} />
+          <Logo name={name} suffix={suffix} tagline={tagline} />
         </Link>
         <button type="button" aria-label="Close navigation" className="p-2 lg:hidden" onClick={onClose}>
           <X className="size-5" />
@@ -140,8 +142,7 @@ function NavLink({ item, active, collapsed }: { item: NavItem; active: boolean; 
           className={cn(
             'flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium text-nav-muted hover:bg-white/8 hover:text-nav-ink',
             views && 'pr-10',
-            active && 'bg-nav-active font-semibold text-nav-ink shadow-sm hover:bg-nav-active',
-            active && 'in-data-[app=admin]:before:absolute in-data-[app=admin]:before:inset-y-1.5 in-data-[app=admin]:before:left-0 in-data-[app=admin]:before:w-1 in-data-[app=admin]:before:rounded-full in-data-[app=admin]:before:bg-spot in-data-[app=admin]:[&_svg]:text-spot',
+            active && 'bg-nav-active [background-image:var(--nav-active-fill)] font-semibold text-nav-active-ink shadow-sm hover:bg-nav-active hover:text-nav-active-ink',
           )}
         >
           <Icon className={cn('size-4.5 shrink-0', !active && 'opacity-80')} aria-hidden />
@@ -154,7 +155,7 @@ function NavLink({ item, active, collapsed }: { item: NavItem; active: boolean; 
             aria-label={`${item.label} views`}
             aria-expanded={open}
             aria-controls={id}
-            className={cn('absolute top-0.5 right-1 flex size-8 items-center justify-center rounded text-nav-muted -outline-offset-2! hover:text-nav-ink', collapsed && 'lg:hidden')}
+            className={cn('absolute top-0.5 right-1 flex size-8 items-center justify-center rounded -outline-offset-2!', active ? 'text-nav-active-ink' : 'text-nav-muted hover:text-nav-ink', collapsed && 'lg:hidden')}
             onClick={() => setChosen(!open)}
           >
             <ChevronDown aria-hidden className={cn('size-4 transition-transform', open && 'rotate-180')} />

@@ -1,8 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
 import { label } from '@/shared/lib/format';
 import { useVisit } from '@/shared/lib/recent';
@@ -10,19 +8,20 @@ import { QueryView } from '@/shared/ui/data';
 import { Badge, Notice, OrgName, PageHeader, statusTone } from '@/shared/ui/primitives';
 import { TaskList } from '@/shared/work/task-list';
 import type { TaskState } from '@/shared/work/task-states';
-import { Board } from './board';
+import { Board } from '@/shared/work/board';
 import { Budget } from './budget';
-import { Calendar } from './calendar';
+import { Calendar } from '@/shared/work/calendar';
 import { FavouriteButton } from './favourites';
 import { Goals } from './goals';
 import { Milestones } from './milestones';
 import { ProjectAbout } from './project-about';
-import { Risks } from './risks';
+import { Risks } from '@/shared/work/project-risks';
 import { Sprints } from './sprints';
 import { FileList } from './documents';
 import { ProjectDiscussion } from './project-discussion';
 import { ProjectOverview } from './project-overview';
-import { NewTask } from './task-form';
+import { NewTask } from '@/shared/work/task-form';
+import { useProject } from '@/shared/work/use-project';
 import { BulkBar, SavedViews } from './task-tools';
 import { Timeline } from './timeline';
 import { Workflow } from './workflow';
@@ -30,9 +29,6 @@ import { Workflow } from './workflow';
 const VIEWS = ['overview', 'board', 'list', 'sprints', 'calendar', 'timeline', 'milestones', 'goals', 'risks', 'budget', 'files', 'discussion', 'about'] as const;
 type View = (typeof VIEWS)[number];
 const NAMES: Record<View, string> = { overview: 'Overview', files: 'Files', discussion: 'Discussion', board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', timeline: 'Timeline', milestones: 'Milestones', goals: 'Epics and releases', risks: 'Risks', budget: 'Budget', about: 'About and people' };
-
-export const useProject = (id: string) =>
-  useQuery({ queryKey: ['project', id], queryFn: () => api<Schemas['ProjectDto']>(`/projects/${id}`) });
 
 export function Project({ id, state, view: requested, milestoneId, sprintId, epicId, releaseId }: {
   id: string;

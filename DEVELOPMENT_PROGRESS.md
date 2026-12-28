@@ -20,6 +20,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Organisations | Parent, subsidiaries, brands to any depth; departments; teams; archive and restore |
 | People | Directory with search, profiles, several positions per person, reporting lines, invite, edit, suspend, reactivate, deactivate |
 | Access | 15 built-in roles, custom roles, grants per organisation, department or team, expiry, no-escalation rules |
+| Admin portal | Follows the owner's prototype of the executive portal, with real data only: dashboard, a page for each company and project, Operations Command, boards, meetings, calendar, requests, notifications and settings. Leaders assign tasks, register risks, start projects and schedule meetings there. Tasks, staff, reports and the audit log can be exported |
 | Executive overview | Headcount by organisation and department, employment, work mode, structural gaps |
 | Security | Sign-in attempts, live sessions, forced sign-out, append-only audit log, system health |
 | Projects | Create, people with manager, member or viewer rights, owner, stage, health, dates, archive |
@@ -66,9 +67,9 @@ Run on Windows 11, Node 24.24.
 |---|---|
 | Backend unit | 36 passed |
 | Backend API and database, real PostgreSQL | 289 passed |
-| Frontend unit, admin unit | 77 and 6 passed |
+| Frontend unit, admin unit | 77 and 7 passed |
 | Browser, workspace | 44 passed |
-| Browser, admin | 5 passed |
+| Browser, admin | 6 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 
@@ -114,7 +115,9 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 - **In the prototype but not built, so not in the menu:** knowledge base, whiteboards, notes,
   personal goals and analytics, integrations, and the AI assistant.
-- The administration portal keeps its own look. The two reference pictures of the brief were not received.
+- The administration portal follows the prototype the owner supplied in December 2026. Its invented figures were not copied.
+- Finance, Integrations and SpotWork AI have pages in the admin portal that say "Not connected". Each needs a real source first.
+- Still missing from that prototype: Performance & KPIs, department and due-date filters on the dashboard, and the attendance export.
 - The dashboard has no AI panel or meeting buttons, and the overview shows no revenue or expenses, because nothing stands behind them yet.
 - Panels on the dashboard can be hidden and moved, but not resized. People are shown by their initials: there are no pictures yet.
 - The search does not look inside files. Messages are searched in Chat.
@@ -144,7 +147,6 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Contractors and guests see only the channels they are added to.
 - Reading a channel also clears mentions inside its threads.
 - The board refreshes every 15 seconds rather than instantly.
-- Notifications are not shown in the admin portal. Administrators see theirs in the workspace.
 - On iPhones and iPads, browser notifications work only once SpotWork is added to the Home Screen. That is Apple's rule.
 - Nobody is told of new due dates, sprint changes, checklist items or being added to a channel.
 - A new device is recognised by its browser and system, so a second Windows computer with Chrome gives no warning.

@@ -38,7 +38,19 @@
   --nav-muted: #d2dced;
   --nav-title: #94a6c6;
   --nav-active: #1f69ee;
+  --nav-active-fill: none;
+  --nav-active-ink: #ffffff;
   --nav-badge: #234586;
+  --nav-badge-ink: #ffffff;
+  /* The mark: its background from corner to corner, and the letter. */
+  --mark-from: #24a0ff;
+  --mark-via: #1c57fd;
+  --mark-to: #8c5dfc;
+  --mark-ink: #ffffff;
+  /* The main action in the portal's bar. */
+  --gold: #f2b941;
+  --gold-hover: #ffd06a;
+  --on-gold: #18233c;
   --nav-line: #34476a;
   --nav-field: #0f2347;
   /* The top bar is white by day in the workspace, and dark in the portal. */
@@ -101,20 +113,28 @@
   --series-1: #3b82f6;
   --shade: none;
 }
-/* The administration portal is unmistakable: navy throughout, with gold for where you are. */
+/* The administration portal follows the owner's executive prototype: navy throughout, its bar included, and gold for where you are. */
 [data-app='admin'] {
-  --nav: #0b1428;
-  --nav-fill: none;
-  --nav-active: #1b2c52;
+  --nav: #0a1934;
+  --nav-fill: linear-gradient(175deg, #071127, #0a1934 75%, #0a1e3b);
+  --nav-active: #f0bd51;
+  --nav-active-fill: linear-gradient(95deg, #e5ab32, #f7cf70);
+  --nav-active-ink: #18233c;
+  --nav-badge: #f5c357;
+  --nav-badge-ink: #18233c;
+  --mark-from: #ffe9a3;
+  --mark-via: #efb52a;
+  --mark-to: #c48714;
+  --mark-ink: #17233c;
   --bar-scheme: dark;
-  --bar: #0b1428;
+  --bar: #08142d;
   --bar-ink: #ffffff;
   --bar-muted: #dbe5f7;
-  --bar-hover: #1b2c52;
-  --bar-field: #0b1428;
-  --bar-line: #2f4166;
+  --bar-hover: #23324f;
+  --bar-field: #23324f;
+  --bar-line: #415374;
   --bar-focus: var(--spot);
-  --banner-fill: linear-gradient(100deg, #0b1428, #14254a);
+  --banner-fill: linear-gradient(104deg, #091830, #142644 60%, #1b1c2e);
 }
 
 @theme inline {
@@ -150,6 +170,11 @@
   --color-nav-title: var(--nav-title);
   --color-nav-badge: var(--nav-badge);
   --color-nav-active: var(--nav-active);
+  --color-nav-active-ink: var(--nav-active-ink);
+  --color-nav-badge-ink: var(--nav-badge-ink);
+  --color-gold: var(--gold);
+  --color-gold-hover: var(--gold-hover);
+  --color-on-gold: var(--on-gold);
   --color-alert: var(--alert);
   --color-bar-field: var(--bar-field);
   --color-nav-line: var(--nav-line);

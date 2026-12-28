@@ -17,7 +17,7 @@ import { ProjectBar, ProjectTile, shareDone } from '@/shared/work/project-list';
 import { Priority } from '@/shared/work/task-list';
 import { useCreations } from './create';
 import { PersonLink } from './person-link';
-import { useRefreshWork } from './task-form';
+import { useRefreshWork } from '@/shared/work/task-form';
 
 /** Whose work Home shows. */
 export interface Scope {

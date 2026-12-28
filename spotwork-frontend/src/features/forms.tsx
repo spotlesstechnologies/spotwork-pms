@@ -14,7 +14,7 @@ import { Field, Input, Select } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Badge, PageHeader, Panel, type Tone } from '@/shared/ui/primitives';
 import { ViewSwitch } from '@/shared/work/timeline';
-import { NavCount } from './chat/live-updates';
+import { NavCount } from '@/shared/shell/nav-count';
 import type { FormsView } from './form-logic';
 
 export const KINDS: Record<Schemas['FormKind'], string> = { FORM: 'Form', SURVEY: 'Survey', POLL: 'Poll', REQUEST: 'Request', INCIDENT: 'Incident report' };

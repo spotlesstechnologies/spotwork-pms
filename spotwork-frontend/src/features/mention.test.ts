@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mentionAt, mentioned, pieces, suggest } from './mention';
+import { mentionAt, mentioned, pieces, suggest } from '@/shared/work/mention';
 
 const people = [
   { id: '1', firstName: 'Seun', lastName: 'Bello' },

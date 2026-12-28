@@ -8,7 +8,7 @@ import { QueryView, Table } from '@/shared/ui/data';
 import { FormError } from '@/shared/ui/form';
 import { Button, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { pushIsOn, pushSupported, turnPushOff, turnPushOn } from './push';
+import { pushIsOn, pushSupported, turnPushOff, turnPushOn } from '@/shared/work/push';
 
 type Choices = Schemas['NotificationChoicesDto'];
 type Choice = Schemas['NotificationChoiceDto'];

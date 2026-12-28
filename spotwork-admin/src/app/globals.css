@@ -1,1 +1,33 @@
 @import '../shared/styles.css';
+
+/* Curves of gold behind the welcome, clear of everything written on it: the date beside them has a ground of its own. */
+.banner {
+  border: 1px solid rgb(179 138 62 / 0.25);
+}
+.banner::before {
+  right: 10px;
+  top: -88px;
+  width: 500px;
+  height: 130px;
+  border-color: rgb(214 167 68 / 0.27);
+  border-radius: 50%;
+  background: linear-gradient(160deg, transparent 55%, rgb(196 138 24 / 0.25) 70%, rgb(255 209 107 / 0.56) 82%, rgb(225 162 40 / 0.21) 95%);
+  transform: rotate(-15deg);
+}
+.banner::after {
+  right: -15px;
+  top: -48px;
+  width: 480px;
+  height: 140px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(160deg, transparent 45%, rgb(237 186 82 / 0.2) 60%, rgb(255 220 125 / 0.6) 72%, transparent 85%);
+  transform: rotate(18deg);
+}
+/* On a narrow screen the words reach the curves. */
+@media (width < 64rem) {
+  .banner::before,
+  .banner::after {
+    display: none;
+  }
+}

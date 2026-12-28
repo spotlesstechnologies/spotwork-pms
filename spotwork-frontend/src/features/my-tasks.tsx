@@ -7,7 +7,7 @@ import { PageHeader } from '@/shared/ui/primitives';
 import { TaskList } from '@/shared/work/task-list';
 import type { TaskState } from '@/shared/work/task-states';
 import { ViewSwitch } from '@/shared/work/timeline';
-import { NavCount } from './chat/live-updates';
+import { NavCount } from '@/shared/shell/nav-count';
 import { NewTaskButton } from './create';
 import { BulkBar, SavedViews } from './task-tools';
 

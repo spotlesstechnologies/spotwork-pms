@@ -5,7 +5,7 @@ test('HR looks after leave, holidays and hours, and takes approved hours to payr
   test.setTimeout(150_000);
   const noErrors = watchForErrors(page);
   await signIn(page, 'halima');
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Leave and hours' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Attendance & Leave' }).click();
   const view = (name: string) => page.getByRole('navigation', { name: 'View' }).getByRole('link', { name });
   const dialog = page.getByRole('dialog');
 

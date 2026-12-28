@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysOf, elsewhere, fromThere, whenOf } from './event-time';
+import { daysOf, elsewhere, fromThere, whenOf } from '@/shared/work/event-time';
 
 const event = (start: string, end: string, allDay = false) => ({ start, end, allDay });
 

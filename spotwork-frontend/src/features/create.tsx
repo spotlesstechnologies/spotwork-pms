@@ -1,26 +1,19 @@
 'use client';
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { useQuery } from '@tanstack/react-query';
 import { CalendarOff, ChevronDown, ClipboardPen, FolderPlus, Hash, type LucideIcon, MessageSquarePlus, Plus, Stamp, Video } from 'lucide-react';
-import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { create } from 'zustand';
-import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
 import { useCan } from '@/shared/lib/session';
 import { menuBox, menuItem } from '@/shared/shell/app-shell';
-import { Loading } from '@/shared/ui/data';
-import { Field, Select } from '@/shared/ui/form';
-import { FormDialog } from '@/shared/ui/form-dialog';
-import { Button, buttonStyles, Notice } from '@/shared/ui/primitives';
-import { toast } from '@/shared/ui/toast';
+import { Button, buttonStyles } from '@/shared/ui/primitives';
 import { NewChannel, NewConversation } from './chat/start';
-import { NewEvent } from './events';
-import { NewProject } from './projects';
+import { NewEvent } from '@/shared/work/events';
+import { NewProject } from '@/shared/work/new-project';
 import { AskLeave } from './leave';
-import { NewRequest } from './requests';
-import { TaskFields, useCreateTask } from './task-form';
+import { NewRequest } from '@/shared/work/requests';
+import { NewTaskAnywhere } from '@/shared/work/new-task-anywhere';
 
 type Kind = 'task' | 'project' | 'event' | 'message' | 'channel' | 'request' | 'leave';
 
@@ -97,48 +90,4 @@ export function CreateDialogs() {
     default:
       return null;
   }
-}
-
-/** A task belongs to a project, which decides who can do it. The one on screen is chosen already. */
-function NewTaskAnywhere({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const here = /^\/projects\/([^/]+)/.exec(usePathname())?.[1] ?? '';
-  const [projectId, setProjectId] = useState(here);
-  const createTask = useCreateTask();
-  const projects = useQuery({
-    queryKey: ['projects', 'choice'],
-    queryFn: () => api<Schemas['ProjectPageDto']>('/projects', { query: { state: 'OPEN', pageSize: 100 } }),
-  });
-  const project = useQuery({
-    queryKey: ['project', projectId],
-    queryFn: () => api<Schemas['ProjectDto']>(`/projects/${projectId}`),
-    enabled: Boolean(projectId),
-  });
-  const chosen = projectId ? project.data : undefined;
-  return (
-    <FormDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Create a task"
-      submit="Create task"
-      onSubmit={async (values, data) => {
-        if (!chosen) throw new Error('Choose a project first.');
-        const task = await createTask(chosen.id, values, data);
-        toast(`${task.ref} created`);
-      }}
-    >
-      <Field label="Project" hint={projects.data && !projects.data.items.length ? 'You are not in any open project yet. A project manager can add you to one.' : undefined}>
-        <Select required value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-          <option value="">Choose one</option>
-          {projects.data?.items.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}, {p.organisation.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      {projectId && project.isPending ? <Loading rows={4} /> : null}
-      {project.isError ? <Notice tone="bad">That project could not be loaded.</Notice> : null}
-      {chosen ? chosen.canContribute ? <TaskFields key={chosen.id} project={chosen} /> : <Notice tone="warn">You can read this project but not add tasks to it.</Notice> : null}
-    </FormDialog>
-  );
 }

@@ -1,20 +1,35 @@
 'use client';
 
-import { Building2, ChartNoAxesColumn, ClipboardList, Clock, FolderKanban, HeartPulse, KeyRound, ListChecks, Network, ScrollText, ShieldCheck, Stamp, TriangleAlert, UserCog, Users } from 'lucide-react';
+import { Activity, Building2, CalendarDays, ClipboardList, Clock, Columns3, FolderKanban, HeartPulse, House, KeyRound, Landmark, ListChecks, Network, Plug, ScrollText, Settings, ShieldCheck, Sparkles, Stamp, TriangleAlert, Users, Video, Workflow } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { GroupCompanies } from '@/features/companies';
+import { CreateDialogs, CreateMenu, useCreations } from '@/features/create';
 import { AppShell, type ShellConfig } from '@/shared/shell/app-shell';
+import { NotificationBell } from '@/shared/work/notifications';
+import { RequestsBadge } from '@/shared/work/requests';
+import { TaskDrawer } from '@/shared/work/task-drawer';
 
-/** Later phases add their entry here when the module works, not before. */
+/**
+ * In the order of the owner's executive prototype. Finance, integrations and the
+ * assistant are there at the owner's wish, and say themselves that nothing is connected.
+ */
 const config: ShellConfig = {
-  accountHref: '/account',
-  logoSuffix: 'Admin',
-  records: { project: (p) => `/tasks?projectId=${p.id}`, person: (p) => `/employees/${p.id}` },
+  accountHref: '/settings',
+  logoName: 'Spotless',
+  tagline: 'Technologies Ltd',
+  home: 'Executive workspace',
+  homeHref: '/overview',
+  Header,
+  SidebarExtra: GroupCompanies,
+  useActions,
+  records: { project: (p) => `/projects/${p.id}`, task: (t) => `/tasks/${t.ref}`, person: (p) => `/employees/${p.id}` },
   nav: [
-    { href: '/overview', label: 'Executive overview', icon: ChartNoAxesColumn, permission: 'executive.view', key: 'o' },
+    { section: 'Executive', href: '/overview', label: 'Executive Dashboard', icon: House, permission: 'executive.view', key: 'o' },
+    { section: 'Executive', href: '/organisations', label: 'Organisations & Brands', icon: Network, permission: 'organisation.read' },
     {
-      section: 'Work',
+      section: 'Executive',
       href: '/projects',
-      label: 'Projects',
+      label: 'Projects & Portfolio',
       icon: FolderKanban,
       permission: 'project.read',
       key: 'p',
@@ -23,22 +38,51 @@ const config: ShellConfig = {
         { href: '/projects?view=timeline', label: 'Timeline' },
       ],
     },
-    { section: 'Work', href: '/tasks', label: 'Tasks', icon: ListChecks, permission: 'project.read', key: 't' },
-    { section: 'Work', href: '/risks', label: 'Risks', icon: TriangleAlert, permission: 'project.read', key: 'i' },
-    { section: 'Work', href: '/reports', label: 'Daily reports', icon: ClipboardList, permission: 'report.review', key: 'r' },
-    { section: 'Company', href: '/organisations', label: 'Organisations', icon: Network, permission: 'organisation.read' },
-    { section: 'Company', href: '/departments', label: 'Departments', icon: Building2, permission: 'department.read', key: 'd' },
-    { section: 'Company', href: '/employees', label: 'Employees', icon: Users, permission: 'employee.read', key: 'e' },
-    { section: 'Company', href: '/workforce', label: 'Leave and hours', icon: Clock, permission: 'workforce.manage', key: 'l' },
-    { section: 'Company', href: '/request-types', label: 'Kinds of request', icon: Stamp, permission: 'request.manage', key: 'q' },
-    { section: 'Control', href: '/roles', label: 'Roles', icon: KeyRound, permission: 'role.read' },
-    { section: 'Control', href: '/security', label: 'Security', icon: ShieldCheck, permission: 'security.read', key: 's' },
-    { section: 'Control', href: '/audit-logs', label: 'Audit log', icon: ScrollText, permission: 'audit.read', key: 'a' },
-    { section: 'Control', href: '/system', label: 'System health', icon: HeartPulse, permission: 'system.read' },
-    { section: 'You', href: '/account', label: 'My account', icon: UserCog },
+    { section: 'Executive', href: '/operations', label: 'Operations Command', icon: Activity, permission: 'project.read', key: 'c' },
+    { section: 'Executive', href: '/employees', label: 'Teams & Employees', icon: Users, permission: 'employee.read', key: 'e' },
+    { section: 'Executive', href: '/finance', label: 'Finance & Revenue', icon: Landmark, permission: 'executive.view' },
+    { section: 'Executive', href: '/requests', label: 'Approvals & Requests', icon: Stamp, Badge: RequestsBadge, key: 'q' },
+    { section: 'Executive', href: '/risks', label: 'Risk Register', icon: TriangleAlert, permission: 'project.read', key: 'i' },
+    { section: 'Work management', href: '/tasks', label: 'All Tasks', icon: ListChecks, permission: 'project.read', key: 't' },
+    { section: 'Work management', href: '/boards', label: 'Workflow Boards', icon: Columns3, permission: 'project.read', key: 'b' },
+    { section: 'Work management', href: '/reports', label: 'Daily Work Reports', icon: ClipboardList, permission: 'report.review', key: 'r' },
+    { section: 'Work management', href: '/workforce', label: 'Attendance & Leave', icon: Clock, permission: 'workforce.manage', key: 'l' },
+    { section: 'Work management', href: '/departments', label: 'Departments & Teams', icon: Building2, permission: 'department.read', key: 'd' },
+    { section: 'Work management', href: '/meetings', label: 'Meetings', icon: Video, key: 'm' },
+    { section: 'Work management', href: '/calendar', label: 'Calendar', icon: CalendarDays, key: 'k' },
+    { section: 'Administration', href: '/roles', label: 'Roles & Permissions', icon: KeyRound, permission: 'role.read' },
+    { section: 'Administration', href: '/request-types', label: 'Approval Workflows', icon: Workflow, permission: 'request.manage' },
+    { section: 'Administration', href: '/integrations', label: 'Integrations', icon: Plug, permission: 'system.read' },
+    { section: 'Administration', href: '/security', label: 'Security', icon: ShieldCheck, permission: 'security.read', key: 's' },
+    { section: 'Administration', href: '/audit-logs', label: 'Audit Log', icon: ScrollText, permission: 'audit.read', key: 'a' },
+    { section: 'Administration', href: '/system', label: 'System Health', icon: HeartPulse, permission: 'system.read' },
+    { section: 'Administration', href: '/ai', label: 'SpotWork AI', icon: Sparkles },
+    { section: 'Administration', href: '/settings', label: 'Settings', icon: Settings },
   ],
 };
 
+function useActions() {
+  const creations = useCreations();
+  return {
+    commands: creations.map(({ name, icon, start }) => ({ name, icon, run: start })),
+    shortcuts: creations.map(({ name, keys, start }) => ({ keys, name, run: start })),
+  };
+}
+
+function Header() {
+  return (
+    <>
+      <CreateMenu />
+      <NotificationBell />
+    </>
+  );
+}
+
 export default function PortalLayout({ children }: { children: ReactNode }) {
-  return <AppShell config={config}>{children}</AppShell>;
+  return (
+    <AppShell config={config}>
+      <CreateDialogs />
+      <TaskDrawer>{children}</TaskDrawer>
+    </AppShell>
+  );
 }

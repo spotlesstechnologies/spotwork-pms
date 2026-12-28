@@ -45,7 +45,7 @@ export function RequestTypes() {
   return (
     <>
       <PageHeader
-        title="Kinds of request"
+        title="Approval Workflows"
         description="What staff can ask for, and who decides, one after another. Nobody decides on their own request: it goes to whoever is above them."
         actions={
           <FormDialog trigger={<><Plus aria-hidden /> Add a kind</>} variant="primary" title="Add a kind of request" submit="Add" onSubmit={(v, data) => save('', 'POST', { ...bodyOf(v, data), organisationId: v.organisationId }, `${v.name} added`)}>

@@ -25,10 +25,14 @@ export interface Actions {
 export interface ShellConfig {
   nav: NavItem[];
   accountHref: string;
+  /** In place of SpotWork, beside the mark. */
+  logoName?: string;
   logoSuffix?: string;
   tagline?: string;
   /** What the way back is called above every page, such as "Workspace". Without it there is none. */
   home?: string;
+  /** Where that leads, when it is not the first page of all. */
+  homeHref?: string;
   /** Beside the account menu, on every page. */
   Header?: ComponentType;
   /** Below the navigation. */
@@ -106,7 +110,7 @@ function Frame({ config, children }: { config: ShellConfig; children: ReactNode 
         Skip to content
       </a>
       {mobileOpen ? <div aria-hidden className="fixed inset-0 z-20 bg-black/45 lg:hidden" onClick={() => setMobileOpen(false)} /> : null}
-      <Sidebar items={items} suffix={config.logoSuffix} tagline={config.tagline} Extra={config.SidebarExtra} shown={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <Sidebar items={items} name={config.logoName} suffix={config.logoSuffix} tagline={config.tagline} Extra={config.SidebarExtra} shown={mobileOpen} onClose={() => setMobileOpen(false)} />
       <div className="min-w-0 flex-1">
         <header className="on-bar sticky top-0 z-10 flex h-16 items-center gap-2 border-b border-bar-line bg-bar px-3 text-ink sm:gap-3 sm:px-6">
           <Button
@@ -129,11 +133,11 @@ function Frame({ config, children }: { config: ShellConfig; children: ReactNode 
           </div>
         </header>
         <main id="content" className="mx-auto max-w-[115rem] px-3.5 pt-4 pb-8 sm:px-6 sm:pt-5">
-          {config.home && here && here.href !== '/' ? (
+          {config.home && here && here.href !== (config.homeHref ?? '/') ? (
             <nav aria-label="Breadcrumb" className="mb-2.5 text-xs text-muted">
               <ol className="flex items-center gap-1.5">
                 <li>
-                  <Link href="/" className="hover:text-primary hover:underline">
+                  <Link href={config.homeHref ?? '/'} className="hover:text-primary hover:underline">
                     {config.home}
                   </Link>
                 </li>

@@ -5,15 +5,14 @@ import { MessageSquare } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
-import { fullName } from '@/shared/lib/format';
 import { useCan, useMe } from '@/shared/lib/session';
-import { useOrganisations } from '@/shared/shell/app-shell';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { Dialog } from '@/shared/ui/dialog';
 import { Checkbox, Field, FormError, Input, Select, Textarea } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Button } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
+import { PeopleChoice, usePlaces } from '@/shared/work/people-choice';
 import { type Channel, changeChannel, type Message, useConversations } from './data';
 
 type Person = Schemas['PersonRefDto'];
@@ -45,38 +44,6 @@ export function MessageButton({ userId, name }: { userId: string; /** Where ther
         <MessageSquare aria-hidden /> Message{name ? <span className="sr-only"> {name}</span> : null}
       </Button>
       <FormError error={start.error} />
-    </div>
-  );
-}
-
-/** Search for people and tick them. */
-export function PeopleChoice({ chosen, onChange }: { chosen: Person[]; onChange: (people: Person[]) => void }) {
-  const me = useMe();
-  const [search, setSearch] = useState('');
-  const found = useQuery({
-    queryKey: ['employees', 'chat', search],
-    queryFn: () => api<Schemas['EmployeePageDto']>('/employees', { query: { search, pageSize: 20 } }),
-    placeholderData: (old) => old,
-  });
-  const others = (found.data?.items ?? []).filter((p) => p.id !== me.id && !chosen.some((c) => c.id === p.id));
-  return (
-    <div className="grid gap-3">
-      <Field label="Find people" hint={chosen.length ? `Chosen: ${chosen.map(fullName).join(', ')}` : 'One person, or several for a group'}>
-        <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name or job title" />
-      </Field>
-      <ul aria-label="People" className="grid max-h-60 gap-1 overflow-y-auto rounded-md border border-line p-3">
-        {[...chosen, ...others].map((p) => (
-          <li key={p.id}>
-            <Checkbox
-              label={fullName(p)}
-              hint={p.jobTitle}
-              checked={chosen.some((c) => c.id === p.id)}
-              onChange={(e) => onChange(e.target.checked ? [...chosen, p] : chosen.filter((c) => c.id !== p.id))}
-            />
-          </li>
-        ))}
-        {found.isSuccess && !others.length && !chosen.length ? <li className="text-muted">Nobody was found.</li> : null}
-      </ul>
     </div>
   );
 }
@@ -164,20 +131,6 @@ export function NewChannel({ open, onOpenChange }: Opened) {
       ) : null}
     </FormDialog>
   );
-}
-
-/** Where someone works, then any other company they may oversee. */
-export function usePlaces() {
-  const me = useMe();
-  const oversees = useCan()('channel.manage');
-  const organisations = useOrganisations().data;
-  const places = new Map<string, string>();
-  for (const { organisation: o, department: d } of me.memberships) {
-    places.set(o.id, o.name);
-    if (d) places.set(`${o.id}|${d.id}`, `${o.name}, ${d.name}`);
-  }
-  if (oversees) for (const o of organisations ?? []) if (!o.archived && !places.has(o.id)) places.set(o.id, o.name);
-  return [...places].map(([value, name]) => ({ value, name }));
 }
 
 export function BrowseChannels({ open, onOpenChange }: Opened) {

@@ -7,16 +7,17 @@ import { formatDate, fullName, label } from '@/shared/lib/format';
 import { useCan } from '@/shared/lib/session';
 import { Table } from '@/shared/ui/data';
 import { ConfirmButton } from '@/shared/ui/dialog';
-import { Field, Input, Select, Textarea } from '@/shared/ui/form';
+import { Field, Select } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { PersonPicker } from '@/shared/ui/person-picker';
 import { Badge, buttonStyles, Facts, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
+import { EditProject } from '@/shared/work/edit-project';
 import { Progress } from '@/shared/work/project-list';
 import { LabelsPanel } from './labels';
 import { RecurringPanel } from './recurring';
-import { useRefreshWork } from './task-form';
-import { SaveTemplate } from './templates';
+import { useRefreshWork } from '@/shared/work/task-form';
+import { SaveTemplate } from '@/shared/work/templates';
 import { WorkflowPanel } from './workflow';
 
 type Project = Schemas['ProjectDto'];
@@ -42,7 +43,7 @@ export function ProjectAbout({ project: p }: { project: Project }) {
             <div className="flex flex-wrap gap-2">
               <ProjectChat project={p} />
               {!p.canManage ? null : <>
-              {p.archived ? null : <><EditProject project={p} save={save} /><SaveTemplate project={p} /></>}
+              {p.archived ? null : <><EditProject project={p} /><SaveTemplate project={p} /></>}
               <ConfirmButton
                 trigger={p.archived ? 'Restore' : 'Archive'}
                 title={p.archived ? `Restore ${p.name}?` : `Archive ${p.name}?`}
@@ -101,59 +102,6 @@ export function ProjectChat({ project: p }: { project: Project }) {
 }
 
 type Save = (path: string, method: 'POST' | 'PATCH' | 'DELETE', body: object | undefined, done: string) => Promise<void>;
-
-function EditProject({ project: p, save }: { project: Project; save: Save }) {
-  return (
-    <FormDialog
-      trigger="Edit"
-      title={`Edit ${p.name}`}
-      submit="Save changes"
-      onSubmit={(v) => save('', 'PATCH', { ...v, startDate: v.startDate || null, dueDate: v.dueDate || null }, 'Project saved')}
-    >
-      <Field label="Name">
-        <Input name="name" required minLength={2} maxLength={120} defaultValue={p.name} />
-      </Field>
-      <Field label="What is it for?">
-        <Textarea name="description" maxLength={5000} defaultValue={p.description} />
-      </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Stage">
-          <Select name="status" defaultValue={p.status}>
-            {(['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'CANCELLED'] as const).map((v) => (
-              <option key={v} value={v}>
-                {label(v)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Health">
-          <Select name="health" defaultValue={p.health}>
-            {(['ON_TRACK', 'AT_RISK', 'OFF_TRACK'] as const).map((v) => (
-              <option key={v} value={v}>
-                {label(v)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Starts">
-          <Input type="date" name="startDate" defaultValue={p.startDate?.slice(0, 10)} />
-        </Field>
-        <Field label="Due">
-          <Input type="date" name="dueDate" defaultValue={p.dueDate?.slice(0, 10)} />
-        </Field>
-      </div>
-      <Field label="Owner" hint="Choose from the project's people. The owner can always manage the project.">
-        <Select name="ownerId" defaultValue={p.owner?.id}>
-          {p.members.map((m) => (
-            <option key={m.id} value={m.id}>
-              {fullName(m)}
-            </option>
-          ))}
-        </Select>
-      </Field>
-    </FormDialog>
-  );
-}
 
 function RoleField({ value = 'MEMBER' }: { value?: string }) {
   return (

@@ -12,7 +12,7 @@ import { Field, Input, Select } from '@/shared/ui/form';
 import { FormDialog, type FormValues } from '@/shared/ui/form-dialog';
 import { Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { useRefreshWork } from './task-form';
+import { useRefreshWork } from '@/shared/work/task-form';
 
 type Project = Schemas['ProjectDto'];
 type BudgetDto = Schemas['BudgetDto'];

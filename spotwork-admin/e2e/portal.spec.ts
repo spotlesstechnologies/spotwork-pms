@@ -18,21 +18,28 @@ test('every administration screen is accessible', async ({ page }) => {
   const noErrors = watchForErrors(page);
   await signIn(page, 'tunde');
   for (const [link, heading] of [
-    ['Projects', 'Projects'],
-    ['Tasks', 'Tasks'],
-    ['Risks', 'Risks'],
-    ['Organisations', 'Organisations'],
-    ['Departments', 'Departments and teams'],
-    ['Employees', 'Employees'],
-    ['Kinds of request', 'Kinds of request'],
-    ['Roles', 'Roles'],
+    ['Projects & Portfolio', 'Projects & Portfolio'],
+    ['Operations Command', 'Operations Command'],
+    ['All Tasks', 'All Tasks'],
+    ['Risk Register', 'Risk Register'],
+    ['Workflow Boards', 'Boards'],
+    ['Meetings', 'Meetings'],
+    ['Calendar', 'Calendar'],
+    ['Approvals & Requests', 'Requests and approvals'],
+    ['Organisations & Brands', 'Organisations & Brands'],
+    ['Departments & Teams', 'Departments & Teams'],
+    ['Teams & Employees', 'Teams & Employees'],
+    ['Approval Workflows', 'Approval Workflows'],
+    ['Roles & Permissions', 'Roles & Permissions'],
+    ['Integrations', 'Integrations'],
     ['Security', 'Security'],
-    ['Audit log', 'Audit log'],
-    ['System health', 'System health'],
-    ['My account', 'My account'],
+    ['Audit Log', 'Audit log'],
+    ['System Health', 'System health'],
+    ['SpotWork AI', 'SpotWork AI'],
+    ['Settings', 'Settings'],
   ] as const) {
     await open(page, link, heading);
-    await expectAccessible(page, `ad-${link.toLowerCase().replaceAll(' ', '-')}`);
+    await expectAccessible(page, `ad-${link.toLowerCase().replace(/[^a-z]+/g, '-')}`);
   }
   noErrors();
 });
@@ -47,10 +54,14 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   const noErrors = watchForErrors(page);
   await signIn(page, 'adaeze');
 
-  await expect(page.getByRole('heading', { name: 'Executive overview' })).toBeVisible();
-  await expect(page.getByRole('table', { name: 'People by organisation' })).toContainText('SpotEat');
-  await expect(page.getByRole('img', { name: /Tasks open at the end of each week/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome, Adaeze' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Business units' })).toContainText('SpotEat');
+  await expect(page.getByRole('list', { name: 'Business units' })).toContainText('%');
   await expectAccessible(page, 'ad-overview');
+  await open(page, 'Finance & Revenue', 'Finance & Revenue');
+  await expectAccessible(page, 'ad-finance');
+  await open(page, 'Operations Command', 'Operations Command');
+  await expect(page.getByRole('img', { name: /Tasks open at the end of each week/ })).toBeVisible();
   // The last point of the trend is the figure above it.
   await page.getByText('Show as a table').click();
   const figure = (name: string) => page.getByRole('region', { name: 'Figures' }).getByRole('link', { name: new RegExp(`^${name}`) });
@@ -68,7 +79,7 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
     expect(count, name).toBeGreaterThan(0);
     await figure(name).click();
     await expect(page.getByRole('status').filter({ hasText: new RegExp(`^${count} ${noun}s?$`) }), name).toBeVisible();
-    await page.getByRole('link', { name: 'Executive overview' }).click();
+    await open(page, 'Operations Command', 'Operations Command');
   }
   await page.getByRole('link', { name: /overdue tasks in SpotRide/ }).click();
   await expect(page.getByLabel('Organisation', { exact: true })).toHaveValue(/.+/);
@@ -77,7 +88,7 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await page.getByLabel('Organisation', { exact: true }).selectOption({ label: 'All organisations' });
 
   // The daily summary: each figure opens the people it counts, and a blocker leads to its report.
-  await open(page, 'Daily reports', 'Daily reports');
+  await open(page, 'Daily Work Reports', 'Daily Work Reports');
   await page.goto(`/reports?date=${latestWorkingDay(shiftDay(companyToday(), -1))}`);
   const figures = page.getByRole('list', { name: 'Show' });
   for (const name of ['Everyone', 'Not sent', 'Waiting for review', 'Changes requested', 'Approved', 'With blockers']) {
@@ -95,7 +106,7 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await expect(page.getByRole('button', { name: 'Approve' })).toBeVisible();
   await expectAccessible(page, 'ad-daily-report');
 
-  await open(page, 'Organisations', 'Organisations');
+  await open(page, 'Organisations & Brands', 'Organisations & Brands');
 
   await page.getByRole('button', { name: 'Add organisation' }).click();
   await page.getByLabel('Name', { exact: true }).fill('SpotEat Express');
@@ -106,7 +117,7 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await page.getByRole('dialog').getByRole('button', { name: 'Add organisation' }).click();
   await expect(page.getByRole('cell', { name: 'SpotEat Express', exact: true })).toBeVisible();
 
-  await open(page, 'Employees', 'Employees');
+  await open(page, 'Teams & Employees', 'Teams & Employees');
 
   const email = `efe.${Date.now()}@spotwork.example`;
   await page.getByRole('button', { name: 'Invite employee' }).click();
@@ -149,7 +160,7 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await guest.getByRole('link', { name: 'Employees', exact: true }).click();
   await expect(guest).toHaveURL(/\/sign-in/);
 
-  await open(page, 'Audit log', 'Audit log');
+  await open(page, 'Audit Log', 'Audit log');
   await expect(page.getByRole('cell', { name: 'Employee status changed' }).first()).toBeVisible();
   noErrors();
 
@@ -157,14 +168,14 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
   await signIn(page, 'adaeze');
-  await expect(page.getByRole('heading', { name: 'Executive overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome, Adaeze' })).toBeVisible();
 });
 
 test('HR sees staff but neither executive reporting nor security', async ({ page }) => {
   await signIn(page, 'halima');
-  await expect(page.getByRole('heading', { name: 'Employees', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Teams & Employees', level: 1 })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link', { name: 'Executive overview' })).toHaveCount(0);
+  await expect(nav.getByRole('link', { name: 'Executive Dashboard' })).toHaveCount(0);
   await expect(nav.getByRole('link', { name: 'Security' })).toHaveCount(0);
   await page.goto('/overview');
   await expect(page.getByText('You do not have permission to do this.')).toBeVisible();

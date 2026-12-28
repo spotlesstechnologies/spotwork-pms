@@ -7,7 +7,7 @@ import { type FormEvent, type ReactNode, useDeferredValue, useState } from 'reac
 import { api, type Schemas } from '../lib/api';
 import { cn } from '../lib/cn';
 import { companyToday, formatDateTime, formatDay, fullName, label, plural, shiftDay } from '../lib/format';
-import { useOrganisationFilter } from '../shell/app-shell';
+import { useOrganisationFilter } from '../shell/organisation';
 import { EmptyState, Pager, QueryView, Table } from '../ui/data';
 import { FileList } from '../ui/files';
 import { Field, FormError, Input, Textarea } from '../ui/form';

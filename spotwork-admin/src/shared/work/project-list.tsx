@@ -39,7 +39,7 @@ export function ProjectBar({ project, className }: { project: Pick<Project, 'key
 
 function ProjectCards({ items, href, Mark }: { items: Project[]; href: (project: Project) => string; Mark?: ComponentType<{ project: Project }> }) {
   return (
-    <ul aria-label="Projects" className="grid gap-3.5 border-t border-line bg-canvas p-3.5 sm:grid-cols-2 xl:grid-cols-3">
+    <ul aria-label="Projects" className="grid gap-3.5 border-t border-line bg-canvas p-3.5 grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]">
       {items.map((p) => (
         <li key={p.id} className="flex min-w-0 flex-col rounded-lg border border-line bg-surface p-4 shadow-card">
           <div className="flex items-center gap-2">

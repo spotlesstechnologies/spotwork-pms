@@ -34,7 +34,7 @@ export function Roles() {
   return (
     <>
       <PageHeader
-        title="Roles"
+        title="Roles & Permissions"
         description="A role is a set of permissions. Grant it to someone from their employee page, for an organisation, department or team."
         actions={
           can('role.manage') && organisations.length ? (

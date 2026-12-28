@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { describeRepeat } from './repeat';
+import { describeRepeat } from '@/shared/work/repeat';
 
 it('puts a repeating rule into words', () => {
   const say = (frequency: 'DAILY' | 'WEEKDAYS' | 'WEEKLY' | 'MONTHLY', every: number, startDate: string) => describeRepeat({ frequency, every, startDate });

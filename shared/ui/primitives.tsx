@@ -10,6 +10,7 @@ export const buttonStyles = cva(
         primary: 'bg-primary text-on-primary hover:bg-primary-hover',
         secondary: 'border border-control bg-surface text-ink hover:border-primary hover:bg-sunken',
         ghost: 'text-ink hover:bg-sunken',
+        gold: 'bg-gold text-on-gold hover:bg-gold-hover',
         danger: 'bg-bad text-surface hover:opacity-90',
       },
       size: { md: 'h-10 px-4', sm: 'h-8 px-3 text-sm', icon: 'size-10' },
@@ -120,23 +121,23 @@ export function Avatar({ person, tinted, className }: {
   );
 }
 
-export function Logo({ suffix, tagline }: { suffix?: string; tagline?: string }) {
+export function Logo({ name = 'SpotWork', suffix, tagline }: { name?: string; suffix?: string; tagline?: string }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <svg viewBox="0 0 42 42" className="size-10 shrink-0 rounded-xl" aria-hidden>
         <defs>
           <linearGradient id="spotwork-mark" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#24a0ff" />
-            <stop offset="0.6" stopColor="#1c57fd" />
-            <stop offset="1" stopColor="#8c5dfc" />
+            <stop offset="0" className="[stop-color:var(--mark-from)]" />
+            <stop offset="0.6" className="[stop-color:var(--mark-via)]" />
+            <stop offset="1" className="[stop-color:var(--mark-to)]" />
           </linearGradient>
         </defs>
         <rect width="42" height="42" rx="12" fill="url(#spotwork-mark)" />
-        <path d="M29 13.5c-2-2.300-5-3.500-8-3.500-4.600 0-7.500 2.200-7.500 5.500 0 6.800 13 4 13 9.800 0 3-3 5-7 5-3.300 0-6.200-1.200-8.200-3.500" fill="none" stroke="#fff" strokeWidth="4.800" strokeLinecap="round" transform="skewX(-8) translate(2.500 1)" />
+        <path d="M29 13.5c-2-2.300-5-3.500-8-3.500-4.600 0-7.500 2.200-7.500 5.500 0 6.800 13 4 13 9.800 0 3-3 5-7 5-3.300 0-6.200-1.200-8.200-3.500" fill="none" className="stroke-(--mark-ink)" strokeWidth="4.800" strokeLinecap="round" transform="skewX(-8) translate(2.500 1)" />
       </svg>
       <span className="grid gap-1 whitespace-nowrap">
         <span className="text-xl leading-none font-bold tracking-tight">
-          SpotWork{suffix ? <span className="font-medium opacity-80"> {suffix}</span> : null}
+          {name}{suffix ? <span className="font-medium opacity-80"> {suffix}</span> : null}
         </span>
         {tagline ? <span className="text-xs leading-none opacity-80">{tagline}</span> : null}
       </span>

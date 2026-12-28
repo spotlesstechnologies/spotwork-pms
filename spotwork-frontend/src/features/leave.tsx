@@ -17,7 +17,7 @@ import { ViewSwitch } from '@/shared/work/timeline';
 import { days } from '@/shared/work/work-time';
 import { PeopleLeave, Years } from '@/shared/work/workforce';
 import type { LeaveView } from './workforce-views';
-import { StatusBadge } from './requests';
+import { StatusBadge } from '@/shared/work/requests';
 
 type Leave = Schemas['LeaveDto'];
 type Balance = Schemas['LeaveBalanceDto'];

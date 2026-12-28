@@ -11,6 +11,7 @@ import { Field, Input, Select } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Badge, OrgName, PageHeader, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
+import { CompanyCards } from './companies';
 
 type Organisation = Schemas['OrganisationDto'];
 
@@ -27,7 +28,7 @@ export function Organisations() {
   return (
     <>
       <PageHeader
-        title="Organisations"
+        title="Organisations & Brands"
         description="The parent company, its subsidiaries and brands."
         actions={
           parents.length ? (
@@ -66,7 +67,9 @@ export function Organisations() {
           ) : null
         }
       />
-      <Panel>
+      <div className="grid grid-cols-1 gap-3.5">
+      {query.data ? <CompanyCards companies={query.data.filter((o) => !o.archived)} /> : null}
+      <Panel title="Structure">
         <QueryView query={query}>
           {(rows) =>
             rows.length ? (
@@ -90,6 +93,7 @@ export function Organisations() {
           }
         </QueryView>
       </Panel>
+      </div>
     </>
   );
 }

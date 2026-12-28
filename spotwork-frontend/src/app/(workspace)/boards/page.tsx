@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Boards } from '@/features/boards';
+import { Boards } from '@/shared/work/boards';
 
 export const metadata: Metadata = { title: 'Boards' };
 

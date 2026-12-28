@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { cn } from '@/shared/lib/cn';
+import { NavCount } from '@/shared/shell/nav-count';
 import { applyEvent, useConversations } from './data';
 import { connect } from './live';
 
@@ -29,14 +29,3 @@ export function useUnread() {
 }
 
 export const UnreadBadge = ({ collapsed }: { collapsed: boolean }) => <NavCount n={useUnread()} of="unread" collapsed={collapsed} />;
-
-/** A number at the end of an entry in the navigation. */
-export function NavCount({ n, of, collapsed }: { n: number; of: string; collapsed: boolean }) {
-  if (!n) return null;
-  return (
-    <span className={cn('ml-auto rounded-full bg-nav-badge px-2 text-xs leading-5 font-semibold text-white', collapsed && 'lg:absolute lg:top-0 lg:right-0 lg:px-1.5 lg:leading-4')}>
-      {n > 99 ? '99+' : n}
-      <span className="sr-only"> {of}</span>
-    </span>
-  );
-}

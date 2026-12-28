@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { RequestPage } from '@/features/request';
+import { RequestPage } from '@/shared/work/request';
 
 export const metadata: Metadata = { title: 'Request' };
 

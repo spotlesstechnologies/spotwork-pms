@@ -14,11 +14,11 @@ import { FormDialog, type FormValues } from '@/shared/ui/form-dialog';
 import { Badge, buttonStyles, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { Assignees, DueDate, Labels, Priority, TaskStatus, TaskTable } from '@/shared/work/task-list';
-import { MoveMenu } from './board';
-import { place } from './board-order';
+import { MoveMenu } from '@/shared/work/board';
+import { place } from '@/shared/work/board-order';
 import { Burndown } from './burndown';
 import { suggestSprint, timeLeft } from './sprint-math';
-import { PointsOptions, useRefreshWork } from './task-form';
+import { PointsOptions, useRefreshWork } from '@/shared/work/task-form';
 
 type Project = Schemas['ProjectDto'];
 type Backlog = Schemas['BacklogDto'];

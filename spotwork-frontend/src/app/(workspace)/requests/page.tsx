@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { REQUEST_VIEWS } from '@/features/request-views';
-import { Requests } from '@/features/requests';
+import { REQUEST_VIEWS } from '@/shared/work/request-views';
+import { Requests } from '@/shared/work/requests';
 
 export const metadata: Metadata = { title: 'Requests and approvals' };
 

@@ -9,7 +9,7 @@ import { FormDialog } from '@/shared/ui/form-dialog';
 import { Panel, Spot } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { LABEL_COLOURS } from '@/shared/work/task-list';
-import { useRefreshWork } from './task-form';
+import { useRefreshWork } from '@/shared/work/task-form';
 
 export function LabelsPanel({ project: p }: { project: Schemas['ProjectDto'] }) {
   const refresh = useRefreshWork();

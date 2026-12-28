@@ -1,16 +1,6 @@
-import type { Metadata } from 'next';
-import { SecuritySettings } from '@/shared/account/security';
-import { PageHeader } from '@/shared/ui/primitives';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'My account' };
-
+/** Where the account was before it became a part of the settings. */
 export default function Page() {
-  return (
-    <>
-      <PageHeader title="My account" />
-      <div className="max-w-3xl">
-        <SecuritySettings />
-      </div>
-    </>
-  );
+  redirect('/settings');
 }

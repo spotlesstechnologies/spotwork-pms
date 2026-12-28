@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { latestWorkingDay } from '@/shared/lib/format';
-import { shiftMonth, weeksOf } from './month';
+import { shiftMonth, weeksOf } from '@/shared/work/month';
 
 describe('shiftMonth', () => {
   it.each([

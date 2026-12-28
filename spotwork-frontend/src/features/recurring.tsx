@@ -11,8 +11,8 @@ import { Checkbox, Field, Input, Select, Textarea } from '@/shared/ui/form';
 import { FormDialog, type FormValues } from '@/shared/ui/form-dialog';
 import { Badge, Button, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { describeRepeat } from './repeat';
-import { useRefreshWork } from './task-form';
+import { describeRepeat } from '@/shared/work/repeat';
+import { useRefreshWork } from '@/shared/work/task-form';
 
 type Project = Schemas['ProjectDto'];
 type Rule = Schemas['RecurringTaskDto'];

@@ -34,7 +34,7 @@ export function Workforce({ view }: { view: WorkforceView }) {
   const organisationId = useOrganisationFilter();
   return (
     <>
-      <PageHeader title="Leave and hours" description={VIEWS[view].about} actions={<ViewSwitch views={Object.values(VIEWS)} current={VIEWS[view].name} />} />
+      <PageHeader title="Attendance & Leave" description={VIEWS[view].about} actions={<ViewSwitch views={Object.values(VIEWS)} current={VIEWS[view].name} />} />
       {view === 'leave' ? (
         <PeopleLeave organisationId={organisationId} action={(person, year) => <Adjust person={person} year={year} />} />
       ) : view === 'attendance' ? (

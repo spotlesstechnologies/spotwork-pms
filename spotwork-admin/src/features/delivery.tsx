@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { CalendarClock, CircleAlert, CircleDashed, FolderKanban, ListChecks, OctagonAlert, TriangleAlert, Users } from 'lucide-react';
+import { CalendarClock, CircleAlert, CircleDashed, FolderKanban, ListChecks, OctagonAlert, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
@@ -12,7 +12,7 @@ import { EmptyState, QueryView, Table } from '@/shared/ui/data';
 import { OrgName, Panel } from '@/shared/ui/primitives';
 import { StatCard } from '@/shared/work/summary';
 
-function useDelivery() {
+export function useDelivery() {
   const organisationId = useOrganisationFilter();
   return useQuery({
     queryKey: ['projects', 'delivery', { organisationId }],
@@ -20,8 +20,8 @@ function useDelivery() {
   });
 }
 
-/** Every figure opens the list it counts. All but the number of people follow the organisation switcher. */
-export function Figures({ people }: { people?: { count: number; joined: number } }) {
+/** Every figure opens the list it counts, and follows the organisation switcher. */
+export function Figures() {
   const { data: d, isError } = useDelivery();
   const of = (n: number | undefined) => (isError && !d ? null : n);
   const health = (h: Schemas['ProjectHealth']) => of(d && (d.byHealth.find((x) => x.health === h)?.count ?? 0));
@@ -33,10 +33,9 @@ export function Figures({ people }: { people?: { count: number; joined: number }
     { name: 'Overdue tasks', value: of(d?.overdueTasks), href: '/tasks?state=OVERDUE', icon: CalendarClock, tone: 'bad' },
     { name: 'Tasks nobody has', value: of(d?.unassignedTasks), href: '/tasks?state=UNASSIGNED', icon: CircleDashed, tone: 'neutral' },
     { name: 'High risks', value: of(d?.highRisks), href: '/risks?level=HIGH', icon: CircleAlert, tone: 'warn' },
-    ...(people ? [{ name: 'Employees', value: people.count, href: '/employees', icon: Users, tone: 'good' as const, note: `${people.joined} joined in the last 30 days` }] : []),
   ];
   return (
-    <section aria-label="Figures" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <section aria-label="Figures" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 *:last:max-2xl:col-span-2 2xl:grid-cols-7">
       {cards.map((c) => (
         <StatCard key={c.name} {...c} />
       ))}

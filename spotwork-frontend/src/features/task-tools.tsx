@@ -12,8 +12,8 @@ import { FormDialog, type FormValues } from '@/shared/ui/form-dialog';
 import { Button, Notice } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import type { ViewSettings } from '@/shared/work/task-list';
-import { useProject } from './project';
-import { useRefreshWork } from './task-form';
+import { useProject } from '@/shared/work/use-project';
+import { useRefreshWork } from '@/shared/work/task-form';
 
 type Card = Schemas['TaskCardDto'];
 type Result = Schemas['BulkResultDto'];

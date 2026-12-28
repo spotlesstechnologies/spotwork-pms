@@ -15,6 +15,7 @@ import { FormDialog, given } from '@/shared/ui/form-dialog';
 import { PersonPicker } from '@/shared/ui/person-picker';
 import { Avatar, Badge, OrgName, PageHeader, Panel, statusTone } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
+import { everyPage, ExportButton } from './export';
 import { PlacePicker, RolePicker } from './pickers';
 
 export const EMPLOYMENT_TYPES = ['FULL_TIME', 'PART_TIME', 'CONTRACT', 'INTERN', 'GUEST'];
@@ -42,7 +43,25 @@ export function Employees() {
   });
   return (
     <>
-      <PageHeader title="Employees" actions={can('employee.manage') && can('role.assign') ? <Invite organisationId={organisationId} /> : null} />
+      <PageHeader
+        title="Teams & Employees"
+        description="Everyone who works here, and where."
+        actions={
+          <>
+            <ExportButton
+              name="employees"
+              head={['Staff number', 'Name', 'Job title', 'Email', 'Organisation', 'Department', 'Team', 'Status']}
+              rows={async () =>
+                (await everyPage<Schemas['EmployeeSummaryDto']>('/employees', { organisationId, search: term, status })).map((p) => {
+                  const at = p.memberships[0];
+                  return [p.staffNumber, fullName(p), p.jobTitle, p.email, at?.organisation.name, at?.department?.name, at?.team?.name, p.status && label(p.status)];
+                })
+              }
+            />
+            {can('employee.manage') && can('role.assign') ? <Invite organisationId={organisationId} /> : null}
+          </>
+        }
+      />
       <Panel>
         <div className="grid gap-4 border-b border-line p-5 sm:grid-cols-[1fr_12rem]">
           <Field label="Find someone">
@@ -93,11 +112,12 @@ export function Employees() {
   );
 }
 
-function Invite({ organisationId }: { organisationId: string }) {
+export function Invite({ organisationId, ...opened }: { organisationId: string; open?: boolean; onOpenChange?: (open: boolean) => void }) {
   const queries = useQueryClient();
   const router = useRouter();
   return (
     <FormDialog
+      {...opened}
       variant="primary"
       trigger={<><Plus aria-hidden /> Invite employee</>}
       title="Invite an employee"

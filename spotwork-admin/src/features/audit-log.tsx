@@ -7,6 +7,7 @@ import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { EmptyState, QueryView, Table } from '@/shared/ui/data';
 import { Field, Select } from '@/shared/ui/form';
 import { PageHeader, Panel } from '@/shared/ui/primitives';
+import { ExportButton, wholeLog } from './export';
 import { LoadMore } from './load-more';
 import { useLog } from './use-log';
 
@@ -30,7 +31,15 @@ export function AuditLog() {
   const log = useLog<Schemas['AuditEntryDto']>('/audit-logs', { organisationId, action });
   return (
     <>
-      <PageHeader title="Audit log" description="Every administrative change and every view of someone's employment details. Entries cannot be edited or deleted." />
+      <PageHeader title="Audit log" description="Every administrative change and every view of someone's employment details. Entries cannot be edited or deleted."
+        actions={
+          <ExportButton
+            name="audit-log"
+            head={['When', 'Who', 'Action', 'Organisation']}
+            rows={async () => (await wholeLog<Schemas['AuditEntryDto']>('/audit-logs', { organisationId, action })).map((r) => [formatDateTime(r.createdAt), r.actorEmail ?? 'System', sentence(r.action), r.organisationName])}
+          />
+        }
+      />
       <Panel>
         <div className="border-b border-line p-5">
           <Field label="Show" className="max-w-xs">

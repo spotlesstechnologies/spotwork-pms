@@ -12,7 +12,7 @@ import { Button, Notice, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { type Row, span, TimelineChart, toFlags } from '@/shared/work/timeline';
 import { inOrder, tooSoon } from '@/shared/work/timeline-math';
-import { useRefreshWork } from './task-form';
+import { useRefreshWork } from '@/shared/work/task-form';
 
 type Task = Schemas['TimelineTaskDto'];
 

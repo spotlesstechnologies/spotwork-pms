@@ -11,7 +11,7 @@ import { Checkbox, Field, FormError, Input, Select } from '@/shared/ui/form';
 import { FormDialog } from '@/shared/ui/form-dialog';
 import { Button, Notice, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { useRefreshWork } from './task-form';
+import { useRefreshWork } from '@/shared/work/task-form';
 import { add, CATEGORIES, type Draft, type DraftStatus, recategorise, remove, rename, reorder, sameOutcome, setMove, toBody, toDraft } from './workflow-draft';
 
 type Project = Schemas['ProjectDto'];
