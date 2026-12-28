@@ -264,6 +264,12 @@ tokens by person and day, never words. `AiSettings` has one row.
 - `CodeConnection` is a repository of a project, and `CodeLink` a commit or pull request on a task. A connection has a repository exactly when it has been heard from.
 - `ApiKey` and `CalendarFeed` hold only hashes.
 
+## Automations, implemented
+
+- `Automation` keeps its settings as JSON. The API checks them when they are saved and again before each run, because a status or person may have gone since.
+- `AutomationRun` is unique per automation and what set it off. Kept 90 days.
+- `TaskActivity.automation` and `TaskComment.automation` are filled by the database from `spotwork.automation`, which `PrismaService` sets in every transaction of a run.
+
 ## Changing the schema
 
 1. Edit `schema.prisma`, then `npm run db:migrate:dev -- --name what_changed`.
@@ -294,11 +300,10 @@ erDiagram
   Recording ||--o| Transcript : ""
   Folder ||--o{ Document : ""
   Document ||--o{ DocumentVersion : ""
-  AutomationRule ||--o{ AutomationRun : ""
 ```
 
 | Phase | Tables |
 |---|---|
 | Not scheduled | Portfolio, CustomField |
 | 3 | Meeting, MeetingParticipant, Recording, Transcript |
-| 5 | Folder, Document, DocumentVersion, DocumentComment, AutomationRule, AutomationRun, Integration |
+| 5 | Folder, Document, DocumentVersion, DocumentComment, Integration |

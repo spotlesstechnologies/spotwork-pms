@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Building2, CalendarDays, ChartLine, ClipboardList, Clock, Columns3, FolderKanban, HeartPulse, House, KeyRound, Landmark, ListChecks, MessagesSquare, Network, Plug, ScrollText, Settings, ShieldCheck, Sparkles, Stamp, TriangleAlert, Users, Video, Workflow } from 'lucide-react';
+import { Activity, Building2, CalendarDays, ChartLine, ClipboardList, Clock, Columns3, FolderKanban, HeartPulse, House, KeyRound, Landmark, ListChecks, MessagesSquare, Network, Plug, ScrollText, Settings, ShieldCheck, Sparkles, Stamp, TriangleAlert, Users, Video, Workflow, Zap } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { GroupCompanies } from '@/features/companies';
 import { CreateDialogs, CreateMenu, useCreations } from '@/features/create';
@@ -59,6 +59,7 @@ const config: ShellConfig = {
     { section: 'Work management', href: '/calendar', label: 'Calendar', icon: CalendarDays, key: 'k' },
     { section: 'Administration', href: '/roles', label: 'Roles & Permissions', icon: KeyRound, permission: 'role.read' },
     { section: 'Administration', href: '/request-types', label: 'Approval Workflows', icon: Workflow, permission: 'request.manage' },
+    { section: 'Administration', href: '/automations', label: 'Automation Centre', icon: Zap, permission: 'project.manage', key: 'w' },
     { section: 'Administration', href: '/integrations', label: 'Integrations', icon: Plug, permission: 'integration.manage', key: 'n' },
     { section: 'Administration', href: '/security', label: 'Security', icon: ShieldCheck, permission: 'security.read', key: 's' },
     { section: 'Administration', href: '/audit-logs', label: 'Audit Log', icon: ScrollText, permission: 'audit.read', key: 'a' },

@@ -55,6 +55,7 @@ the browser then asks the API. PostgreSQL carries these events between API insta
 | Notes | `src/notes` | Personal notes, notebooks, bookmarks, their reminders (ADR 0023) |
 | Whiteboards | `src/whiteboards` | Boards, what is on them, drawing together, comments (ADR 0024) |
 | SpotWork AI | `src/ai` | Conversations, look-ups, suggestions, limits (ADR 0025) |
+| Automations | `src/automations` | Rules of a project, their runs and history (ADR 0027) |
 | Integrations | `src/integrations` | Webhooks, repositories, keys for programs, calendar addresses (ADR 0026) |
 | Security | `src/security` | Sign-in attempts, live sessions, audit log |
 | Insights | `src/insights` | Executive overview |

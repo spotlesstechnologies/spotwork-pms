@@ -42,5 +42,5 @@ export function describe({ field, from, to }: Change): string {
 }
 
 /** Repeating tasks are added by SpotWork itself. */
-export const actorOf = (a: Pick<Schemas['TaskActivityDto'], 'field' | 'actor'>) =>
-  a.field === 'recurring' ? 'SpotWork' : a.actor ? fullName(a.actor) : 'A former colleague';
+export const actorOf = (a: Pick<Schemas['TaskActivityDto'], 'field' | 'actor' | 'automation'>) =>
+  a.automation ? `The automation ${a.automation}` : a.field === 'recurring' ? 'SpotWork' : a.actor ? fullName(a.actor) : 'A former colleague';

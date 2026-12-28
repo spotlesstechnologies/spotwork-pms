@@ -24,6 +24,17 @@ test('integrations say what is really connected, and a webhook is added, tried a
   await expect(row('Webhooks')).toContainText('Configuration required');
 
   await page.getByRole('button', { name: 'Messages of Reporting' }).click();
+  // The first look falls while it is being sent. The list must go on looking.
+  let sending = true;
+  await page.route(/\/deliveries\?/, async (route) => {
+    const response = await route.fetch();
+    const json = (await response.json()) as { items: object[] };
+    if (sending && json.items[0]) {
+      Object.assign(json.items[0], { state: 'WAITING', tries: 1, error: '' });
+      sending = false;
+    }
+    await route.fulfill({ response, json });
+  });
   await dialog.getByRole('button', { name: 'Send a test' }).click();
   await expect(dialog.getByRole('list', { name: 'Messages' })).toContainText('No such address was found.', { timeout: 30_000 });
   await expect(dialog.getByRole('list', { name: 'Messages' })).toContainText('Failed');
