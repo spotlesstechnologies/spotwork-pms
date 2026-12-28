@@ -98,7 +98,17 @@ The redesign is on its own branch, so `main` still holds the earlier version.
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
 
-The newest update comes first. **This deletes all HR cases, with everything written in them. Their files are deleted within the hour.** Check first which of them must be kept.
+The newest update comes first. **This deletes the record of swapped shifts.** The shifts stay with whoever has them now.
+
+```sql
+BEGIN;
+DROP TABLE "ShiftSwap";
+DROP TYPE "ShiftSwapState";
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270128090000_shift_swaps';
+COMMIT;
+```
+
+HR cases are undone next. **This deletes all HR cases, with everything written in them. Their files are deleted within the hour.** Check first which of them must be kept.
 
 ```sql
 BEGIN;

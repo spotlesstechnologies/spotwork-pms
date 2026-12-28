@@ -274,6 +274,7 @@ tokens by person and day, never words. `AiSettings` has one row.
 
 - `Shift` without a person is open; without `publishedAt` it is a draft. The end may pass 1440, on the next day. The database checks its times.
 - `ShiftOffer` says who would take an open shift. The rows go when someone gets it.
+- `ShiftSwap` asks a colleague to take a shift, perhaps for `returnShift`. `closedAt` is empty exactly while it is asked or accepted. The database allows one open swap for each shift.
 
 ## HR cases, implemented
 
