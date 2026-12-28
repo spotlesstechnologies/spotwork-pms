@@ -82,7 +82,7 @@ Run on Windows 11, Node 24.24.
 |---|---|
 | Backend unit | 47 passed |
 | Backend API and database, real PostgreSQL | 408 passed. The 393 of before the checklists for joining and leaving also passed on version 18, which servers will use |
-| Frontend unit, admin unit | 99 and 7 passed |
+| Frontend unit, admin unit | 102 and 7 passed |
 | Browser, workspace | 63 passed |
 | Browser, admin | 19 passed |
 | Types, lint and builds, all three | Clean |
