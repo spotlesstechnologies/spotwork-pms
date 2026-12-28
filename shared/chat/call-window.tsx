@@ -157,7 +157,7 @@ function CallWindow({ talk }: { talk: Talk }) {
   const name = call?.name ?? 'New call';
   const group = call?.group ?? false;
   const only = group ? undefined : others[0];
-  const mine = me.picture ? <Player stream={talk.mine} label="Your own picture" className={cn('size-full', me.picture === 'camera' ? '-scale-x-100 object-cover' : 'object-contain')} /> : null;
+  const mine = me.picture ? <Player stream={talk.mine} label="Your own picture" className={cn('absolute inset-0 size-full', me.picture === 'camera' ? '-scale-x-100 object-cover' : 'object-contain')} /> : null;
   return (
     <section
       ref={place.element}
@@ -188,16 +188,18 @@ function CallWindow({ talk }: { talk: Talk }) {
         </Control>
       </header>
       {group ? (
-        <ul aria-label="People in the call" className={cn('grid min-h-0 flex-1 auto-rows-fr gap-1 overflow-y-auto bg-black/40 p-1', others.length + (mine ? 1 : 0) > 1 && 'grid-cols-2', large && others.length > 3 && 'lg:grid-cols-3')}>
-          {others.map((o) => <Tile key={o.person.seat} other={o} />)}
-          {mine ? (
-            <li className="relative flex aspect-video min-h-0 items-center justify-center overflow-hidden rounded-md bg-black/40">
-              {mine}
-              <Name>You</Name>
-            </li>
-          ) : null}
-          {!others.length && !mine ? <li className="flex aspect-video items-center justify-center text-sm text-[#c5d0e6]">Waiting for the others</li> : null}
-        </ul>
+        <div role="group" aria-label="Pictures" tabIndex={0} className="min-h-0 flex-1 overflow-y-auto bg-black/40">
+          <ul aria-label="People in the call" className={cn('grid min-h-full gap-1 p-1', large && 'auto-rows-[minmax(9rem,1fr)]', others.length + (mine ? 1 : 0) > 1 && 'grid-cols-2', large && others.length > 3 && 'lg:grid-cols-3')}>
+            {others.map((o) => <Tile key={o.person.seat} other={o} large={large} />)}
+            {mine ? (
+              <li className={tile(large)}>
+                {mine}
+                <Name>You</Name>
+              </li>
+            ) : null}
+            {!others.length && !mine ? <li className="flex aspect-video items-center justify-center text-sm text-[#c5d0e6]">Waiting for the others</li> : null}
+          </ul>
+        </div>
       ) : (
         <div className={cn('relative flex items-center justify-center bg-black/40', large ? 'min-h-0 flex-1' : 'aspect-video')}>
           {only?.shown.picture && only.picture ? <Picture of={only} name={name} /> : call ? <Avatar person={call.person} tinted className="size-20 text-2xl" /> : null}
@@ -224,17 +226,20 @@ function CallWindow({ talk }: { talk: Talk }) {
 }
 
 const Picture = ({ of: o, name }: { of: Other; name: string }) => (
-  <Player stream={o.picture} label={`Picture of ${name}`} className={cn('size-full', o.shown.picture === 'screen' ? 'object-contain' : 'object-cover')} />
+  <Player stream={o.picture} label={`Picture of ${name}`} className={cn('absolute inset-0 size-full', o.shown.picture === 'screen' ? 'object-contain' : 'object-cover')} />
 );
 
 const Name = ({ children }: { children: ReactNode }) => (
   <p className="absolute bottom-1 left-1 flex max-w-[calc(100%-0.5rem)] items-center gap-1 rounded bg-[#0b1833]/85 px-1.5 py-0.5 text-xs [&_svg]:size-3 [&_svg]:shrink-0">{children}</p>
 );
 
-function Tile({ other: o }: { other: Other }) {
+/** Made larger, they share the room there is. */
+const tile = (large: boolean) => cn('relative flex min-h-0 items-center justify-center overflow-hidden rounded-md bg-black/40', !large && 'aspect-video');
+
+function Tile({ other: o, large }: { other: Other; large: boolean }) {
   const name = fullName(o.person);
   return (
-    <li className="relative flex aspect-video min-h-0 items-center justify-center overflow-hidden rounded-md bg-black/40">
+    <li className={tile(large)}>
       {o.shown.picture && o.picture ? <Picture of={o} name={name} /> : <Avatar person={o.person} tinted className="size-14 text-xl" />}
       <Name>
         {o.connected && !o.shown.microphone ? <MicOff aria-label="Microphone off" /> : null}
@@ -257,6 +262,8 @@ function usePlace(large: boolean) {
   const element = useRef<HTMLElement>(null);
   const [spot, setSpot] = useState(lastSpot);
   const held = useRef<(Spot & { from: Spot; moving: boolean }) | null>(null);
+  /** Letting go of the button after dragging it is not a press. */
+  const dragged = useRef(false);
   const put = ({ x, y }: Spot) => {
     const box = element.current?.getBoundingClientRect();
     if (!box) return;
@@ -293,6 +300,9 @@ function usePlace(large: boolean) {
             const button = (e.target as Element).closest('button');
             if (button && !button.dataset.moves) return;
             const at = here();
+            dragged.current = false;
+            // From the start, or a quick hand is gone before the window follows.
+            (button ?? e.currentTarget).setPointerCapture(e.pointerId);
             held.current = { x: e.clientX - at.x, y: e.clientY - at.y, from: { x: e.clientX, y: e.clientY }, moving: false };
           },
           onPointerMove: (e: PointerEvent<HTMLElement>) => {
@@ -300,8 +310,7 @@ function usePlace(large: boolean) {
             if (!h) return;
             // A hand that shakes a little while pressing is not dragging.
             if (!h.moving && Math.hypot(e.clientX - h.from.x, e.clientY - h.from.y) < 5) return;
-            if (!h.moving) e.currentTarget.setPointerCapture(e.pointerId);
-            h.moving = true;
+            h.moving = dragged.current = true;
             put({ x: e.clientX - h.x, y: e.clientY - h.y });
           },
           onPointerUp: release,
@@ -309,6 +318,7 @@ function usePlace(large: boolean) {
         },
     /** The next corner, clockwise. */
     next: () => {
+      if (dragged.current) return void (dragged.current = false);
       const box = element.current!.getBoundingClientRect();
       const left = box.left + box.width / 2 < window.innerWidth / 2;
       const top = box.top + box.height / 2 < window.innerHeight / 2;

@@ -34,8 +34,8 @@ turning some off helps. Larger meetings need a media server such as LiveKit, a d
 - One call at a time for each person, and one for each group. Calling a group that is already talking joins it.
 - Between two people, do not disturb is said to the caller, and someone in another call is shown as busy.
 - It rings for 40 seconds in every window someone has open. The first to answer takes it, the rest go quiet.
-- Each browser says every 20 seconds that it is still there. One that has been silent for 90 seconds is taken out.
-- A call ends when one person is left. Someone taken out of a channel is out of its call within 90 seconds.
+- Each browser says every 10 seconds that it is still there. One that has been silent for 45 seconds is taken out.
+- A call ends when one person is left. Someone taken out of a channel is out of its call within a minute.
 
 ## Each window has a seat
 

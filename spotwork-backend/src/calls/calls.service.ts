@@ -14,8 +14,8 @@ import type { CallDto, CallListDto, CallSetupDto, SendSignalDto, SignalListDto, 
 /** How long a browser lets it ring. The server waits a little longer, in case that browser is gone. */
 const RING_SECONDS = 40;
 const RING_LIMIT = 50_000;
-/** Browsers say every 20 seconds that they are still in the call. */
-const SILENT_LIMIT = 90_000;
+/** Browsers say every 10 seconds that they are still in the call. */
+const SILENT_LIMIT = 45_000;
 /** Everyone sends to everyone, so each one more costs all the others. */
 export const MOST_PEOPLE = 8;
 /** Only what is needed to tell how a call ended. No history of who called whom is kept. */

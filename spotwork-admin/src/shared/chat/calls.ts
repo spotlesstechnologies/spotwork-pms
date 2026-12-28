@@ -29,7 +29,7 @@ export interface Talk {
 /** One call at a time in a window, and every call that rings or that could be joined. */
 export const useCalls = create<{ talk: Talk | null; going: Call[] }>(() => ({ talk: null, going: [] }));
 
-const HERE_EVERY = 20_000;
+const HERE_EVERY = 10_000;
 const SILENT: Shown = { microphone: false, picture: null };
 const OVER: Record<NonNullable<Call['outcome']>, (who: string) => string> = {
   ANSWERED: () => 'The call has ended',

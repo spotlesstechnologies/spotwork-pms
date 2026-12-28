@@ -226,7 +226,8 @@ describe('a group call', () => {
     const { body: call } = await ring(ceo, await channelOf('seun', 'zainab')).expect(201);
     await seun.post(`/calls/${call.id}/answer`, { seat: randomUUID() }).expect(200);
     const before = (await missed(zainab)).length;
-    await t.app.get(CallsService).sweep(Date.now() + 55_000);
+    await t.prisma.call.update({ where: { id: call.id }, data: { startedAt: new Date(Date.now() - 55_000) } });
+    await t.app.get(CallsService).sweep();
     expect(await place(call.id, 'zainab')).toBe('MISSED');
     expect(await missed(zainab)).toHaveLength(before + 1);
     expect((await ceo.get(`/calls/${call.id}`)).body.state).toBe('ACTIVE');
