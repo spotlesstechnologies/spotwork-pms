@@ -28643,6 +28643,10 @@
           },
           "canManage": {
             "type": "boolean"
+          },
+          "canAdd": {
+            "type": "boolean",
+            "description": "Administrators of its place bring people in."
           }
         },
         "required": [
@@ -28670,7 +28674,8 @@
           "lastSeq",
           "joined",
           "canPost",
-          "canManage"
+          "canManage",
+          "canAdd"
         ]
       },
       "StartConversationDto": {

@@ -8667,6 +8667,8 @@ export interface components {
             joined: boolean;
             canPost: boolean;
             canManage: boolean;
+            /** @description Administrators of its place bring people in. */
+            canAdd: boolean;
         };
         StartConversationDto: {
             /** @description One other person, or up to 14 for a group. The same people always share one conversation. */

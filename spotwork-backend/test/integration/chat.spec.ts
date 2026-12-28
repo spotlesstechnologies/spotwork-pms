@@ -23,8 +23,16 @@ const org = (slug: string) => t.seed.organisations.get(slug)!;
 const id = (name: string) => t.userId(name);
 const send = (by: Caller, channelId: string, body: string, rest: object = {}) =>
   by.post(`/chat/channels/${channelId}/messages`, { clientId: randomUUID(), body, ...rest });
-const make = async (by: Caller, name: string, rest: object = {}) =>
-  (await by.post('/chat/channels', { name, isPrivate: false, organisationId: org('spoteat'), ...rest }).expect(201)).body;
+/** Made by an administrator, who brings people in, hands it to its manager and leaves. */
+const make = async (manager: Caller, name: string, { people: others = [], ...rest }: { people?: string[]; [key: string]: unknown } = {}) => {
+  const { tunde } = people;
+  const c = (await tunde.post('/chat/channels', { name, isPrivate: false, organisationId: org('spoteat'), ...rest }).expect(201)).body;
+  const managerId = Object.entries(people).find(([, p]) => p === manager)![0];
+  await tunde.post(`/chat/channels/${c.id}/members`, { userId: id(managerId), role: 'MANAGER' }).expect(200);
+  for (const n of others) await tunde.post(`/chat/channels/${c.id}/members`, { userId: id(n) }).expect(200);
+  await tunde.delete(`/chat/channels/${c.id}/members/${id('tunde')}`).expect(204);
+  return (await manager.get(`/chat/channels/${c.id}`).expect(200)).body;
+};
 const direct = async (by: Caller, ...names: string[]) => (await by.post('/chat/conversations', { userIds: names.map(id) }).expect(200)).body;
 const inList = async (by: Caller, channelId: string) => (await by.get('/chat/channels').expect(200)).body.items.find((c: any) => c.id === channelId);
 
@@ -56,11 +64,42 @@ async function browser(name: string) {
   };
 }
 
+describe('who makes channels and adds people', () => {
+  it('is only administrators, whatever else someone manages', async () => {
+    const { chidi, amara, seun, bola, kelechi, halima, adaeze } = people;
+    const body = { name: 'Ours', isPrivate: true, organisationId: org('spoteat') };
+    // A department head, a team lead, a developer, a project manager and an employee.
+    for (const [i, by] of [chidi, amara, seun, bola, kelechi].entries()) {
+      await by.post('/chat/channels', { ...body, organisationId: org(by === bola ? 'spotride' : 'spoteat'), name: `Ours ${i}` }).expect(403);
+    }
+    expect(await t.prisma.channel.count({ where: { name: { startsWith: 'Ours' } } })).toBe(0);
+
+    const c = (await halima.post('/chat/channels', body).expect(201)).body;
+    expect(c).toMatchObject({ canAdd: true, canManage: true });
+    await halima.post(`/chat/channels/${c.id}/members`, { userId: id('chidi'), role: 'MANAGER' }).expect(200);
+    await halima.post(`/chat/channels/${c.id}/members`, { userId: id('seun') }).expect(200);
+    // Running a channel is not enough to bring people in, though it lets someone choose who runs it with them.
+    expect((await chidi.get(`/chat/channels/${c.id}`)).body).toMatchObject({ canAdd: false, canManage: true });
+    for (const by of [chidi, seun]) await by.post(`/chat/channels/${c.id}/members`, { userId: id('zainab') }).expect(403);
+    await chidi.post(`/chat/channels/${c.id}/members`, { userId: id('zainab'), role: 'MANAGER' }).expect(403);
+    expect(await t.prisma.channelMember.count({ where: { channelId: c.id } })).toBe(3);
+    await chidi.post(`/chat/channels/${c.id}/members`, { userId: id('seun'), role: 'MANAGER' }).expect(200);
+    // An administrator who belongs to it adds people without running it. One who does not is kept out.
+    await adaeze.post(`/chat/channels/${c.id}/members`, { userId: id('adaeze') }).expect(404);
+    await halima.post(`/chat/channels/${c.id}/members`, { userId: id('adaeze') }).expect(200);
+    expect((await adaeze.get(`/chat/channels/${c.id}`)).body).toMatchObject({ canAdd: true, canManage: false });
+    await adaeze.post(`/chat/channels/${c.id}/members`, { userId: id('zainab') }).expect(200);
+    await adaeze.post(`/chat/channels/${c.id}/members`, { userId: id('amara'), role: 'MANAGER' }).expect(403);
+    await halima.patch(`/chat/channels/${c.id}`, { archived: true }).expect(200);
+    expect((await halima.get(`/chat/channels/${c.id}`)).body.canAdd).toBe(false);
+  });
+});
+
 describe('who can see a channel', () => {
   it('opens public channels to staff of the place, and to nobody else', async () => {
-    const { chidi, kelechi, bola, grace } = people;
-    const c = await make(chidi, 'Lunch plans', { topic: 'Where to eat' });
-    expect((await kelechi.get('/chat/channels/open?search=lunch').expect(200)).body.items).toMatchObject([{ id: c.id, peopleCount: 1 }]);
+    const { chidi, kelechi, bola, grace, tunde } = people;
+    const c = await make(chidi, 'Lunch plans', { topic: 'Where to eat', people: ['seun'] });
+    expect((await kelechi.get('/chat/channels/open?search=lunch').expect(200)).body.items).toMatchObject([{ id: c.id, peopleCount: 2 }]);
     await kelechi.get(`/chat/channels/${c.id}`).expect(200);
     // Another company, and a contractor whose role covers one team.
     for (const outsider of [bola, grace]) {
@@ -73,25 +112,25 @@ describe('who can see a channel', () => {
     await kelechi.post(`/chat/channels/${c.id}/join`).expect(200);
     await send(kelechi, c.id, 'Rice?').expect(201);
     // A contractor can be brought in by name; someone from elsewhere cannot.
-    await kelechi.post(`/chat/channels/${c.id}/members`, { userId: id('grace') }).expect(200);
-    await send(grace, c.id, 'Yes please').expect(201);
-    expect((await kelechi.post(`/chat/channels/${c.id}/members`, { userId: id('bola') }).expect(400)).body.code).toBe('NOT_COVERED');
-    expect((await chidi.post('/chat/channels', { name: 'lunch PLANS', isPrivate: false, organisationId: org('spoteat') }).expect(409)).body.code).toBe('ALREADY_EXISTS');
+    const other = (await tunde.post('/chat/channels', { name: 'Dinner plans', isPrivate: false, organisationId: org('spoteat') }).expect(201)).body;
+    await tunde.post(`/chat/channels/${other.id}/members`, { userId: id('grace') }).expect(200);
+    await send(grace, other.id, 'Yes please').expect(201);
+    expect((await tunde.post(`/chat/channels/${other.id}/members`, { userId: id('bola') }).expect(400)).body.code).toBe('NOT_COVERED');
+    expect((await tunde.post('/chat/channels', { name: 'lunch PLANS', isPrivate: false, organisationId: org('spoteat') }).expect(409)).body.code).toBe('ALREADY_EXISTS');
   });
 
   it('keeps a department channel to the department', async () => {
-    const { chidi, seun, kelechi } = people;
+    const { chidi, seun, kelechi, tunde } = people;
     const c = await make(chidi, 'Engineering', { departmentId: t.seed.departments.get('spoteat/Engineering') });
     await seun.get(`/chat/channels/${c.id}`).expect(200);
     await kelechi.get(`/chat/channels/${c.id}`).expect(404);
-    await kelechi.post('/chat/channels', { name: 'Not mine', isPrivate: false, organisationId: org('spoteat'), departmentId: t.seed.departments.get('spoteat/Engineering') }).expect(400);
-    await kelechi.post('/chat/channels', { name: 'Not mine', isPrivate: false, organisationId: org('spotride') }).expect(400);
+    // A department of another company.
+    await tunde.post('/chat/channels', { name: 'Not there', isPrivate: false, organisationId: org('spotride'), departmentId: t.seed.departments.get('spoteat/Engineering') }).expect(400);
   });
 
   it('hides private channels and direct messages from everyone else, whatever their role', async () => {
     const { chidi, seun, adaeze, tunde, halima } = people;
-    const secret = await make(chidi, 'Pay review', { isPrivate: true });
-    await chidi.post(`/chat/channels/${secret.id}/members`, { userId: id('seun') }).expect(200);
+    const secret = await make(chidi, 'Pay review', { isPrivate: true, people: ['seun'] });
     const talk = await direct(chidi, 'seun');
     await send(chidi, secret.id, 'zebra figures').expect(201);
     const { body: dm } = await send(chidi, talk.id, 'zebra in private').expect(201);
@@ -118,10 +157,12 @@ describe('who can see a channel', () => {
   });
 
   it('follows the people of a project', async () => {
-    const { bola, seun, adaeze } = people;
+    const { bola, seun, adaeze, tunde } = people;
     const project = (await bola.post('/projects', { name: 'Night shift', key: 'NIGHT', organisationId: org('spotride') }).expect(201)).body;
     await seun.post('/chat/channels', { name: 'Night shift', isPrivate: true, projectId: project.id }).expect(404);
-    const c = (await bola.post('/chat/channels', { name: 'Night shift', isPrivate: true, projectId: project.id }).expect(201)).body;
+    // Its own manager asks an administrator.
+    await bola.post('/chat/channels', { name: 'Night shift', isPrivate: true, projectId: project.id }).expect(403);
+    const c = (await tunde.post('/chat/channels', { name: 'Night shift', isPrivate: true, projectId: project.id }).expect(201)).body;
     const emeka = await t.as('emeka', 'WORKSPACE');
     await emeka.get(`/chat/channels/${c.id}`).expect(404);
     await bola.post(`/projects/${project.id}/members`, { userId: id('emeka'), role: 'MEMBER' }).expect((r) => expect([200, 201]).toContain(r.status));
@@ -133,7 +174,7 @@ describe('who can see a channel', () => {
     await adaeze.get(`/chat/channels/${c.id}`).expect(404);
     await bola.delete(`/projects/${project.id}/members/${id('emeka')}`).expect(204);
     await emeka.get(`/chat/channels/${c.id}`).expect(404);
-    expect((await bola.post('/chat/channels', { name: 'Again', isPrivate: true, projectId: project.id }).expect(409)).body.code).toBe('ALREADY_EXISTS');
+    expect((await tunde.post('/chat/channels', { name: 'Again', isPrivate: true, projectId: project.id }).expect(409)).body.code).toBe('ALREADY_EXISTS');
   });
 
   it('puts everyone in announcements, where only managers write', async () => {
@@ -162,7 +203,7 @@ describe('who can see a channel', () => {
 
   it('takes people out of the channels of a place they leave', async () => {
     const { seun, halima } = people;
-    const c = (await seun.post('/chat/channels', { name: 'Uptime', isPrivate: true, organisationId: org('spotcloud') }).expect(201)).body;
+    const c = await make(seun, 'Uptime', { isPrivate: true, organisationId: org('spotcloud'), people: ['musa'] });
     await seun.post(`/chat/channels/${c.id}/members`, { userId: id('musa'), role: 'MANAGER' }).expect(200);
     const { memberships } = (await halima.get(`/employees/${id('seun')}`).expect(200)).body;
     const extra = memberships.find((m: any) => m.organisation.id === org('spotcloud'));
@@ -296,8 +337,7 @@ describe('live updates', () => {
 
   it('tells those in a channel, with ids only, and stops the moment someone is removed', async () => {
     const { chidi } = people;
-    const c = await make(chidi, 'Live private', { isPrivate: true });
-    await chidi.post(`/chat/channels/${c.id}/members`, { userId: id('zainab') }).expect(200);
+    const c = await make(chidi, 'Live private', { isPrivate: true, people: ['zainab'] });
     const [zainab, kelechi, own] = await Promise.all([browser('zainab'), browser('kelechi'), browser('chidi')]);
     await send(chidi, c.id, 'giraffe').expect(201);
     await Promise.all([zainab.hears('message', c.id), own.hears('message', c.id)]);

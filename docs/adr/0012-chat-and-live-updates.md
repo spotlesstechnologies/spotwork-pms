@@ -46,7 +46,11 @@ API has no route for it. Someone with access to the database itself could still 
 If the company ever needs to examine conversations, for a legal case for example, that needs its own process,
 decided by people and recorded, not a permission added quietly.
 
-`channel.manage` lets someone create announcements and company-wide channels, and manage public ones.
+Only administrators, those with `admin.access` for the place, create channels and add people to them. They still have to
+belong to a private channel before they can add anyone to it. Managers of a channel rename it, archive it, take people out
+and choose who runs it with them. Staff still join public channels by themselves, and people of a project join its channel with it.
+
+`channel.manage` lets someone manage public channels and, with `admin.access`, create announcements and company-wide ones.
 
 Contractors and guests cannot see the company around them, so public channels are not open to them either. They are
 in the channels they are added to. A company-wide channel shows its full number of people, but lists only its managers

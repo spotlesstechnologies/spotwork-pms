@@ -1,10 +1,11 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, UserPlus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api, type Schemas } from '../lib/api';
+import { fullName } from '../lib/format';
 import { useCan, useMe } from '../lib/session';
 import { EmptyState, QueryView } from '../ui/data';
 import { Dialog } from '../ui/dialog';
@@ -71,10 +72,13 @@ export function NewConversation({ open, onOpenChange }: Opened) {
   );
 }
 
+/** Administrators make channels. The API decides again. */
+export const useMakesChannels = () => useCan()('admin.access');
+
 export function NewChannel({ open, onOpenChange }: Opened) {
   const go = useOpenConversation();
   const oversees = useCan()('channel.manage');
-  const places = usePlaces();
+  const places = usePlaces('admin.access');
   return (
     <FormDialog
       open={open}
@@ -214,21 +218,32 @@ export function ForwardDialog({ message, onClose }: { message: Message; onClose:
   );
 }
 
-export function AddPerson({ channel }: { channel: Channel }) {
+export function AddPerson({ channel, compact }: { channel: Channel; /** Only the picture on a phone. */ compact?: boolean }) {
   const queries = useQueryClient();
   const [chosen, setChosen] = useState<Person[]>([]);
   return (
     <FormDialog
-      trigger="Add people"
+      trigger={
+        <>
+          <UserPlus aria-hidden /> <span className={compact ? 'max-sm:sr-only' : undefined}>Add people</span>
+        </>
+      }
       title={`Add people to ${channel.name}`}
       description={channel.isPrivate ? 'They will be able to read everything written here before.' : undefined}
       submit="Add"
       onOpenChange={() => setChosen([])}
       onSubmit={async () => {
-        for (const p of chosen) await changeChannel(queries, channel.id, '/members', 'POST', { userId: p.id });
+        if (!chosen.length) throw new Error('Choose at least one person.');
+        for (const p of chosen) {
+          await changeChannel(queries, channel.id, '/members', 'POST', { userId: p.id }).catch((e: unknown) => {
+            // Those before are in already; adding them again changes nothing.
+            throw new Error(`${fullName(p)} was not added. ${e instanceof Error ? e.message : ''}`.trim());
+          });
+        }
+        toast(chosen.length === 1 ? `${fullName(chosen[0]!)} added` : `${chosen.length} people added`);
       }}
     >
-      <PeopleChoice chosen={chosen} onChange={setChosen} />
+      <PeopleChoice chosen={chosen} onChange={setChosen} exclude={channel.people.map((p) => p.id)} hint="Everyone you choose can read and write here" />
     </FormDialog>
   );
 }

@@ -9,7 +9,7 @@ import { useCan } from '@/shared/lib/session';
 import { menuBox, menuItem } from '@/shared/shell/app-shell';
 import { Button, buttonStyles } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { NewChannel, NewConversation } from '@/shared/chat/start';
+import { NewChannel, NewConversation, useMakesChannels } from '@/shared/chat/start';
 import { NewEvent } from '@/shared/work/events';
 import { NewProject } from '@/shared/work/new-project';
 import { AskLeave } from './leave';
@@ -32,6 +32,7 @@ export interface Creation {
 /** What this person may start. The API decides again when they do. */
 export function useCreations(): Creation[] {
   const can = useCan();
+  const makesChannels = useMakesChannels();
   const router = useRouter();
   const newNote = useNewNote();
   const open = (kind: Kind) => () => useOpened.setState({ kind });
@@ -45,7 +46,7 @@ export function useCreations(): Creation[] {
     { name: 'New whiteboard', icon: Presentation, keys: 'c w', start: open('whiteboard') },
     ...(can('project.create') ? [{ name: 'New project', icon: FolderPlus, keys: 'c p', start: open('project') }] : []),
     ...(can('employee.read') ? [{ name: 'New message', icon: MessageSquarePlus, keys: 'c m', start: open('message') }] : []),
-    { name: 'New channel', icon: Hash, start: open('channel') },
+    ...(makesChannels ? [{ name: 'New channel', icon: Hash, start: open('channel') }] : []),
   ];
 }
 

@@ -92,13 +92,14 @@ test('two people talk, and each sees the other without reloading', async ({ brow
 
 test('a private channel closes at once to someone who is removed', async ({ browser }) => {
   test.setTimeout(90_000);
-  const [chidi, zainab] = await Promise.all([person(browser, 'chidi'), person(browser, 'zainab')]);
-  const [a, b] = [chidi.page, zainab.page];
+  const [halima, zainab] = await Promise.all([person(browser, 'halima'), person(browser, 'zainab')]);
+  const [a, b] = [halima.page, zainab.page];
   await nav(a).getByRole('link', { name: /Chat/ }).click();
   await a.getByRole('button', { name: 'New', exact: true }).click();
   await a.getByRole('menuitem', { name: 'Channel', exact: true }).click();
   const dialog = a.getByRole('dialog');
   await dialog.getByLabel('Name').fill('Launch week');
+  await dialog.getByLabel('For the people of').selectOption({ label: 'SpotEat' });
   await dialog.getByLabel('Who can read it').selectOption('PRIVATE');
   await expectAccessible(a, 'ws-new-channel');
   await dialog.getByRole('button', { name: 'Create channel' }).click();
@@ -115,6 +116,13 @@ test('a private channel closes at once to someone who is removed', async ({ brow
 
   await nav(b).getByRole('link', { name: /Chat/ }).click();
   await b.getByRole('link', { name: /Launch week/ }).click();
+  // Only administrators make channels and add people.
+  await expect(b.getByRole('heading', { name: 'Launch week', level: 1 })).toBeVisible();
+  await expect(b.getByRole('button', { name: 'Add people' })).toHaveCount(0);
+  await b.getByRole('button', { name: 'New', exact: true }).click();
+  await expect(b.getByRole('menuitem', { name: 'Join a channel' })).toBeVisible();
+  await expect(b.getByRole('menuitem', { name: 'Channel', exact: true })).toHaveCount(0);
+  await b.keyboard.press('Escape');
   await a.getByRole('textbox', { name: 'Message Launch week' }).pressSequentially('Ready, @zai');
   await a.getByRole('option', { name: /Zainab Yusuf/ }).waitFor();
   await a.keyboard.press('Enter');
@@ -138,7 +146,7 @@ test('a private channel closes at once to someone who is removed', async ({ brow
   await b.getByRole('button', { name: 'New', exact: true }).click();
   await b.getByRole('menuitem', { name: 'Join a channel' }).click();
   await expect(b.getByRole('dialog')).toContainText('You are in every public channel here.');
-  chidi.noErrors();
+  halima.noErrors();
   zainab.noErrors();
-  await Promise.all([chidi.context.close(), zainab.context.close()]);
+  await Promise.all([halima.context.close(), zainab.context.close()]);
 });

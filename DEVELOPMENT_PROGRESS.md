@@ -44,7 +44,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Events | Invite people, see whether they are free, answer yes, maybe or no, repeat, cancel one day or all, reminders. Company and department calendars. What is coming up shows on Home |
 | Timeline | Bars for tasks and milestones with the lines between tasks that wait for each other, and one chart of every open project. Each has a table behind it |
 | Daily reports | Tasks filled in automatically, late and missing reports, comments, approve or ask for changes, daily summary for leaders |
-| Chat | Public, private, project and announcement channels, direct and group messages. Threads, mentions, reactions, edits, pins, saved messages, forwarding, search, mute, do not disturb |
+| Chat | Public, private, project and announcement channels, direct and group messages. Only administrators create channels and add people to them. Threads, mentions, reactions, edits, pins, saved messages, forwarding, search, mute, do not disturb |
 | Live updates | Messages, typing, read receipts and who is online appear at once. Messages written while offline are sent once the connection is back |
 | Notifications | A bell on every page, a full list, emails and browser notifications. Each person chooses which, by topic |
 | Reminders | Tasks due tomorrow or overdue, late work to the project's owner, the day's report, and missing reports to managers |

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, type Schemas } from '@/shared/lib/api';
 import { formatDate, fullName } from '@/shared/lib/format';
+import { useMakesChannels } from '@/shared/chat/start';
 import { ConfirmButton } from '@/shared/ui/dialog';
 import { buttonStyles, Facts, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
@@ -76,8 +77,9 @@ export function ProjectAbout({ project: p }: { project: Project }) {
 export function ProjectChat({ project: p }: { project: Project }) {
   const router = useRouter();
   const refresh = useRefreshWork();
+  const makesChannels = useMakesChannels();
   if (p.channelId) return <Link href={`/chat/${p.channelId}`} className={buttonStyles({ variant: 'secondary', size: 'sm' })}>Open chat</Link>;
-  if (!p.canManage || p.archived) return null;
+  if (!p.canManage || p.archived || !makesChannels) return null;
   return (
     <ConfirmButton
       trigger="Start a channel"

@@ -24,7 +24,6 @@ export function Details({ channel: c, open, onOpenChange }: { channel: Channel; 
     toast(done);
   };
   const isChannel = c.kind === 'CHANNEL';
-  const canAdd = isChannel && !c.projectId && !c.archived && (c.canManage || (c.joined && !c.isPrivate));
   const place = c.projectName ? `The project ${c.projectName}` : [c.organisationName, c.departmentName].filter(Boolean).join(', ');
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={isChannel ? `About ${c.name}` : 'People here'}>
@@ -41,7 +40,7 @@ export function Details({ channel: c, open, onOpenChange }: { channel: Channel; 
           </div>
         ) : null}
         <div className="flex flex-wrap gap-2">
-          {canAdd ? <AddPerson channel={c} /> : null}
+          {c.canAdd ? <AddPerson channel={c} /> : null}
           {c.canManage ? (
             <FormDialog
               trigger="Edit"
@@ -66,7 +65,7 @@ export function Details({ channel: c, open, onOpenChange }: { channel: Channel; 
             <ConfirmButton
               trigger="Leave"
               title={`Leave ${c.name}?`}
-              description={c.isPrivate ? 'You will no longer be able to read it. Someone in it would have to add you again.' : 'You can join again whenever you like.'}
+              description={c.isPrivate ? 'You will no longer be able to read it. An administrator would have to add you again.' : 'You can join again whenever you like.'}
               confirm="Leave channel"
               onConfirm={async () => {
                 await changeChannel(queries, c.id, `/members/${me.id}`, 'DELETE');

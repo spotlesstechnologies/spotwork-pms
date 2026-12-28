@@ -69,6 +69,10 @@ export const channelInclude = (me: Principal) =>
   ({ organisation: true, members: { where: { userId: me.userId } } }) satisfies Prisma.ChannelInclude;
 type WithRights = Prisma.ChannelGetPayload<{ include: ReturnType<typeof channelInclude> }>;
 
+/** Channels are made, and people brought into them, only by administrators of the place: whoever may open the admin portal for it. */
+export const administers = (me: Principal, place: { id: string; path: string }, departmentId: string | null) =>
+  me.access.can('admin.access', { organisationId: place.id, organisationPath: place.path, departmentId });
+
 export function channelRights(me: Principal, c: Omit<WithRights, 'members'> & { members: { userId: string; role: string }[] }) {
   const mine = c.members.find((m) => m.userId === me.userId);
   const oversees =
@@ -76,7 +80,9 @@ export function channelRights(me: Principal, c: Omit<WithRights, 'members'> & { 
     c.organisation !== null &&
     me.access.can('channel.manage', { organisationId: c.organisation.id, organisationPath: c.organisation.path, departmentId: c.departmentId });
   const canManage = c.kind === 'CHANNEL' && (mine?.role === 'MANAGER' || oversees);
-  return { joined: Boolean(mine), canManage, canPost: Boolean(mine) && !c.archivedAt && (!c.announceOnly || canManage) };
+  // The people of a project's channel follow the project. An administrator still cannot let themselves into a private one.
+  const canAdd = c.kind === 'CHANNEL' && !c.projectId && !c.archivedAt && c.organisation !== null && (Boolean(mine) || !c.isPrivate) && administers(me, c.organisation, c.departmentId);
+  return { joined: Boolean(mine), canManage, canAdd, canPost: Boolean(mine) && !c.archivedAt && (!c.announceOnly || canManage) };
 }
 
 /** Locks a channel the caller may read. Messages and people of one channel change one at a time. */

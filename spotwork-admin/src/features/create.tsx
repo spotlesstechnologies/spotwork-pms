@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, FolderPlus, Hash, type LucideIcon, MessageSquarePlus, Plus, TriangleAlert, UserPlus, Video } from 'lucide-react';
 import { useState } from 'react';
 import { create } from 'zustand';
-import { NewChannel, NewConversation } from '@/shared/chat/start';
+import { NewChannel, NewConversation, useMakesChannels } from '@/shared/chat/start';
 import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
 import { useCan } from '@/shared/lib/session';
@@ -31,6 +31,7 @@ export const startNew = (kind: Kind) => useOpened.setState({ kind });
 /** What this person may start. The API decides again when they do. */
 export function useCreations(): { name: string; icon: LucideIcon; keys: string; start: () => void }[] {
   const can = useCan();
+  const makesChannels = useMakesChannels();
   const all: [may: boolean, kind: Kind, name: string, icon: LucideIcon, keys: string][] = [
     [can('project.read'), 'task', 'Assign task', Plus, 'c t'],
     [can('project.create'), 'project', 'Create project', FolderPlus, 'c p'],
@@ -38,7 +39,7 @@ export function useCreations(): { name: string; icon: LucideIcon; keys: string; 
     [true, 'event', 'Schedule meeting', Video, 'c m'],
     [can('project.read'), 'risk', 'Register risk', TriangleAlert, 'c r'],
     [can('employee.read'), 'message', 'New message', MessageSquarePlus, 'c h'],
-    [true, 'channel', 'New channel', Hash, 'c n'],
+    [makesChannels, 'channel', 'New channel', Hash, 'c n'],
   ];
   return all.filter(([may]) => may).map(([, kind, name, icon, keys]) => ({ name, icon, keys, start: () => startNew(kind) }));
 }

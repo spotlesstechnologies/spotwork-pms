@@ -17,7 +17,7 @@ import { Avatar, Button, buttonStyles } from '../ui/primitives';
 import { type Conversation, useConversations } from './data';
 import { authorOf, Body } from './message';
 import { useQuiet } from './presence';
-import { BrowseChannels, NewChannel, NewConversation } from './start';
+import { BrowseChannels, NewChannel, NewConversation, useMakesChannels } from './start';
 
 const menuItem = 'flex h-9 cursor-pointer items-center gap-3 rounded px-3 outline-none data-highlighted:bg-sunken [&_svg]:size-4';
 
@@ -36,6 +36,7 @@ export function ChatFrame({ children }: { children: ReactNode }) {
 function Sidebar({ current, hiddenOnPhone }: { current?: string; hiddenOnPhone: boolean }) {
   const router = useRouter();
   const directory = useCan()('employee.read');
+  const makesChannels = useMakesChannels();
   const conversations = useConversations();
   const [open, setOpen] = useState<'message' | 'channel' | 'browse' | null>(null);
   const opened = (what: typeof open) => ({ open: open === what, onOpenChange: (o: boolean) => setOpen(o ? what : null) });
@@ -59,9 +60,11 @@ function Sidebar({ current, hiddenOnPhone }: { current?: string; hiddenOnPhone: 
                   Message
                 </Menu.Item>
               ) : null}
-              <Menu.Item className={menuItem} onSelect={() => setOpen('channel')}>
-                Channel
-              </Menu.Item>
+              {makesChannels ? (
+                <Menu.Item className={menuItem} onSelect={() => setOpen('channel')}>
+                  Channel
+                </Menu.Item>
+              ) : null}
               <Menu.Item className={menuItem} onSelect={() => setOpen('browse')}>
                 Join a channel
               </Menu.Item>

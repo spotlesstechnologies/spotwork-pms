@@ -49,9 +49,9 @@ export function PeopleChoice({ chosen, onChange, exclude = [], withMe, hint = 'O
 }
 
 /** Where someone works, then any other company they may oversee. */
-export function usePlaces() {
+export function usePlaces(permission = 'channel.manage') {
   const me = useMe();
-  const oversees = useCan()('channel.manage');
+  const oversees = useCan()(permission);
   const organisations = useOrganisations().data;
   const places = new Map<string, string>();
   for (const { organisation: o, department: d } of me.memberships) {

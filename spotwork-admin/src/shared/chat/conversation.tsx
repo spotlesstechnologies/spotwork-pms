@@ -18,6 +18,7 @@ import { type Channel, changeChannel, loadBackTo, loadOlder, markRead, type Mess
 import { Details, PinnedMessages } from './details';
 import { useLive } from './live';
 import { Message } from './message';
+import { AddPerson } from './start';
 
 export function ConversationScreen({ id, threadId, messageId }: { id: string; threadId?: string; messageId?: string }) {
   const queries = useQueryClient();
@@ -71,6 +72,8 @@ function Header({ channel: c }: { channel: Channel }) {
         {about ? <p className="truncate text-sm text-muted">{about}</p> : null}
       </div>
       {c.kind === 'DIRECT' ? other && c.canPost ? <CallButtons channelId={c.id} name={c.name} /> : null : c.joined ? <GroupCallButtons channelId={c.id} name={c.name} people={c.peopleCount} canCall={c.canPost} /> : null}
+      {/* Announcements reach everyone without being added. */}
+      {c.canAdd && !c.announceOnly ? <AddPerson channel={c} compact /> : null}
       <Button variant="ghost" size="icon" aria-label="Pinned messages" onClick={() => setOpen('pinned')}>
         <Pin />
       </Button>
@@ -236,6 +239,7 @@ function Messages({ channel, messageId }: { channel: Channel; messageId?: string
               ) : (
                 <p className="mt-auto px-4 pt-6 pb-2 text-muted">
                   {channel.kind === 'CHANNEL' ? `This is the beginning of ${channel.name}.` : 'Only the people here can read this conversation.'}
+                  {channel.canAdd && channel.peopleCount === 1 ? ' You are the only one here. Add people to write to them and call them.' : ''}
                 </p>
               )}
               <ol className="pb-4">

@@ -82,6 +82,8 @@ export class ChannelDto extends ConversationDto {
   joined: boolean;
   canPost: boolean;
   canManage: boolean;
+  /** Administrators of its place bring people in. */
+  canAdd: boolean;
 }
 
 export class OpenChannelDto {

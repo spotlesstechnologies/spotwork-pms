@@ -8,7 +8,7 @@ import { GONE_AFTER, LiveService } from '../live/live.service.js';
 import { NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { lockProject } from '../projects/project-access.js';
-import { acquainted, channelRights, channelsFor, chatLink, conversationKey, lockChannel, openTo, placesOf, readable, staff } from './channel-access.js';
+import { acquainted, administers, channelRights, channelsFor, chatLink, conversationKey, lockChannel, openTo, placesOf, readable, staff } from './channel-access.js';
 import type {
   ChannelDto,
   ChatSettingsDto,
@@ -23,6 +23,8 @@ import type {
 
 const people = { members: { include: { user: { select: { ...personRefSelect.select, status: true } } }, orderBy: { joinedAt: 'asc' } } } satisfies Prisma.ChannelInclude;
 type WithPeople = Prisma.ChannelGetPayload<{ include: typeof people }>;
+
+const ONLY_ADMINS = 'Only administrators can create channels.';
 
 /** Channels and conversations: who is in them, and who may join. */
 @Injectable()
@@ -86,7 +88,7 @@ export class ChannelsService {
       include: { organisation: true, department: true, project: true, members: { where: { userId: me.userId } }, _count: { select: { members: true } } },
     });
     if (!found) throw notFound('That channel');
-    const { joined, canManage, canPost } = channelRights(me, found);
+    const { joined, canManage, canAdd, canPost } = channelRights(me, found);
     const members = await this.prisma.channelMember.findMany({
       where: {
         channelId: id,
@@ -128,9 +130,11 @@ export class ChannelsService {
       joined,
       canPost: canPost && other?.user.status !== 'SUSPENDED' && other?.user.status !== 'DEACTIVATED',
       canManage,
+      canAdd,
     };
   }
 
+  /** Administrators only, as is bringing people in. */
   async create(me: Principal, dto: CreateChannelDto): Promise<ChannelDto> {
     const id = await this.prisma.$transaction(async (tx) => {
       const place = dto.projectId ? await this.projectPlace(tx, me, dto) : await this.ownPlace(tx, me, dto);
@@ -200,14 +204,14 @@ export class ChannelsService {
     return this.get(me, id);
   }
 
-  /** Anyone in a public channel can bring in a colleague. In a private one, only its managers. */
+  /** Administrators bring people in. The managers of a channel choose who runs it with them. */
   async setMember(me: Principal, id: string, { userId, role }: SetChannelMemberDto): Promise<ChannelDto> {
     await this.prisma.$transaction(async (tx) => {
-      const { channel, joined, canManage } = await lockChannel(tx, me, id);
+      const { channel, canManage, canAdd } = await lockChannel(tx, me, id);
       if (channel.kind !== 'CHANNEL') throw conflict('FIXED_PEOPLE', 'Start a new conversation to include someone else.');
       if (channel.projectId) throw conflict('PROJECT_CHANNEL', 'People join and leave this channel with the project.');
       if (channel.archivedAt) throw conflict('CHANNEL_ARCHIVED', 'This channel is archived.');
-      if (!canManage && (channel.isPrivate || !joined || role)) throw forbidden();
+      if (role && !canManage) throw forbidden();
       const key = { channelId_userId: { channelId: id, userId } };
       const existing = await tx.channelMember.findUnique({ where: key });
       if (existing) {
@@ -215,6 +219,7 @@ export class ChannelsService {
         if (role === 'MEMBER') await this.assertManaged(tx, id, userId);
         await tx.channelMember.update({ where: key, data: { role } });
       } else {
+        if (!canAdd) throw forbidden('Only administrators can add people to a channel.');
         const covers = await tx.channel.count({ where: { AND: [{ id }, channelsFor(await placesOf(tx, userId))] } });
         const active = await tx.user.count({ where: { id: userId, status: { in: ['ACTIVE', 'INVITED'] } } });
         if (!covers || !active) throw badRequest('NOT_COVERED', 'That person does not work where this channel belongs.');
@@ -323,6 +328,8 @@ export class ChannelsService {
   private async projectPlace(tx: Tx, me: Principal, dto: CreateChannelDto) {
     const { project } = await lockProject(tx, me, dto.projectId!, 'plan');
     if (dto.wide || dto.announceOnly) throw badRequest('INVALID_CHANNEL', 'A project channel is for the people of the project.');
+    const organisation = await tx.organisation.findUniqueOrThrow({ where: { id: project.organisationId } });
+    if (!administers(me, organisation, project.departmentId)) throw forbidden(ONLY_ADMINS);
     if (await tx.channel.count({ where: { projectId: project.id } })) throw conflict('ALREADY_EXISTS', 'This project already has a channel.');
     const members = await tx.projectMember.findMany({ where: { projectId: project.id } });
     return {
@@ -337,10 +344,9 @@ export class ChannelsService {
     if (!organisationId) throw badRequest('INVALID_PLACE', 'Choose where the channel belongs.');
     const organisation = await tx.organisation.findFirst({ where: { id: organisationId, archivedAt: null } });
     const department = departmentId ? await tx.department.findFirst({ where: { id: departmentId, organisationId, archivedAt: null } }) : null;
-    const places = await placesOf(tx, me.userId);
-    const oversees = organisation && me.access.can('channel.manage', { organisationId, organisationPath: organisation.path, departmentId });
-    const here = places.organisations.includes(organisationId) && (!departmentId || places.departments.includes(departmentId));
-    if (!organisation || (departmentId && !department) || (!here && !oversees)) throw badRequest('INVALID_PLACE', 'Choose a company or department where you work.');
+    if (!organisation || (departmentId && !department)) throw badRequest('INVALID_PLACE', 'Choose a company or department that is in use.');
+    if (!administers(me, organisation, departmentId)) throw forbidden(ONLY_ADMINS);
+    const oversees = me.access.can('channel.manage', { organisationId, organisationPath: organisation.path, departmentId });
     if ((wide || announceOnly) && !oversees) throw forbidden('Only people who manage channels can reach everyone.');
     if (wide && departmentId) throw badRequest('INVALID_CHANNEL', 'A department channel cannot cover other companies.');
     if (announceOnly && dto.isPrivate) throw badRequest('INVALID_CHANNEL', 'Announcements are for everyone, so they cannot be private.');

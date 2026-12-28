@@ -149,7 +149,7 @@ test('a channel is called, and everyone hears and sees everyone', async ({ brows
   await dialog.getByLabel('Who can read it').selectOption({ label: 'Only people who are added' });
   await dialog.getByRole('button', { name: 'Create channel' }).click();
   await expect(a.getByRole('heading', { name: 'Launch room', level: 1 })).toBeVisible();
-  await a.getByRole('button', { name: 'About this channel' }).click();
+  await expect(a.getByText('You are the only one here.')).toBeVisible();
   await a.getByRole('button', { name: 'Add people' }).click();
   const adding = a.getByRole('dialog', { name: 'Add people to Launch room' });
   for (const name of ['Zainab', 'Seun']) {
@@ -158,7 +158,7 @@ test('a channel is called, and everyone hears and sees everyone', async ({ brows
   }
   await adding.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(adding).toHaveCount(0);
-  await a.keyboard.press('Escape');
+  await expect(a.getByText('You are the only one here.')).toHaveCount(0);
 
   await a.getByRole('button', { name: 'Audio call with everyone in Launch room' }).click();
   const [wa, wb, wc] = [a, b, c].map((p) => p.getByRole('region', { name: 'Call with Launch room' })) as [ReturnType<Page['getByRole']>, ReturnType<Page['getByRole']>, ReturnType<Page['getByRole']>];
