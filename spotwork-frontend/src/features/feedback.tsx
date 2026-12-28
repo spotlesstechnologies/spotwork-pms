@@ -12,7 +12,7 @@ import { FormDialog } from '@/shared/ui/form-dialog';
 import { PersonPicker } from '@/shared/ui/person-picker';
 import { Avatar, Badge, Button, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
-import { AddMark, useRefreshGoals } from './objectives';
+import { AddMark, useRefreshGoals } from '@/shared/work/goal-parts';
 
 const VIEWS = { THANKS: ['Thanks', 'Nobody has been thanked here yet. Be the first.'], RECEIVED: ['For me', 'Nobody has written to you yet.'], GIVEN: ['From me', 'You have not written to anyone yet.'] } as const;
 type View = keyof typeof VIEWS;

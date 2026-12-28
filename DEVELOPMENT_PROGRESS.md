@@ -57,7 +57,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Attendance | Clock in and out, corrections that someone else agrees to, a view of the day for managers. Nothing is recorded that people did not enter themselves |
 | Timesheets | Hours on tasks and other work by the week, sent for approval. Approved hours can be exported for payroll as CSV |
 | Forms, surveys and polls | Eight kinds of question, conditions, templates, anonymous answers, results with charts, CSV. An answer can start a request |
-| Goals and KPIs | Objectives for a company, department, team or person, with key results, check-ins and pace. A key result can follow a project. Weekly or monthly KPIs, entered or worked out |
+| Goals and KPIs | Objectives for a company, department, team or person, with key results, check-ins and pace. A key result can follow a project. Weekly or monthly KPIs, entered or worked out. In the admin portal, "Performance & KPIs" shows those of companies, departments and teams, never personal ones |
 | Joining and leaving | Checklists for people who start or leave, from the standard steps of each company. Everyone sees and ticks only their own steps and is reminded. When someone leaves: what stays behind, and handing over people, projects and tasks to a colleague. No account changes by itself |
 | Organisation chart | Who reports to whom, drawn from the line managers in the profiles, for the people one may see |
 | Equipment | What belongs to each company, by the number on its label, and who has it. The person confirms that they got it. The history stays, and the leaving checklist lists what must come back |

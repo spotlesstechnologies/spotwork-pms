@@ -61,6 +61,10 @@ export class ObjectiveQuery extends PageQuery {
   @IsOptional() @IsUUID()
   organisationId?: string;
 
+  /** Its own goals, and those of its teams. */
+  @IsOptional() @IsUUID()
+  departmentId?: string;
+
   @IsOptional() @IsUUID()
   personId?: string;
 }
@@ -100,6 +104,8 @@ export class ObjectiveSummaryDto {
   keyResults: KeyResultDto[];
   @ApiProperty({ enum: GoalOutcome, enumName: 'GoalOutcome', nullable: true })
   outcome: GoalOutcome | null;
+  /** Say how far it has come. */
+  canCheckIn: boolean;
 }
 
 export class ObjectivePageDto {
@@ -136,8 +142,6 @@ export class ObjectiveDto extends ObjectiveSummaryDto {
   checkIns: CheckInDto[];
   /** Change what it says. */
   canEdit: boolean;
-  /** Say how far it has come. */
-  canCheckIn: boolean;
 }
 
 export class KeyResultInputDto {
@@ -238,6 +242,10 @@ export class KpiQuery extends PageQuery {
 
   @IsOptional() @IsUUID()
   organisationId?: string;
+
+  /** Its own KPIs, and those of its teams. */
+  @IsOptional() @IsUUID()
+  departmentId?: string;
 
   @IsOptional() @IsUUID()
   personId?: string;

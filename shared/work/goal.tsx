@@ -3,32 +3,36 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { api, type Schemas } from '@/shared/lib/api';
-import { formatDate, formatDateTime, fullName } from '@/shared/lib/format';
-import { EmptyState, QueryView } from '@/shared/ui/data';
-import { ConfirmButton } from '@/shared/ui/dialog';
-import { Badge, Facts, PageHeader, Panel } from '@/shared/ui/primitives';
-import { toast } from '@/shared/ui/toast';
-import { CheckIn, CloseObjective, EditObjective } from './objective-forms';
-import { amount, GoalState, ProgressBar, useRefreshGoals } from './objectives';
+import { api, type Schemas } from '../lib/api';
+import { formatDate, formatDateTime, fullName } from '../lib/format';
+import { EmptyState, QueryView } from '../ui/data';
+import { ConfirmButton } from '../ui/dialog';
+import { Badge, Facts, PageHeader, Panel } from '../ui/primitives';
+import { toast } from '../ui/toast';
+import { CheckIn, CloseObjective, EditObjective } from './goal-forms';
+import { amount, GoalState, ProgressBar, useRefreshGoals } from './goal-parts';
 
 type Objective = Schemas['ObjectiveDto'];
+interface Back {
+  name: string;
+  href: string;
+}
 const link = 'font-medium text-primary underline-offset-2 hover:underline';
 
-export function GoalPage({ id }: { id: string }) {
+/** `back` is the page with all goals, where it is not that of the staff app. */
+export function GoalPage({ id, back }: { id: string; back?: Back }) {
   const goal = useQuery({ queryKey: ['objectives', 'one', id], queryFn: () => api<Objective>(`/objectives/${id}`) });
-  return <QueryView query={goal}>{(g) => <Goal goal={g} />}</QueryView>;
+  return <QueryView query={goal}>{(g) => <Goal goal={g} back={back ?? { name: 'Goals and KPIs', href: g.level === 'PERSON' ? '/goals' : '/goals?view=company' }} />}</QueryView>;
 }
 
-function Goal({ goal: g }: { goal: Objective }) {
+function Goal({ goal: g, back }: { goal: Objective; back: Back }) {
   const refresh = useRefreshGoals();
   const router = useRouter();
-  const list = g.level === 'PERSON' ? '/goals' : '/goals?view=company';
   return (
     <>
       <p className="mb-4 text-sm">
-        <Link href={list} className="font-medium text-primary underline">
-          Goals and KPIs
+        <Link href={back.href} className="font-medium text-primary underline">
+          {back.name}
         </Link>
       </p>
       <PageHeader
@@ -64,7 +68,7 @@ function Goal({ goal: g }: { goal: Objective }) {
                   confirm="Delete goal"
                   onConfirm={async () => {
                     await api(`/objectives/${g.id}`, { method: 'DELETE' });
-                    router.push(list);
+                    router.push(back.href);
                     await refresh();
                     toast('Goal deleted');
                   }}

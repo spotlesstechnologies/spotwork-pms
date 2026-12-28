@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { GoalPage } from '@/features/objective';
+import { GoalPage } from '@/shared/work/goal';
 
 export const metadata: Metadata = { title: 'Goal' };
 

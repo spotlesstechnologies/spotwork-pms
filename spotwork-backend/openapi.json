@@ -9108,6 +9108,16 @@
             }
           },
           {
+            "name": "departmentId",
+            "required": false,
+            "in": "query",
+            "description": "Its own goals, and those of its teams.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "personId",
             "required": false,
             "in": "query",
@@ -9434,6 +9444,16 @@
             "name": "organisationId",
             "required": false,
             "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "required": false,
+            "in": "query",
+            "description": "Its own KPIs, and those of its teams.",
             "schema": {
               "format": "uuid",
               "type": "string"
@@ -26970,6 +26990,10 @@
             "items": {
               "$ref": "#/components/schemas/KeyResultDto"
             }
+          },
+          "canCheckIn": {
+            "type": "boolean",
+            "description": "Say how far it has come."
           }
         },
         "required": [
@@ -26983,7 +27007,8 @@
           "startDate",
           "endDate",
           "progress",
-          "keyResults"
+          "keyResults",
+          "canCheckIn"
         ]
       },
       "ObjectivePageDto": {
@@ -27294,6 +27319,10 @@
               "$ref": "#/components/schemas/KeyResultDto"
             }
           },
+          "canCheckIn": {
+            "type": "boolean",
+            "description": "Say how far it has come."
+          },
           "why": {
             "type": "string"
           },
@@ -27332,10 +27361,6 @@
           "canEdit": {
             "type": "boolean",
             "description": "Change what it says."
-          },
-          "canCheckIn": {
-            "type": "boolean",
-            "description": "Say how far it has come."
           }
         },
         "required": [
@@ -27350,14 +27375,14 @@
           "endDate",
           "progress",
           "keyResults",
+          "canCheckIn",
           "why",
           "closingNote",
           "closedAt",
           "parent",
           "children",
           "checkIns",
-          "canEdit",
-          "canCheckIn"
+          "canEdit"
         ]
       },
       "UpdateObjectiveDto": {

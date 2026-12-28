@@ -9,6 +9,9 @@ manager and holders of `performance.manage`. Administrators do not hold it.
 
 Whoever leads a department or team sets its goals, as does anyone with `objective.manage` there. People set their own, and their manager may.
 
+The admin portal has a page for the goals and KPIs of places, "Performance & KPIs". It leaves out personal goals, reviews and feedback, for everybody:
+those are read in the staff app. The owner's prototype let people type progress and health there. We kept them worked out, as below.
+
 ## Progress is worked out, never typed
 
 An objective has key results with a start and a target. Progress is how far each has come, on average. It is compared with the time that has passed: up to

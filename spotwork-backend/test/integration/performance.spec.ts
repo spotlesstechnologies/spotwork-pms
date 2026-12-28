@@ -48,6 +48,15 @@ describe('goals', () => {
     await set(chidi, { ...team, level: 'DEPARTMENT', teamId: undefined, title: 'Department goal' });
     await chidi.post('/objectives', goal({ ...team, level: 'COMPANY' })).expect(403);
     await set(ceo, { ...team, level: 'COMPANY', title: 'Company goal' });
+    // Those of a department include its teams.
+    const inDepartment = async (who: Caller) => (await who.get(`/objectives?view=COMPANY&departmentId=${place.departmentId}&pageSize=100`).expect(200)).body.items;
+    const names = (await inDepartment(ceo)).map((o: any) => o.title);
+    expect(names).toEqual(expect.arrayContaining(['Team goal', 'Department goal']));
+    expect(names).not.toContain('Company goal');
+    // Whoever may say how far it came is told so in the list.
+    const teamGoal = async (who: Caller) => (await inDepartment(who)).find((o: any) => o.title === 'Team goal');
+    expect(await teamGoal(amara)).toMatchObject({ canCheckIn: true });
+    expect(await teamGoal(seun)).toMatchObject({ canCheckIn: false });
     const places = async (who: Caller) => (await who.get('/objectives/places').expect(200)).body.items;
     expect((await places(seun)).map((p: any) => p.name)).toEqual(['Me']);
     expect((await places(amara)).map((p: any) => p.level)).toContain('TEAM');

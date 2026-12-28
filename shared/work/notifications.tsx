@@ -52,11 +52,11 @@ const opened = (queries: QueryClient, n: Item) => {
   if (!n.read) void markRead(queries, { ids: [n.id] }).catch(() => undefined);
 };
 
-/** Sections of the staff app, such as "forms", which the administration portal has no pages for. */
+/** Parts of the staff app, such as "forms" or "goals/reviews", which the administration portal has no pages for. */
 interface Elsewhere {
   staffOnly?: string[];
 }
-const isElsewhere = (n: Item, staffOnly: string[] = []) => staffOnly.includes(n.link.split(/[/?#]/)[1] ?? '');
+const isElsewhere = (n: Item, staffOnly: string[] = []) => staffOnly.some((part) => n.link.startsWith(`/${part}`) && !/^[\w-]/.test(n.link.slice(part.length + 1)));
 
 /** In the header of every page. */
 export function NotificationBell({ staffOnly }: Elsewhere) {

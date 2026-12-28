@@ -52,13 +52,14 @@ export class ObjectivesService {
   }
 
   async list(me: Principal, q: ObjectiveQuery): Promise<ObjectivePageDto> {
-    const { state, search, organisationId, personId, page, pageSize } = q;
+    const { state, search, organisationId, departmentId, personId, page, pageSize } = q;
     const where: Prisma.ObjectiveWhereInput = {
       AND: [
         await visibleGoals(this.prisma, me),
         viewOf(me, q.view),
         { closedAt: state === 'OPEN' ? null : { not: null } },
         organisationId ? { organisation: { path: { contains: `/${organisationId}/` } } } : {},
+        departmentId ? { departmentId } : {},
         personId ? { personId } : {},
         search ? { title: { contains: search, mode: 'insensitive' } } : {},
       ],
@@ -93,7 +94,6 @@ export class ObjectivesService {
       children: related.filter((r) => r.parentId === id).map(toRelated),
       checkIns: checkIns.map((c) => ({ id: c.id, keyResultId: c.keyResultId, value: c.value.toNumber(), note: c.note, author: toPersonRef(c.author), createdAt: c.createdAt })),
       canEdit: maySet(me, o),
-      canCheckIn: mayKeep(me, o) && !o.closedAt,
     };
   }
 
@@ -278,6 +278,7 @@ export class ObjectivesService {
         pace: paceOf(progress, elapsed(o.startDate, o.endDate, now)),
         keyResults: results,
         outcome: o.outcome,
+        canCheckIn: mayKeep(me, o) && !o.closedAt,
       };
     });
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Building2, CalendarDays, ChartLine, ClipboardList, Clock, Columns3, FolderKanban, HeartPulse, House, KeyRound, Landmark, Laptop, ListChecks, MessagesSquare, Network, Plug, ScrollText, Settings, ShieldCheck, Sparkles, Stamp, TriangleAlert, UserCheck, Users, Video, Workflow, Zap } from 'lucide-react';
+import { Activity, Building2, CalendarDays, ChartLine, ClipboardList, Clock, Columns3, FolderKanban, Goal, HeartPulse, House, KeyRound, Landmark, Laptop, ListChecks, MessagesSquare, Network, Plug, ScrollText, Settings, ShieldCheck, Sparkles, Stamp, TriangleAlert, UserCheck, Users, Video, Workflow, Zap } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { GroupCompanies } from '@/features/companies';
 import { CreateDialogs, CreateMenu, useCreations } from '@/features/create';
@@ -46,6 +46,7 @@ const config: ShellConfig = {
     },
     { section: 'Executive', href: '/operations', label: 'Operations Command', icon: Activity, permission: 'project.read', key: 'c' },
     { section: 'Executive', href: '/employees', label: 'Teams & Employees', icon: Users, permission: 'employee.read', key: 'e' },
+    { section: 'Executive', href: '/goals', label: 'Performance & KPIs', icon: Goal, key: 'g' },
     { section: 'Executive', href: '/finance', label: 'Finance & Revenue', icon: Landmark, permission: 'executive.view' },
     { section: 'Executive', href: '/analytics', label: 'Reports & Analytics', icon: ChartLine, permission: 'analytics.view', key: 'y' },
     { section: 'Executive', href: '/requests', label: 'Approvals & Requests', icon: Stamp, Badge: RequestsBadge, key: 'q' },

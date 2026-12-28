@@ -3,14 +3,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { useState } from 'react';
-import { api, type Schemas } from '@/shared/lib/api';
-import { companyToday, formatDate, shiftDay } from '@/shared/lib/format';
-import { Checkbox, Field, Input, Select, Textarea } from '@/shared/ui/form';
-import { FormDialog } from '@/shared/ui/form-dialog';
-import { Button } from '@/shared/ui/primitives';
-import { toast } from '@/shared/ui/toast';
-import { weekOf } from '@/shared/work/work-time';
-import { AddMark, amount, OUTCOMES, useOpenGoal, usePlaces, useRefreshGoals } from './objectives';
+import { api, type Schemas } from '../lib/api';
+import { companyToday, formatDate, shiftDay } from '../lib/format';
+import { useMe } from '../lib/session';
+import { Checkbox, Field, Input, Select, Textarea } from '../ui/form';
+import { FormDialog } from '../ui/form-dialog';
+import { PersonPicker } from '../ui/person-picker';
+import { Button } from '../ui/primitives';
+import { toast } from '../ui/toast';
+import { AddMark, amount, OUTCOMES, useGoalPlaces, useOpenGoal, useRefreshGoals } from './goal-parts';
+import { weekOf } from './work-time';
 
 type Objective = Schemas['ObjectiveDto'];
 type Kpi = Schemas['KpiDto'];
@@ -18,7 +20,7 @@ type Kpi = Schemas['KpiDto'];
 /** Which places a dialog offers: people, or companies, departments and teams. */
 type Level = 'person' | 'place';
 function PlaceField({ level, personId }: { level: Level; personId?: string }) {
-  const places = usePlaces();
+  const places = useGoalPlaces();
   const options = (places.data?.items ?? []).flatMap((p, at) => ((p.level === 'PERSON') === (level === 'person') ? [{ ...p, at }] : []));
   if (!options.length) return places.isSuccess ? <p className="text-muted">You can set goals only for yourself, for people who report to you, and for teams or departments you lead.</p> : null;
   return (
@@ -34,12 +36,19 @@ function PlaceField({ level, personId }: { level: Level; personId?: string }) {
   );
 }
 function usePlaceOf() {
-  const places = usePlaces().data?.items;
+  const places = useGoalPlaces().data?.items;
   return (at: string | undefined) => {
     const p = places?.[Number(at)];
     return p ? { level: p.level, organisationId: p.organisationId, departmentId: p.departmentId, teamId: p.teamId, personId: p.personId } : { level: 'PERSON' as const };
   };
 }
+
+/** Someone's own goals are always their own to answer for. */
+function OwnerField({ level, value }: { level: Level; value?: Schemas['PersonRefDto'] | null }) {
+  const me = useMe();
+  return level === 'place' ? <PersonPicker name="ownerId" label="Who is accountable?" defaultValue={value === undefined ? me : value} required /> : null;
+}
+const ownerOf = (v: Record<string, string>) => (v.ownerId ? { ownerId: v.ownerId } : {});
 
 interface Draft {
   key: number;
@@ -123,8 +132,8 @@ function Parent({ level, exclude, value }: { level: Level; exclude?: string; val
   );
 }
 
-export function NewObjective({ level, personId }: { level: Level; personId?: string }) {
-  const places = usePlaces();
+export function NewObjective({ level, personId, name = 'New goal' }: { level: Level; personId?: string; name?: string }) {
+  const places = useGoalPlaces();
   const placeOf = usePlaceOf();
   const open = useOpenGoal();
   const [rows, setRows] = useState<Draft[]>([blank(0)]);
@@ -133,17 +142,18 @@ export function NewObjective({ level, personId }: { level: Level; personId?: str
   if (level === 'place' && !places.data?.items.some((p) => p.level !== 'PERSON')) return null;
   return (
     <FormDialog
-      trigger={<AddMark>New goal</AddMark>}
+      trigger={<AddMark>{name}</AddMark>}
       variant="primary"
-      title="New goal"
+      title={name}
       submit="Create goal"
       onSubmit={async (v) => {
-        const goal = await api<Objective>('/objectives', { method: 'POST', body: { ...placeOf(v.place), title: v.title, why: v.why, startDate: v.startDate, endDate: v.endDate, parentId: v.parentId || null, keyResults: toInputs(rows) } });
+        const goal = await api<Objective>('/objectives', { method: 'POST', body: { ...placeOf(v.place), ...ownerOf(v), title: v.title, why: v.why, startDate: v.startDate, endDate: v.endDate, parentId: v.parentId || null, keyResults: toInputs(rows) } });
         setRows([blank(0)]);
         await open(goal.id);
       }}
     >
       <PlaceField level={level} personId={personId} />
+      <OwnerField level={level} />
       <Field label="What do you want to reach?">
         <Input name="title" required minLength={3} maxLength={200} />
       </Field>
@@ -176,7 +186,7 @@ export function EditObjective({ goal: g }: { goal: Objective }) {
       title="Edit this goal"
       submit="Save changes"
       onSubmit={async (v) => {
-        await api(`/objectives/${g.id}`, { method: 'PATCH', body: { title: v.title, why: v.why, startDate: v.startDate, endDate: v.endDate, parentId: v.parentId || null, ...(fixed ? {} : { keyResults: toInputs(rows) }) } });
+        await api(`/objectives/${g.id}`, { method: 'PATCH', body: { ...ownerOf(v), title: v.title, why: v.why, startDate: v.startDate, endDate: v.endDate, parentId: v.parentId || null, ...(fixed ? {} : { keyResults: toInputs(rows) }) } });
         await refresh();
         toast('Goal saved');
       }}
@@ -195,13 +205,14 @@ export function EditObjective({ goal: g }: { goal: Objective }) {
           <Input name="endDate" type="date" required defaultValue={g.endDate.slice(0, 10)} />
         </Field>
       </div>
+      <OwnerField level={g.level === 'PERSON' ? 'person' : 'place'} value={g.owner} />
       {fixed ? <p className="text-sm text-muted">Its key results follow a project that you cannot open, so they stay as they are.</p> : <KeyResults rows={rows} onChange={setRows} />}
       <Parent level={g.level === 'PERSON' ? 'person' : 'place'} exclude={g.id} value={g.parent?.id} />
     </FormDialog>
   );
 }
 
-export function CheckIn({ goal: g }: { goal: Objective }) {
+export function CheckIn({ goal: g, name = 'Update progress', quiet }: { goal: Schemas['ObjectiveSummaryDto']; name?: string; /** One of many on a page. */ quiet?: boolean }) {
   const refresh = useRefreshGoals();
   const byHand = g.keyResults.filter((k) => !k.automatic);
   const [id, setId] = useState(byHand[0]?.id ?? '');
@@ -209,9 +220,11 @@ export function CheckIn({ goal: g }: { goal: Objective }) {
   if (!k) return null;
   return (
     <FormDialog
-      trigger="Update progress"
-      variant="primary"
+      trigger={name}
+      label={quiet ? `${name}: ${g.title}` : undefined}
+      variant={quiet ? 'secondary' : 'primary'}
       title="How far has it come?"
+      description={quiet ? g.title : undefined}
       submit="Save update"
       onSubmit={async (v) => {
         await api(`/objectives/${g.id}/check-ins`, { method: 'POST', body: { keyResultId: k.id, value: Number(v.value), note: v.note } });
@@ -276,7 +289,7 @@ const SOURCES: Record<Schemas['KpiMetric'], { name: string; unit: string; lower?
 };
 
 export function NewKpi({ level, personId }: { level: Level; personId?: string }) {
-  const places = usePlaces();
+  const places = useGoalPlaces();
   const placeOf = usePlaceOf();
   const refresh = useRefreshGoals();
   const [metric, setMetric] = useState<Schemas['KpiMetric'] | ''>('');
@@ -291,13 +304,14 @@ export function NewKpi({ level, personId }: { level: Level; personId?: string })
       onSubmit={async (v, data) => {
         await api('/kpis', {
           method: 'POST',
-          body: { ...placeOf(v.place), name: v.name, about: v.about, unit: source?.unit ?? v.unit ?? '', cadence: v.cadence, target: Number(v.target), lowerIsBetter: source ? Boolean(source.lower) : data.has('lower'), metric: metric || null },
+          body: { ...placeOf(v.place), ...ownerOf(v), name: v.name, about: v.about, unit: source?.unit ?? v.unit ?? '', cadence: v.cadence, target: Number(v.target), lowerIsBetter: source ? Boolean(source.lower) : data.has('lower'), metric: metric || null },
         });
         await refresh();
         toast('KPI created');
       }}
     >
       <PlaceField level={level} personId={personId} />
+      <OwnerField level={level} />
       <Field label="Where does the figure come from?">
         <Select value={metric} onChange={(e) => setMetric(e.target.value as typeof metric)}>
           <option value="">People enter it</option>

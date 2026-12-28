@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Building2, CalendarClock, CalendarDays, ChartNoAxesColumn, CircleCheckBig, ClipboardList, Clock, FolderKanban, Landmark, ListChecks, type LucideIcon, Sparkles, TriangleAlert, Users } from 'lucide-react';
+import { Activity, Building2, CalendarClock, CalendarDays, ChartNoAxesColumn, CircleCheckBig, ClipboardList, Clock, FolderKanban, Goal, Landmark, ListChecks, type LucideIcon, Sparkles, TriangleAlert, Users } from 'lucide-react';
 import Link from 'next/link';
 import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
@@ -179,12 +179,13 @@ function KeyReports() {
     [can('executive.view'), 'Finance', '/finance', Landmark, 'bg-warn-soft text-warn'],
     [can('project.read'), 'Project status', '/projects', FolderKanban, 'bg-violet-soft text-violet'],
     [can('report.review'), 'Daily reports', '/reports', ClipboardList, 'bg-good-soft text-good'],
+    [true, 'Performance', '/goals', Goal, 'bg-violet-soft text-violet'],
     [can('project.read'), 'Risks', '/risks', TriangleAlert, 'bg-bad-soft text-bad'],
     [can('organisation.read'), 'Companies', '/organisations', Building2, 'bg-sunken text-ink'],
   ];
   return (
     <Panel title="Key Reports" icon={ChartNoAxesColumn}>
-      <ul className="grid grid-cols-3 gap-2.5 p-4 sm:grid-cols-4 lg:grid-cols-7">
+      <ul className="grid grid-cols-2 gap-2.5 p-4 sm:grid-cols-4">
         {all.filter(([may]) => may).map(([, name, href, Icon, look]) => (
           <li key={name}>
             <Link href={href} className={cn('flex h-full min-h-19 flex-col items-center justify-center gap-2 rounded-lg p-2 text-center text-xs font-semibold hover:brightness-97', look)}>

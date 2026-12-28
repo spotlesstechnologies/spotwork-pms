@@ -31,13 +31,14 @@ export class KpisService {
     private readonly measures: MeasureService,
   ) {}
 
-  async list(me: Principal, { view, organisationId, personId, search, page, pageSize }: KpiQuery): Promise<KpiPageDto> {
+  async list(me: Principal, { view, organisationId, departmentId, personId, search, page, pageSize }: KpiQuery): Promise<KpiPageDto> {
     const where: Prisma.KpiWhereInput = {
       AND: [
         { archivedAt: null },
         await visibleGoals(this.prisma, me),
         viewOf(me, view),
         organisationId ? { organisation: { path: { contains: `/${organisationId}/` } } } : {},
+        departmentId ? { departmentId } : {},
         personId ? { personId } : {},
         search ? { name: { contains: search, mode: 'insensitive' } } : {},
       ],

@@ -14,8 +14,9 @@ import { FormDialog } from '@/shared/ui/form-dialog';
 import { Badge, Button, Facts, Notice, PageHeader, Panel, type Tone } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { GiveFeedback } from './feedback';
-import { NewKpi, NewObjective } from './objective-forms';
-import { GoalList, KpiList, ProgressBar, useRefreshGoals } from './objectives';
+import { NewKpi, NewObjective } from '@/shared/work/goal-forms';
+import { ProgressBar, useRefreshGoals } from '@/shared/work/goal-parts';
+import { GoalList, KpiList } from '@/shared/work/goals';
 
 type Review = Schemas['ReviewDto'];
 type Performance = Schemas['PersonPerformanceDto'];

@@ -8206,6 +8206,8 @@ export interface components {
             /** @description The average of its key results, 0 to 100. */
             progress: number;
             keyResults: components["schemas"]["KeyResultDto"][];
+            /** @description Say how far it has come. */
+            canCheckIn: boolean;
         };
         ObjectivePageDto: {
             items: components["schemas"]["ObjectiveSummaryDto"][];
@@ -8311,6 +8313,8 @@ export interface components {
             /** @description The average of its key results, 0 to 100. */
             progress: number;
             keyResults: components["schemas"]["KeyResultDto"][];
+            /** @description Say how far it has come. */
+            canCheckIn: boolean;
             why: string;
             closingNote: string;
             /** Format: date-time */
@@ -8323,8 +8327,6 @@ export interface components {
             checkIns: components["schemas"]["CheckInDto"][];
             /** @description Change what it says. */
             canEdit: boolean;
-            /** @description Say how far it has come. */
-            canCheckIn: boolean;
         };
         UpdateObjectiveDto: {
             title?: string;
@@ -15877,6 +15879,8 @@ export interface operations {
                 view: "MINE" | "COMPANY" | "PEOPLE";
                 state?: "OPEN" | "CLOSED";
                 organisationId?: string;
+                /** @description Its own goals, and those of its teams. */
+                departmentId?: string;
                 personId?: string;
                 page: number;
                 pageSize: number;
@@ -16081,6 +16085,8 @@ export interface operations {
             query: {
                 view: "MINE" | "COMPANY" | "PEOPLE";
                 organisationId?: string;
+                /** @description Its own KPIs, and those of its teams. */
+                departmentId?: string;
                 personId?: string;
                 page: number;
                 pageSize: number;
