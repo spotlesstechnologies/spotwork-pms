@@ -158,6 +158,10 @@ model User {
   lockedUntil       DateTime?  @db.Timestamptz(3)
   lastLoginAt       DateTime?  @db.Timestamptz(3)
   passwordChangedAt DateTime?  @db.Timestamptz(3)
+  /// From before a link that someone else made was used. It proves who they are, and is kept no longer than hrHiddenSince.
+  earlierPasswordHash String?
+  /// Since such a link was used, their older messages with HR are hidden from the account (ADR 0034).
+  hrHiddenSince     DateTime?  @db.Timestamptz(3)
   createdAt         DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime   @updatedAt @db.Timestamptz(3)
 
@@ -418,6 +422,8 @@ model UserToken {
   id        String        @id @default(uuid(7)) @db.Uuid
   userId    String        @db.Uuid
   type      UserTokenType
+  /// Given to an administrator to pass on, not emailed to the person.
+  handed    Boolean       @default(false)
   tokenHash String        @unique @db.VarChar(64)
   expiresAt DateTime      @db.Timestamptz(3)
   usedAt    DateTime?     @db.Timestamptz(3)

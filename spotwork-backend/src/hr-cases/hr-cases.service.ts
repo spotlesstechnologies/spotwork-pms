@@ -10,7 +10,7 @@ import { FilesService } from '../files/files.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
-import { entriesFor, handledCases, ownCases, readersFor, withoutReader } from './hr-case-access.js';
+import { entriesFor, handledCases, hiddenSince, linkTo, ownCases, readersFor, withoutReader } from './hr-case-access.js';
 import type {
   AddHrEntryDto,
   ChooseReaderDto,
@@ -39,7 +39,6 @@ const entryInclude = { author: personRefSelect, files: filesInclude } satisfies 
 
 const HOUR = 3_600_000;
 /** What a phone or an inbox shows gives away neither whom nor what it is about. */
-const linkTo = (id: string) => `/hr-cases/${id}`;
 
 /**
  * Confidential records of HR about a person. The audit log keeps that a case was opened, read or changed
@@ -167,12 +166,12 @@ export class HrCasesService {
   }
 
   async mine(me: Principal): Promise<MyHrCasesDto> {
-    const rows = await this.prisma.hrCase.findMany({ where: ownCases(me.userId), include: { entries: { ...last, where: entriesFor(me.userId) } }, orderBy: { number: 'desc' } });
-    return { items: rows.map((r) => toMine(r)), total: rows.length };
+    const rows = await this.prisma.hrCase.findMany({ where: await ownCases(this.prisma, me.userId), include: { entries: { ...last, where: entriesFor(me.userId) } }, orderBy: { number: 'desc' } });
+    return { items: rows.map((r) => toMine(r)), total: rows.length, hiddenSince: await hiddenSince(this.prisma, me.userId) };
   }
 
   async myCase(me: Principal, id: string): Promise<MyHrCaseDto> {
-    const row = await this.prisma.hrCase.findFirst({ where: { AND: [{ id }, ownCases(me.userId)] }, include: { entries: { where: entriesFor(me.userId), include: entryInclude, orderBy: { id: 'desc' } } } });
+    const row = await this.prisma.hrCase.findFirst({ where: { AND: [{ id }, await ownCases(this.prisma, me.userId)] }, include: { entries: { where: entriesFor(me.userId), include: entryInclude, orderBy: { id: 'desc' } } } });
     if (!row) throw missing();
     return { ...toMine(row), needsReader: await this.needsReader(this.prisma, id), entries: row.entries.map(toEntry).reverse() };
   }
@@ -193,7 +192,7 @@ export class HrCasesService {
   async reply(me: Principal, id: string, { text, fileIds }: ReplyHrCaseDto): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT 1 FROM "HrCase" WHERE "id" = ${id}::uuid FOR UPDATE`;
-      const row = await tx.hrCase.findFirst({ where: { AND: [{ id }, ownCases(me.userId)] }, include: { handlers: true } });
+      const row = await tx.hrCase.findFirst({ where: { AND: [{ id }, await ownCases(tx, me.userId)] }, include: { handlers: true } });
       if (!row) throw missing();
       assertOpen(row);
       if (await this.needsReader(tx, id)) throw conflict('READER_GONE', 'Nobody can read this any more. Choose first who should.');
@@ -208,7 +207,7 @@ export class HrCasesService {
   async chooseReader(me: Principal, id: string, { readerId }: ChooseReaderDto): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT 1 FROM "HrCase" WHERE "id" = ${id}::uuid FOR UPDATE`;
-      const row = await tx.hrCase.findFirst({ where: { AND: [{ id }, ownCases(me.userId)] } });
+      const row = await tx.hrCase.findFirst({ where: { AND: [{ id }, await ownCases(tx, me.userId)] } });
       if (!row) throw missing();
       if (!(await this.needsReader(tx, id))) throw conflict('HAS_READER', 'Someone in HR reads this already.');
       const readers = await readersFor(tx, this.access, me.userId);

@@ -23,7 +23,7 @@ const open = (more: object = {}) => hr.post('/hr-cases', { userId: t.userId('seu
 
 it('keeps what HR writes from the person until it is shared', async () => {
   const { id } = (await open().expect(201)).body;
-  expect((await seun.get('/hr-cases/mine').expect(200)).body).toEqual({ items: [], total: 0 });
+  expect((await seun.get('/hr-cases/mine').expect(200)).body).toEqual({ items: [], total: 0, hiddenSince: null });
   await seun.get(`/hr-cases/mine/${id}`).expect(404);
   await hr.post(`/hr-cases/${id}/entries`, { text: 'Can we talk on Monday?', shared: true }).expect(204);
 

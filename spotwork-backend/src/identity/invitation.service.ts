@@ -21,11 +21,11 @@ export class InvitationService {
   ) {}
 
   /** Replaces any earlier unused token of the same type. */
-  async issue(tx: Tx, userId: string, type: UserTokenType, lifetime = LIFETIME_MS[type]): Promise<string> {
+  async issue(tx: Tx, userId: string, type: UserTokenType, handed = false): Promise<string> {
     const token = randomToken();
     await tx.userToken.updateMany({ where: { userId, type, usedAt: null }, data: { usedAt: new Date() } });
     await tx.userToken.create({
-      data: { userId, type, tokenHash: sha256(token), expiresAt: new Date(Date.now() + lifetime) },
+      data: { userId, type, handed, tokenHash: sha256(token), expiresAt: new Date(Date.now() + (handed && type === 'PASSWORD_RESET' ? HANDED_RESET_MS : LIFETIME_MS[type])) },
     });
     return token;
   }
@@ -54,7 +54,7 @@ export class InvitationService {
 
   /** For an administrator to pass on. */
   async handedResetLink(tx: Tx, userId: string): Promise<string> {
-    return this.resetLink(await this.issue(tx, userId, 'PASSWORD_RESET', HANDED_RESET_MS));
+    return this.resetLink(await this.issue(tx, userId, 'PASSWORD_RESET', true));
   }
 
   sendInvitation(to: string, firstName: string, token: string): Promise<boolean> {

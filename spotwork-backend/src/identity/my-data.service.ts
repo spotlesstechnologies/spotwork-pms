@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
 import { badRequest } from '../common/errors.js';
-import { entriesFor } from '../hr-cases/hr-case-access.js';
+import { entriesFor, hiddenSince, ownCases } from '../hr-cases/hr-case-access.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { MyDataDto } from './my-data.dto.js';
 import { PasswordService } from './password.service.js';
@@ -25,6 +25,7 @@ export class MyDataService {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     if (!(await this.passwords.verify(user.passwordHash, password))) throw badRequest('WRONG_PASSWORD', 'Your password is not correct.');
     const p = this.prisma;
+    const hrHidden = await hiddenSince(p, userId);
     const mine = { where: { userId } };
     const named = { select: { name: true } };
     const event = { select: { title: true, startsAt: true, endsAt: true } };
@@ -61,7 +62,7 @@ export class MyDataService {
       ['Offers for open shifts', () => p.shiftOffer.findMany({ where: { userId }, select: { createdAt: true, shift: { select: { day: true, name: true } } } })],
       ['Swaps of shifts I asked for', () => p.shiftSwap.findMany({ where: { fromId: userId }, select: { state: true, note: true, reason: true, createdAt: true, shift: { select: { day: true, name: true } } } })],
       ['Swaps of shifts I was asked for', () => p.shiftSwap.findMany({ where: { toId: userId }, select: { state: true, createdAt: true, shift: { select: { day: true, name: true } } } })],
-      ['Between me and HR', () => p.hrCaseEntry.findMany({ where: { case: { aboutId: userId }, ...entriesFor(userId) }, orderBy: { id: 'asc' }, select: { text: true, shared: true, createdAt: true, case: { select: { number: true } } } })],
+      ['Between me and HR', async () => p.hrCaseEntry.findMany({ where: { case: await ownCases(p, userId), ...entriesFor(userId) }, orderBy: { id: 'asc' }, select: { text: true, shared: true, createdAt: true, case: { select: { number: true } } } })],
       ['Goals', () => p.objective.findMany({ where: { personId: userId }, select: { title: true, why: true, startDate: true, endDate: true, outcome: true, closingNote: true } })],
       ['Feedback to me', () => p.feedback.findMany({ where: { toId: userId }, select: { body: true, public: true, createdAt: true } })],
       ['Feedback from me', () => p.feedback.findMany({ where: { fromId: userId }, select: { body: true, public: true, createdAt: true } })],
@@ -69,7 +70,7 @@ export class MyDataService {
       // The manager's words only once they were shared.
       ['Reviews', async () => (await p.performanceReview.findMany({ where: { personId: userId } })).map((r) => ({ startDate: r.startDate, endDate: r.endDate, state: r.state, selfText: r.selfText, reply: r.reply, ...(r.sharedAt ? { quality: r.quality, context: r.context, strengths: r.strengths, growth: r.growth, summary: r.summary, sharedAt: r.sharedAt } : {}) }))],
       ['Conversations with SpotWork AI', () => p.aiConversation.findMany({ where: { ownerId: userId }, select: { title: true, createdAt: true, messages: { orderBy: { position: 'asc' }, select: { role: true, content: true, createdAt: true } } } })],
-      ['Files I uploaded', () => p.storedFile.findMany({ where: { uploadedById: userId }, select: { name: true, size: true, mime: true, createdAt: true } })],
+      ['Files I uploaded', () => p.storedFile.findMany({ where: { uploadedById: userId, ...(hrHidden ? { NOT: { hrEntry: { case: { aboutId: userId, createdAt: { lte: hrHidden } } } } } : {}) }, select: { name: true, size: true, mime: true, createdAt: true } })],
       ['Audit log of what I did', () => p.auditLog.findMany({ where: { actorId: userId }, orderBy: { id: 'asc' }, select: { action: true, resourceType: true, ip: true, createdAt: true } })],
     ];
     const sections: MyDataDto['sections'] = [];

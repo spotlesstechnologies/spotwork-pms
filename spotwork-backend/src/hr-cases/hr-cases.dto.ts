@@ -147,6 +147,8 @@ export class MyHrCaseSummaryDto {
 export class MyHrCasesDto {
   items: MyHrCaseSummaryDto[];
   total: number;
+  /** Older ones are left out, whether or not there are any, until the caller proves who they are. */
+  hiddenSince: Date | null;
 }
 
 export class ChooseReaderDto {

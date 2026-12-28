@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 import { ENV, type Env } from '../config/env.js';
 import type { Notification } from '../generated/prisma/client.js';
+import { hiddenLinks } from '../hr-cases/hr-case-access.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { PushService } from './push.service.js';
@@ -101,7 +102,9 @@ export class DeliveryService implements OnApplicationBootstrap, OnModuleDestroy 
       RETURNING *`);
     if (!this.push.publicKey) return rows.length;
     for (const [userId, notices] of byPerson(rows)) {
-      const wanted = notices.filter((n) => !n.readAt);
+      // The device may be that of whoever used a link they made. An email goes to the person's own address.
+      const hidden = await hiddenLinks(this.prisma, userId);
+      const wanted = notices.filter((n) => !n.readAt && !hidden.includes(n.link));
       const newest = wanted.at(-1);
       if (!newest) continue;
       const devices = await this.prisma.pushDevice.findMany({
