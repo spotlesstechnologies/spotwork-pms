@@ -10,6 +10,19 @@ import { EmptyState, Pager, QueryView } from '@/shared/ui/data';
 import { Field, Input } from '@/shared/ui/form';
 import { Avatar, OrgName, PageHeader, Panel } from '@/shared/ui/primitives';
 import { MessageButton } from '@/shared/chat/start';
+import { OrgChart } from '@/shared/work/org-chart';
+import { ViewSwitch } from '@/shared/work/timeline';
+
+const VIEWS = [{ name: 'List', href: '/people' }, { name: 'Chart', href: '/people?view=chart' }];
+
+export function PeopleChart() {
+  return (
+    <>
+      <PageHeader title="Employees" description="Who reports to whom, among the people you work with." actions={<ViewSwitch views={VIEWS} current="Chart" />} />
+      <OrgChart personHref={(id) => `/people/${id}`} />
+    </>
+  );
+}
 
 export function People() {
   const organisationId = useOrganisationFilter();
@@ -27,7 +40,7 @@ export function People() {
 
   return (
     <>
-      <PageHeader title="Employees" description="Colleagues in the organisations you work with." />
+      <PageHeader title="Employees" description="Colleagues in the organisations you work with." actions={<ViewSwitch views={VIEWS} current="List" />} />
       <Panel>
         <div className="border-b border-line p-5">
           <Field label="Find someone" className="max-w-md">

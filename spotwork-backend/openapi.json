@@ -1553,6 +1553,40 @@
         ]
       }
     },
+    "/api/v1/employees/chart": {
+      "get": {
+        "operationId": "Employees_chart",
+        "parameters": [
+          {
+            "name": "organisationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgChartDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires employee.read"
+          }
+        },
+        "tags": [
+          "Employees"
+        ]
+      }
+    },
     "/api/v1/employees/me": {
       "patch": {
         "operationId": "Employees_updateOwn",
@@ -16557,6 +16591,58 @@
           "total",
           "page",
           "pageSize"
+        ]
+      },
+      "ChartPersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          },
+          "managerId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Not always among the people shown."
+          },
+          "organisation": {
+            "$ref": "#/components/schemas/OrganisationRefDto"
+          },
+          "department": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "jobTitle",
+          "managerId",
+          "organisation",
+          "department"
+        ]
+      },
+      "OrgChartDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChartPersonDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "EmploymentType": {

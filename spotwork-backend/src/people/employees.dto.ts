@@ -35,6 +35,22 @@ export class EmployeeQuery extends PageQuery {
   status?: UserStatus;
 }
 
+export class OrgChartQuery {
+  @IsOptional() @IsUUID()
+  organisationId?: string;
+}
+
+export class ChartPersonDto extends PersonRefDto {
+  /** Not always among the people shown. */
+  managerId: string | null;
+  organisation: OrganisationRefDto;
+  department: string | null;
+}
+
+export class OrgChartDto {
+  items: ChartPersonDto[];
+}
+
 export class PlaceDto {
   @IsUUID()
   organisationId: string;

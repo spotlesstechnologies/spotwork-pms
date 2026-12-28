@@ -26,7 +26,7 @@ missing parts are named and are not shown in the interface.
 | 26 | Whiteboards | Done | Notes, shapes, lines, drawing by hand, frames, seven templates, drawing together with pointers, comments, sharing | Pictures on a board |
 | 27 | My notes | Done | Notebooks, pins, sharing, reminders, links to projects and events, bookmarks, quick capture | Pictures in notes |
 | 28 | Forms | Done | Forms, surveys, polls, incidents, conditions, anonymous answers, results, answers that start a request, CSV | Files as answers |
-| 29 | Directory | Partly | Search, profiles, reporting line | Chart of the organisation, skills, pictures of people |
+| 29 | Directory | Partly | Search, profiles, reporting line, chart of the organisation | Skills, pictures of people |
 | 30 | Self-service | Partly | Own profile, devices, notification choices, leave, attendance, timesheets, requests, equipment | Payslips |
 | 31 | Daily reports | Done | Automatic task list, review, missing and late reports, summary | |
 | 32 | Approvals | Done | Kinds of request, stages, stand-ins, escalation, changes asked for, history, files | Stages side by side |
