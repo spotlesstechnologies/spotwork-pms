@@ -131,7 +131,7 @@ export function Invite({ organisationId, ...opened }: { organisationId: string; 
       variant="primary"
       trigger={<><Plus aria-hidden /> Invite employee</>}
       title="Invite an employee"
-      description="They receive an email with a link to choose a password."
+      description="They receive an email with a link to choose a password. You can also give them the link yourself, from their page afterwards."
       submit="Send invitation"
       onSubmit={async (values) => {
         const result = await api<Schemas['InvitedEmployeeDto']>('/employees', { method: 'POST', body: given(values) });

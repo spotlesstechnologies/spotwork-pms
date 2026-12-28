@@ -13,6 +13,7 @@ What is implemented and tested, and what is not. Tests are in
 | Authorisation | At the API, by permission and scope; every route tested without a session and without permissions |
 | Private conversations | Open only to the people in them. No role, the CEO and administrators included, can read or search them (ADR 0012) |
 | Private events | Seen by the organiser and the people invited. No role opens them. Asking whether someone is free gives times, never what they are doing (ADR 0015) |
+| Invitations | One link works at a time, once, for 7 days. Emailed, or given to an administrator who manages that person to pass on; each such link is in the audit log, without the link itself. Until it is used, whoever holds it can open the account |
 | Requests | Seen by those taking part and by those who run requests there; confidential kinds only by those taking part. Nobody decides on their own (ADR 0017) |
 | Leave and hours | Seen by the person, their manager and HR. Colleagues see that someone is away, never why. No covert recording of any kind (ADR 0018) |
 | Reviews and personal goals | Seen by the person, their line manager and HR. Administrators cannot open them. No score is worked out (ADR 0020) |

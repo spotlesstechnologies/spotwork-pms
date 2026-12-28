@@ -41,10 +41,15 @@ export class InvitationService {
     return count === 1;
   }
 
+  /** Its page in the workspace, for an email or for an administrator to pass on. */
+  invitationLink(token: string): string {
+    return `${this.env.WORKSPACE_URL}/accept-invite#${token}`;
+  }
+
   sendInvitation(to: string, firstName: string, token: string): Promise<boolean> {
     return this.mail.send(this.compose(to, firstName, 'Set up your SpotWork account', [
       'You have been invited to SpotWork, the workplace for everyone at Spotless Technologies.',
-      `Choose a password to activate your account:\n${this.env.WORKSPACE_URL}/accept-invite#${token}`,
+      `Choose a password to activate your account:\n${this.invitationLink(token)}`,
       'The link works once and expires in 7 days.',
     ]));
   }

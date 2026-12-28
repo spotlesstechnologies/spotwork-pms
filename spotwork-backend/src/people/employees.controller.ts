@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Me, Principal, RequirePermission } from '../access/decorators.js';
 import {
@@ -8,6 +8,7 @@ import {
   EmployeePageDto,
   EmployeeQuery,
   GrantRoleDto,
+  InvitationLinkDto,
   InvitedEmployeeDto,
   SetStatusDto,
   UpdateEmployeeDto,
@@ -68,6 +69,12 @@ export class EmployeesController {
   @Post(':id/invitation') @HttpCode(200) @RequirePermission('employee.manage')
   resendInvitation(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string): Promise<InvitedEmployeeDto> {
     return this.employees.resendInvitation(me, id);
+  }
+
+  /** A new link to pass on by hand. Nothing is emailed. */
+  @Post(':id/invitation/link') @HttpCode(200) @Header('Cache-Control', 'no-store') @RequirePermission('employee.manage')
+  invitationLink(@Me() me: Principal, @Param('id', ParseUUIDPipe) id: string): Promise<InvitationLinkDto> {
+    return this.employees.invitationLink(me, id);
   }
 
   @Post(':id/memberships') @RequirePermission('employee.manage')

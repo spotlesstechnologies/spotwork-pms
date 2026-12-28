@@ -81,7 +81,18 @@ describe('employee life cycle', () => {
       employee: { email, status: 'INVITED', staffNumber: expect.stringMatching(/^SPT-\d{5}$/), manager: { firstName: 'Chidi' } },
     });
 
-    const token = await latestMailToken(email);
+    // Passed on by hand instead: a new link, which ends the emailed one, for those who manage this person only.
+    const emailed = await latestMailToken(email);
+    const chidi = await t.as('chidi');
+    await chidi.post(`/employees/${id}/invitation/link`).expect(403);
+    const { body: made, headers } = await halima.post(`/employees/${id}/invitation/link`).expect(200);
+    expect(headers['cache-control']).toBe('no-store');
+    expect(made.url).toMatch(/\/accept-invite#[\w-]{43}$/);
+    const token = made.url.split('#')[1];
+    await t.http().post('/api/v1/auth/invitations/lookup').send({ token: emailed }).expect(400);
+    const log = await t.prisma.auditLog.findMany({ where: { resourceId: id } });
+    expect(log.map((l) => l.action)).toContain('employee.invitation_link_made');
+    expect(JSON.stringify(log)).not.toContain(token);
     const lookup = await t.http().post('/api/v1/auth/invitations/lookup').send({ token }).expect(200);
     expect(lookup.body).toEqual({ email, firstName: 'Nneka' });
     // An invitation cannot be used as a password reset.
@@ -91,6 +102,7 @@ describe('employee life cycle', () => {
     expect(raced.map((r) => r.status).sort()).toEqual([204, 400]);
     await t.http().post('/api/v1/auth/login').send({ email, password, client: 'WORKSPACE' }).expect(200);
     await halima.post(`/employees/${id}/invitation`).expect(409);
+    await halima.post(`/employees/${id}/invitation/link`).expect(409);
   });
 
   it('refuses a duplicate email and a reporting loop', async () => {

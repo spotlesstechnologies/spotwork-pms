@@ -204,3 +204,9 @@ export class InvitedEmployeeDto {
   /** False when the invitation email could not be sent; use resend. */
   invitationSent: boolean;
 }
+
+/** For someone who cannot be reached by email. Whoever has the link can set the password, so it is given to that person only. */
+export class InvitationLinkDto {
+  /** Works once, and replaces every link given before. */
+  url: string;
+}

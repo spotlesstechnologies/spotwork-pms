@@ -136,8 +136,17 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await expectAccessible(page, 'ad-employee');
 
   const file = readdirSync(MAIL).filter((f) => f.endsWith(`-${email}.txt`)).at(-1)!;
-  const link = readFileSync(join(MAIL, file), 'utf8').match(/http\S+/)![0];
+  const emailed = readFileSync(join(MAIL, file), 'utf8').match(/http\S+/)![0];
+  expect(emailed.startsWith(`${WORKSPACE}/accept-invite#`)).toBe(true);
+  // Someone without email is given the link by hand.
+  await page.getByRole('button', { name: 'Get invitation link' }).click();
+  const given = page.getByRole('dialog', { name: 'Invitation link for Efe Martins' });
+  const link = await given.getByLabel('Invitation link', { exact: true }).inputValue();
   expect(link.startsWith(`${WORKSPACE}/accept-invite#`)).toBe(true);
+  expect(link).not.toBe(emailed);
+  expect(new URL((await given.getByRole('link', { name: 'Send with WhatsApp' }).getAttribute('href'))!).searchParams.get('text')).toContain(link);
+  await expectAccessible(page, 'ad-invitation-link');
+  await page.keyboard.press('Escape');
   const guest = await (await browser.newContext()).newPage();
   await guest.goto(link);
   await expect(guest.getByRole('heading', { name: 'Welcome, Efe' })).toBeVisible();

@@ -661,6 +661,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/employees/{id}/invitation/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new link to pass on by hand. Nothing is emailed. */
+        post: operations["Employees_invitationLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/employees/{id}/memberships": {
         parameters: {
             query?: never;
@@ -5574,6 +5591,10 @@ export interface components {
             status: "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
             /** @description Kept in the audit log. */
             reason: string;
+        };
+        InvitationLinkDto: {
+            /** @description Works once, and replaces every link given before. */
+            url: string;
         };
         AddMembershipDto: {
             isPrimary?: boolean;
@@ -11078,6 +11099,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvitedEmployeeDto"];
+                };
+            };
+            /** @description Requires employee.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Employees_invitationLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationLinkDto"];
                 };
             };
             /** @description Requires employee.manage */
