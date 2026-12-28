@@ -18,6 +18,7 @@ import type {
   EmployeePageDto,
   EmployeeQuery,
   EmployeeSummaryDto,
+  InvitationLinkDto,
   InvitedEmployeeDto,
   OrgChartDto,
   OrgChartQuery,
@@ -182,6 +183,16 @@ export class EmployeesService {
     });
     const invitationSent = await this.invitations.sendInvitation(dto.email, dto.firstName, token);
     return { employee: await this.get(me, id), invitationSent };
+  }
+
+  async invitationLink(me: Principal, id: string): Promise<InvitationLinkDto> {
+    const user = await this.loadManaged(this.prisma, me, id);
+    if (user.status !== 'INVITED') throw conflict('ALREADY_ACTIVE', 'This person has already set up their account.');
+    const token = await this.prisma.$transaction(async (tx) => {
+      await this.record(tx, user, 'employee.invitation_link_made');
+      return this.invitations.issue(tx, id, 'INVITATION');
+    });
+    return { url: this.invitations.invitationLink(token) };
   }
 
   async resendInvitation(me: Principal, id: string): Promise<InvitedEmployeeDto> {

@@ -3,17 +3,19 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { api, type Schemas } from '@/shared/lib/api';
 import { formatDate, formatDateTime, fullName, label } from '@/shared/lib/format';
 import { useCan } from '@/shared/lib/session';
 import { EmptyState, QueryView } from '@/shared/ui/data';
-import { ConfirmButton } from '@/shared/ui/dialog';
+import { CopyField } from '@/shared/ui/copy-field';
+import { ConfirmButton, Dialog } from '@/shared/ui/dialog';
 import { Checkbox, Field, Input, Select } from '@/shared/ui/form';
 import { FormDialog, given } from '@/shared/ui/form-dialog';
 import { CallButtons } from '@/shared/chat/call-window';
 import { MessageButton } from '@/shared/chat/start';
 import { PersonPicker } from '@/shared/ui/person-picker';
-import { Badge, Button, Facts, OrgName, PageHeader, Panel, statusTone } from '@/shared/ui/primitives';
+import { Badge, Button, buttonStyles, Facts, Notice, OrgName, PageHeader, Panel, statusTone } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { EMPLOYMENT_TYPES, options, WORK_MODES } from './employees';
 import { PlacePicker, RolePicker } from './pickers';
@@ -80,6 +82,46 @@ function Checklist({ person: p }: { person: EmployeeDto }) {
   );
 }
 
+/** For staff who are not reached by email: the administrator sends the link in any other way. */
+function InvitationLink({ person: p }: { person: EmployeeDto }) {
+  const [url, setUrl] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const make = async () => {
+    setBusy(true);
+    try {
+      setUrl((await api<Schemas['InvitationLinkDto']>(`/employees/${p.id}/invitation/link`, { method: 'POST' })).url);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'The link could not be made. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const words = `Hello ${p.firstName}, you are invited to SpotWork. Open this link to choose your password. It works once, for 7 days. Your sign-in name is ${p.email}. ${url}`;
+  return (
+    <>
+      <Button size="sm" variant="secondary" busy={busy} onClick={() => void make()}>
+        Get invitation link
+      </Button>
+      <Dialog
+        open={Boolean(url)}
+        onOpenChange={(open) => (open ? undefined : setUrl(undefined))}
+        title={`Invitation link for ${fullName(p)}`}
+        description="Send it to this person only: whoever opens it first chooses the password. It works once, for 7 days, and replaces any link sent before."
+      >
+        {url ? (
+          <div className="grid gap-4">
+            {['localhost', '127.0.0.1'].includes(new URL(url).hostname) ? <Notice tone="warn">This link opens only on the computer that runs SpotWork. Staff elsewhere cannot use it yet.</Notice> : null}
+            <CopyField label="Invitation link" value={url} />
+            <a href={`https://wa.me/?text=${encodeURIComponent(words)}`} target="_blank" rel="noopener noreferrer" className={buttonStyles({ variant: 'secondary' })}>
+              Send with WhatsApp
+            </a>
+          </div>
+        ) : null}
+      </Dialog>
+    </>
+  );
+}
+
 function AccountActions({ person: p, act }: { person: EmployeeDto; act: Act }) {
   const queries = useQueryClient();
   const statusAction = (status: string, verb: string, description: string, done: string) => (
@@ -111,6 +153,7 @@ function AccountActions({ person: p, act }: { person: EmployeeDto; act: Act }) {
           Resend invitation
         </Button>
       ) : null}
+      {p.actions.manage && p.status === 'INVITED' ? <InvitationLink person={p} /> : null}
       {p.actions.revokeSessions ? (
         <ConfirmButton
           trigger="End sessions"

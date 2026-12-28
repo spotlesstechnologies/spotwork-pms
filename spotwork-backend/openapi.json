@@ -1767,6 +1767,40 @@
         ]
       }
     },
+    "/api/v1/employees/{id}/invitation/link": {
+      "post": {
+        "operationId": "Employees_invitationLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationLinkDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires employee.manage"
+          }
+        },
+        "summary": "A new link to pass on by hand. Nothing is emailed.",
+        "tags": [
+          "Employees"
+        ]
+      }
+    },
     "/api/v1/employees/{id}/memberships": {
       "post": {
         "operationId": "Employees_addMembership",
@@ -17284,6 +17318,18 @@
         "required": [
           "status",
           "reason"
+        ]
+      },
+      "InvitationLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Works once, and replaces every link given before."
+          }
+        },
+        "required": [
+          "url"
         ]
       },
       "AddMembershipDto": {
