@@ -19,6 +19,7 @@ import { Checklist } from './checklist';
 import { Comments, useSeeMentions } from './comments';
 import { useProject } from './use-project';
 import { NewRequest } from './requests';
+import { TaskCode } from './task-code';
 import { TaskFiles } from './task-files';
 import { letIn, NewTask, taskBody, TaskFields, useRefreshWork } from './task-form';
 
@@ -91,6 +92,7 @@ function TaskPage({ task }: { task: TaskDto }) {
           </Panel>
           <Checklist task={task} />
           <TaskFiles task={task} />
+          <TaskCode task={task} />
           {task.parentRef ? null : (
             <Panel
               title={task.subtaskCount ? `Subtasks, ${task.subtasksDone} of ${task.subtaskCount} done` : 'Subtasks'}

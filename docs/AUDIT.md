@@ -32,7 +32,8 @@ missing parts are named and are not shown in the interface.
 | 32 | Approvals | Done | Kinds of request, stages, stand-ins, escalation, changes asked for, history, files | Stages side by side |
 | 33 | Goals and performance | Done | Objectives with key results, KPIs, thanks and private feedback, reviews in the words of the manager and the person, development plans | Reminders to check in |
 | 34 | Analytics | Partly | Trends, delivery, burndown, report builder with 16 defined figures, saved and shared reports, forecast, PDF, Excel and CSV | Reports sent by email on a schedule |
-| 35, 37 | Automation, integrations | **Missing** | | |
+| 35 | Automation | **Missing** | | |
+| 37 | Integrations | Partly, never run against the real services | GitHub, GitLab, webhooks, keys for the REST API, calendars that follow SpotWork | Entra ID, Google Drive, OneDrive, Figma, Vercel, Azure; calendars in both directions |
 | 36 | SpotWork AI | Done, never run against the real service | Questions about projects, tasks, pages, chat, notes and calendar; summaries; suggested tasks, risks, comments and notes; daily limit; usage | Reading attached files |
 | 38 | Search | Partly | Projects, tasks, people, files, pages and actions together; messages in Chat | Words inside files, filters |
 | 39 | Notifications | Done | In the app, email, browser, by topic | |
@@ -97,7 +98,57 @@ The redesign is on its own branch, so `main` still holds the earlier version.
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
 
-The newest update comes first. **This deletes all conversations with SpotWork AI, and its settings.** What it helped to make stays.
+The newest update comes first. It takes calls back to two people at a time, and forgets those of the last day.
+
+```sql
+BEGIN;
+DELETE FROM "Call";
+DROP TABLE "CallPerson";
+DROP TYPE "CallPlace";
+DROP INDEX "CallSignal_callId_idx", "CallSignal_toSeat_id_idx", "CallSignal_fromSeat_idx";
+ALTER TABLE "CallSignal" DROP COLUMN "fromSeat", DROP COLUMN "toSeat", ADD COLUMN "fromId" UUID NOT NULL REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE INDEX "CallSignal_callId_id_idx" ON "CallSignal"("callId", "id");
+CREATE INDEX "CallSignal_fromId_idx" ON "CallSignal"("fromId");
+ALTER TABLE "Call" DROP COLUMN "group", ADD COLUMN "calleeId" UUID NOT NULL REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD COLUMN "callerSeat" UUID NOT NULL, ADD COLUMN "calleeSeat" UUID,
+  ADD COLUMN "callerSeenAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, ADD COLUMN "calleeSeenAt" TIMESTAMPTZ(3);
+CREATE INDEX "Call_calleeId_idx" ON "Call"("calleeId");
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270122090000_group_calls';
+COMMIT;
+```
+
+Integrations are undone next. **This deletes all webhooks, connected repositories, keys for programs and calendar addresses.** Tasks and history stay.
+
+```sql
+BEGIN;
+DROP TRIGGER "TaskActivity_work_event" ON "TaskActivity";
+DROP TRIGGER "ProjectUpdate_work_event" ON "ProjectUpdate";
+DROP TRIGGER "RequestEvent_work_event" ON "RequestEvent";
+DROP FUNCTION work_event_from_task(), work_event_from_update(), work_event_from_request(), work_event_depth();
+DROP TABLE "CodeLink", "CodeConnection", "CalendarFeed", "ApiKey", "WebhookDelivery", "Webhook", "WorkEvent";
+DROP TYPE "DeliveryState", "CodeHost", "CodeKind";
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270121090000_integrations';
+COMMIT;
+```
+
+Calls are undone next. That deletes notifications of missed calls.
+
+```sql
+BEGIN;
+DROP TABLE "CallSignal", "Call";
+DROP TYPE "CallState", "CallOutcome";
+DELETE FROM "Notification" WHERE "topic" = 'CALLS';
+DELETE FROM "NotificationChoice" WHERE "topic" = 'CALLS';
+ALTER TYPE "NotificationTopic" RENAME TO "NotificationTopic_old";
+CREATE TYPE "NotificationTopic" AS ENUM ('TASKS', 'MENTIONS', 'MESSAGES', 'DEADLINES', 'REPORTS', 'ANNOUNCEMENTS', 'SECURITY', 'EVENTS', 'APPROVALS', 'FORMS', 'GOALS', 'KNOWLEDGE');
+ALTER TABLE "Notification" ALTER COLUMN "topic" TYPE "NotificationTopic" USING "topic"::text::"NotificationTopic";
+ALTER TABLE "NotificationChoice" ALTER COLUMN "topic" TYPE "NotificationTopic" USING "topic"::text::"NotificationTopic";
+DROP TYPE "NotificationTopic_old";
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270120090000_calls';
+COMMIT;
+```
+
+SpotWork AI is undone next. **This deletes all conversations with SpotWork AI, and its settings.** What it helped to make stays.
 
 ```sql
 BEGIN;

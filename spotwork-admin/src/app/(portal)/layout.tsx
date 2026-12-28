@@ -13,8 +13,8 @@ import { RequestsBadge } from '@/shared/work/requests';
 import { TaskDrawer } from '@/shared/work/task-drawer';
 
 /**
- * In the order of the owner's executive prototype. Finance and integrations
- * are there at the owner's wish, and say themselves that nothing is connected.
+ * In the order of the owner's executive prototype. Finance is there at the
+ * owner's wish, and says itself that nothing is connected.
  */
 const config: ShellConfig = {
   accountHref: '/settings',
@@ -59,7 +59,7 @@ const config: ShellConfig = {
     { section: 'Work management', href: '/calendar', label: 'Calendar', icon: CalendarDays, key: 'k' },
     { section: 'Administration', href: '/roles', label: 'Roles & Permissions', icon: KeyRound, permission: 'role.read' },
     { section: 'Administration', href: '/request-types', label: 'Approval Workflows', icon: Workflow, permission: 'request.manage' },
-    { section: 'Administration', href: '/integrations', label: 'Integrations', icon: Plug, permission: 'system.read' },
+    { section: 'Administration', href: '/integrations', label: 'Integrations', icon: Plug, permission: 'integration.manage', key: 'n' },
     { section: 'Administration', href: '/security', label: 'Security', icon: ShieldCheck, permission: 'security.read', key: 's' },
     { section: 'Administration', href: '/audit-logs', label: 'Audit Log', icon: ScrollText, permission: 'audit.read', key: 'a' },
     { section: 'Administration', href: '/system', label: 'System Health', icon: HeartPulse, permission: 'system.read' },

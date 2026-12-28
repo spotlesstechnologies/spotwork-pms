@@ -15,6 +15,8 @@ export function setupApp(app: NestExpressApplication) {
   app.setGlobalPrefix('api/v1');
   app.use(helmet());
   app.enableCors({ origin: [env.WORKSPACE_URL, env.ADMIN_URL], credentials: true, maxAge: 600 });
+  // What a repository sends is signed as it stands, so it must not be read as JSON first.
+  app.useBodyParser('raw', { type: (req) => req.url?.startsWith('/api/v1/integrations/code/') ?? false, limit: '5mb', inflate: false });
   app.useBodyParser('json', { limit: '256kb' });
   app.use(cookieParser());
   app.use(requestContextMiddleware);

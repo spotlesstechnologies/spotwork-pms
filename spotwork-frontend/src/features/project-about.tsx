@@ -12,6 +12,7 @@ import { ProjectMembers } from '@/shared/work/project-members';
 import { Progress } from '@/shared/work/project-list';
 import { LabelsPanel } from './labels';
 import { RecurringPanel } from './recurring';
+import { RepositoriesPanel } from './repositories';
 import { useRefreshWork } from '@/shared/work/task-form';
 import { SaveTemplate } from '@/shared/work/templates';
 import { WorkflowPanel } from './workflow';
@@ -66,6 +67,7 @@ export function ProjectAbout({ project: p }: { project: Project }) {
       <WorkflowPanel project={p} />
       <LabelsPanel project={p} />
       <RecurringPanel project={p} />
+      <RepositoriesPanel project={p} />
     </div>
   );
 }

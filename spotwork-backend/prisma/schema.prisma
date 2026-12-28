@@ -84,6 +84,7 @@ model Organisation {
   kpis             Kpi[]
   wikiSpaces       WikiSpace[]
   whiteboards      Whiteboard[]
+  webhooks         Webhook[]
 
   @@index([parentId])
 }
@@ -242,6 +243,8 @@ model User {
   whiteboardComments  WhiteboardComment[]
   aiConversations     AiConversation[]
   aiUsage             AiUsage[]
+  apiKeys             ApiKey[]
+  calendarFeed        CalendarFeed?
   formsRead           FormReader[]
   formReceipts        FormReceipt[]
   formResponses       FormResponse[]
@@ -530,6 +533,8 @@ model Project {
   wikiSpaces   WikiSpace[]
   notes        Note[]
   whiteboards  Whiteboard[]
+  webhooks     Webhook[]
+  repositories CodeConnection[]
 
   @@index([organisationId])
   @@index([departmentId])
@@ -690,6 +695,7 @@ model Task {
   requests  WorkRequest[]
   time      TimeEntry[]
   files     StoredFile[]
+  code      CodeLink[]
 
   @@unique([projectId, number])
   @@unique([id, projectId])
@@ -2303,6 +2309,154 @@ model AiProposal {
   conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@index([conversationId])
+}
+
+/// What happened, for webhooks and automations. Filled by triggers on TaskActivity, ProjectUpdate and RequestEvent (checks.sql),
+/// so that no way of changing a task can be missed. Kept 30 days.
+model WorkEvent {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  kind      String    @db.VarChar(40)
+  projectId String?   @db.Uuid
+  taskId    String?   @db.Uuid
+  requestId String?   @db.Uuid
+  actorId   String?   @db.Uuid
+  from      String?   @db.VarChar(500)
+  to        String?   @db.VarChar(500)
+  /// How many automations led to it, one after the other.
+  depth     Int       @default(0)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  handledAt DateTime? @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+/// Sends what happens in one company, or one of its projects, to an address outside.
+model Webhook {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organisationId String   @db.Uuid
+  projectId      String?  @db.Uuid
+  name           String   @db.VarChar(80)
+  url            String   @db.VarChar(1000)
+  /// The secret is worked out from the id, this number and the server's own key. It is never stored.
+  secretVersion  Int      @default(1)
+  events         String[]
+  enabled        Boolean  @default(true)
+  /// Deliveries given up in a row. Switched off at 10.
+  failures       Int      @default(0)
+  createdById    String?  @db.Uuid
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation      @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  project      Project?          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  deliveries   WebhookDelivery[]
+
+  @@index([organisationId])
+  @@index([projectId])
+}
+
+enum DeliveryState {
+  WAITING
+  DELIVERED
+  FAILED
+}
+
+model WebhookDelivery {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  webhookId String        @db.Uuid
+  event     String        @db.VarChar(40)
+  body      Json
+  state     DeliveryState @default(WAITING)
+  tries     Int           @default(0)
+  nextAt    DateTime      @default(now()) @db.Timestamptz(3)
+  status    Int?
+  error     String        @default("") @db.VarChar(300)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  doneAt    DateTime?     @db.Timestamptz(3)
+
+  webhook Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([webhookId, id])
+  @@index([state, nextAt])
+}
+
+/// Lets a program use the API as one person, never with more than that person may do.
+model ApiKey {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  userId      String    @db.Uuid
+  name        String    @db.VarChar(80)
+  /// The first letters, to tell keys apart.
+  start       String    @db.VarChar(12)
+  hash        String    @unique @db.Char(64)
+  readOnly    Boolean   @default(true)
+  expiresAt   DateTime  @db.Timestamptz(3)
+  lastUsedAt  DateTime? @db.Timestamptz(3)
+  revokedAt   DateTime? @db.Timestamptz(3)
+  createdById String?   @db.Uuid
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum CodeHost {
+  GITHUB
+  GITLAB
+}
+
+enum CodeKind {
+  COMMIT
+  CHANGE
+}
+
+/// A repository that tells one project of its commits and pull requests.
+model CodeConnection {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  projectId     String    @db.Uuid
+  host          CodeHost
+  secretVersion Int       @default(1)
+  /// As its first genuine delivery gave it. Until then it is not connected.
+  repository    String?   @db.VarChar(200)
+  firstAt       DateTime? @db.Timestamptz(3)
+  lastAt        DateTime? @db.Timestamptz(3)
+  createdById   String?   @db.Uuid
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  project Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  links   CodeLink[]
+
+  @@index([projectId])
+}
+
+model CodeLink {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  connectionId String   @db.Uuid
+  taskId       String   @db.Uuid
+  kind         CodeKind
+  /// Of a commit its hash, of a pull or merge request its number.
+  ref          String   @db.VarChar(64)
+  title        String   @db.VarChar(300)
+  url          String   @db.VarChar(1000)
+  author       String   @default("") @db.VarChar(120)
+  /// open, merged or closed. Empty for a commit.
+  state        String   @default("") @db.VarChar(20)
+  at           DateTime @db.Timestamptz(3)
+
+  connection CodeConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  task       Task           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, connectionId, kind, ref])
+  @@index([connectionId])
+}
+
+/// The secret address of someone's own calendar.
+model CalendarFeed {
+  userId     String    @id @db.Uuid
+  hash       String    @unique @db.Char(64)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  lastUsedAt DateTime? @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 enum GoalLevel {

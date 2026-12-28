@@ -27,7 +27,7 @@ export class AuditService {
         resourceType: entry.resourceType,
         resourceId: entry.resourceId ?? null,
         organisationId: entry.organisationId ?? null,
-        metadata: entry.metadata ?? {},
+        metadata: { ...entry.metadata, ...(ctx.viaKey ? { viaKey: ctx.viaKey } : {}) },
         ip: ctx.ip,
         userAgent: ctx.userAgent,
       },

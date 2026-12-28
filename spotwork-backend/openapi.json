@@ -12403,6 +12403,628 @@
         ]
       }
     },
+    "/api/v1/integrations/webhooks": {
+      "get": {
+        "operationId": "Webhooks_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires integration.manage"
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      },
+      "post": {
+        "operationId": "Webhooks_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires integration.manage"
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/webhooks/{id}": {
+      "patch": {
+        "operationId": "Webhooks_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires integration.manage"
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      },
+      "delete": {
+        "operationId": "Webhooks_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "Requires integration.manage"
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/webhooks/{id}/secret": {
+      "post": {
+        "operationId": "Webhooks_secret",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenewSecretDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookSecretDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires integration.manage"
+          }
+        },
+        "summary": "A POST, because each look is recorded and may make a new one.",
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/webhooks/{id}/test": {
+      "post": {
+        "operationId": "Webhooks_test",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "Requires integration.manage"
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/webhooks/{id}/deliveries": {
+      "get": {
+        "operationId": "Webhooks_deliveries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveryPageDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires integration.manage"
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/webhooks/{id}/deliveries/{deliveryId}/again": {
+      "post": {
+        "operationId": "Webhooks_again",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deliveryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "Requires integration.manage"
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/keys": {
+      "get": {
+        "operationId": "ApiKeys_list",
+        "parameters": [
+          {
+            "name": "view",
+            "required": true,
+            "in": "query",
+            "description": "Those of everyone the caller looks after. Needs integration.manage.",
+            "schema": {
+              "default": "mine",
+              "type": "string",
+              "enum": [
+                "mine",
+                "all"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      },
+      "post": {
+        "operationId": "ApiKeys_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiKeyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewApiKeyDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/keys/{id}": {
+      "delete": {
+        "operationId": "ApiKeys_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/calendar": {
+      "get": {
+        "operationId": "CalendarFeed_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarFeedDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      },
+      "post": {
+        "operationId": "CalendarFeed_renew",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewCalendarFeedDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      },
+      "delete": {
+        "operationId": "CalendarFeed_remove",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/calendar/count": {
+      "get": {
+        "operationId": "CalendarFeed_count",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarFeedCountDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires integration.manage"
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/repositories": {
+      "get": {
+        "operationId": "Code_list",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeConnectionListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      },
+      "post": {
+        "operationId": "Code_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCodeConnectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeConnectionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/repositories/all": {
+      "get": {
+        "operationId": "Code_all",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeConnectionListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires integration.manage"
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/repositories/{id}/secret": {
+      "post": {
+        "operationId": "Code_secret",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenewSecretDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSecretDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/repositories/{id}": {
+      "delete": {
+        "operationId": "Code_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
+    "/api/v1/integrations/tasks/{id}/code": {
+      "get": {
+        "operationId": "Code_ofTask",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeLinkListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Commits and pull requests that name the task.",
+        "tags": [
+          "Integrations"
+        ]
+      }
+    },
     "/api/v1/notifications": {
       "get": {
         "operationId": "Notifications_list",
@@ -12615,14 +13237,6 @@
         "operationId": "Security_loginAttempts",
         "parameters": [
           {
-            "name": "failedOnly",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
             "name": "cursor",
             "required": false,
             "in": "query",
@@ -12640,6 +13254,14 @@
               "maximum": 100,
               "default": 50,
               "type": "number"
+            }
+          },
+          {
+            "name": "failedOnly",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -28267,6 +28889,634 @@
         },
         "required": [
           "on"
+        ]
+      },
+      "WebhookEvent": {
+        "type": "string",
+        "enum": [
+          "task.created",
+          "task.status",
+          "task.assignees",
+          "task.dueDate",
+          "project.update"
+        ]
+      },
+      "WebhookDto": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookEvent"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "organisationName": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string",
+            "nullable": true
+          },
+          "projectName": {
+            "type": "string",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "failures": {
+            "type": "number",
+            "description": "Given up in a row. At ten it is switched off."
+          },
+          "lastDeliveredAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Null until something was sent."
+          }
+        },
+        "required": [
+          "events",
+          "id",
+          "name",
+          "url",
+          "organisationId",
+          "organisationName",
+          "projectId",
+          "projectName",
+          "enabled",
+          "failures",
+          "lastDeliveredAt"
+        ]
+      },
+      "WebhookListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateWebhookDto": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/WebhookEvent"
+            }
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "url": {
+            "type": "string",
+            "description": "Must begin with https:// and be on the public internet.",
+            "maxLength": 1000
+          },
+          "organisationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "description": "Only what happens in this project.",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "events",
+          "name",
+          "url",
+          "organisationId"
+        ]
+      },
+      "UpdateWebhookDto": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/WebhookEvent"
+            }
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RenewSecretDto": {
+        "type": "object",
+        "properties": {
+          "renew": {
+            "type": "boolean",
+            "description": "Makes a new one, and the one before stops working."
+          }
+        },
+        "required": [
+          "renew"
+        ]
+      },
+      "WebhookSecretDto": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret"
+        ]
+      },
+      "DeliveryState": {
+        "type": "string",
+        "enum": [
+          "WAITING",
+          "DELIVERED",
+          "FAILED"
+        ]
+      },
+      "WebhookDeliveryDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryState"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "tries": {
+            "type": "number"
+          },
+          "status": {
+            "type": "number",
+            "nullable": true
+          },
+          "error": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "nextAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When it is tried again. Null when it is not."
+          }
+        },
+        "required": [
+          "state",
+          "id",
+          "event",
+          "tries",
+          "status",
+          "error",
+          "createdAt",
+          "nextAt"
+        ]
+      },
+      "WebhookDeliveryPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookDeliveryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ApiKeyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string",
+            "description": "Its first letters. The rest is shown once, when it is made."
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "owner": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "start",
+          "readOnly",
+          "owner",
+          "createdAt",
+          "expiresAt",
+          "lastUsedAt"
+        ]
+      },
+      "ApiKeyListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiKeyDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateApiKeyDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "enum": [
+              30,
+              90,
+              365
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "readOnly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "days",
+          "name",
+          "readOnly"
+        ]
+      },
+      "NewApiKeyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string",
+            "description": "Its first letters. The rest is shown once, when it is made."
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "owner": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "key": {
+            "type": "string",
+            "description": "Shown this once."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "start",
+          "readOnly",
+          "owner",
+          "createdAt",
+          "expiresAt",
+          "lastUsedAt",
+          "key"
+        ]
+      },
+      "CalendarFeedDto": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Null when there is none."
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "createdAt",
+          "lastUsedAt"
+        ]
+      },
+      "CalendarFeedCountDto": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "number"
+          },
+          "used": {
+            "type": "number",
+            "description": "Read by another calendar at least once."
+          }
+        },
+        "required": [
+          "people",
+          "used"
+        ]
+      },
+      "NewCalendarFeedDto": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Shown this once, without the server in front of it. Whoever has it can read the calendar."
+          }
+        },
+        "required": [
+          "address"
+        ]
+      },
+      "CodeHost": {
+        "type": "string",
+        "enum": [
+          "GITHUB",
+          "GITLAB"
+        ]
+      },
+      "CodeConnectionDto": {
+        "type": "object",
+        "properties": {
+          "host": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeHost"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null until its first genuine message, and until then it is not connected."
+          },
+          "connectedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "description": "To be entered at GitHub or GitLab, with the server in front of it."
+          }
+        },
+        "required": [
+          "host",
+          "id",
+          "projectId",
+          "projectName",
+          "repository",
+          "connectedAt",
+          "lastAt",
+          "address"
+        ]
+      },
+      "CodeConnectionListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeConnectionDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateCodeConnectionDto": {
+        "type": "object",
+        "properties": {
+          "host": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeHost"
+              }
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "host",
+          "projectId"
+        ]
+      },
+      "CodeSecretDto": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret"
+        ]
+      },
+      "CodeKind": {
+        "type": "string",
+        "enum": [
+          "COMMIT",
+          "CHANGE"
+        ]
+      },
+      "CodeLinkDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeKind"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "description": "open, merged or closed. Empty for a commit."
+          },
+          "repository": {
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "ref",
+          "title",
+          "url",
+          "author",
+          "state",
+          "repository",
+          "at"
+        ]
+      },
+      "CodeLinkListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeLinkDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
         ]
       },
       "NotificationTopic": {
