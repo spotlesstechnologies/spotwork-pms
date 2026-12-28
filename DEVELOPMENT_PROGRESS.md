@@ -20,7 +20,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Organisations | Parent, subsidiaries, brands to any depth; departments; teams; archive and restore |
 | People | Directory with search, profiles, several positions per person, reporting lines, invite, edit, suspend, reactivate, deactivate |
 | Access | 15 built-in roles, custom roles, grants per organisation, department or team, expiry, no-escalation rules |
-| Admin portal | Follows the owner's prototype of the executive portal, with real data only: dashboard, a page for each company and project, Operations Command, boards, meetings, calendar, requests, notifications and settings. Leaders assign tasks, register risks, start projects with their owner and people, chat, call and schedule meetings there. Tasks, staff, reports and the audit log can be exported |
+| Admin portal | Follows the owner's prototype of the executive portal, with real data only: dashboard, a page for each company and project, Operations Command, boards, meetings, calendar, requests, notifications and settings. Leaders assign tasks, register risks, start projects with their owner and people, chat, call and schedule meetings there. Tasks, staff, attendance, reports and the audit log can be exported |
 | Executive overview | Headcount by organisation and department, employment, work mode, structural gaps |
 | Security | Sign-in attempts, live sessions, forced sign-out, append-only audit log, system health |
 | Projects | Create, people with manager, member or viewer rights, owner, stage, health, dates, archive |
@@ -144,7 +144,6 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 - The administration portal follows the prototype the owner supplied in December 2026. Its invented figures were not copied.
 - Finance has a page in the admin portal that says "Not connected". It needs a real source first.
-- Still missing from that prototype: the attendance export.
 - The dashboard filters (company, department, task due) do not reach revenue, business units, key reports or the calendar. Projects are not narrowed by due date.
 - The dashboard has no meeting buttons, and the overview shows no revenue or expenses, because nothing stands behind them yet.
 - Panels on the dashboard can be hidden and moved, but not resized. People are shown by their initials: there are no pictures yet.

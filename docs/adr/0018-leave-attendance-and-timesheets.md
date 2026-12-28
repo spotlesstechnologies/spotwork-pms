@@ -14,6 +14,10 @@ An entry left running for more than 16 hours counts as forgotten and adds no hou
 
 A mistake is put right by asking. Someone else must agree, and what stood there before is kept.
 
+Holders of `workforce.manage` can take up to 62 days to a spreadsheet, a line for each person and day. The file says no more than the
+page: leave is marked, never which kind. It has the days worked by people who have left since, and none before someone began.
+The audit log keeps who took it, for which days.
+
 ## Leave
 
 Working days are counted when leave is asked for, from the person's hours of work and the public holidays, and stay as they were counted. Leave that waits for

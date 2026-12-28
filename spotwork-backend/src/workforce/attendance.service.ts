@@ -2,13 +2,14 @@ import { Injectable, type OnModuleInit } from '@nestjs/common';
 import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
 import { addDays, dayOf, startOf, today } from '../common/company-day.js';
+import { csv } from '../common/csv.js';
 import { badRequest, conflict } from '../common/errors.js';
 import { personRefSelect, toPersonRef } from '../common/person.dto.js';
 import type { ClockEntry, Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { RequestsService } from '../requests/requests.service.js';
-import type { AttendanceDayDto, AttendanceQuery, AttendanceState, ClockEntryDto, ClockInDto, CorrectDayDto, CorrectedEntryDto, CorrectionDto, MyAttendanceDto, PersonAttendancePageDto, TeamAttendanceQuery } from './attendance.dto.js';
-import { agreedLeave, eachDay, holidaysIn, type Hours, hoursOf, minutesPerDay } from './work-days.js';
+import type { AttendanceDayDto, AttendanceExportQuery, AttendanceQuery, AttendanceState, ClockEntryDto, ClockInDto, CorrectDayDto, CorrectedEntryDto, CorrectionDto, MyAttendanceDto, PersonAttendancePageDto, TeamAttendanceQuery } from './attendance.dto.js';
+import { agreedLeave, eachDay, holidaysIn, type Hours, hoursOf, minutesPerDay, usualHours } from './work-days.js';
 import { lookedAfter } from './workforce-access.js';
 
 const LONGEST_LOOK = 62;
@@ -118,6 +119,79 @@ export class AttendanceService implements OnModuleInit {
     return { items, total, page, pageSize };
   }
 
+  /**
+   * What was recorded, for a spreadsheet: every day of everyone who works here, and the days worked by people who have left.
+   * Leave is marked, never which kind.
+   */
+  async export(me: Principal, { from, to, organisationId }: AttendanceExportQuery): Promise<string> {
+    const [start, end] = range(from, to, LONGEST_LOOK);
+    if (end > today()) throw badRequest('INVALID_DATES', 'Those days have not come yet.');
+    const dates = { gte: start, lte: end };
+    return this.prisma.$transaction(async (tx) => {
+      const [people, usual, holidays] = await Promise.all([
+        tx.user.findMany({
+          where: {
+            AND: [
+              me.access.userWhere('workforce.manage', { primary: true }),
+              { profile: { employmentType: { not: 'GUEST' } }, OR: [{ status: 'ACTIVE' }, { clockEntries: { some: { date: dates } } }] },
+              organisationId ? { memberships: { some: { organisationId, isPrimary: true } } } : {},
+            ],
+          },
+          select: {
+            status: true,
+            profile: { include: { schedule: true } },
+            memberships: { where: { isPrimary: true }, select: { organisation: { select: { name: true } }, department: { select: { name: true } } } },
+            clockEntries: { where: { date: dates }, orderBy: { startedAt: 'asc' } },
+            leave: { where: agreedLeave(start, end), select: { startDate: true, endDate: true, halfDay: true } },
+          },
+          orderBy: [{ profile: { lastName: 'asc' } }, { id: 'asc' }],
+        }),
+        usualHours(tx),
+        holidaysIn(tx, start, end),
+      ]);
+      const rows = people.flatMap(({ status, profile, memberships: [at], clockEntries, leave }) =>
+        [...eachDay(start, end)].flatMap((date) => {
+          const entries = clockEntries.filter((e) => e.date.getTime() === date.getTime());
+          const here = status === 'ACTIVE' && !(profile?.startDate && date < profile.startDate);
+          if (!here && !entries.length) return [];
+          const holiday = holidays.get(date.getTime());
+          const away = leave.find((l) => l.startDate <= date && l.endDate >= date);
+          const hours = profile?.schedule ?? usual;
+          const last = entries.at(-1);
+          const running = entries.some(isRunning);
+          const state = running ? 'Clocked in' : last ? 'Recorded' : away ? 'On leave' : holiday ? 'Public holiday' : hours.days.includes(date.getUTCDay()) ? 'Nothing recorded' : 'Day off';
+          const notes = [
+            holiday,
+            away && (away.halfDay ? 'Half a day of leave' : 'On leave'),
+            entries.some((e) => !e.endedAt && !isRunning(e)) && 'Did not clock out',
+            last?.endedAt && dayOf(last.endedAt) > date && 'Ended the next day',
+            entries.some((e) => e.corrected) && 'Corrected',
+          ];
+          const modes = [...new Set(entries.map((e) => (e.mode === 'REMOTE' ? 'Remote' : 'On site')))];
+          return [
+            [
+              profile?.staffNumber,
+              profile?.firstName,
+              profile?.lastName,
+              at?.organisation.name,
+              at?.department?.name,
+              date.toISOString().slice(0, 10),
+              state,
+              modes.join(' and '),
+              entries[0] && timeOf(entries[0].startedAt),
+              !running && last?.endedAt ? timeOf(last.endedAt) : '',
+              (minutesOf(entries) / 60).toFixed(2),
+              (expectedOn(hours, date, holiday !== undefined, away) / 60).toFixed(2),
+              notes.filter(Boolean).join('; '),
+            ],
+          ];
+        }),
+      );
+      await this.audit.record(tx, { action: 'attendance.exported', resourceType: 'attendance', metadata: { from, to, rows: rows.length, ...(organisationId ? { organisationId } : {}) } });
+      return csv(['Staff number', 'First name', 'Last name', 'Company', 'Department', 'Date', 'Day', 'Where', 'First clocked in', 'Last clocked out', 'Hours recorded', 'Hours expected', 'Notes'], rows);
+    });
+  }
+
   /** One row for each day, with or without anything recorded. */
   async days(tx: Tx, userId: string, start: Date, end: Date): Promise<AttendanceDayDto[]> {
     const dates = { gte: start, lte: end };
@@ -181,5 +255,7 @@ const isRunning = (e: ClockEntry) => !e.endedAt && Date.now() - e.startedAt.getT
 const minutesOf = (entries: ClockEntry[]) => Math.round(entries.reduce((sum, e) => sum + (e.endedAt ? e.endedAt.getTime() - e.startedAt.getTime() : 0), 0) / 60_000);
 const instant = (date: Date, minute: number) => new Date(startOf(date).getTime() + minute * 60_000);
 const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+/** In the company's time. */
+const timeOf = (at: Date) => clock(Math.floor((at.getTime() - startOf(dayOf(at)).getTime()) / 60_000));
 const format = (day: Date) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(day);
 const toEntry = (e: ClockEntry): ClockEntryDto => ({ id: e.id, startedAt: e.startedAt, endedAt: e.endedAt, mode: e.mode });

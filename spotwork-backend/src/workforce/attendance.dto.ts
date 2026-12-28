@@ -47,6 +47,12 @@ export class AttendanceQuery {
   to: string;
 }
 
+export class AttendanceExportQuery extends AttendanceQuery {
+  /** Only people who mainly work in this company. */
+  @IsOptional() @IsUUID()
+  organisationId?: string;
+}
+
 export class ClockInDto {
   @ApiProperty({ enum: ['ONSITE', 'REMOTE'] })
   @IsEnum({ ONSITE: 'ONSITE', REMOTE: 'REMOTE' })

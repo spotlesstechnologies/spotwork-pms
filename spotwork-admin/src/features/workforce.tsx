@@ -5,6 +5,7 @@ import { Download, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { api, download, type Schemas } from '@/shared/lib/api';
 import { companyToday, formatDay, fullName, plural, shiftDay } from '@/shared/lib/format';
+import { saveFile } from '@/shared/lib/save-file';
 import { useOrganisationFilter } from '@/shared/shell/app-shell';
 import { EmptyState, QueryView } from '@/shared/ui/data';
 import { ConfirmButton } from '@/shared/ui/dialog';
@@ -38,9 +39,39 @@ export function Workforce({ view }: { view: WorkforceView }) {
       {view === 'leave' ? (
         <PeopleLeave organisationId={organisationId} action={(person, year) => <Adjust person={person} year={year} />} />
       ) : view === 'attendance' ? (
-        <TeamAttendance organisationId={organisationId} />
+        <TeamAttendance
+          organisationId={organisationId}
+          actions={(day) => (
+            <DownloadDays
+              key={day}
+              trigger="Export"
+              title="Attendance, for a spreadsheet"
+              description={`One line for each person and day, up to 62 days, for ${organisationId ? 'the company chosen' : 'everyone you look after'}. It says when someone was on leave, never which kind. The audit log keeps who took it.`}
+              path="/attendance/export"
+              query={organisationId ? { organisationId } : {}}
+              name="attendance"
+              labels={['From', 'Until']}
+              from={`${day.slice(0, 8)}01`}
+              to={day}
+              max={companyToday()}
+            />
+          )}
+        />
       ) : view === 'timesheets' ? (
-        <TeamTimesheets organisationId={organisationId} actions={(monday) => <Export monday={monday} />} />
+        <TeamTimesheets organisationId={organisationId} actions={(monday) => (
+            <DownloadDays
+              key={monday}
+              trigger="For payroll"
+              title="Approved hours, for payroll"
+              description="A file for a spreadsheet or a payroll system, with one line for each person and week. Only approved timesheets are in it, and the audit log keeps who took it."
+              path="/timesheets/export"
+              name="timesheets"
+              labels={['Weeks beginning from', 'Until']}
+              from={shiftDay(monday, -21)}
+              to={shiftDay(monday, 6)}
+            />
+          )}
+        />
       ) : (
         <SetupView />
       )}
@@ -86,30 +117,37 @@ function Adjust({ person: p, year }: { person: Schemas['PersonLeaveDto']; year: 
   );
 }
 
-function Export({ monday }: { monday: string }) {
+/** Asks for the first and last day, then hands over the file the API makes of them. */
+function DownloadDays({ trigger, title, description, path, query, name, labels, from, to, max }: {
+  trigger: string;
+  title: string;
+  description: string;
+  path: string;
+  query?: Record<string, string>;
+  /** What the file is called, before its days. */
+  name: string;
+  labels: [from: string, to: string];
+  from: string;
+  to: string;
+  max?: string;
+}) {
   return (
     <FormDialog
-      trigger={<><Download aria-hidden /> For payroll</>}
-      title="Approved hours, for payroll"
-      description="A file for a spreadsheet or a payroll system, with one line for each person and week. Only approved timesheets are in it, and the audit log keeps who took it."
+      trigger={<><Download aria-hidden /> {trigger}</>}
+      title={title}
+      description={description}
       submit="Download"
-      onSubmit={async ({ from, to }) => {
-        const file = await download(`/timesheets/export?${new URLSearchParams({ from: from!, to: to! })}`);
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(file);
-        link.download = `timesheets-${from}-to-${to}.csv`;
-        link.click();
-        // Safari reads the file only after the click.
-        setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+      onSubmit={async (days) => {
+        saveFile(await download(`${path}?${new URLSearchParams({ from: days.from!, to: days.to!, ...query })}`), `${name}-${days.from}-to-${days.to}.csv`);
         toast('Downloaded');
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Weeks beginning from">
-          <Input type="date" name="from" required defaultValue={shiftDay(monday, -21)} />
+        <Field label={labels[0]}>
+          <Input type="date" name="from" required max={max} defaultValue={from} />
         </Field>
-        <Field label="Until">
-          <Input type="date" name="to" required defaultValue={shiftDay(monday, 6)} />
+        <Field label={labels[1]}>
+          <Input type="date" name="to" required max={max} defaultValue={to} />
         </Field>
       </div>
     </FormDialog>

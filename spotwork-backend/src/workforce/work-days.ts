@@ -15,8 +15,10 @@ export const minutesPerDay = (h: Hours) => h.endMinute - h.startMinute - h.break
 
 export async function hoursOf(tx: Tx, userId: string): Promise<Hours> {
   const profile = await tx.employeeProfile.findUnique({ where: { userId }, select: { schedule: true } });
-  return profile?.schedule ?? (await tx.workSchedule.findFirst({ where: { isDefault: true } })) ?? USUAL;
+  return profile?.schedule ?? usualHours(tx);
 }
+/** The hours of everyone without their own. */
+export const usualHours = async (tx: Tx): Promise<Hours> => (await tx.workSchedule.findFirst({ where: { isDefault: true } })) ?? USUAL;
 
 export async function holidaysIn(tx: Tx, start: Date, end: Date): Promise<Map<number, string>> {
   const rows = await tx.holiday.findMany({ where: { date: { gte: start, lte: end } } });

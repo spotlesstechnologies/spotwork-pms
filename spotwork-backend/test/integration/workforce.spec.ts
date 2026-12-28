@@ -150,6 +150,36 @@ describe('attendance', () => {
     await zainab.post('/attendance/clock-in', { mode: 'ONSITE' }).expect(201);
   });
 
+  it('is taken to a spreadsheet by HR, a line for each person and day', async () => {
+    const day = addDays(today(), -1);
+    const at = (hour: number) => new Date(day.getTime() + (hour - 1) * 3_600_000);
+    const entry = await t.prisma.clockEntry.create({ data: { userId: t.userId('seun'), date: day, startedAt: at(9), endedAt: at(17.5), mode: 'REMOTE' } });
+    const halima = await t.as('halima');
+    const take = async (from: Date, to: Date, rest = '') => (await halima.get(`/attendance/export?from=${iso(from)}&to=${iso(to)}${rest}`).expect(200)).text.trim().split('\r\n').slice(1);
+    const lines = await take(addDays(today(), -2), day);
+    const of = (name: string, date: Date) => lines.filter((l) => l.includes(`,${name},`) && l.includes(iso(date)));
+    expect(of('Alabi', day)).toEqual([expect.stringMatching(/,Seun,Alabi,SpotEat,Engineering,.*,Recorded,Remote,09:00,17:30,8\.50,[08]\.00,/)]);
+    expect(of('Alabi', addDays(day, -1))).toEqual([expect.stringMatching(/,(Nothing recorded|Day off|Public holiday),,,,0\.00,/)]);
+    const { lastName } = (await t.prisma.employeeProfile.findUniqueOrThrow({ where: { userId: t.userId('zainab') } }));
+    expect(of(lastName, addDays(day, -1))).toEqual([expect.stringMatching(/,Recorded,On site,09:00,,0\.00,[08]\.00,.*Did not clock out$/)]);
+
+    // One company only, and what someone who left did before.
+    const spotride = await take(day, day, `&organisationId=${t.seed.organisations.get('spotride')}`);
+    expect(spotride.length).toBeGreaterThan(0);
+    expect(spotride.every((l) => l.includes(',SpotRide,'))).toBe(true);
+    await t.prisma.user.update({ where: { id: t.userId('seun') }, data: { status: 'DEACTIVATED' } });
+    const left = (await take(addDays(day, -1), day)).filter((l) => l.includes(',Alabi,'));
+    await t.prisma.user.update({ where: { id: t.userId('seun') }, data: { status: 'ACTIVE' } });
+    expect(left).toHaveLength(1);
+    await t.prisma.clockEntry.delete({ where: { id: entry.id } });
+
+    await halima.get(`/attendance/export?from=${iso(day)}&to=${iso(addDays(today(), 1))}`).expect(400);
+    await halima.get(`/attendance/export?from=${iso(addDays(day, -63))}&to=${iso(day)}`).expect(400);
+    // A line manager reads the page, but takes no file along.
+    for (const name of ['amara', 'chidi', 'seun']) await (await t.as(name)).get(`/attendance/export?from=${iso(day)}&to=${iso(day)}`).expect(403);
+    expect(await t.prisma.auditLog.count({ where: { action: 'attendance.exported' } })).toBe(3);
+  });
+
   it('is corrected only when someone else agrees, and keeps what it was', async () => {
     const day = addDays(today(), -2);
     const zainab = await t.as('zainab');

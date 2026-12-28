@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, Header, HttpCode, Param, ParseUUIDPipe, 
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Me, Principal, RequirePermission } from '../access/decorators.js';
 import {
+  AttendanceExportQuery,
   AttendanceQuery,
   ClockEntryDto,
   ClockInDto,
@@ -102,6 +103,16 @@ export class AttendanceController {
   @Get('team')
   team(@Me() me: Principal, @Query() query: TeamAttendanceQuery): Promise<PersonAttendancePageDto> {
     return this.attendance.team(me, query);
+  }
+
+  /** One row for each person and day. */
+  @Get('export')
+  @RequirePermission('workforce.manage')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOkResponse({ content: { 'text/csv': { schema: { type: 'string' } } } })
+  export(@Me() me: Principal, @Query() query: AttendanceExportQuery): Promise<string> {
+    return this.attendance.export(me, query);
   }
 
   @Post('clock-in')

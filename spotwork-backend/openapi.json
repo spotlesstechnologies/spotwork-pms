@@ -6990,6 +6990,59 @@
         ]
       }
     },
+    "/api/v1/attendance/export": {
+      "get": {
+        "operationId": "Attendance_export",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "At most 62 days later.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "organisationId",
+            "required": false,
+            "in": "query",
+            "description": "Only people who mainly work in this company.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "Requires workforce.manage"
+          }
+        },
+        "summary": "One row for each person and day.",
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
     "/api/v1/attendance/clock-in": {
       "post": {
         "operationId": "Attendance_clockIn",

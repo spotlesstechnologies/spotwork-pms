@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { expectAccessible, signIn, watchForErrors } from '../src/shared/testing/e2e';
 
@@ -20,6 +21,12 @@ test('HR looks after leave, holidays and hours, and takes approved hours to payr
   await view('Attendance').click();
   await expect(page.getByRole('table', { name: 'Attendance' })).toBeVisible();
   await expectAccessible(page, 'ad-attendance');
+  await page.getByRole('button', { name: 'Export' }).click();
+  await expectAccessible(page, 'ad-attendance-export');
+  const [days] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Download' }).click()]);
+  expect(days.suggestedFilename()).toMatch(/^attendance-\d{4}-\d\d-01-to-.*\.csv$/);
+  expect(await readFile(await days.path(), 'utf8')).toContain(',Alabi,SpotEat,Engineering,');
+  await expect(dialog).toHaveCount(0);
 
   await view('Timesheets').click();
   await page.getByRole('button', { name: 'For payroll' }).click();

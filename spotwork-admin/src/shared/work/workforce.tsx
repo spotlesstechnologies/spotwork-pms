@@ -61,7 +61,7 @@ export function Steps({ day, by, onDay, children }: { day: string; by: 1 | 7; on
 }
 
 /** What people recorded themselves. It says nothing about how anyone works. */
-export function TeamAttendance({ organisationId }: { organisationId?: string }) {
+export function TeamAttendance({ organisationId, actions }: { organisationId?: string; actions?: (day: string) => ReactNode }) {
   const [date, setDate] = useState(companyToday);
   const [page, setPage] = usePage(`${date}|${organisationId}`);
   const people = useQuery({
@@ -71,7 +71,7 @@ export function TeamAttendance({ organisationId }: { organisationId?: string }) 
     refetchInterval: 60_000,
   });
   return (
-    <Panel title="Attendance" note={formatDay(date)} actions={<Steps day={date} by={1} onDay={setDate} />}>
+    <Panel title="Attendance" note={formatDay(date)} actions={<Steps day={date} by={1} onDay={setDate}>{actions?.(date)}</Steps>}>
       <QueryView query={people} rows={5}>
         {(data) =>
           data.items.length ? (
