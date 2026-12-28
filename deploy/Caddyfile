@@ -1,0 +1,29 @@
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+	header -Server
+}
+
+{$WORKSPACE_HOST} {
+	import common
+	reverse_proxy frontend:3000
+}
+
+{$ADMIN_HOST} {
+	import common
+	reverse_proxy admin:3000
+}
+
+{$API_HOST} {
+	import common
+	# Health and figures are for the inside; checks needs its own key.
+	@inside path /api/v1/health/metrics
+	respond @inside 404
+	request_body {
+		max_size 210MB
+	}
+	reverse_proxy backend:4000
+}

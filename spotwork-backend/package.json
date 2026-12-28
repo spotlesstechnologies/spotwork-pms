@@ -20,6 +20,9 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:sync-catalog": "node dist/cli/sync-catalog.js",
+    "db:grant-app-role": "node dist/cli/grant-app-role.js",
+    "db:backup": "node scripts/ops/backup.mjs",
+    "db:restore": "node scripts/ops/restore.mjs",
     "db:seed:dev": "node dist/cli/seed-dev.js --demo-sign-ins",
     "bootstrap:owner": "node dist/cli/bootstrap-owner.js",
     "openapi": "node dist/cli/export-openapi.js"

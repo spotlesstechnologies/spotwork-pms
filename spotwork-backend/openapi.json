@@ -1014,6 +1014,38 @@
         ]
       }
     },
+    "/api/v1/auth/my-data": {
+      "post": {
+        "operationId": "Auth_myData",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDataDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Everything SpotWork keeps about the caller. The password again: a session left open must not be enough.",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
     "/api/v1/auth/sessions": {
       "get": {
         "operationId": "Auth_listSessions",
@@ -13691,6 +13723,49 @@
         ]
       }
     },
+    "/api/v1/health/checks": {
+      "get": {
+        "operationId": "Monitor_look",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "503, with what is wrong, when anything needs attention now.",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/health/metrics": {
+      "get": {
+        "operationId": "Monitor_metrics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
     "/api/v1/system/status": {
       "get": {
         "operationId": "System_status",
@@ -15080,6 +15155,57 @@
         "required": [
           "currentPassword",
           "newPassword"
+        ]
+      },
+      "ConfirmPasswordDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "MyDataSectionDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rows",
+          "name"
+        ]
+      },
+      "MyDataDto": {
+        "type": "object",
+        "properties": {
+          "madeAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyDataSectionDto"
+            }
+          }
+        },
+        "required": [
+          "madeAt",
+          "sections"
         ]
       },
       "SessionDto": {
@@ -30846,6 +30972,38 @@
           "status"
         ]
       },
+      "CheckState": {
+        "type": "string",
+        "enum": [
+          "OK",
+          "WARN",
+          "BAD",
+          "OFF"
+        ]
+      },
+      "SystemCheckDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckState"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "name",
+          "detail"
+        ]
+      },
       "SystemStatusDto": {
         "type": "object",
         "properties": {
@@ -30877,6 +31035,12 @@
           "mailConfigured": {
             "type": "boolean",
             "description": "False means invitations and password resets are written to a local folder."
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SystemCheckDto"
+            }
           }
         },
         "required": [
@@ -30888,7 +31052,8 @@
           "databaseLatencyMs",
           "databaseSizeMb",
           "latestMigration",
-          "mailConfigured"
+          "mailConfigured",
+          "checks"
         ]
       }
     }

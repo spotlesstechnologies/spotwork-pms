@@ -432,6 +432,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/my-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Everything SpotWork keeps about the caller. The password again: a session left open must not be enough. */
+        post: operations["Auth_myData"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/sessions": {
         parameters: {
             query?: never;
@@ -4631,6 +4648,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/health/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 503, with what is wrong, when anything needs attention now. */
+        get: operations["Monitor_look"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/health/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Monitor_metrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/system/status": {
         parameters: {
             query?: never;
@@ -5051,6 +5101,20 @@ export interface components {
         ChangePasswordDto: {
             currentPassword: string;
             newPassword: string;
+        };
+        ConfirmPasswordDto: {
+            password: string;
+        };
+        MyDataSectionDto: {
+            rows: {
+                [key: string]: unknown;
+            }[];
+            name: string;
+        };
+        MyDataDto: {
+            /** Format: date-time */
+            madeAt: string;
+            sections: components["schemas"]["MyDataSectionDto"][];
         };
         SessionDto: {
             client: components["schemas"]["ClientApp"];
@@ -9248,6 +9312,13 @@ export interface components {
             /** @enum {string} */
             status: "ok";
         };
+        /** @enum {string} */
+        CheckState: "OK" | "WARN" | "BAD" | "OFF";
+        SystemCheckDto: {
+            state: components["schemas"]["CheckState"];
+            name: string;
+            detail: string;
+        };
         SystemStatusDto: {
             apiVersion: string;
             nodeVersion: string;
@@ -9259,6 +9330,7 @@ export interface components {
             latestMigration: string | null;
             /** @description False means invitations and password resets are written to a local folder. */
             mailConfigured: boolean;
+            checks: components["schemas"]["SystemCheckDto"][];
         };
     };
     responses: never;
@@ -9960,6 +10032,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    Auth_myData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPasswordDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDataDto"];
+                };
             };
         };
     };
@@ -18164,6 +18259,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthDto"];
+                };
+            };
+        };
+    };
+    Monitor_look: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthDto"];
+                };
+            };
+        };
+    };
+    Monitor_metrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };

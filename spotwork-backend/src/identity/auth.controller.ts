@@ -18,6 +18,8 @@ import {
   SetPasswordDto,
   TokenDto,
 } from './auth.dto.js';
+import { ConfirmPasswordDto, MyDataDto } from './my-data.dto.js';
+import { MyDataService } from './my-data.service.js';
 import { AuthService } from './auth.service.js';
 import { type IssuedSession, SessionService } from './session.service.js';
 
@@ -29,6 +31,7 @@ export const refreshCookieName = (client: ClientApp) => `sw_refresh_${client.toL
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
+    private readonly data: MyDataService,
     private readonly sessions: SessionService,
     @Inject(ENV) private readonly env: Env,
   ) {}
@@ -85,6 +88,12 @@ export class AuthController {
   @SensitiveRateLimit() @Post('password/change') @HttpCode(204)
   async changePassword(@Me() me: Principal, @Body() dto: ChangePasswordDto): Promise<void> {
     await this.auth.changePassword(me, dto.currentPassword, dto.newPassword);
+  }
+
+  /** Everything SpotWork keeps about the caller. The password again: a session left open must not be enough. */
+  @SensitiveRateLimit() @Post('my-data') @HttpCode(200)
+  myData(@Me() me: Principal, @Body() dto: ConfirmPasswordDto): Promise<MyDataDto> {
+    return this.data.make(me, dto.password);
   }
 
   @Get('sessions')

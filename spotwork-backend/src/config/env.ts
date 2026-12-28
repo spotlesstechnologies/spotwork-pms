@@ -35,6 +35,10 @@ const schema = z
     /** Only to go through a proxy, or for tests. */
     ANTHROPIC_BASE_URL: z.union([z.literal(''), z.url()]).default(''),
     AI_MODEL: z.string().min(1).default('claude-opus-5-6'),
+    /** Opens /health/checks and /health/metrics to a monitoring service. Without it they do not exist. */
+    MONITOR_TOKEN: z.union([z.literal(''), z.string().min(20)]).default(''),
+    /** Where the backup job says when it last finished. */
+    BACKUP_STATUS_FILE: z.string().default(''),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   })
   .superRefine((env, ctx) => {

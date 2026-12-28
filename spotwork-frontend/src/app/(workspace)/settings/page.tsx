@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CalendarAddress, Keys } from '@/features/connections';
+import { MyData } from '@/features/my-data';
 import { NotificationSettings } from '@/features/notifications/settings';
 import { ProfileSettings } from '@/features/profile-settings';
 import { SecuritySettings } from '@/shared/account/security';
@@ -17,6 +18,7 @@ export default function Page() {
         <CalendarAddress />
         <SecuritySettings />
         <Keys />
+        <MyData />
       </div>
     </>
   );
