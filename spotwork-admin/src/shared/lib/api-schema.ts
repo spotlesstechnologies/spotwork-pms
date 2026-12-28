@@ -3024,6 +3024,602 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/knowledge/spaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Knowledge_spaces"];
+        put?: never;
+        post: operations["Knowledge_createSpace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/spaces/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Knowledge_space"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["Knowledge_updateSpace"];
+        trace?: never;
+    };
+    "/api/v1/knowledge/spaces/{id}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Knowledge_createPage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Knowledge_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/waiting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Knowledge_waiting"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Knowledge_templates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Knowledge_page"];
+        put?: never;
+        post?: never;
+        /** Puts it aside, with the pages beneath it. */
+        delete: operations["Knowledge_archive"];
+        options?: never;
+        head?: never;
+        patch: operations["Knowledge_save"];
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Knowledge_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Knowledge_move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Knowledge_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Knowledge_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Knowledge_decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Knowledge_versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}/versions/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Knowledge_version"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}/versions/{number}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Knowledge_bringBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Knowledge_comments"];
+        put?: never;
+        post: operations["Knowledge_comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Knowledge_removeComment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Knowledge_addFiles"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/pages/{id}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Knowledge_removeFile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Notes_list"];
+        put?: never;
+        post: operations["Notes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/notebooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Notes_notebooks"];
+        put?: never;
+        post: operations["Notes_createNotebook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/notebooks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Notes_removeNotebook"];
+        options?: never;
+        head?: never;
+        patch: operations["Notes_renameNotebook"];
+        trace?: never;
+    };
+    "/api/v1/notes/bookmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Notes_bookmarks"];
+        put?: never;
+        post: operations["Notes_addBookmark"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/bookmarks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Notes_removeBookmark"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Notes_get"];
+        put?: never;
+        post?: never;
+        /** Into the bin, and from the bin for good. Someone it is shared with only stops reading it. */
+        delete: operations["Notes_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Notes_save"];
+        trace?: never;
+    };
+    "/api/v1/notes/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Notes_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Notes_share"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/whiteboards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Whiteboards_list"];
+        put?: never;
+        post: operations["Whiteboards_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/whiteboards/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Whiteboards_templates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/whiteboards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Whiteboards_get"];
+        put?: never;
+        post?: never;
+        /** Into the bin, and from the bin for good. */
+        delete: operations["Whiteboards_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Whiteboards_update"];
+        trace?: never;
+    };
+    "/api/v1/whiteboards/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Whiteboards_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/whiteboards/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Whiteboards_copy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/whiteboards/{id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Whiteboards_share"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/whiteboards/{id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Whiteboards_changes"];
+        put?: never;
+        post: operations["Whiteboards_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/whiteboards/{id}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** From now on the live connection hears of changes and sees the pointers of others. */
+        post: operations["Whiteboards_join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/whiteboards/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Whiteboards_comments"];
+        put?: never;
+        post: operations["Whiteboards_comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/whiteboards/{id}/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Whiteboards_removeComment"];
+        options?: never;
+        head?: never;
+        patch: operations["Whiteboards_resolve"];
+        trace?: never;
+    };
     "/api/v1/chat/channels": {
         parameters: {
             query?: never;
@@ -4076,12 +4672,12 @@ export interface components {
             organisationId: string;
             name: string;
             description: string;
-            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "form.manage" | "channel.manage")[];
+            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
         };
         UpdateRoleDto: {
             name?: string;
             description?: string;
-            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "form.manage" | "channel.manage")[];
+            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
         };
         /** @enum {string} */
         ProjectStatus: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
@@ -6708,6 +7304,511 @@ export interface components {
         AcknowledgeDto: {
             reply?: string;
         };
+        WikiSpaceDto: {
+            id: string;
+            name: string;
+            about: string;
+            /** @description The company, department or project it belongs to, whose people can read it. */
+            placeName: string;
+            organisationId: string;
+            departmentId: string | null;
+            projectId: string | null;
+            /** @description A page is published only by someone who looks after the space. */
+            reviewed: boolean;
+            archived: boolean;
+            /** @description Published pages. */
+            pages: number;
+            /** @description Write pages. */
+            canWrite: boolean;
+            /** @description Change the space, choose its writers and publish. */
+            canManage: boolean;
+        };
+        WikiSpacePageDto: {
+            items: components["schemas"]["WikiSpaceDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        CreateWikiSpaceDto: {
+            name: string;
+            about?: string;
+            /** Format: uuid */
+            organisationId?: string;
+            /** Format: uuid */
+            departmentId?: string | null;
+            /**
+             * Format: uuid
+             * @description Instead of an organisation or department.
+             */
+            projectId?: string | null;
+            reviewed?: boolean;
+        };
+        /** @enum {string} */
+        WikiKind: "PAGE" | "PROCEDURE" | "POLICY" | "HANDBOOK" | "TECHNICAL" | "TRAINING" | "FAQ";
+        /** @enum {string} */
+        WikiState: "DRAFT" | "IN_REVIEW" | "PUBLISHED";
+        WikiTreeItemDto: {
+            kind: components["schemas"]["WikiKind"];
+            state: components["schemas"]["WikiState"];
+            id: string;
+            title: string;
+            /** @description Null at the top. For readers, the nearest page above that they can open. */
+            parentId: string | null;
+            published: boolean;
+        };
+        WikiSpaceDetailDto: {
+            id: string;
+            name: string;
+            about: string;
+            /** @description The company, department or project it belongs to, whose people can read it. */
+            placeName: string;
+            organisationId: string;
+            departmentId: string | null;
+            projectId: string | null;
+            /** @description A page is published only by someone who looks after the space. */
+            reviewed: boolean;
+            archived: boolean;
+            /** @description Published pages. */
+            pages: number;
+            /** @description Write pages. */
+            canWrite: boolean;
+            /** @description Change the space, choose its writers and publish. */
+            canManage: boolean;
+            /** @description Besides those who look after it. */
+            writers: components["schemas"]["PersonRefDto"][];
+            /** @description In the order to show them, each after its parent. */
+            tree: components["schemas"]["WikiTreeItemDto"][];
+            /** @description Put aside, for writers only. */
+            bin: components["schemas"]["WikiTreeItemDto"][];
+        };
+        UpdateWikiSpaceDto: {
+            name?: string;
+            about?: string;
+            reviewed?: boolean;
+            archived?: boolean;
+            writerIds?: string[];
+        };
+        CreateWikiPageDto: {
+            kind?: components["schemas"]["WikiKind"];
+            title: string;
+            /** Format: uuid */
+            parentId?: string | null;
+            template?: string;
+        };
+        WikiCrumbDto: {
+            id: string;
+            title: string;
+        };
+        WikiPageDto: {
+            kind: components["schemas"]["WikiKind"];
+            /** @description For readers always PUBLISHED. */
+            state: components["schemas"]["WikiState"];
+            /** @description The draft for whoever asked for it, otherwise what was last published. */
+            content: {
+                [key: string]: unknown;
+            };
+            id: string;
+            spaceId: string;
+            spaceName: string;
+            title: string;
+            /** @description Of the draft. Send it back with a change. */
+            version: number;
+            /**
+             * Format: date-time
+             * @description Null while nothing has been published.
+             */
+            publishedAt: string | null;
+            publishedBy: components["schemas"]["PersonRefDto"] | null;
+            /** @description The draft says something else than what was published. */
+            hasChanges: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+            updatedBy: components["schemas"]["PersonRefDto"] | null;
+            /** @description The pages above it that the caller can open, the topmost first. */
+            above: components["schemas"]["WikiCrumbDto"][];
+            files: components["schemas"]["FileDto"][];
+            /** @description What was said when it was sent back. For writers. */
+            reviewNote: string;
+            archived: boolean;
+            canWrite: boolean;
+            canPublish: boolean;
+        };
+        WikiHitDto: {
+            kind: components["schemas"]["WikiKind"];
+            id: string;
+            title: string;
+            spaceId: string;
+            spaceName: string;
+            excerpt: string;
+            /** Format: date-time */
+            publishedAt: string;
+        };
+        WikiHitPageDto: {
+            items: components["schemas"]["WikiHitDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        WikiWaitingDto: {
+            /** @description Drafts waiting for the caller to publish or send back. */
+            items: components["schemas"]["WikiHitDto"][];
+            total: number;
+        };
+        PageTemplateDto: {
+            key: string;
+            name: string;
+            about: string;
+        };
+        PageTemplateListDto: {
+            items: components["schemas"]["PageTemplateDto"][];
+            total: number;
+        };
+        SaveWikiPageDto: {
+            kind?: components["schemas"]["WikiKind"];
+            content?: {
+                [key: string]: unknown;
+            };
+            /** @description The version these changes began from. */
+            version: number;
+            title?: string;
+        };
+        MoveWikiPageDto: {
+            /**
+             * Format: uuid
+             * @description Null for the top.
+             */
+            parentId?: string | null;
+            /**
+             * Format: uuid
+             * @description Before this page, or at the end.
+             */
+            beforeId?: string | null;
+        };
+        PublishWikiPageDto: {
+            version: number;
+            /** @description What changed. */
+            note?: string;
+        };
+        DeclineWikiPageDto: {
+            note: string;
+        };
+        WikiVersionDto: {
+            number: number;
+            title: string;
+            note: string;
+            /** Format: date-time */
+            publishedAt: string;
+            publishedBy: components["schemas"]["PersonRefDto"] | null;
+        };
+        WikiVersionListDto: {
+            /** @description Latest first, at most 100. */
+            items: components["schemas"]["WikiVersionDto"][];
+            total: number;
+        };
+        WikiVersionDetailDto: {
+            content: {
+                [key: string]: unknown;
+            };
+            number: number;
+            title: string;
+            note: string;
+            /** Format: date-time */
+            publishedAt: string;
+            publishedBy: components["schemas"]["PersonRefDto"] | null;
+        };
+        WikiCommentDto: {
+            id: string;
+            body: string;
+            author: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            canDelete: boolean;
+        };
+        WikiCommentPageDto: {
+            items: components["schemas"]["WikiCommentDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        AddWikiCommentDto: {
+            body: string;
+        };
+        /** @enum {string} */
+        NoteKind: "NOTE" | "MEETING" | "IDEA";
+        NoteSummaryDto: {
+            kind: components["schemas"]["NoteKind"];
+            id: string;
+            title: string;
+            excerpt: string;
+            pinned: boolean;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            notebookId: string | null;
+            /** Format: date-time */
+            remindAt: string | null;
+            /** @description With how many others it is shared. */
+            sharedWith: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        NotePageDto: {
+            items: components["schemas"]["NoteSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        CreateNoteDto: {
+            kind?: components["schemas"]["NoteKind"];
+            title?: string;
+            /** @description Plain words, for a quick note. */
+            text?: string;
+            /** Format: uuid */
+            notebookId?: string | null;
+            /** Format: uuid */
+            projectId?: string | null;
+            /** Format: uuid */
+            eventId?: string | null;
+        };
+        NoteLinkDto: {
+            id: string;
+            name: string;
+        };
+        NoteShareDto: {
+            person: components["schemas"]["PersonRefDto"];
+            canEdit: boolean;
+        };
+        NoteDto: {
+            kind: components["schemas"]["NoteKind"];
+            content: {
+                [key: string]: unknown;
+            };
+            /** @description Send it back with a change. */
+            version: number;
+            /** @description Null when there is none, or the caller cannot open it. */
+            project: components["schemas"]["NoteLinkDto"] | null;
+            event: components["schemas"]["NoteLinkDto"] | null;
+            shares: components["schemas"]["NoteShareDto"][];
+            inBin: boolean;
+            isOwner: boolean;
+            canEdit: boolean;
+            id: string;
+            title: string;
+            excerpt: string;
+            pinned: boolean;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            notebookId: string | null;
+            /** Format: date-time */
+            remindAt: string | null;
+            /** @description With how many others it is shared. */
+            sharedWith: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        NotebookDto: {
+            id: string;
+            name: string;
+            notes: number;
+        };
+        NotebookListDto: {
+            items: components["schemas"]["NotebookDto"][];
+            total: number;
+        };
+        SaveNotebookDto: {
+            name: string;
+        };
+        BookmarkDto: {
+            id: string;
+            title: string;
+            url: string;
+        };
+        BookmarkListDto: {
+            items: components["schemas"]["BookmarkDto"][];
+            total: number;
+        };
+        CreateBookmarkDto: {
+            title: string;
+            /** @description A web address, or a path in the workspace that begins with a slash. */
+            url: string;
+        };
+        SaveNoteDto: {
+            content?: {
+                [key: string]: unknown;
+            };
+            kind?: components["schemas"]["NoteKind"];
+            /** @description The version these changes began from. Needed with a title or content. */
+            version?: number;
+            title?: string;
+            pinned?: boolean;
+            /** Format: uuid */
+            notebookId?: string | null;
+            /** Format: uuid */
+            projectId?: string | null;
+            /** Format: uuid */
+            eventId?: string | null;
+            /**
+             * Format: date-time
+             * @description When to remind the owner.
+             */
+            remindAt?: string | null;
+        };
+        NoteShareInputDto: {
+            /** Format: uuid */
+            personId: string;
+            canEdit: boolean;
+        };
+        ShareNoteDto: {
+            /** @description Everyone it is shared with from now on. */
+            people: components["schemas"]["NoteShareInputDto"][];
+        };
+        WhiteboardSummaryDto: {
+            id: string;
+            title: string;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            /** @description Null when only the owner and those they chose can open it. */
+            placeName: string | null;
+            sharedWith: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        WhiteboardPageDto: {
+            items: components["schemas"]["WhiteboardSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        BoardTemplateDto: {
+            key: string;
+            name: string;
+            about: string;
+        };
+        BoardTemplateListDto: {
+            items: components["schemas"]["BoardTemplateDto"][];
+            total: number;
+        };
+        CreateWhiteboardDto: {
+            title: string;
+            template?: string;
+            /** Format: uuid */
+            projectId?: string | null;
+        };
+        /** @enum {string} */
+        BoardItemKind: "NOTE" | "TEXT" | "BOX" | "OVAL" | "DIAMOND" | "FRAME" | "LINE" | "DRAWING";
+        /** @enum {string} */
+        BoardItemColour: "yellow" | "blue" | "green" | "pink" | "violet" | "orange" | "grey" | "white";
+        BoardItemDto: {
+            kind: components["schemas"]["BoardItemKind"];
+            colour: components["schemas"]["BoardItemColour"];
+            /** @description For a LINE: the ids of the things it joins. */
+            from?: string | null;
+            to?: string | null;
+            x: number;
+            y: number;
+            w: number;
+            h: number;
+            z: number;
+            text: string;
+            arrow?: boolean;
+            /** @description For a DRAWING: x and y in turn, from its corner. */
+            points?: number[];
+        };
+        PlacedItemDto: {
+            /** @description Null when it was taken away. */
+            item: components["schemas"]["BoardItemDto"] | null;
+            id: string;
+        };
+        WhiteboardShareDto: {
+            person: components["schemas"]["PersonRefDto"];
+            canEdit: boolean;
+        };
+        WhiteboardDto: {
+            id: string;
+            title: string;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            /** @description Null when only the owner and those they chose can open it. */
+            placeName: string | null;
+            sharedWith: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Goes up with each change. Ask for what came after it. */
+            seq: number;
+            items: components["schemas"]["PlacedItemDto"][];
+            projectId: string | null;
+            organisationId: string | null;
+            departmentId: string | null;
+            /** @description The people of its place may change it, not only look. */
+            openToChange: boolean;
+            shares: components["schemas"]["WhiteboardShareDto"][];
+            inBin: boolean;
+            isOwner: boolean;
+            canEdit: boolean;
+        };
+        UpdateWhiteboardDto: {
+            title?: string;
+            /**
+             * Format: uuid
+             * @description The place whose people can open it. All null for nobody else. Give the three together.
+             */
+            projectId?: string | null;
+            /** Format: uuid */
+            organisationId?: string | null;
+            /** Format: uuid */
+            departmentId?: string | null;
+            openToChange?: boolean;
+        };
+        WhiteboardShareInputDto: {
+            /** Format: uuid */
+            personId: string;
+            canEdit: boolean;
+        };
+        ShareWhiteboardDto: {
+            /** @description Everyone it is shared with from now on. */
+            people: components["schemas"]["WhiteboardShareInputDto"][];
+        };
+        WhiteboardChangesDto: {
+            seq: number;
+            /** @description Everything that changed after `since`, as it is now. */
+            items: components["schemas"]["PlacedItemDto"][];
+        };
+        ItemChangeDto: {
+            /** @description Null to take it away. */
+            item: components["schemas"]["BoardItemDto"] | null;
+            /**
+             * Format: uuid
+             * @description Chosen by whoever adds it.
+             */
+            id: string;
+        };
+        ChangeWhiteboardDto: {
+            /** @description What the caller has seen so far. */
+            since: number;
+            changes: components["schemas"]["ItemChangeDto"][];
+        };
+        JoinWhiteboardDto: {
+            /** @description The id of the caller's live connection. */
+            connection: string;
+        };
+        WhiteboardCommentDto: {
+            id: string;
+            /** @description What it is about. Null for the whole board. */
+            itemId: string | null;
+            body: string;
+            author: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            resolved: boolean;
+            canDelete: boolean;
+        };
+        WhiteboardCommentListDto: {
+            items: components["schemas"]["WhiteboardCommentDto"][];
+            total: number;
+        };
+        AddWhiteboardCommentDto: {
+            body: string;
+            /** Format: uuid */
+            itemId?: string | null;
+        };
+        ResolveCommentDto: {
+            resolved: boolean;
+        };
         /** @enum {string} */
         ChannelKind: "CHANNEL" | "GROUP" | "DIRECT";
         ConversationDto: {
@@ -6941,7 +8042,7 @@ export interface components {
             on: boolean;
         };
         /** @enum {string} */
-        NotificationTopic: "TASKS" | "MENTIONS" | "MESSAGES" | "DEADLINES" | "REPORTS" | "ANNOUNCEMENTS" | "EVENTS" | "APPROVALS" | "FORMS" | "GOALS" | "SECURITY";
+        NotificationTopic: "TASKS" | "MENTIONS" | "MESSAGES" | "DEADLINES" | "REPORTS" | "ANNOUNCEMENTS" | "EVENTS" | "APPROVALS" | "FORMS" | "GOALS" | "KNOWLEDGE" | "SECURITY";
         NotificationDto: {
             topic: components["schemas"]["NotificationTopic"];
             id: string;
@@ -12890,6 +13991,1228 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewDto"];
+                };
+            };
+        };
+    };
+    Knowledge_spaces: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+                organisationId?: string;
+                projectId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiSpacePageDto"];
+                };
+            };
+        };
+    };
+    Knowledge_createSpace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWikiSpaceDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiSpaceDetailDto"];
+                };
+            };
+        };
+    };
+    Knowledge_space: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiSpaceDetailDto"];
+                };
+            };
+        };
+    };
+    Knowledge_updateSpace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWikiSpaceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiSpaceDetailDto"];
+                };
+            };
+        };
+    };
+    Knowledge_createPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWikiPageDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiPageDto"];
+                };
+            };
+        };
+    };
+    Knowledge_search: {
+        parameters: {
+            query: {
+                kind?: components["schemas"]["WikiKind"];
+                spaceId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiHitPageDto"];
+                };
+            };
+        };
+    };
+    Knowledge_waiting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiWaitingDto"];
+                };
+            };
+        };
+    };
+    Knowledge_templates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageTemplateListDto"];
+                };
+            };
+        };
+    };
+    Knowledge_page: {
+        parameters: {
+            query?: {
+                /** @description What is being written, for writers. */
+                draft?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiPageDto"];
+                };
+            };
+        };
+    };
+    Knowledge_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiSpaceDetailDto"];
+                };
+            };
+        };
+    };
+    Knowledge_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveWikiPageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiPageDto"];
+                };
+            };
+        };
+    };
+    Knowledge_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiSpaceDetailDto"];
+                };
+            };
+        };
+    };
+    Knowledge_move: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveWikiPageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiSpaceDetailDto"];
+                };
+            };
+        };
+    };
+    Knowledge_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiPageDto"];
+                };
+            };
+        };
+    };
+    Knowledge_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishWikiPageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiPageDto"];
+                };
+            };
+        };
+    };
+    Knowledge_decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclineWikiPageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiPageDto"];
+                };
+            };
+        };
+    };
+    Knowledge_versions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiVersionListDto"];
+                };
+            };
+        };
+    };
+    Knowledge_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiVersionDetailDto"];
+                };
+            };
+        };
+    };
+    Knowledge_bringBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiPageDto"];
+                };
+            };
+        };
+    };
+    Knowledge_comments: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiCommentPageDto"];
+                };
+            };
+        };
+    };
+    Knowledge_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddWikiCommentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiCommentPageDto"];
+                };
+            };
+        };
+    };
+    Knowledge_removeComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Knowledge_addFiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddFilesDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WikiPageDto"];
+                };
+            };
+        };
+    };
+    Knowledge_removeFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Notes_list: {
+        parameters: {
+            query: {
+                kind?: components["schemas"]["NoteKind"];
+                /** @description SHARED are those of others that they let the caller read. */
+                view: "mine" | "shared" | "bin";
+                notebookId?: string;
+                projectId?: string;
+                eventId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotePageDto"];
+                };
+            };
+        };
+    };
+    Notes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateNoteDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDto"];
+                };
+            };
+        };
+    };
+    Notes_notebooks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotebookListDto"];
+                };
+            };
+        };
+    };
+    Notes_createNotebook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveNotebookDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotebookListDto"];
+                };
+            };
+        };
+    };
+    Notes_removeNotebook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Notes_renameNotebook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveNotebookDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotebookListDto"];
+                };
+            };
+        };
+    };
+    Notes_bookmarks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookmarkListDto"];
+                };
+            };
+        };
+    };
+    Notes_addBookmark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBookmarkDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookmarkListDto"];
+                };
+            };
+        };
+    };
+    Notes_removeBookmark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Notes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDto"];
+                };
+            };
+        };
+    };
+    Notes_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Notes_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveNoteDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDto"];
+                };
+            };
+        };
+    };
+    Notes_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDto"];
+                };
+            };
+        };
+    };
+    Notes_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareNoteDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_list: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+                /** @description SHARED are those of others that the caller can open. */
+                view: "mine" | "shared" | "bin";
+                projectId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhiteboardPageDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWhiteboardDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhiteboardDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_templates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoardTemplateListDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhiteboardDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Whiteboards_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWhiteboardDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhiteboardDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhiteboardDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_copy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhiteboardDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareWhiteboardDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhiteboardDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_changes: {
+        parameters: {
+            query: {
+                since: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhiteboardChangesDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeWhiteboardDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhiteboardChangesDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinWhiteboardDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Whiteboards_comments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhiteboardCommentListDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddWhiteboardCommentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhiteboardCommentListDto"];
+                };
+            };
+        };
+    };
+    Whiteboards_removeComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Whiteboards_resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveCommentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhiteboardCommentListDto"];
                 };
             };
         };

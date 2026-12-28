@@ -16,6 +16,7 @@ import { Badge, Button, buttonStyles, Facts, Notice, PageHeader, Panel, type Ton
 import { toast } from '@/shared/ui/toast';
 import { PeopleChoice, usePlaces } from './chat/start';
 import { clockThere, dayThere, elsewhere, fromThere, whenOf } from './event-time';
+import { useNewNote } from './notes';
 import { describeRepeat } from './repeat';
 
 type Event = Schemas['EventDetailDto'];
@@ -249,6 +250,31 @@ export function EventPage({ id }: { id: string }) {
   return <QueryView query={event}>{(e) => <EventView event={e} />}</QueryView>;
 }
 
+/** The caller's own notes of this event. */
+function EventNotes({ event: e }: { event: Event }) {
+  const newNote = useNewNote();
+  const start = useMutation({ mutationFn: () => newNote({ kind: 'MEETING', eventId: e.id, title: `${e.title}, ${formatDay(companyToday())}`.slice(0, 200), text: 'Decided:\n\nTo do:' }) });
+  const notes = useQuery({ queryKey: ['notes', 'list', { eventId: e.id }], queryFn: () => api<Schemas['NotePageDto']>('/notes', { query: { eventId: e.id, pageSize: 20 } }) });
+  return (
+    <Panel title="My notes" actions={<Button size="sm" variant="secondary" busy={start.isPending} onClick={() => start.mutate()}>Write notes</Button>}>
+      <FormError error={start.error} />
+      {notes.data?.items.length ? (
+        <ul className="divide-y divide-line">
+          {notes.data.items.map((n) => (
+            <li key={n.id}>
+              <Link href={`/notes/${n.id}`} className="block px-5 py-3 font-medium break-words hover:bg-sunken">
+                {n.title || 'Without a title'}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState title="No notes yet.">Only you see them, until you share them.</EmptyState>
+      )}
+    </Panel>
+  );
+}
+
 function EventView({ event: e }: { event: Event }) {
   const refresh = useRefreshEvents();
   const change = async (path: string, method: 'POST' | 'PATCH', body: object, done: string) => {
@@ -333,6 +359,7 @@ function EventView({ event: e }: { event: Event }) {
           ) : null}
         </div>
         <div className="grid min-w-0 gap-6">
+          <EventNotes event={e} />
           <Panel title="Details">
             <div className="lg:[&_dl]:grid-cols-1">
               <Facts

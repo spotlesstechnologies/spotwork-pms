@@ -1,0 +1,74 @@
+import { expect, type Page, test } from '@playwright/test';
+import { expectAccessible, signIn, watchForErrors } from '../src/shared/testing/e2e';
+
+const go = (page: Page, name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click();
+
+test('notes are written, shared, turned into tasks and deleted', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const page = await (await browser.newContext()).newPage();
+  const noErrors = watchForErrors(page);
+  const dialog = page.getByRole('dialog');
+  await signIn(page, 'seun');
+  await go(page, 'My Notes');
+  await page.getByLabel('Quick note').fill('Call the bank\nAsk about the new limit');
+  await page.getByRole('button', { name: 'Save note' }).click();
+  const mine = page.getByRole('list', { name: 'Mine' });
+  await expect(mine).toContainText('Ask about the new limit');
+  await page.getByRole('button', { name: 'Keep Call the bank on top' }).click();
+  await expect(page.getByRole('button', { name: 'Keep Call the bank on top' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Notebooks' }).click();
+  await dialog.getByLabel('New notebook').fill('Payments');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expectAccessible(page, 'ws-notes');
+
+  await mine.getByRole('link', { name: 'Call the bank' }).click();
+  const text = page.getByRole('textbox', { name: 'Text of the note' });
+  await text.click();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Checklist' }).click();
+  await page.keyboard.type('Write to the bank');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Tell Amara the answer');
+  await page.getByLabel('Notebook').selectOption({ label: 'Payments' });
+  await expect(page.getByLabel('Notebook')).not.toHaveValue('');
+  await page.getByRole('button', { name: 'Set a reminder' }).click();
+  await dialog.getByRole('button', { name: 'Set reminder' }).click();
+  await expect(page.getByRole('button', { name: 'Remove reminder' })).toBeVisible();
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+  await expectAccessible(page, 'ws-note');
+  await page.getByRole('button', { name: 'Make tasks' }).click();
+  await expect(dialog.getByRole('checkbox')).toHaveCount(2);
+  await dialog.getByRole('checkbox', { name: 'Tell Amara the answer' }).uncheck();
+  await dialog.getByLabel('Project').selectOption({ index: 1 });
+  await dialog.getByRole('button', { name: 'Make tasks' }).click();
+  await expect(page.getByText('1 task made')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await dialog.getByLabel('Add someone').selectOption({ label: 'Zainab Yusuf, QA Engineer' });
+  await expectAccessible(page, 'ws-note-share');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('button', { name: 'Shared with 1' })).toBeVisible();
+  const other = await (await browser.newContext()).newPage();
+  await signIn(other, 'zainab');
+  await go(other, 'My Notes');
+  await other.getByRole('navigation', { name: 'View' }).getByRole('link', { name: 'Shared with me' }).click();
+  await other.getByRole('link', { name: 'Call the bank' }).click();
+  await expect(other.getByText('Write to the bank')).toBeVisible();
+  await expect(other.getByRole('textbox', { name: 'Text of the note' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('navigation', { name: 'View' }).getByRole('link', { name: 'Bin' }).click();
+  await page.getByRole('button', { name: 'Bring back Call the bank' }).click();
+  await expect(page.getByText('The bin is empty.')).toBeVisible();
+  await page.getByRole('navigation', { name: 'View' }).getByRole('link', { name: 'Bookmarks' }).click();
+  await page.getByRole('button', { name: 'Add a bookmark' }).click();
+  await dialog.getByLabel('Name').fill('Bank help');
+  await dialog.getByLabel('Address').fill('example.com/help');
+  await dialog.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Bank help' })).toHaveAttribute('href', 'https://example.com/help');
+  await expectAccessible(page, 'ws-bookmarks');
+  noErrors();
+});

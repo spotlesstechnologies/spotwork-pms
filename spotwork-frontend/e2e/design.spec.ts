@@ -8,7 +8,7 @@ test('every entry in the navigation opens its page, and marks where one is', asy
   test.setTimeout(120_000);
   const noErrors = watchForErrors(page);
   await signIn(page, 'chidi');
-  for (const name of ['My Work', 'Activity', 'Tasks', 'Projects', 'Boards', 'Sprints', 'Roadmap', 'Calendar', 'Meetings', 'Chat', 'Teams', 'Documents', 'Daily Work Reports', 'Approvals', 'Forms & Surveys', 'Attendance & Timesheets', 'Leave', 'Goals & KPIs', 'Reports & Analytics', 'Workload', 'Employees', 'Settings']) {
+  for (const name of ['My Work', 'Activity', 'Tasks', 'Projects', 'Boards', 'Sprints', 'Roadmap', 'Calendar', 'Meetings', 'Chat', 'Teams', 'Documents', 'Knowledge Base', 'Whiteboards', 'My Notes', 'Daily Work Reports', 'Approvals', 'Forms & Surveys', 'Attendance & Timesheets', 'Leave', 'Goals & KPIs', 'Reports & Analytics', 'Workload', 'Employees', 'Settings']) {
     const entry = nav(page).getByRole('link', { name: new RegExp(`^${name}( ?\\d+\\+? \\w+)?$`) });
     await entry.click();
     await expect(entry, name).toHaveAttribute('aria-current', 'page');
@@ -21,7 +21,7 @@ test('every entry in the navigation opens its page, and marks where one is', asy
 test('boards, sprints and the roadmap show the projects one takes part in', async ({ page }) => {
   test.setTimeout(120_000);
   await signIn(page, 'chidi');
-  await nav(page).getByRole('link', { name: 'Boards' }).click();
+  await nav(page).getByRole('link', { name: 'Boards', exact: true }).click();
   await expect(heading(page, 'Boards')).toBeVisible();
   const chosen = page.getByRole('navigation', { name: 'Projects' });
   await chosen.getByRole('link', { name: 'Checkout refresh' }).click();

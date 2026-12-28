@@ -13,6 +13,7 @@ import { AppError, badRequest, conflict, notFound } from '../common/errors.js';
 import { ENV, type Env } from '../config/env.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
+import { pageFiles } from '../knowledge/knowledge-access.js';
 import { visibleProjects } from '../projects/project-access.js';
 import { overseen } from '../reports/report-access.js';
 import { standingInFor, visibleRequests } from '../requests/approval-route.js';
@@ -22,8 +23,8 @@ import { ScannerService } from './scanner.service.js';
 import { STORAGE, type Storage } from './storage.js';
 
 /** Where a file is used. Until then only whoever uploaded it can see it. */
-type Place = { taskId: string } | { reportId: string } | { messageId: string } | { requestId: string };
-const UNUSED = { taskId: null, reportId: null, messageId: null, requestId: null };
+type Place = { taskId: string } | { reportId: string } | { messageId: string } | { requestId: string } | { pageId: string };
+const UNUSED = { taskId: null, reportId: null, messageId: null, requestId: null, pageId: null };
 
 /** Uploads nobody used are deleted after this long. */
 const WAIT = 24 * 3_600_000;
@@ -106,6 +107,7 @@ export class FilesService implements OnApplicationBootstrap, OnModuleDestroy {
       { task: { project: { AND: [visibleProjects(me), { organisationId }] } } },
       { report: { OR: [{ userId: me.userId }, { user: overseen(me) }], ...(organisationId ? { user: { memberships: { some: { organisationId } } } } : {}) } },
       { message: { deletedAt: null, channel: { AND: [readable(me.userId, await placesOf(this.prisma, me.userId)), { organisationId }] } } },
+      { AND: [await pageFiles(this.prisma, me), organisationId ? { page: { space: { organisationId } } } : {}] },
       { request: { AND: [visibleRequests(me, await standingInFor(this.prisma, me.userId)), organisationId ? { requester: { memberships: { some: { organisationId } } } } : {}] } },
     ];
   }
@@ -114,7 +116,7 @@ export class FilesService implements OnApplicationBootstrap, OnModuleDestroy {
     const where: Prisma.StoredFileWhereInput = {
       seconds: null,
       name: search ? { contains: search, mode: 'insensitive' } : undefined,
-      AND: [{ OR: await this.places(me, organisationId) }, projectId ? { OR: [{ task: { projectId } }, { message: { channel: { projectId } } }] } : {}],
+      AND: [{ OR: await this.places(me, organisationId) }, projectId ? { OR: [{ task: { projectId } }, { message: { channel: { projectId } } }, { page: { space: { projectId } } }] } : {}],
     };
     const [rows, total] = await Promise.all([
       this.prisma.storedFile.findMany({
@@ -124,6 +126,7 @@ export class FilesService implements OnApplicationBootstrap, OnModuleDestroy {
           task: { select: { number: true, title: true, project: { select: { key: true } } } },
           report: { select: { id: true, user: personRefSelect } },
           request: { select: { id: true, number: true } },
+          page: { select: { id: true, title: true, publishedTitle: true } },
           message: { select: { channel: { select: { id: true, name: true, members: { where: { userId: { not: me.userId } }, select: { user: personRefSelect }, take: 4 } } } } },
         },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -143,6 +146,8 @@ export class FilesService implements OnApplicationBootstrap, OnModuleDestroy {
             ? { place: `Daily report, ${nameOf(f.report.user)}`, link: `/reports/${f.report.id}` }
             : f.request
               ? { place: `Request #${f.request.number}`, link: `/requests/${f.request.id}` }
+              : f.page
+                ? { place: `Knowledge base, ${f.page.publishedTitle || f.page.title}`, link: `/knowledge/${f.page.id}` }
               : { place: channel!.name || channel!.members.map((m) => nameOf(m.user)).join(', ') || 'A conversation', link: chatLink(channel!.id) };
         return { ...toFile(f), ...place };
       }),

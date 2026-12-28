@@ -15,11 +15,14 @@ const BEAT = 25_000;
 /** Without a beat for this long, a connection is taken to be gone. */
 export const GONE_AFTER = 70_000;
 
-interface Envelope {
+type Envelope =
   /** People to tell. */
-  to: string[];
-  event: LiveEvent;
-}
+  | { to: string[]; event: LiveEvent }
+  /** Everyone in a room, except the connection it came from. */
+  | { room: string; event: LiveEvent; except?: string }
+  | { enter: string; connection: string }
+  | { close: string }
+  | { session: string };
 
 /**
  * Tells open browsers that something changed. Events carry ids only: the browser
@@ -52,6 +55,21 @@ export class LiveService implements OnApplicationBootstrap, OnModuleDestroy {
       const envelope: Envelope = { to: all.slice(i, i + 150), event };
       await tx.$executeRaw`SELECT pg_notify(${TOPIC}, ${JSON.stringify(envelope)})`;
     }
+  }
+
+  /** Rooms are what a browser has open. Whether it may is for the caller to check first. */
+  async enterRoom(tx: Tx, room: string, connection: string): Promise<void> {
+    await this.send(tx, { enter: room, connection });
+  }
+  async tellRoom(tx: Tx, room: string, event: LiveEvent): Promise<void> {
+    await this.send(tx, { room, event });
+  }
+  /** Sends everyone out, because some may no longer be there. Those who still may come back by themselves. */
+  async closeRoom(tx: Tx, room: string): Promise<void> {
+    await this.send(tx, { close: room });
+  }
+  private async send(tx: Tx, envelope: Envelope) {
+    await tx.$executeRaw`SELECT pg_notify(${TOPIC}, ${JSON.stringify(envelope)})`;
   }
 
   async onApplicationBootstrap() {
@@ -100,6 +118,17 @@ export class LiveService implements OnApplicationBootstrap, OnModuleDestroy {
       last = Date.now();
       void this.typing(userId, channelId).catch((e: unknown) => this.logger.warn(e));
     });
+    let moved = 0;
+    socket.on('pointer', (boardId: unknown, x: unknown, y: unknown) => {
+      const room = `board:${String(boardId)}`;
+      const far = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= 1e6;
+      // Only from a room that the API let it into.
+      if (!socket.rooms.has(room) || !far(x) || !far(y) || Date.now() - moved < 80) return;
+      moved = Date.now();
+      const event: LiveEvent = { type: 'pointer', boardId: boardId as string, userId, x: Math.round(x), y: Math.round(y) };
+      void this.send(this.prisma, { room, event, except: socket.id }).catch((e: unknown) => this.logger.warn(e));
+    });
+    socket.on('leave', (boardId: unknown) => void socket.leave(`board:${String(boardId)}`));
     socket.on('disconnect', () => {
       if (!this.closing) void this.prisma.liveConnection.deleteMany({ where: { id: socket.id } }).catch(() => undefined);
     });
@@ -143,10 +172,17 @@ export class LiveService implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   private deliver(payload: string) {
-    const message = JSON.parse(payload) as Envelope | { session: string };
+    const message = JSON.parse(payload) as Envelope;
     // Sent by a database trigger the moment a session is revoked.
     if ('session' in message) this.io?.in(`session:${message.session}`).disconnectSockets(true);
-    else this.io?.to(message.to.map((id) => `user:${id}`)).emit('event', message.event);
+    else if ('enter' in message) this.io?.in(message.connection).socketsJoin(message.enter);
+    else if ('close' in message) {
+      this.io?.to(message.close).emit('event', { type: 'whiteboardClosed', boardId: message.close.slice('board:'.length) } satisfies LiveEvent);
+      this.io?.in(message.close).socketsLeave(message.close);
+    } else if ('room' in message) {
+      const room = this.io?.to(message.room);
+      (message.except ? room?.except(message.except) : room)?.emit('event', message.event);
+    } else this.io?.to(message.to.map((id) => `user:${id}`)).emit('event', message.event);
   }
 }
 

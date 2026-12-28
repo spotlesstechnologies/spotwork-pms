@@ -2,7 +2,7 @@
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarOff, ChevronDown, ClipboardPen, FolderPlus, Hash, type LucideIcon, MessageSquarePlus, Plus, Stamp, Video } from 'lucide-react';
+import { CalendarOff, ChevronDown, ClipboardPen, FolderPlus, Hash, type LucideIcon, MessageSquarePlus, NotebookPen, Plus, Presentation, Stamp, Video } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { create } from 'zustand';
@@ -19,10 +19,12 @@ import { NewChannel, NewConversation } from './chat/start';
 import { NewEvent } from './events';
 import { NewProject } from './projects';
 import { AskLeave } from './leave';
+import { useNewNote } from './notes';
 import { NewRequest } from './requests';
 import { TaskFields, useCreateTask } from './task-form';
+import { NewWhiteboard } from './whiteboards';
 
-type Kind = 'task' | 'project' | 'event' | 'message' | 'channel' | 'request' | 'leave';
+type Kind = 'task' | 'project' | 'event' | 'message' | 'channel' | 'request' | 'leave' | 'whiteboard';
 
 /** One dialog, whichever button, shortcut or search result opened it. */
 const useOpened = create<{ kind: Kind | null }>(() => ({ kind: null }));
@@ -37,6 +39,7 @@ export interface Creation {
 export function useCreations(): Creation[] {
   const can = useCan();
   const router = useRouter();
+  const newNote = useNewNote();
   const open = (kind: Kind) => () => useOpened.setState({ kind });
   return [
     { name: 'New task', icon: Plus, keys: 'c t', start: open('task') },
@@ -44,6 +47,8 @@ export function useCreations(): Creation[] {
     { name: 'Submit report', icon: ClipboardPen, keys: 'c r', start: () => router.push('/reports') },
     { name: 'New request', icon: Stamp, keys: 'c q', start: open('request') },
     { name: 'Ask for leave', icon: CalendarOff, keys: 'c l', start: open('leave') },
+    { name: 'New note', icon: NotebookPen, keys: 'c n', start: () => void newNote().catch((e: unknown) => toast(e instanceof Error ? e.message : 'The note could not be made. Try again.')) },
+    { name: 'New whiteboard', icon: Presentation, keys: 'c w', start: open('whiteboard') },
     ...(can('project.create') ? [{ name: 'New project', icon: FolderPlus, keys: 'c p', start: open('project') }] : []),
     ...(can('employee.read') ? [{ name: 'New message', icon: MessageSquarePlus, keys: 'c m', start: open('message') }] : []),
     { name: 'New channel', icon: Hash, start: open('channel') },
@@ -94,6 +99,8 @@ export function CreateDialogs() {
       return <NewRequest {...opened} />;
     case 'leave':
       return <AskLeave {...opened} />;
+    case 'whiteboard':
+      return <NewWhiteboard {...opened} />;
     default:
       return null;
   }

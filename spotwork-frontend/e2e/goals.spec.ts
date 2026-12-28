@@ -8,7 +8,7 @@ test('a manager starts from a template, repeats a task and sends out a release',
   await signIn(page, 'chidi');
   await page.getByRole('link', { name: 'Projects', exact: true }).click();
   const dialog = page.getByRole('dialog');
-  const view = (name: string) => page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name });
+  const view = (name: string) => page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name, exact: true });
 
   await expect(page.getByRole('list', { name: 'Templates' })).toContainText('Welcome a restaurant');
   await page.getByRole('button', { name: 'New project' }).click();

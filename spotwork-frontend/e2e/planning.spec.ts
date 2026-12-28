@@ -8,7 +8,7 @@ test('a manager plans with milestones, labels and the calendar', async ({ page }
   await signIn(page, 'chidi');
   await page.getByRole('link', { name: 'Projects', exact: true }).click();
   await page.getByRole('main').getByRole('link', { name: 'Checkout refresh' }).click();
-  const view = (name: string) => page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name });
+  const view = (name: string) => page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name, exact: true });
   const dialog = page.getByRole('dialog');
 
   await view('Milestones').click();

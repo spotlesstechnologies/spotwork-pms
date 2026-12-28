@@ -82,6 +82,8 @@ model Organisation {
   forms            Form[]
   objectives       Objective[]
   kpis             Kpi[]
+  wikiSpaces       WikiSpace[]
+  whiteboards      Whiteboard[]
 
   @@index([parentId])
 }
@@ -107,6 +109,8 @@ model Department {
   forms           Form[]
   objectives      Objective[]
   kpis            Kpi[]
+  wikiSpaces      WikiSpace[]
+  whiteboards     Whiteboard[]
 
   @@unique([organisationId, name])
   /// Target of composite foreign keys that keep children in the same organisation.
@@ -224,6 +228,16 @@ model User {
   development         DevelopmentItem[]      @relation("DevelopmentOf")
   developmentSet      DevelopmentItem[]      @relation("DevelopmentBy")
   savedReports        SavedReport[]
+  wikiWriter          WikiWriter[]
+  wikiVersions        WikiVersion[]
+  wikiComments        WikiComment[]
+  notebooks           Notebook[]
+  notes               Note[]
+  notesShared         NoteShare[]
+  bookmarks           Bookmark[]
+  whiteboards         Whiteboard[]
+  whiteboardsShared   WhiteboardShare[]
+  whiteboardComments  WhiteboardComment[]
   formsRead           FormReader[]
   formReceipts        FormReceipt[]
   formResponses       FormResponse[]
@@ -509,6 +523,9 @@ model Project {
   savedViews   SavedView[]
   updates      ProjectUpdate[]
   keyResults   KeyResult[]
+  wikiSpaces   WikiSpace[]
+  notes        Note[]
+  whiteboards  Whiteboard[]
 
   @@index([organisationId])
   @@index([departmentId])
@@ -1308,6 +1325,7 @@ enum NotificationTopic {
   APPROVALS
   FORMS
   GOALS
+  KNOWLEDGE
   SECURITY
 }
 
@@ -1384,18 +1402,23 @@ model StoredFile {
   /// Null once nobody may use it, or its owner's account is gone.
   uploadedById String?   @db.Uuid
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
-  /// At most one of these four. With none, it waits to be used or deleted.
+  /// Of a page: not published yet, so only its writers can open it.
+  onlyDraft    Boolean   @default(false)
+  /// At most one of these five. With none, it waits to be used or deleted.
   taskId       String?   @db.Uuid
   reportId     String?   @db.Uuid
   messageId    String?   @db.Uuid
   requestId    String?   @db.Uuid
+  pageId       String?   @db.Uuid
 
   uploadedBy User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
   task       Task?        @relation(fields: [taskId], references: [id], onDelete: SetNull)
   report     DailyReport? @relation(fields: [reportId], references: [id], onDelete: SetNull)
   message    Message?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
   request    WorkRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  page       WikiPage?    @relation(fields: [pageId], references: [id], onDelete: SetNull)
 
+  @@index([pageId])
   @@index([uploadedById])
   @@index([taskId])
   @@index([reportId])
@@ -1821,6 +1844,280 @@ model FormResponse {
   @@index([userId])
 }
 
+enum WikiKind {
+  PAGE
+  PROCEDURE
+  POLICY
+  HANDBOOK
+  TECHNICAL
+  TRAINING
+  FAQ
+}
+
+enum WikiState {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+}
+
+/// Pages for the people of a company, a department or a project.
+model WikiSpace {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organisationId String    @db.Uuid
+  departmentId   String?   @db.Uuid
+  /// Then the people of the project read it, and no department is set.
+  projectId      String?   @db.Uuid
+  name           String    @db.VarChar(120)
+  about          String    @default("") @db.VarChar(500)
+  /// A page is published only by someone who looks after the space.
+  reviewed       Boolean   @default(false)
+  archivedAt     DateTime? @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  project      Project?     @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  writers      WikiWriter[]
+  pages        WikiPage[]
+
+  @@index([organisationId])
+  @@index([departmentId])
+  @@index([projectId])
+}
+
+model WikiWriter {
+  spaceId String @db.Uuid
+  userId  String @db.Uuid
+
+  space WikiSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  user  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([spaceId, userId])
+  @@index([userId])
+}
+
+/// What is being written, next to what was last published. Readers see only the second.
+model WikiPage {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  spaceId          String    @db.Uuid
+  parentId         String?   @db.Uuid
+  position         Int
+  kind             WikiKind  @default(PAGE)
+  state            WikiState @default(DRAFT)
+  title            String    @db.VarChar(200)
+  /// See src/common/rich-text.ts.
+  content          Json
+  /// Goes up with each change to the draft, so two writers cannot overwrite each other.
+  version          Int       @default(1)
+  publishedTitle   String    @default("") @db.VarChar(200)
+  publishedContent Json?
+  /// Only the words, to search.
+  publishedText    String    @default("")
+  publishedAt      DateTime? @db.Timestamptz(3)
+  publishedById    String?   @db.Uuid
+  submittedById    String?   @db.Uuid
+  reviewNote       String    @default("") @db.VarChar(1000)
+  createdById      String?   @db.Uuid
+  updatedById      String?   @db.Uuid
+  /// Put aside, with everything beneath it.
+  archivedAt       DateTime? @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
+
+  space    WikiSpace     @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+  parent   WikiPage?     @relation("Beneath", fields: [parentId], references: [id], onDelete: SetNull)
+  children WikiPage[]    @relation("Beneath")
+  versions WikiVersion[]
+  comments WikiComment[]
+  files    StoredFile[]
+
+  @@index([spaceId, parentId, position])
+  @@index([parentId])
+  @@index([publishedAt])
+}
+
+/// What was published, and by whom. Never changed.
+model WikiVersion {
+  pageId        String   @db.Uuid
+  number        Int
+  title         String   @db.VarChar(200)
+  content       Json
+  note          String   @default("") @db.VarChar(300)
+  publishedById String?  @db.Uuid
+  publishedAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  page        WikiPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  publishedBy User?    @relation(fields: [publishedById], references: [id], onDelete: SetNull)
+
+  @@id([pageId, number])
+  @@index([publishedById])
+}
+
+model WikiComment {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  pageId    String   @db.Uuid
+  authorId  String?  @db.Uuid
+  body      String   @db.VarChar(5000)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  page   WikiPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  author User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([pageId, id])
+  @@index([authorId])
+}
+
+model Notebook {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  ownerId   String   @db.Uuid
+  name      String   @db.VarChar(80)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  owner User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  notes Note[]
+
+  @@index([ownerId])
+}
+
+enum NoteKind {
+  NOTE
+  MEETING
+  IDEA
+}
+
+/// One person's own. Read by others only where that person shares it.
+model Note {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  ownerId    String    @db.Uuid
+  kind       NoteKind  @default(NOTE)
+  notebookId String?   @db.Uuid
+  projectId  String?   @db.Uuid
+  eventId    String?   @db.Uuid
+  title      String    @default("") @db.VarChar(200)
+  content    Json
+  text       String    @default("")
+  version    Int       @default(1)
+  pinned     Boolean   @default(false)
+  remindAt   DateTime? @db.Timestamptz(3)
+  remindedAt DateTime? @db.Timestamptz(3)
+  /// In the bin.
+  deletedAt  DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  /// When its words last changed.
+  updatedAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  owner    User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  notebook Notebook?      @relation(fields: [notebookId], references: [id], onDelete: SetNull)
+  project  Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  event    CalendarEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  shares   NoteShare[]
+
+  @@index([ownerId, updatedAt])
+  @@index([notebookId])
+  @@index([projectId])
+  @@index([eventId])
+  @@index([remindAt])
+}
+
+model NoteShare {
+  noteId  String  @db.Uuid
+  userId  String  @db.Uuid
+  canEdit Boolean @default(false)
+
+  note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, userId])
+  @@index([userId])
+}
+
+model Bookmark {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  ownerId   String   @db.Uuid
+  title     String   @db.VarChar(200)
+  url       String   @db.VarChar(2000)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+}
+
+/// Private to its owner until they share it or open it to a place.
+model Whiteboard {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  ownerId        String?   @db.Uuid
+  title          String    @db.VarChar(160)
+  /// A project, or an organisation and perhaps its department. Never both.
+  projectId      String?   @db.Uuid
+  organisationId String?   @db.Uuid
+  departmentId   String?   @db.Uuid
+  /// The people of its place may change it too.
+  openToChange   Boolean   @default(true)
+  /// Goes up with each change to what is on it.
+  seq            Int       @default(0)
+  deletedAt      DateTime? @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @db.Timestamptz(3)
+
+  owner        User?               @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  project      Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  organisation Organisation?       @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?         @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  shares       WhiteboardShare[]
+  items        WhiteboardItem[]
+  comments     WhiteboardComment[]
+
+  @@index([ownerId])
+  @@index([projectId])
+  @@index([organisationId])
+  @@index([departmentId])
+}
+
+model WhiteboardShare {
+  boardId String  @db.Uuid
+  userId  String  @db.Uuid
+  canEdit Boolean @default(false)
+
+  board Whiteboard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([boardId, userId])
+  @@index([userId])
+}
+
+/// One thing on a board. Kept when taken away, so that others hear of it and it can come back.
+model WhiteboardItem {
+  id      String  @id @db.Uuid
+  boardId String  @db.Uuid
+  /// The state of the board in which it last changed.
+  seq     Int
+  removed Boolean @default(false)
+  /// See src/whiteboards/board-items.ts.
+  data    Json
+
+  board Whiteboard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@index([boardId, seq])
+}
+
+model WhiteboardComment {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  boardId    String    @db.Uuid
+  /// The thing it is about, which may be gone by now.
+  itemId     String?   @db.Uuid
+  authorId   String?   @db.Uuid
+  body       String    @db.VarChar(2000)
+  resolvedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  board  Whiteboard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  author User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([boardId, id])
+  @@index([authorId])
+}
+
 enum GoalLevel {
   COMPANY
   DEPARTMENT
@@ -2095,6 +2392,7 @@ model CalendarEvent {
   department   Department?       @relation(fields: [departmentId], references: [id], onDelete: Cascade)
   invited      EventInvitation[]
   skipped      EventSkip[]
+  notes        Note[]
 
   @@index([startsAt])
   @@index([organiserId])

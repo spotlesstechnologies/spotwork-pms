@@ -5,6 +5,7 @@ import { nextStaffNumber } from '../people/employees.service.js';
 import { seedChat } from './dev-chat.js';
 import { seedDetails } from './dev-details.js';
 import { seedGoals } from './dev-goals.js';
+import { seedKnowledge } from './dev-knowledge.js';
 import { seedObjectives } from './dev-objectives.js';
 import { seedPlanning } from './dev-planning.js';
 import { seedRequests } from './dev-requests.js';
@@ -179,5 +180,6 @@ export async function seedDevelopmentData(prisma: PrismaClient) {
   await seedRequests(prisma, devEmails);
   await seedWorkforce(prisma);
   await seedObjectives(prisma, devEmails);
+  await seedKnowledge(prisma, devEmails);
   return { people: PEOPLE.length, organisations, departments, teams, users, projects };
 }
