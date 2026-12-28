@@ -163,13 +163,20 @@ export function applyEvent(queries: QueryClient, event: LiveEvent) {
       stale(['leave']);
       stale(['forms', 'list']);
       stale(['objectives']);
+      stale(['knowledge', 'waiting']);
+      stale(['notes', 'list']);
+      stale(['whiteboards', 'list']);
       stale(['performance']);
       stale(['attendance']);
       stale(['timesheets']);
       stale(['notifications', 'list']);
       stale(['mentions']);
       break;
+    // An open whiteboard hears of its own changes itself.
     case 'typing':
+    case 'whiteboard':
+    case 'pointer':
+    case 'whiteboardClosed':
       break;
   }
 }

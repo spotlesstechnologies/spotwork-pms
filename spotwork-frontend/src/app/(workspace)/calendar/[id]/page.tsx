@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { EventPage } from '@/shared/work/events';
+import { EventPage } from '@/features/event';
 
 export const metadata: Metadata = { title: 'Event' };
 

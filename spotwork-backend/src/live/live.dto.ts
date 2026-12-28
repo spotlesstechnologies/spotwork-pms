@@ -1,4 +1,4 @@
-/** What a browser hears on its live connection. Ids only, never content. */
+/** What a browser hears on its live connection. Ids only, never content: a whiteboard also tells where the pointers of others are. */
 export type LiveEvent =
   /** A new message, or a reply in a thread. */
   | { type: 'message'; channelId: string; seq: number; threadId: string | null }
@@ -9,6 +9,11 @@ export type LiveEvent =
   /** The caller's list of channels, or the settings or people of one, changed. */
   | { type: 'channels'; channelId: string }
   | { type: 'typing'; channelId: string; userId: string }
+  /** Something on a whiteboard that is open here changed. */
+  | { type: 'whiteboard'; boardId: string; seq: number }
+  | { type: 'pointer'; boardId: string; userId: string; x: number; y: number }
+  /** The board may no longer be open to the caller. Ask for it again. */
+  | { type: 'whiteboardClosed'; boardId: string }
   /** The caller's notifications changed. */
   | { type: 'notification' }
   /** Something may have been missed. Ask for everything again. */

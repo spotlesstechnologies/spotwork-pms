@@ -55,7 +55,7 @@ test('a manager changes the board, and tasks follow it', async ({ page }) => {
   await expect(page.getByText('Workflow saved')).toBeVisible();
   await expect(save).toBeDisabled();
 
-  await views.getByRole('link', { name: 'Board' }).click();
+  await views.getByRole('link', { name: 'Board', exact: true }).click();
   const board = page.getByRole('region', { name: 'Board' });
   await expect(board.getByRole('heading', { name: 'Design' })).toBeVisible();
   await expect(board.getByRole('heading', { name: 'To Do', exact: true })).toHaveCount(0);

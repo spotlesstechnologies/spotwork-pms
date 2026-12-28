@@ -10,7 +10,7 @@ test('a manager plans, runs and completes a sprint', async ({ page }) => {
   await signIn(page, 'bola');
   await page.getByRole('link', { name: 'Projects', exact: true }).click();
   await page.getByRole('link', { name: 'Driver onboarding' }).click();
-  const view = (name: string) => page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name });
+  const view = (name: string) => page.getByRole('navigation', { name: 'Project views' }).getByRole('link', { name, exact: true });
   const dialog = page.getByRole('dialog');
   await view('Sprints').click();
   await expect(tasksIn(page, 'the backlog').getByRole('listitem').filter({ hasText: 'RIDE-' })).toHaveCount(3);

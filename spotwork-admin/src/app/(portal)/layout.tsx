@@ -4,6 +4,7 @@ import { Activity, Building2, CalendarDays, ChartLine, ClipboardList, Clock, Col
 import type { ReactNode } from 'react';
 import { GroupCompanies } from '@/features/companies';
 import { CreateDialogs, CreateMenu, useCreations } from '@/features/create';
+import { STAFF_ONLY } from '@/features/staff-only';
 import { AppShell, type ShellConfig } from '@/shared/shell/app-shell';
 import { NotificationBell } from '@/shared/work/notifications';
 import { RequestsBadge } from '@/shared/work/requests';
@@ -74,7 +75,7 @@ function Header() {
   return (
     <>
       <CreateMenu />
-      <NotificationBell />
+      <NotificationBell staffOnly={STAFF_ONLY} />
     </>
   );
 }

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, Video } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { type ComponentType, useState } from 'react';
 import { api, type Schemas } from '../lib/api';
 import { companyToday, formatDay, fullName, plural, shiftDay } from '../lib/format';
 import { useCan } from '../lib/session';
@@ -244,12 +244,13 @@ function Free({ people, start, end, besides }: { people: Person[]; start: string
   );
 }
 
-export function EventPage({ id }: { id: string }) {
+/** `Beside` is what only one application adds next to the details. */
+export function EventPage({ id, Beside }: { id: string; Beside?: ComponentType<{ event: Event }> }) {
   const event = useQuery({ queryKey: ['events', 'one', id], queryFn: () => api<Event>(`/events/${id}`) });
-  return <QueryView query={event}>{(e) => <EventView event={e} />}</QueryView>;
+  return <QueryView query={event}>{(e) => <EventView event={e} Beside={Beside} />}</QueryView>;
 }
 
-function EventView({ event: e }: { event: Event }) {
+function EventView({ event: e, Beside }: { event: Event; Beside?: ComponentType<{ event: Event }> }) {
   const refresh = useRefreshEvents();
   const change = async (path: string, method: 'POST' | 'PATCH', body: object, done: string) => {
     await api(`/events/${e.id}${path}`, { method, body });
@@ -333,6 +334,7 @@ function EventView({ event: e }: { event: Event }) {
           ) : null}
         </div>
         <div className="grid min-w-0 gap-6">
+          {Beside ? <Beside event={e} /> : null}
           <Panel title="Details">
             <div className="lg:[&_dl]:grid-cols-1">
               <Facts

@@ -223,6 +223,32 @@ erDiagram
 - Checks: the place of a goal matches its level, a key result has somewhere to go, nobody reviews themselves or sends feedback to themselves, and a person has one open review at a time.
 - `SavedReport` holds settings, never figures.
 
+## Knowledge, notes and whiteboards, implemented
+
+```mermaid
+erDiagram
+  Organisation ||--o{ WikiSpace : ""
+  Department |o--o{ WikiSpace : ""
+  Project |o--o{ WikiSpace : ""
+  WikiSpace ||--o{ WikiWriter : ""
+  WikiSpace ||--o{ WikiPage : ""
+  WikiPage |o--o{ WikiPage : "beneath"
+  WikiPage ||--o{ WikiVersion : "published as"
+  WikiPage ||--o{ WikiComment : ""
+  WikiPage |o--o{ StoredFile : ""
+  User ||--o{ Note : owns
+  Notebook |o--o{ Note : ""
+  Note ||--o{ NoteShare : ""
+  User ||--o{ Bookmark : ""
+  User |o--o{ Whiteboard : owns
+  Whiteboard ||--o{ WhiteboardShare : ""
+  Whiteboard ||--o{ WhiteboardItem : ""
+  Whiteboard ||--o{ WhiteboardComment : ""
+```
+
+- Checks: a space or board has one kind of place, a page is not beneath itself, a published page has its words, and a bookmark is an address that can be opened safely.
+- `StoredFile.onlyDraft` hides a file from readers until its page is published.
+
 ## Changing the schema
 
 1. Edit `schema.prisma`, then `npm run db:migrate:dev -- --name what_changed`.

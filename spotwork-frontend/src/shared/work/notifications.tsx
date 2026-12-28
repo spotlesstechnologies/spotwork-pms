@@ -2,7 +2,7 @@
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { keepPreviousData, type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AtSign, Bell, CalendarDays, ClipboardPen, Clock, ListChecks, type LucideIcon, Megaphone, MessagesSquare, FileQuestion, ShieldAlert, Stamp, Target } from 'lucide-react';
+import { AtSign, Bell, BookOpen, CalendarDays, ClipboardPen, Clock, ListChecks, type LucideIcon, Megaphone, MessagesSquare, FileQuestion, ShieldAlert, Stamp, Target } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -27,6 +27,7 @@ const ICONS: Record<Item['topic'], LucideIcon> = {
   APPROVALS: Stamp,
   FORMS: FileQuestion,
   GOALS: Target,
+  KNOWLEDGE: BookOpen,
   ANNOUNCEMENTS: Megaphone,
   SECURITY: ShieldAlert,
 };
@@ -50,8 +51,14 @@ const opened = (queries: QueryClient, n: Item) => {
   if (!n.read) void markRead(queries, { ids: [n.id] }).catch(() => undefined);
 };
 
+/** Sections of the staff app, such as "forms", which the administration portal has no pages for. */
+interface Elsewhere {
+  staffOnly?: string[];
+}
+const isElsewhere = (n: Item, staffOnly: string[] = []) => staffOnly.includes(n.link.split(/[/?#]/)[1] ?? '');
+
 /** In the header of every page. */
-export function NotificationBell() {
+export function NotificationBell({ staffOnly }: Elsewhere) {
   const queries = useQueryClient();
   const me = useMe();
   const newest = useNewest();
@@ -77,9 +84,15 @@ export function NotificationBell() {
             {newest.data?.items.length === 0 ? <p className="px-3 py-5 text-muted">Nothing has happened yet.</p> : null}
             {newest.data?.items.map((n) => (
               <Menu.Item key={n.id} asChild onSelect={() => opened(queries, n)}>
-                <Link href={n.link} className="flex gap-3 rounded px-3 py-2.5 outline-none data-highlighted:bg-sunken">
-                  <Entry item={n} />
-                </Link>
+                {isElsewhere(n, staffOnly) ? (
+                  <div className="flex gap-3 rounded px-3 py-2.5 outline-none data-highlighted:bg-sunken">
+                    <Entry item={n} elsewhere />
+                  </div>
+                ) : (
+                  <Link href={n.link} className="flex gap-3 rounded px-3 py-2.5 outline-none data-highlighted:bg-sunken">
+                    <Entry item={n} />
+                  </Link>
+                )}
               </Menu.Item>
             ))}
           </div>
@@ -101,7 +114,7 @@ export function NotificationBell() {
   );
 }
 
-function Entry({ item: n }: { item: Item }) {
+function Entry({ item: n, elsewhere }: { item: Item; elsewhere?: boolean }) {
   const Icon = ICONS[n.topic];
   return (
     <>
@@ -112,7 +125,7 @@ function Entry({ item: n }: { item: Item }) {
           {n.title}
         </span>
         {n.detail ? <span className="block text-sm">{n.detail}</span> : null}
-        <span className="block text-sm text-muted">{formatDateTime(n.createdAt)}</span>
+        <span className="block text-sm text-muted">{formatDateTime(n.createdAt)}{elsewhere ? '. Open this in the staff app.' : null}</span>
       </span>
       {n.read ? null : <span aria-hidden className="mt-1.5 size-2.5 shrink-0 rounded-full bg-primary" />}
     </>
@@ -137,7 +150,7 @@ function useSeenHere(unread: number) {
   }, [unread, path, search, queries]);
 }
 
-export function Notifications() {
+export function Notifications({ staffOnly }: Elsewhere) {
   const queries = useQueryClient();
   const [unread, setUnread] = useState(false);
   const [page, setPage] = useState(1);
@@ -172,9 +185,15 @@ export function Notifications() {
                 <ul className="divide-y divide-line">
                   {data.items.map((n) => (
                     <li key={n.id}>
-                      <Link href={n.link} onClick={() => opened(queries, n)} className="flex gap-3 px-5 py-3.5 hover:bg-sunken">
-                        <Entry item={n} />
-                      </Link>
+                      {isElsewhere(n, staffOnly) ? (
+                        <div className="flex gap-3 px-5 py-3.5">
+                          <Entry item={n} elsewhere />
+                        </div>
+                      ) : (
+                        <Link href={n.link} onClick={() => opened(queries, n)} className="flex gap-3 px-5 py-3.5 hover:bg-sunken">
+                          <Entry item={n} />
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

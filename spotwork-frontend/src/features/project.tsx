@@ -13,6 +13,7 @@ import { Budget } from './budget';
 import { Calendar } from '@/shared/work/calendar';
 import { FavouriteButton } from './favourites';
 import { Goals } from './goals';
+import { ProjectPages } from './knowledge';
 import { Milestones } from './milestones';
 import { ProjectAbout } from './project-about';
 import { Risks } from '@/shared/work/project-risks';
@@ -24,11 +25,12 @@ import { NewTask } from '@/shared/work/task-form';
 import { useProject } from '@/shared/work/use-project';
 import { BulkBar, SavedViews } from './task-tools';
 import { Timeline } from './timeline';
+import { ProjectBoards } from './whiteboards';
 import { Workflow } from './workflow';
 
-const VIEWS = ['overview', 'board', 'list', 'sprints', 'calendar', 'timeline', 'milestones', 'goals', 'risks', 'budget', 'files', 'discussion', 'about'] as const;
+const VIEWS = ['overview', 'board', 'list', 'sprints', 'calendar', 'timeline', 'milestones', 'goals', 'risks', 'budget', 'files', 'pages', 'discussion', 'about'] as const;
 type View = (typeof VIEWS)[number];
-const NAMES: Record<View, string> = { overview: 'Overview', files: 'Files', discussion: 'Discussion', board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', timeline: 'Timeline', milestones: 'Milestones', goals: 'Epics and releases', risks: 'Risks', budget: 'Budget', about: 'About and people' };
+const NAMES: Record<View, string> = { overview: 'Overview', files: 'Files', pages: 'Pages and whiteboards', discussion: 'Discussion', board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', timeline: 'Timeline', milestones: 'Milestones', goals: 'Epics and releases', risks: 'Risks', budget: 'Budget', about: 'About and people' };
 
 export function Project({ id, state, view: requested, milestoneId, sprintId, epicId, releaseId }: {
   id: string;
@@ -91,6 +93,12 @@ export function Project({ id, state, view: requested, milestoneId, sprintId, epi
             </nav>
             {view === 'overview' ? <ProjectOverview project={p} /> : null}
             {view === 'files' ? <FileList projectId={id} /> : null}
+            {view === 'pages' ? (
+              <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+                <ProjectPages project={p} />
+                <ProjectBoards project={p} />
+              </div>
+            ) : null}
             {view === 'discussion' ? <ProjectDiscussion project={p} /> : null}
             {view === 'board' ? <Board key={sprintId} project={p} sprintId={p.sprints.find((s) => s.id === sprintId)?.id} /> : null}
             {view === 'list' ? (

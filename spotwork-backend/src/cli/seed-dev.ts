@@ -5,6 +5,7 @@ import { applyDemoSignIns, DEMO_PASSWORD, DEV_PASSWORD, devEmails, seedDevelopme
 import { seedChat } from './dev-chat.js';
 import { seedDetails } from './dev-details.js';
 import { seedGoals } from './dev-goals.js';
+import { seedKnowledge } from './dev-knowledge.js';
 import { seedObjectives } from './dev-objectives.js';
 import { seedPlanning } from './dev-planning.js';
 import { seedRequests } from './dev-requests.js';
@@ -27,6 +28,7 @@ if (await prisma.user.count()) {
   if (await seedRequests(prisma, devEmails)) console.log('Added sample kinds of request.');
   if (await seedWorkforce(prisma)) console.log('Added sample kinds of leave, holidays and hours of work.');
   if (await seedObjectives(prisma, devEmails)) console.log('Added sample goals and KPIs.');
+  if (await seedKnowledge(prisma, devEmails)) console.log('Added a sample handbook, notes and a whiteboard.');
 } else {
   const { people } = await seedDevelopmentData(prisma);
   console.log(`Loaded fictional development data: ${people} people. Every password is "${DEV_PASSWORD}".`);

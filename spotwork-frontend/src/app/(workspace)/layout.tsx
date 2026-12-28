@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Building2, ChartNoAxesColumn, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FileQuestion, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, RefreshCw, Settings, Stamp, Target, Users, Video } from 'lucide-react';
+import { Activity, BookOpen, Building2, ChartNoAxesColumn, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FileQuestion, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, NotebookPen, Presentation, RefreshCw, Settings, Stamp, Target, Users, Video } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LiveUpdates, UnreadBadge, useUnread } from '@/features/chat/live-updates';
@@ -68,6 +68,9 @@ const config: ShellConfig = {
     { section: 'Collaboration', href: '/chat', label: 'Chat', icon: MessagesSquare, Badge: UnreadBadge, key: 'c' },
     { section: 'Collaboration', href: '/teams', label: 'Teams', icon: Building2, permission: 'team.read', key: 't' },
     { section: 'Collaboration', href: '/documents', label: 'Documents', icon: Files, key: 'd' },
+    { section: 'Collaboration', href: '/knowledge', label: 'Knowledge Base', icon: BookOpen, key: 'n' },
+    { section: 'Collaboration', href: '/whiteboards', label: 'Whiteboards', icon: Presentation, key: 'x' },
+    { section: 'Collaboration', href: '/notes', label: 'My Notes', icon: NotebookPen, key: 'j' },
     { section: 'Workforce', href: '/reports', label: 'Daily Work Reports', icon: ClipboardPen, key: 'r' },
     {
       section: 'Workforce',

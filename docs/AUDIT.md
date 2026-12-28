@@ -13,7 +13,7 @@ missing parts are named and are not shown in the interface.
 | 10–11 | Organisations, roles and access | Done | Companies to any depth, departments, teams, 15 roles, custom roles, scoped and expiring grants | Time-limited access requests |
 | 12 | CEO overview | Partly | Delivery, status, trends, people, gaps, activity, drill-down | Revenue and expenses (no source connected) |
 | 13 | Head of Operations | Partly | Same delivery screens, limited to their companies | A dashboard of its own |
-| 14 | My work | Partly | Assigned, created, watched, by day and by state | Personal notes, focus time |
+| 14 | My work | Partly | Assigned, created, watched, by day and by state | Focus time |
 | 15 | Activity centre | Partly | Activity in projects, notifications with choices | Snooze, save and archive notifications, filters by kind |
 | 16 | Projects | Partly | Members, milestones, risks, budgets, templates, health, favourites, timeline, roadmap, overview with written updates, files, discussion, workload, saved views | Portfolios, objectives, dependencies between projects |
 | 17–18 | Tasks and workflow | Partly | Subtasks, dependencies, checklists, labels, watchers, repeats, files, history, workflow editor, side panel, copies, many changed at once | Rich text, custom fields, approval gates, escalation |
@@ -21,7 +21,10 @@ missing parts are named and are not shown in the interface.
 | 20–21 | Channels and chat | Partly | Public, private, project and announcement channels, threads, reactions, mentions, pins, search, voice notes, read receipts | Channel tabs, files and tasks of a channel, scheduled messages, polls |
 | 22 | Calls and meetings | Partly | A page of meetings, invitations, Join for a link to a call elsewhere | Calls in SpotWork itself. Needs a media server |
 | 23 | Calendar | Partly | Month, events, invitations, availability, repeats, reminders | Day and week views, rooms, exchange with Google and Outlook |
-| 24–27 | Documents, wiki, whiteboards, notes | **Missing** but for one page | A list of every file one may open, with search | Writing documents, folders, versions, and all the rest |
+| 24 | Documents | Partly | A list of every file one may open, with search | Folders and versions of uploaded files, previews |
+| 25 | Knowledge base | Done | Spaces, pages in a tree, seven kinds, templates, drafts, review, versions, comments, files, search | Two people writing in one page at the same moment |
+| 26 | Whiteboards | Done | Notes, shapes, lines, drawing by hand, frames, seven templates, drawing together with pointers, comments, sharing | Pictures on a board |
+| 27 | My notes | Done | Notebooks, pins, sharing, reminders, links to projects and events, bookmarks, quick capture | Pictures in notes |
 | 28 | Forms | Done | Forms, surveys, polls, incidents, conditions, anonymous answers, results, answers that start a request, CSV | Files as answers |
 | 29 | Directory | Partly | Search, profiles, reporting line | Chart of the organisation, skills, pictures of people |
 | 30 | Self-service | Partly | Own profile, devices, notification choices, leave, attendance, timesheets, requests | Payslips, equipment, checklists for new staff |
@@ -93,7 +96,35 @@ The redesign is on its own branch, so `main` still holds the earlier version.
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
 
-The newest update comes first. **This deletes all goals, KPIs, reviews, feedback, development plans and saved reports.** Make a copy of the database first.
+The newest update comes first. **This deletes the whole knowledge base, all notes, bookmarks and whiteboards.** Make a copy of the database first.
+
+```sql
+BEGIN;
+DROP TABLE "WhiteboardComment", "WhiteboardItem", "WhiteboardShare", "Whiteboard", "Bookmark", "NoteShare", "Note", "Notebook";
+DELETE FROM "StoredFile" WHERE "pageId" IS NOT NULL;
+ALTER TABLE "StoredFile" DROP CONSTRAINT "StoredFile_one_place";
+DROP INDEX "StoredFile_unused";
+ALTER TABLE "StoredFile" DROP COLUMN "pageId", DROP COLUMN "onlyDraft";
+ALTER TABLE "StoredFile" ADD CONSTRAINT "StoredFile_one_place" CHECK (num_nonnulls("taskId", "reportId", "messageId", "requestId") <= 1);
+CREATE INDEX "StoredFile_unused" ON "StoredFile" ("createdAt") WHERE num_nonnulls("taskId", "reportId", "messageId", "requestId") = 0;
+DROP TABLE "WikiComment", "WikiVersion", "WikiPage", "WikiWriter", "WikiSpace";
+DROP TYPE "WikiKind", "WikiState", "NoteKind";
+DELETE FROM "Notification" WHERE "topic" = 'KNOWLEDGE';
+DELETE FROM "NotificationChoice" WHERE "topic" = 'KNOWLEDGE';
+ALTER TYPE "NotificationTopic" RENAME TO "NotificationTopic_old";
+CREATE TYPE "NotificationTopic" AS ENUM ('TASKS', 'MENTIONS', 'MESSAGES', 'DEADLINES', 'REPORTS', 'ANNOUNCEMENTS', 'SECURITY', 'EVENTS', 'APPROVALS', 'FORMS', 'GOALS');
+ALTER TABLE "Notification" ALTER COLUMN "topic" TYPE "NotificationTopic" USING "topic"::text::"NotificationTopic";
+ALTER TABLE "NotificationChoice" ALTER COLUMN "topic" TYPE "NotificationTopic" USING "topic"::text::"NotificationTopic";
+DROP TYPE "NotificationTopic_old";
+DELETE FROM "RolePermission" WHERE "permissionKey" = 'knowledge.manage';
+DELETE FROM "Permission" WHERE "key" = 'knowledge.manage';
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270114090000_knowledge';
+COMMIT;
+```
+
+Files that were added to pages stay in storage and have to be deleted there.
+
+Goals and reports are undone next. **This deletes all goals, KPIs, reviews, feedback, development plans and saved reports.** Make a copy of the database first.
 
 ```sql
 BEGIN;

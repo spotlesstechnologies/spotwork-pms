@@ -10,7 +10,7 @@ test('reports are read, built, saved and taken along', async ({ page }) => {
   await expect(page.getByRole('term').filter({ hasText: 'Open tasks' }).first()).toBeVisible();
   await expect(page.getByRole('figure').filter({ hasText: 'Tasks finished' }).first()).toBeVisible();
   await expectAccessible(page, 'ws-analytics');
-  const view = (name: string) => page.getByRole('navigation', { name: 'View' }).getByRole('link', { name });
+  const view = (name: string) => page.getByRole('navigation', { name: 'View' }).getByRole('link', { name, exact: true });
   const dialog = page.getByRole('dialog');
 
   await view('Build a report').click();
