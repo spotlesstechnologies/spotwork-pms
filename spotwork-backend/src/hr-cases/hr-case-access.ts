@@ -5,6 +5,9 @@ import type { Prisma } from '../generated/prisma/client.js';
 import type { Tx } from '../prisma/prisma.service.js';
 
 const KEY = 'hr_case.manage';
+const LINK = '/hr-cases/';
+/** Where the person a case is about, or HR, reads it. */
+export const linkTo = (id: string) => `${LINK}${id}`;
 const seat = { where: { isPrimary: true }, include: { organisation: { select: { path: true } } } } satisfies Prisma.User$membershipsArgs;
 const scopeOf = (m: { organisationId: string; departmentId: string | null; teamId: string | null; organisation: { path: string } }) => ({ organisationId: m.organisationId, organisationPath: m.organisation.path, departmentId: m.departmentId, teamId: m.teamId });
 
@@ -29,7 +32,7 @@ export async function readersFor(tx: Tx, access: AccessService, aboutId: string)
 export async function withoutReader(tx: Tx, access: AccessService, where: Prisma.HrCaseWhereInput) {
   const rows = await tx.hrCase.findMany({
     where: { AND: [{ onlyNamed: true }, where] },
-    select: { id: true, number: true, aboutId: true, raisedByThem: true, about: { select: { status: true, memberships: seat } }, handlers: { select: { user: { select: { id: true, status: true } } } } },
+    select: { id: true, number: true, aboutId: true, createdAt: true, raisedByThem: true, about: { select: { status: true, hrHiddenSince: true, memberships: seat } }, handlers: { select: { user: { select: { id: true, status: true } } } } },
   });
   const known = new Map<string, ReturnType<AccessService['contextFor']>>();
   const contextOf = (id: string) => known.get(id) ?? known.set(id, access.contextFor(tx, id)).get(id)!;
@@ -58,9 +61,32 @@ export async function handledCases(tx: Tx, access: AccessService, me: Principal)
 
 /** What the person a case is about may read of it. */
 export const entriesFor = (userId: string): Prisma.HrCaseEntryWhereInput => ({ OR: [{ shared: true }, { authorId: userId }] });
-export const ownCases = (userId: string): Prisma.HrCaseWhereInput => ({ aboutId: userId, entries: { some: entriesFor(userId) } });
+
+/**
+ * Set when a password was chosen with a link that someone else made. Whoever made it could have used it,
+ * and a case may be about them. So older cases stay hidden until the person proves who they are.
+ */
+export const hiddenSince = async (tx: Tx, userId: string) => (await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { hrHiddenSince: true } })).hrHiddenSince;
+
+/** Every way in for the person a case is about goes through here. */
+export async function ownCases(tx: Tx, userId: string): Promise<Prisma.HrCaseWhereInput> {
+  const since = await hiddenSince(tx, userId);
+  return { aboutId: userId, entries: { some: entriesFor(userId) }, ...(since ? { createdAt: { gt: since } } : {}) };
+}
+
+/** The links of someone's notifications that would say there is an older case, also one that has been deleted since. */
+export async function hiddenLinks(tx: Tx, userId: string): Promise<string[]> {
+  const since = await hiddenSince(tx, userId);
+  if (!since) return [];
+  const told = await tx.notification.findMany({ where: { userId, link: { startsWith: LINK } }, distinct: ['link'], select: { link: true } });
+  const idOf = (link: string) => link.slice(LINK.length);
+  // Someone in HR is told of cases about others too.
+  const open = await tx.hrCase.findMany({ where: { id: { in: told.map((n) => idOf(n.link)) }, OR: [{ aboutId: { not: userId } }, { createdAt: { gt: since } }] }, select: { id: true } });
+  const shown = new Set(open.map((c) => c.id));
+  return told.map((n) => n.link).filter((link) => !shown.has(idOf(link)));
+}
 
 /** Kept out of lists of documents, and opened only from the case. */
 export const caseFiles = async (tx: Tx, access: AccessService, me: Principal): Promise<Prisma.StoredFileWhereInput> => ({
-  hrEntry: { OR: [{ case: await handledCases(tx, access, me) }, { case: { aboutId: me.userId }, ...entriesFor(me.userId) }] },
+  hrEntry: { OR: [{ case: await handledCases(tx, access, me) }, { case: await ownCases(tx, me.userId), ...entriesFor(me.userId) }] },
 });

@@ -98,7 +98,18 @@ The redesign is on its own branch, so `main` still holds the earlier version.
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
 
-The newest update comes first. **This deletes the record of swapped shifts.** The shifts stay with whoever has them now.
+The newest update comes first. **This opens older messages with HR again to whoever used a password link that someone else made.** Links not used yet stop working.
+
+```sql
+BEGIN;
+UPDATE "UserToken" SET "usedAt" = now() WHERE "handed" AND "usedAt" IS NULL;
+ALTER TABLE "UserToken" DROP COLUMN "handed";
+ALTER TABLE "User" DROP COLUMN "earlierPasswordHash", DROP COLUMN "hrHiddenSince";
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270129090000_messages_with_hr_hidden';
+COMMIT;
+```
+
+Swaps of shifts are undone next. **This deletes the record of swapped shifts.** The shifts stay with whoever has them now.
 
 ```sql
 BEGIN;

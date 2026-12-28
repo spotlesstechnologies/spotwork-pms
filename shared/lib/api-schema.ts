@@ -432,6 +432,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/password/earlier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** After a link that someone else made: the password from before it is theirs again, and opens the older messages with HR. */
+        post: operations["Auth_confirmEarlier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/my-data": {
         parameters: {
             query?: never;
@@ -8540,6 +8557,11 @@ export interface components {
         MyHrCasesDto: {
             items: components["schemas"]["MyHrCaseSummaryDto"][];
             total: number;
+            /**
+             * Format: date-time
+             * @description Older ones are left out, whether or not there are any, until the caller proves who they are.
+             */
+            hiddenSince: string | null;
         };
         HrReadersDto: {
             items: components["schemas"]["PersonRefDto"][];
@@ -11413,6 +11435,27 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChangePasswordDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Auth_confirmEarlier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPasswordDto"];
             };
         };
         responses: {

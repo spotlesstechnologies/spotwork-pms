@@ -1014,6 +1014,31 @@
         ]
       }
     },
+    "/api/v1/auth/password/earlier": {
+      "post": {
+        "operationId": "Auth_confirmEarlier",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "After a link that someone else made: the password from before it is theirs again, and opens the older messages with HR.",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
     "/api/v1/auth/my-data": {
       "post": {
         "operationId": "Auth_myData",
@@ -27656,11 +27681,18 @@
           },
           "total": {
             "type": "number"
+          },
+          "hiddenSince": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Older ones are left out, whether or not there are any, until the caller proves who they are."
           }
         },
         "required": [
           "items",
-          "total"
+          "total",
+          "hiddenSince"
         ]
       },
       "HrReadersDto": {

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Principal } from '../access/decorators.js';
 import { conflict } from '../common/errors.js';
+import { hiddenLinks } from '../hr-cases/hr-case-access.js';
 import { LiveService } from '../live/live.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { MarkNotificationsDto, NotificationChoicesDto, NotificationPageDto, NotificationQuery, PushDeviceDto, SetNotificationChoiceDto } from './notifications.dto.js';
@@ -19,7 +20,9 @@ export class NotificationsService {
   ) {}
 
   async list(me: Principal, { page, pageSize, unread }: NotificationQuery): Promise<NotificationPageDto> {
-    const all = { userId: me.userId, inApp: true };
+    // That HR wrote, or that they wrote to HR, is hidden together with the case.
+    const hidden = await hiddenLinks(this.prisma, me.userId);
+    const all = { userId: me.userId, inApp: true, ...(hidden.length ? { link: { notIn: hidden } } : {}) };
     const where = { ...all, ...(unread ? { readAt: null } : {}) };
     const [total, count, rows] = await Promise.all([
       this.prisma.notification.count({ where }),

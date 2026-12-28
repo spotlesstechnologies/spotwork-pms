@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleD
 import { AccessService } from '../access/access.service.js';
 import { addDays, DAY, dayOf, endOf, isWorkingDay, minuteOfDay, today } from '../common/company-day.js';
 import { ENV, type Env } from '../config/env.js';
-import { readersFor, withoutReader } from '../hr-cases/hr-case-access.js';
+import { linkTo, readersFor, withoutReader } from '../hr-cases/hr-case-access.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { openTask } from '../projects/workflow.js';
 import { expected } from '../reports/report-access.js';
@@ -107,15 +107,17 @@ export class RemindersService implements OnApplicationBootstrap, OnModuleDestroy
   /** What someone raised with one person in HR who cannot read it any more. They choose again; if their account is closed, the rest of HR is told. */
   private async lostReaders(): Promise<Reminder[]> {
     const lost = await withoutReader(this.prisma, this.access, { raisedByThem: true, closedAt: null });
+    // Someone whose older messages are hidden is told once they can read them again.
+    const hidden = ({ about, createdAt }: (typeof lost)[number]) => about.status !== 'DEACTIVATED' && about.hrHiddenSince !== null && createdAt <= about.hrHiddenSince;
     return Promise.all(
-      lost.map(async (c): Promise<Reminder> => {
+      lost.filter((c) => !hidden(c)).map(async (c): Promise<Reminder> => {
         const gone = c.about.status === 'DEACTIVATED';
         return {
           topic: 'APPROVALS',
           to: gone ? (await readersFor(this.prisma, this.access, c.aboutId)).map((p) => p.id) : [c.aboutId],
           key: `hr-reader:${c.id}:${c.handlers.map((h) => h.user.id).join()}${gone ? ':gone' : ''}`,
           title: gone ? `HR case #${c.number} needs someone to handle it` : 'Choose who in HR should read what you wrote',
-          link: `/hr-cases/${c.id}`,
+          link: linkTo(c.id),
         };
       }),
     );

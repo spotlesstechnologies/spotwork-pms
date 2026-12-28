@@ -90,6 +90,12 @@ export class AuthController {
     await this.auth.changePassword(me, dto.currentPassword, dto.newPassword);
   }
 
+  /** After a link that someone else made: the password from before it is theirs again, and opens the older messages with HR. */
+  @SensitiveRateLimit() @Post('password/earlier') @HttpCode(204)
+  async confirmEarlier(@Me() me: Principal, @Body() dto: ConfirmPasswordDto): Promise<void> {
+    await this.auth.confirmEarlier(me, dto.password);
+  }
+
   /** Everything SpotWork keeps about the caller. The password again: a session left open must not be enough. */
   @SensitiveRateLimit() @Post('my-data') @HttpCode(200)
   myData(@Me() me: Principal, @Body() dto: ConfirmPasswordDto): Promise<MyDataDto> {

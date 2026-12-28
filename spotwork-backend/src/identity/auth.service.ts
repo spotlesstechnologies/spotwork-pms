@@ -3,7 +3,7 @@ import { AccessService } from '../access/access.service.js';
 import type { Principal } from '../access/decorators.js';
 import { AuditService } from '../audit/audit.service.js';
 import { describeDevice } from '../common/device.js';
-import { badRequest, forbidden, unauthorised } from '../common/errors.js';
+import { badRequest, conflict, forbidden, unauthorised } from '../common/errors.js';
 import { requestContext } from '../common/request-context.js';
 import type { ClientApp, User } from '../generated/prisma/client.js';
 import { NotifierService } from '../notifications/notifier.service.js';
@@ -104,6 +104,33 @@ export class AuthService {
     });
   }
 
+  /**
+   * Their password from before someone else's link proves who they are. Changing the password does not:
+   * whoever used the link knows the new one. So the earlier one is their password again, and other devices are signed out. Wrong tries are counted here, as signing in would reset its own count.
+   */
+  async confirmEarlier(me: Principal, password: string): Promise<void> {
+    const problem = await this.prisma.$transaction(async (tx) => {
+      // One try at a time, so that many at once cannot slip past the count.
+      await tx.$queryRaw`SELECT 1 FROM "User" WHERE "id" = ${me.userId}::uuid FOR UPDATE`;
+      const user = await tx.user.findUniqueOrThrow({ where: { id: me.userId } });
+      if (!user.hrHiddenSince) return null;
+      const failed = { action: 'password.earlier_failed', resourceType: 'user', resourceId: user.id };
+      const tries = await tx.auditLog.count({ where: { action: failed.action, resourceId: user.id, createdAt: { gt: new Date(Date.now() - LOCK_MS) } } });
+      if (tries >= MAX_FAILURES) return conflict('TOO_MANY_TRIES', 'Too many wrong tries. Wait 15 minutes, then try again.');
+      if (!(await this.passwords.verify(user.earlierPasswordHash, password))) {
+        await this.audit.record(tx, failed);
+        return badRequest('WRONG_PASSWORD', 'That is not the password you had before the link.');
+      }
+      await tx.user.update({ where: { id: user.id }, data: { passwordHash: user.earlierPasswordHash, passwordChangedAt: new Date(), earlierPasswordHash: null, hrHiddenSince: null } });
+      await this.sessions.revoke(tx, { userId: user.id, id: { not: me.sessionId } }, 'password_changed');
+      await this.audit.record(tx, { ...failed, action: 'password.earlier_confirmed' });
+      await this.warn(tx, user.id, 'Your earlier password works again, and shows your older messages with HR', IF_NOT_YOU);
+      return null;
+    });
+    // Outside, so that the count of wrong tries is kept.
+    if (problem) throw problem;
+  }
+
   /** The caller always answers the same way; this runs after the response is decided. */
   async requestReset(email: string): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { email }, include: { profile: true } });
@@ -135,10 +162,16 @@ export class AuthService {
     const passwordHash = await this.passwords.hash(password);
     await this.prisma.$transaction(async (tx) => {
       if (!(await this.invitations.consume(tx, found.id))) throw invalidLink();
+      await tx.$queryRaw`SELECT 1 FROM "User" WHERE "id" = ${user.id}::uuid FOR UPDATE`;
+      const before = await tx.user.findUniqueOrThrow({ where: { id: user.id } });
+      // Whoever passed the link on could have used it. The first password is kept, not one chosen with such a link.
+      const proof = type === 'INVITATION' ? {} : found.handed
+        ? { earlierPasswordHash: before.hrHiddenSince ? before.earlierPasswordHash : before.passwordHash, hrHiddenSince: new Date() }
+        : { earlierPasswordHash: null, hrHiddenSince: null };
       // Conditional on status, so someone suspended meanwhile is not reactivated.
       const { count } = await tx.user.updateMany({
         where: { id: user.id, status: expectedStatus },
-        data: { passwordHash, passwordChangedAt: new Date(), status: 'ACTIVE', failedLoginCount: 0, lockedUntil: null },
+        data: { passwordHash, passwordChangedAt: new Date(), status: 'ACTIVE', failedLoginCount: 0, lockedUntil: null, ...proof },
       });
       if (count !== 1) throw invalidLink();
       await this.sessions.revoke(tx, { userId: user.id }, 'password_changed');

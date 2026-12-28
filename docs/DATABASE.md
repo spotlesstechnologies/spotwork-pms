@@ -280,6 +280,7 @@ tokens by person and day, never words. `AiSettings` has one row.
 
 - `HrCase` is about one person, `HrCaseHandler` says who handles it, and `HrCaseEntry` holds each thing written. `shared` opens an entry to the person.
 - `keepUntil` is set exactly while a case is closed; the database checks it. Deleting a case deletes its entries and releases its files.
+- `UserToken.handed` marks a link that someone else passes on. Using one sets `User.hrHiddenSince`, which hides older cases from that account, and keeps the password hash from before the first one in `User.earlierPasswordHash`. Both are cleared together.
 
 ## Automations, implemented
 
