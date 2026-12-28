@@ -10,6 +10,7 @@ import { QueryView } from '@/shared/ui/data';
 import { Badge, Notice, OrgName, PageHeader, statusTone } from '@/shared/ui/primitives';
 import { TaskList } from '@/shared/work/task-list';
 import type { TaskState } from '@/shared/work/task-states';
+import { AskAbout } from './assistant/assistant';
 import { Board } from './board';
 import { Budget } from './budget';
 import { Calendar } from './calendar';
@@ -70,7 +71,7 @@ export function Project({ id, state, view: requested, milestoneId, sprintId, epi
                   <Badge tone={statusTone(p.health)}>{label(p.health)}</Badge>
                 </span>
               }
-              actions={<><FavouriteButton project={p} />{p.canContribute ? <NewTask project={p} /> : null}</>}
+              actions={<><AskAbout about={{ kind: 'PROJECT', id: p.id }} /><FavouriteButton project={p} />{p.canContribute ? <NewTask project={p} /> : null}</>}
             />
             {p.archived ? (
               <div className="mb-5">

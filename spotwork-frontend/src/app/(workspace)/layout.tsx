@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, BookOpen, Building2, ChartNoAxesColumn, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FileQuestion, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, NotebookPen, Presentation, RefreshCw, Settings, Stamp, Target, Users, Video } from 'lucide-react';
+import { Activity, BookOpen, Building2, ChartNoAxesColumn, CalendarDays, CalendarOff, ClipboardPen, Clock, Columns3, Files, FileQuestion, FolderKanban, GanttChart, Gauge, House, ListChecks, ListTodo, MessagesSquare, NotebookPen, Presentation, RefreshCw, Settings, Sparkles, Stamp, Target, Users, Video } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LiveUpdates, UnreadBadge, useUnread } from '@/features/chat/live-updates';
@@ -159,6 +159,7 @@ const config: ShellConfig = {
     },
     { section: 'Workforce', href: '/workload', label: 'Workload', icon: Gauge, key: 'l' },
     { section: 'Workforce', href: '/people', label: 'Employees', icon: Users, permission: 'employee.read', key: 'e' },
+    { section: 'Tools', href: '/assistant', label: 'SpotWork AI', icon: Sparkles, key: 'u' },
     { section: 'Tools', href: '/settings', label: 'Settings', icon: Settings },
   ],
 };

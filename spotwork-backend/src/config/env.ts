@@ -26,6 +26,11 @@ const schema = z
     CLAMAV_HOST: z.string().default(''),
     CLAMAV_PORT: z.coerce.number().int().default(3310),
     MAX_FILE_MB: z.coerce.number().int().min(1).max(200).default(25),
+    /** Without a key, SpotWork AI says that it is not set up. An administrator still has to turn it on. */
+    ANTHROPIC_API_KEY: z.string().default(''),
+    /** Only to go through a proxy, or for tests. */
+    ANTHROPIC_BASE_URL: z.union([z.literal(''), z.url()]).default(''),
+    AI_MODEL: z.string().min(1).default('claude-opus-5-6'),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   })
   .superRefine((env, ctx) => {

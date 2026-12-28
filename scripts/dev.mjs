@@ -85,6 +85,9 @@ if (e2e) {
     LOG_LEVEL: 'warn',
     STORAGE_DIR: '.local/files-e2e',
     PORT: String(ports.api),
+    // Never the real one, whatever key the .env of this machine has.
+    ANTHROPIC_API_KEY: 'only-for-tests',
+    ANTHROPIC_BASE_URL: 'http://127.0.0.1:4199',
     WORKSPACE_URL: url(ports.workspace),
     ADMIN_URL: url(ports.admin),
   });
@@ -116,6 +119,7 @@ const next = (app, port) => {
     start(cwd, process.execPath, [bin, 'dev', '-p', String(port)], { API_URL: url(ports.api) });
   }
 };
+if (e2e) start(root, process.execPath, ['scripts/fake-claude.mjs'], { PORT: '4199' });
 start(backend, process.execPath, e2e ? ['dist/main.js'] : ['node_modules/@nestjs/cli/bin/nest.js', 'start', '--watch'], env);
 next('spotwork-frontend', ports.workspace);
 next('spotwork-admin', ports.admin);

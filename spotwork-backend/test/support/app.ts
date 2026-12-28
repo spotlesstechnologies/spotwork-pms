@@ -44,6 +44,8 @@ export async function createTestApp(settings: Record<string, string> = {}) {
     STORAGE_DIR: storage,
     AZURE_STORAGE_CONNECTION_STRING: '',
     CLAMAV_HOST: '',
+    ANTHROPIC_API_KEY: '',
+    ANTHROPIC_BASE_URL: '',
     ...settings,
   });
 

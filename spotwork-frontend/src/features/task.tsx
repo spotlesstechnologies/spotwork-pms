@@ -15,6 +15,7 @@ import { Button, Facts, PageHeader, Panel } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { actorOf, describe } from '@/shared/work/history';
 import { DueDate, Labels, OpenTask, Priority, TaskLink, TaskStatus } from '@/shared/work/task-list';
+import { AskAbout } from './assistant/assistant';
 import { Checklist } from './checklist';
 import { Comments, useSeeMentions } from './comments';
 import { useProject } from './project';
@@ -58,6 +59,7 @@ function TaskPage({ task }: { task: TaskDto }) {
         description={`${task.ref}, ${label(task.type).toLowerCase()}`}
         actions={
           <>
+          <AskAbout about={{ kind: 'TASK', id: task.ref }} />
           <Watch task={task} />
           {task.canEdit ? <CopyTask task={task} /> : null}
           {task.canEdit ? <NewRequest trigger="Ask for approval" taskRef={task.ref} /> : null}

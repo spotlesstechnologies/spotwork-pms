@@ -24,6 +24,7 @@ import { SecurityModule } from './security/security.module.js';
 import { SystemModule } from './system/system.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
 import { PerformanceModule } from './performance/performance.module.js';
+import { AiModule } from './ai/ai.module.js';
 import { KnowledgeModule } from './knowledge/knowledge.module.js';
 import { NotesModule } from './notes/notes.module.js';
 import { WhiteboardsModule } from './whiteboards/whiteboards.module.js';
@@ -64,6 +65,7 @@ import { WorkforceModule } from './workforce/workforce.module.js';
     KnowledgeModule,
     NotesModule,
     WhiteboardsModule,
+    AiModule,
     ChatModule,
     NotificationsModule,
     SecurityModule,

@@ -3620,6 +3620,119 @@ export interface paths {
         patch: operations["Whiteboards_resolve"];
         trace?: never;
     };
+    "/api/v1/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Ai_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Ai_settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["Ai_update"];
+        trace?: never;
+    };
+    "/api/v1/ai/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Ai_conversations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Ai_conversation"];
+        put?: never;
+        post?: never;
+        delete: operations["Ai_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Ai_rename"];
+        trace?: never;
+    };
+    "/api/v1/ai/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answers while it writes: one JSON object on each line. Closing the connection stops it. */
+        post: operations["Ai_ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/proposals/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Ai_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/proposals/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Ai_decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat/channels": {
         parameters: {
             query?: never;
@@ -4672,12 +4785,12 @@ export interface components {
             organisationId: string;
             name: string;
             description: string;
-            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
+            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
         };
         UpdateRoleDto: {
             name?: string;
             description?: string;
-            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
+            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
         };
         /** @enum {string} */
         ProjectStatus: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
@@ -7808,6 +7921,104 @@ export interface components {
         };
         ResolveCommentDto: {
             resolved: boolean;
+        };
+        /** @enum {string} */
+        AiState: "READY" | "OFF" | "NO_KEY";
+        AiStatusDto: {
+            state: components["schemas"]["AiState"];
+            /** @description Questions the caller can still ask today. */
+            left: number;
+            daily: number;
+        };
+        AiSettingsDto: {
+            state: components["schemas"]["AiState"];
+            enabled: boolean;
+            dailyQuestions: number;
+            model: string;
+            /** @description The last 30 days, everyone together. */
+            questions: number;
+            people: number;
+            inputTokens: number;
+            outputTokens: number;
+        };
+        UpdateAiSettingsDto: {
+            enabled?: boolean;
+            dailyQuestions?: number;
+        };
+        AiConversationSummaryDto: {
+            id: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AiConversationListDto: {
+            items: components["schemas"]["AiConversationSummaryDto"][];
+            total: number;
+        };
+        /**
+         * @description NOTICE is from SpotWork itself, such as that an answer was stopped.
+         * @enum {string}
+         */
+        AiAuthor: "PERSON" | "ASSISTANT" | "NOTICE";
+        /** @enum {string} */
+        AiProposalKind: "TASKS" | "RISK" | "COMMENT" | "NOTE";
+        /** @enum {string} */
+        AiProposalState: "WAITING" | "WORKING" | "DONE" | "DECLINED";
+        AiMadeDto: {
+            label: string;
+            link: string;
+        };
+        AiProposalDto: {
+            kind: components["schemas"]["AiProposalKind"];
+            state: components["schemas"]["AiProposalState"];
+            /** @description What would be made. See src/ai/proposals.ts. */
+            data: {
+                [key: string]: unknown;
+            };
+            id: string;
+            made: components["schemas"]["AiMadeDto"][];
+        };
+        AiMessageDto: {
+            /** @description NOTICE is from SpotWork itself, such as that an answer was stopped. */
+            author: components["schemas"]["AiAuthor"];
+            id: string;
+            text: string;
+            /** @description What it looked at on the way. */
+            steps: string[];
+            proposals: components["schemas"]["AiProposalDto"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AiConversationDto: {
+            id: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            messages: components["schemas"]["AiMessageDto"][];
+        };
+        RenameAiConversationDto: {
+            title: string;
+        };
+        /** @enum {string} */
+        AiAboutKind: "TASK" | "PROJECT" | "CHANNEL" | "PAGE" | "NOTE";
+        AiAboutDto: {
+            kind: components["schemas"]["AiAboutKind"];
+            /** @description An id, or the reference of a task. */
+            id: string;
+        };
+        AskAiDto: {
+            /**
+             * Format: uuid
+             * @description Left out for a new conversation.
+             */
+            conversationId?: string;
+            text: string;
+            /** @description What the person was looking at when they asked. */
+            about?: components["schemas"]["AiAboutDto"];
+        };
+        AcceptProposalDto: {
+            /** @description Places in the list of what not to make. */
+            leaveOut?: number[];
         };
         /** @enum {string} */
         ChannelKind: "CHANNEL" | "GROUP" | "DIRECT";
@@ -15213,6 +15424,235 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WhiteboardCommentListDto"];
+                };
+            };
+        };
+    };
+    Ai_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiStatusDto"];
+                };
+            };
+        };
+    };
+    Ai_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSettingsDto"];
+                };
+            };
+            /** @description Requires integration.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Ai_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAiSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSettingsDto"];
+                };
+            };
+            /** @description Requires integration.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Ai_conversations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiConversationListDto"];
+                };
+            };
+        };
+    };
+    Ai_conversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiConversationDto"];
+                };
+            };
+        };
+    };
+    Ai_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Ai_rename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameAiConversationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiConversationDto"];
+                };
+            };
+        };
+    };
+    Ai_ask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskAiDto"];
+            };
+        };
+        responses: {
+            /** @description Lines of JSON: start, step, text, done or error */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/x-ndjson": string;
+                };
+            };
+        };
+    };
+    Ai_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptProposalDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiProposalDto"];
+                };
+            };
+        };
+    };
+    Ai_decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiProposalDto"];
                 };
             };
         };

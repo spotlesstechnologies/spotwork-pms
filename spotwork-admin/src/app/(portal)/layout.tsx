@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, ChartLine, ChartNoAxesColumn, ClipboardList, Clock, FolderKanban, HeartPulse, KeyRound, ListChecks, Network, ScrollText, ShieldCheck, Stamp, TriangleAlert, UserCog, Users } from 'lucide-react';
+import { Building2, ChartLine, ChartNoAxesColumn, ClipboardList, Clock, FolderKanban, HeartPulse, KeyRound, ListChecks, Network, ScrollText, ShieldCheck, Sparkles, Stamp, TriangleAlert, UserCog, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AppShell, type ShellConfig } from '@/shared/shell/app-shell';
 
@@ -35,6 +35,7 @@ const config: ShellConfig = {
     { section: 'Control', href: '/roles', label: 'Roles', icon: KeyRound, permission: 'role.read' },
     { section: 'Control', href: '/security', label: 'Security', icon: ShieldCheck, permission: 'security.read', key: 's' },
     { section: 'Control', href: '/audit-logs', label: 'Audit log', icon: ScrollText, permission: 'audit.read', key: 'a' },
+    { section: 'Control', href: '/assistant', label: 'SpotWork AI', icon: Sparkles, permission: 'integration.manage', key: 'u' },
     { section: 'Control', href: '/system', label: 'System health', icon: HeartPulse, permission: 'system.read' },
     { section: 'You', href: '/account', label: 'My account', icon: UserCog },
   ],
