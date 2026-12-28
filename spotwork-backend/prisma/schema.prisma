@@ -54,17 +54,19 @@ enum UserTokenType {
 /// Parent company, subsidiary or brand. `path` is the materialised list of
 /// ancestor ids ending in this one ("/a/b/"), used for subtree access checks.
 model Organisation {
-  id         String           @id @default(uuid(7)) @db.Uuid
-  name       String           @db.VarChar(120)
-  slug       String           @unique @db.VarChar(60)
-  type       OrganisationType
-  parentId   String?          @db.Uuid
-  path       String           @unique
-  colour     String           @default("#0f5c6e") @db.VarChar(7)
-  timezone   String           @default("Africa/Lagos") @db.VarChar(64)
-  archivedAt DateTime?        @db.Timestamptz(3)
-  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt  DateTime         @updatedAt @db.Timestamptz(3)
+  id                 String              @id @default(uuid(7)) @db.Uuid
+  name               String              @db.VarChar(120)
+  slug               String              @unique @db.VarChar(60)
+  type               OrganisationType
+  parentId           String?             @db.Uuid
+  path               String              @unique
+  staffTemplateSteps StaffTemplateStep[]
+  equipment          Equipment[]
+  colour             String              @default("#0f5c6e") @db.VarChar(7)
+  timezone           String              @default("Africa/Lagos") @db.VarChar(64)
+  archivedAt         DateTime?           @db.Timestamptz(3)
+  createdAt          DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime            @updatedAt @db.Timestamptz(3)
 
   parent           Organisation?     @relation("OrganisationTree", fields: [parentId], references: [id], onDelete: Restrict)
   children         Organisation[]    @relation("OrganisationTree")
@@ -246,6 +248,14 @@ model User {
   apiKeys             ApiKey[]
   automations         Automation[]
   calendarFeed        CalendarFeed?
+  staffChecklists     StaffChecklist[]       @relation("ChecklistAbout")
+  checklistsOwned     StaffChecklist[]       @relation("ChecklistOwner")
+  staffSteps          StaffStep[]            @relation("StepAssignee")
+  staffStepsDone      StaffStep[]            @relation("StepDoneBy")
+  templateSteps       StaffTemplateStep[]
+  equipment           EquipmentLoan[]        @relation("LoanTo")
+  equipmentGiven      EquipmentLoan[]        @relation("LoanBy")
+  equipmentTaken      EquipmentLoan[]        @relation("LoanBack")
   formsRead           FormReader[]
   formReceipts        FormReceipt[]
   formResponses       FormResponse[]
@@ -2820,6 +2830,134 @@ model EventInvitation {
 
   @@id([eventId, userId])
   @@index([userId])
+}
+
+enum StaffChecklistKind {
+  JOINING
+  LEAVING
+}
+
+enum StaffStepWho {
+  HR
+  MANAGER
+  PERSON
+  SOMEONE
+}
+
+/// The steps a company starts a checklist with. Without any, those of the company above it.
+model StaffTemplateStep {
+  id             String             @id @default(uuid(7)) @db.Uuid
+  organisationId String             @db.Uuid
+  kind           StaffChecklistKind
+  position       Int
+  title          String             @db.VarChar(120)
+  detail         String             @default("") @db.VarChar(500)
+  who            StaffStepWho
+  /// For SOMEONE only.
+  someoneId      String?            @db.Uuid
+  /// From the first or last day; below zero is before it.
+  days           Int
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  someone      User?        @relation(fields: [someoneId], references: [id], onDelete: Restrict)
+
+  @@unique([organisationId, kind, position])
+  @@index([someoneId])
+}
+
+/// What has to happen when one person joins or leaves. One at a time for each person, by an index in the migration.
+model StaffChecklist {
+  id        String             @id @default(uuid(7)) @db.Uuid
+  userId    String             @db.Uuid
+  kind      StaffChecklistKind
+  /// The first or the last day.
+  day       DateTime           @db.Date
+  ownerId   String             @db.Uuid
+  createdAt DateTime           @default(now()) @db.Timestamptz(3)
+  closedAt  DateTime?          @db.Timestamptz(3)
+
+  user  User        @relation("ChecklistAbout", fields: [userId], references: [id], onDelete: Cascade)
+  owner User        @relation("ChecklistOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  steps StaffStep[]
+
+  @@index([userId])
+  @@index([ownerId])
+}
+
+model StaffStep {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  checklistId String    @db.Uuid
+  title       String    @db.VarChar(120)
+  detail      String    @default("") @db.VarChar(500)
+  assigneeId  String    @db.Uuid
+  dueDate     DateTime  @db.Date
+  doneAt      DateTime? @db.Timestamptz(3)
+  doneById    String?   @db.Uuid
+  note        String    @default("") @db.VarChar(500)
+
+  checklist StaffChecklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  assignee  User           @relation("StepAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  doneBy    User?          @relation("StepDoneBy", fields: [doneById], references: [id], onDelete: SetNull)
+
+  @@index([checklistId])
+  @@index([assigneeId])
+  @@index([doneById])
+}
+
+enum EquipmentKind {
+  LAPTOP
+  COMPUTER
+  PHONE
+  TABLET
+  SCREEN
+  SIM
+  KEY
+  VEHICLE
+  OTHER
+}
+
+model Equipment {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  organisationId String        @db.Uuid
+  /// The number on its label.
+  tag            String        @db.VarChar(40)
+  name           String        @db.VarChar(120)
+  kind           EquipmentKind
+  serial         String        @default("") @db.VarChar(80)
+  note           String        @default("") @db.VarChar(500)
+  boughtOn       DateTime?     @db.Date
+  retiredAt      DateTime?     @db.Timestamptz(3)
+  retiredReason  String        @default("") @db.VarChar(300)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation    @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  loans        EquipmentLoan[]
+
+  @@unique([organisationId, tag])
+}
+
+/// Who had it, and when. At most one is open for each thing, by an index in the migration.
+model EquipmentLoan {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  equipmentId  String    @db.Uuid
+  userId       String    @db.Uuid
+  givenOn      DateTime  @db.Date
+  givenById    String?   @db.Uuid
+  givenNote    String    @default("") @db.VarChar(300)
+  confirmedAt  DateTime? @db.Timestamptz(3)
+  returnedOn   DateTime? @db.Date
+  returnedToId String?   @db.Uuid
+  returnNote   String    @default("") @db.VarChar(300)
+
+  equipment  Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  user       User      @relation("LoanTo", fields: [userId], references: [id], onDelete: Restrict)
+  givenBy    User?     @relation("LoanBy", fields: [givenById], references: [id], onDelete: SetNull)
+  returnedTo User?     @relation("LoanBack", fields: [returnedToId], references: [id], onDelete: SetNull)
+
+  @@index([equipmentId])
+  @@index([userId])
+  @@index([givenById])
+  @@index([returnedToId])
 }
 
 /// A day on which an event that repeats does not take place.

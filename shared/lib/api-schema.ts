@@ -2609,6 +2609,231 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff-checklists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StaffChecklists_list"];
+        put?: never;
+        post: operations["StaffChecklists_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff-checklists/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StaffChecklists_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff-checklists/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StaffChecklists_template"];
+        put?: never;
+        post: operations["StaffChecklists_saveTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff-checklists/steps/{stepId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["StaffChecklists_removeStep"];
+        options?: never;
+        head?: never;
+        patch: operations["StaffChecklists_updateStep"];
+        trace?: never;
+    };
+    "/api/v1/staff-checklists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StaffChecklists_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["StaffChecklists_update"];
+        trace?: never;
+    };
+    "/api/v1/staff-checklists/{id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StaffChecklists_addStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff-checklists/{id}/handover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StaffChecklists_leftBehind"];
+        put?: never;
+        post: operations["StaffChecklists_handOver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Equipment_list"];
+        put?: never;
+        post: operations["Equipment_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the caller has, whatever their role. */
+        get: operations["Equipment_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment/loans/{loanId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Equipment_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Equipment_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["Equipment_update"];
+        trace?: never;
+    };
+    "/api/v1/equipment/{id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Equipment_retire"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment/{id}/give": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Equipment_give"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Equipment_takeBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/forms": {
         parameters: {
             query?: never;
@@ -5395,12 +5620,12 @@ export interface components {
             organisationId: string;
             name: string;
             description: string;
-            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
+            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "equipment.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
         };
         UpdateRoleDto: {
             name?: string;
             description?: string;
-            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
+            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "equipment.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
         };
         /** @enum {string} */
         ProjectStatus: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
@@ -7287,6 +7512,302 @@ export interface components {
              * @description Null for the usual one.
              */
             scheduleId?: string | null;
+        };
+        /** @enum {string} */
+        StaffChecklistKind: "JOINING" | "LEAVING";
+        StaffChecklistSummaryDto: {
+            kind: components["schemas"]["StaffChecklistKind"];
+            id: string;
+            person: components["schemas"]["PersonRefDto"] | null;
+            /**
+             * Format: date-time
+             * @description The first or the last day.
+             */
+            day: string;
+            /** @description Who looks after it, and gets the steps of HR. */
+            owner: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            closedAt: string | null;
+            total: number;
+            done: number;
+            overdue: number;
+        };
+        StaffChecklistPageDto: {
+            items: components["schemas"]["StaffChecklistSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        MyStaffStepDto: {
+            kind: components["schemas"]["StaffChecklistKind"];
+            /** @description Null when the step is about the reader. */
+            about: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            day: string;
+            id: string;
+            title: string;
+            detail: string;
+            /** @description Null when that person is no longer known. */
+            assignee: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            dueDate: string;
+            /** Format: date-time */
+            doneAt: string | null;
+            doneBy: components["schemas"]["PersonRefDto"] | null;
+            note: string;
+        };
+        LeavingReportDto: {
+            checklistId: string;
+            person: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            day: string;
+        };
+        MyStaffStepsDto: {
+            items: components["schemas"]["MyStaffStepDto"][];
+            total: number;
+            /** @description People who report to the reader and are leaving. */
+            leaving: components["schemas"]["LeavingReportDto"][];
+        };
+        /** @enum {string} */
+        StaffStepWho: "HR" | "MANAGER" | "PERSON" | "SOMEONE";
+        TemplateStepDto: {
+            who: components["schemas"]["StaffStepWho"];
+            title: string;
+            detail: string;
+            /**
+             * Format: uuid
+             * @description For SOMEONE only.
+             */
+            someoneId?: string | null;
+            /** @description Before (below zero) or after the first or last day. */
+            days: number;
+        };
+        StaffTemplateDto: {
+            steps: components["schemas"]["TemplateStepDto"][];
+            /** @description The company it was written for. Null for the one SpotWork comes with. */
+            from: string | null;
+            canChange: boolean;
+        };
+        SaveStaffTemplateDto: {
+            kind: components["schemas"]["StaffChecklistKind"];
+            /** Format: uuid */
+            organisationId: string;
+            steps: components["schemas"]["TemplateStepDto"][];
+        };
+        StartStaffChecklistDto: {
+            kind: components["schemas"]["StaffChecklistKind"];
+            /** Format: uuid */
+            userId: string;
+            day: string;
+        };
+        StaffStepDto: {
+            id: string;
+            title: string;
+            detail: string;
+            /** @description Null when that person is no longer known. */
+            assignee: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            dueDate: string;
+            /** Format: date-time */
+            doneAt: string | null;
+            doneBy: components["schemas"]["PersonRefDto"] | null;
+            note: string;
+        };
+        StaffChecklistDto: {
+            kind: components["schemas"]["StaffChecklistKind"];
+            id: string;
+            person: components["schemas"]["PersonRefDto"] | null;
+            /**
+             * Format: date-time
+             * @description The first or the last day.
+             */
+            day: string;
+            /** @description Who looks after it, and gets the steps of HR. */
+            owner: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            closedAt: string | null;
+            total: number;
+            done: number;
+            overdue: number;
+            steps: components["schemas"]["StaffStepDto"][];
+        };
+        UpdateStaffStepDto: {
+            done?: boolean;
+            note?: string;
+            /**
+             * Format: uuid
+             * @description Only for those who look after the checklist, like the date.
+             */
+            assigneeId?: string;
+            dueDate?: string;
+        };
+        UpdateStaffChecklistDto: {
+            /** @description Steps that are not done move along with it. */
+            day?: string;
+            closed?: boolean;
+        };
+        AddStaffStepDto: {
+            title: string;
+            detail?: string;
+            /** Format: uuid */
+            assigneeId: string;
+            dueDate: string;
+        };
+        HandoverProjectDto: {
+            id: string;
+            key: string;
+            name: string;
+        };
+        HandoverEquipmentDto: {
+            id: string;
+            tag: string;
+            name: string;
+        };
+        HandoverDto: {
+            person: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            day: string;
+            reports: components["schemas"]["PersonRefDto"][];
+            hiddenReports: number;
+            projects: components["schemas"]["HandoverProjectDto"][];
+            hiddenProjects: number;
+            openTasks: number;
+            hiddenTasks: number;
+            /** @description What they have to give back. */
+            equipment: components["schemas"]["HandoverEquipmentDto"][];
+            /** @description Requests that wait for their decision. */
+            requests: number;
+            /** @description Automations that run with their rights, and stop with them. */
+            automations: number;
+        };
+        HandOverDto: {
+            /** Format: uuid */
+            toId: string;
+            reports: boolean;
+            projects: boolean;
+            tasks: boolean;
+        };
+        NotHandedOverDto: {
+            what: string;
+            reason: string;
+        };
+        HandoverResultDto: {
+            reports: number;
+            projects: number;
+            tasks: number;
+            left: components["schemas"]["NotHandedOverDto"][];
+        };
+        /** @enum {string} */
+        EquipmentKind: "LAPTOP" | "COMPUTER" | "PHONE" | "TABLET" | "SCREEN" | "SIM" | "KEY" | "VEHICLE" | "OTHER";
+        /** @enum {string} */
+        EquipmentState: "FREE" | "GIVEN" | "RETIRED";
+        EquipmentPlaceDto: {
+            id: string;
+            name: string;
+            colour: string;
+        };
+        EquipmentLoanDto: {
+            id: string;
+            person: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            givenOn: string;
+            givenBy: components["schemas"]["PersonRefDto"] | null;
+            givenNote: string;
+            /**
+             * Format: date-time
+             * @description When the person said that they have it.
+             */
+            confirmedAt: string | null;
+            /** Format: date-time */
+            returnedOn: string | null;
+            returnedTo: components["schemas"]["PersonRefDto"] | null;
+            returnNote: string;
+        };
+        EquipmentSummaryDto: {
+            kind: components["schemas"]["EquipmentKind"];
+            state: components["schemas"]["EquipmentState"];
+            id: string;
+            /** @description The number on its label. */
+            tag: string;
+            name: string;
+            serial: string;
+            organisation: components["schemas"]["EquipmentPlaceDto"];
+            /** @description Who has it now. */
+            loan: components["schemas"]["EquipmentLoanDto"] | null;
+        };
+        EquipmentPageDto: {
+            items: components["schemas"]["EquipmentSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        MyEquipmentItemDto: {
+            kind: components["schemas"]["EquipmentKind"];
+            loanId: string;
+            tag: string;
+            name: string;
+            serial: string;
+            /** Format: date-time */
+            givenOn: string;
+            givenNote: string;
+            /** Format: date-time */
+            confirmedAt: string | null;
+        };
+        MyEquipmentDto: {
+            items: components["schemas"]["MyEquipmentItemDto"][];
+            total: number;
+        };
+        CreateEquipmentDto: {
+            kind: components["schemas"]["EquipmentKind"];
+            /** Format: uuid */
+            organisationId: string;
+            tag: string;
+            name: string;
+            serial?: string;
+            note?: string;
+            boughtOn?: string | null;
+        };
+        EquipmentDto: {
+            kind: components["schemas"]["EquipmentKind"];
+            state: components["schemas"]["EquipmentState"];
+            id: string;
+            /** @description The number on its label. */
+            tag: string;
+            name: string;
+            serial: string;
+            organisation: components["schemas"]["EquipmentPlaceDto"];
+            /** @description Who has it now. */
+            loan: components["schemas"]["EquipmentLoanDto"] | null;
+            note: string;
+            /** Format: date-time */
+            boughtOn: string | null;
+            /** Format: date-time */
+            retiredAt: string | null;
+            retiredReason: string;
+            /** @description The newest first. */
+            history: components["schemas"]["EquipmentLoanDto"][];
+        };
+        UpdateEquipmentDto: {
+            kind?: components["schemas"]["EquipmentKind"];
+            tag?: string;
+            name?: string;
+            serial?: string;
+            note?: string;
+            boughtOn?: string | null;
+        };
+        RetireEquipmentDto: {
+            retired: boolean;
+            /** @description Such as sold, broken or lost. */
+            reason?: string;
+        };
+        GiveEquipmentDto: {
+            /** Format: uuid */
+            userId: string;
+            /** @description Its condition, and what goes with it. */
+            note?: string;
+        };
+        ReturnEquipmentDto: {
+            note?: string;
         };
         /** @enum {string} */
         FormKind: "FORM" | "SURVEY" | "POLL" | "REQUEST" | "INCIDENT";
@@ -14101,6 +14622,593 @@ export interface operations {
                 };
             };
             /** @description Requires workforce.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffChecklists_list: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+                /** @description Finished ones instead of those going on. */
+                closed?: "true" | "false";
+                userId?: string;
+                organisationId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffChecklistPageDto"];
+                };
+            };
+            /** @description Requires employee.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffChecklists_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartStaffChecklistDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffChecklistDto"];
+                };
+            };
+            /** @description Requires employee.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffChecklists_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyStaffStepsDto"];
+                };
+            };
+        };
+    };
+    StaffChecklists_template: {
+        parameters: {
+            query: {
+                kind: components["schemas"]["StaffChecklistKind"];
+                organisationId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffTemplateDto"];
+                };
+            };
+            /** @description Requires employee.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffChecklists_saveTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveStaffTemplateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffTemplateDto"];
+                };
+            };
+            /** @description Requires employee.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffChecklists_removeStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stepId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Requires employee.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffChecklists_updateStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stepId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStaffStepDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffChecklists_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffChecklistDto"];
+                };
+            };
+            /** @description Requires employee.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffChecklists_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStaffChecklistDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffChecklistDto"];
+                };
+            };
+            /** @description Requires employee.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffChecklists_addStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddStaffStepDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffChecklistDto"];
+                };
+            };
+            /** @description Requires employee.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffChecklists_leftBehind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverDto"];
+                };
+            };
+        };
+    };
+    StaffChecklists_handOver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandOverDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverResultDto"];
+                };
+            };
+        };
+    };
+    Equipment_list: {
+        parameters: {
+            query: {
+                page: number;
+                pageSize: number;
+                search?: string;
+                state?: "FREE" | "GIVEN" | "RETIRED";
+                organisationId?: string;
+                /** @description What this person has now. */
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentPageDto"];
+                };
+            };
+            /** @description Requires equipment.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Equipment_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEquipmentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentDto"];
+                };
+            };
+            /** @description Requires equipment.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Equipment_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyEquipmentDto"];
+                };
+            };
+        };
+    };
+    Equipment_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loanId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Equipment_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentDto"];
+                };
+            };
+            /** @description Requires equipment.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Equipment_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEquipmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentDto"];
+                };
+            };
+            /** @description Requires equipment.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Equipment_retire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetireEquipmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentDto"];
+                };
+            };
+            /** @description Requires equipment.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Equipment_give: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveEquipmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentDto"];
+                };
+            };
+            /** @description Requires equipment.manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Equipment_takeBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnEquipmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentDto"];
+                };
+            };
+            /** @description Requires equipment.manage */
             403: {
                 headers: {
                     [name: string]: unknown;

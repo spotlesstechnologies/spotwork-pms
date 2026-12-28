@@ -7448,6 +7448,828 @@
         ]
       }
     },
+    "/api/v1/staff-checklists": {
+      "get": {
+        "operationId": "StaffChecklists_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "closed",
+            "required": false,
+            "in": "query",
+            "description": "Finished ones instead of those going on.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "organisationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffChecklistPageDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires employee.manage"
+          }
+        },
+        "tags": [
+          "Joining and leaving"
+        ]
+      },
+      "post": {
+        "operationId": "StaffChecklists_start",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartStaffChecklistDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffChecklistDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires employee.manage"
+          }
+        },
+        "tags": [
+          "Joining and leaving"
+        ]
+      }
+    },
+    "/api/v1/staff-checklists/mine": {
+      "get": {
+        "operationId": "StaffChecklists_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyStaffStepsDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Joining and leaving"
+        ]
+      }
+    },
+    "/api/v1/staff-checklists/template": {
+      "get": {
+        "operationId": "StaffChecklists_template",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/StaffChecklistKind"
+            }
+          },
+          {
+            "name": "organisationId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffTemplateDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires employee.manage"
+          }
+        },
+        "tags": [
+          "Joining and leaving"
+        ]
+      },
+      "post": {
+        "operationId": "StaffChecklists_saveTemplate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveStaffTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffTemplateDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires employee.manage"
+          }
+        },
+        "tags": [
+          "Joining and leaving"
+        ]
+      }
+    },
+    "/api/v1/staff-checklists/steps/{stepId}": {
+      "patch": {
+        "operationId": "StaffChecklists_updateStep",
+        "parameters": [
+          {
+            "name": "stepId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffStepDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Joining and leaving"
+        ]
+      },
+      "delete": {
+        "operationId": "StaffChecklists_removeStep",
+        "parameters": [
+          {
+            "name": "stepId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "Requires employee.manage"
+          }
+        },
+        "tags": [
+          "Joining and leaving"
+        ]
+      }
+    },
+    "/api/v1/staff-checklists/{id}": {
+      "get": {
+        "operationId": "StaffChecklists_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffChecklistDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires employee.manage"
+          }
+        },
+        "tags": [
+          "Joining and leaving"
+        ]
+      },
+      "patch": {
+        "operationId": "StaffChecklists_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffChecklistDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffChecklistDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires employee.manage"
+          }
+        },
+        "tags": [
+          "Joining and leaving"
+        ]
+      }
+    },
+    "/api/v1/staff-checklists/{id}/steps": {
+      "post": {
+        "operationId": "StaffChecklists_addStep",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddStaffStepDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffChecklistDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires employee.manage"
+          }
+        },
+        "tags": [
+          "Joining and leaving"
+        ]
+      }
+    },
+    "/api/v1/staff-checklists/{id}/handover": {
+      "get": {
+        "operationId": "StaffChecklists_leftBehind",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Joining and leaving"
+        ]
+      },
+      "post": {
+        "operationId": "StaffChecklists_handOver",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandOverDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoverResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Joining and leaving"
+        ]
+      }
+    },
+    "/api/v1/equipment": {
+      "get": {
+        "operationId": "Equipment_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FREE",
+                "GIVEN",
+                "RETIRED"
+              ]
+            }
+          },
+          {
+            "name": "organisationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "What this person has now.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentPageDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      },
+      "post": {
+        "operationId": "Equipment_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEquipmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
+    "/api/v1/equipment/mine": {
+      "get": {
+        "operationId": "Equipment_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyEquipmentDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What the caller has, whatever their role.",
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
+    "/api/v1/equipment/loans/{loanId}/confirm": {
+      "post": {
+        "operationId": "Equipment_confirm",
+        "parameters": [
+          {
+            "name": "loanId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
+    "/api/v1/equipment/{id}": {
+      "get": {
+        "operationId": "Equipment_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      },
+      "patch": {
+        "operationId": "Equipment_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEquipmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
+    "/api/v1/equipment/{id}/retire": {
+      "post": {
+        "operationId": "Equipment_retire",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetireEquipmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
+    "/api/v1/equipment/{id}/give": {
+      "post": {
+        "operationId": "Equipment_give",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiveEquipmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
+    "/api/v1/equipment/{id}/return": {
+      "post": {
+        "operationId": "Equipment_takeBack",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnEquipmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requires equipment.manage"
+          }
+        },
+        "tags": [
+          "Equipment"
+        ]
+      }
+    },
     "/api/v1/forms": {
       "get": {
         "operationId": "Forms_list",
@@ -16290,6 +17112,7 @@
                 "report.review",
                 "request.manage",
                 "workforce.manage",
+                "equipment.manage",
                 "analytics.view",
                 "objective.manage",
                 "performance.manage",
@@ -16351,6 +17174,7 @@
                 "report.review",
                 "request.manage",
                 "workforce.manage",
+                "equipment.manage",
                 "analytics.view",
                 "objective.manage",
                 "performance.manage",
@@ -23501,6 +24325,1171 @@
         "required": [
           "userId"
         ]
+      },
+      "StaffChecklistKind": {
+        "type": "string",
+        "enum": [
+          "JOINING",
+          "LEAVING"
+        ]
+      },
+      "StaffChecklistSummaryDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffChecklistKind"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "person": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "day": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The first or the last day."
+          },
+          "owner": {
+            "nullable": true,
+            "description": "Who looks after it, and gets the steps of HR.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "closedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "total": {
+            "type": "number"
+          },
+          "done": {
+            "type": "number"
+          },
+          "overdue": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "person",
+          "day",
+          "owner",
+          "closedAt",
+          "total",
+          "done",
+          "overdue"
+        ]
+      },
+      "StaffChecklistPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffChecklistSummaryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "MyStaffStepDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffChecklistKind"
+              }
+            ]
+          },
+          "about": {
+            "nullable": true,
+            "description": "Null when the step is about the reader.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "day": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "assignee": {
+            "nullable": true,
+            "description": "Null when that person is no longer known.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "dueDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "doneAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "doneBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "about",
+          "day",
+          "id",
+          "title",
+          "detail",
+          "assignee",
+          "dueDate",
+          "doneAt",
+          "doneBy",
+          "note"
+        ]
+      },
+      "LeavingReportDto": {
+        "type": "object",
+        "properties": {
+          "checklistId": {
+            "type": "string"
+          },
+          "person": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "day": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checklistId",
+          "person",
+          "day"
+        ]
+      },
+      "MyStaffStepsDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyStaffStepDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "leaving": {
+            "description": "People who report to the reader and are leaving.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeavingReportDto"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "leaving"
+        ]
+      },
+      "StaffStepWho": {
+        "type": "string",
+        "enum": [
+          "HR",
+          "MANAGER",
+          "PERSON",
+          "SOMEONE"
+        ]
+      },
+      "TemplateStepDto": {
+        "type": "object",
+        "properties": {
+          "who": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffStepWho"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "someoneId": {
+            "type": "string",
+            "nullable": true,
+            "description": "For SOMEONE only.",
+            "format": "uuid"
+          },
+          "days": {
+            "type": "number",
+            "description": "Before (below zero) or after the first or last day.",
+            "minimum": -180,
+            "maximum": 365
+          }
+        },
+        "required": [
+          "who",
+          "title",
+          "detail",
+          "days"
+        ]
+      },
+      "StaffTemplateDto": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateStepDto"
+            }
+          },
+          "from": {
+            "type": "string",
+            "nullable": true,
+            "description": "The company it was written for. Null for the one SpotWork comes with."
+          },
+          "canChange": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "steps",
+          "from",
+          "canChange"
+        ]
+      },
+      "SaveStaffTemplateDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffChecklistKind"
+              }
+            ]
+          },
+          "organisationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "steps": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateStepDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "organisationId",
+          "steps"
+        ]
+      },
+      "StartStaffChecklistDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffChecklistKind"
+              }
+            ]
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "day": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "userId",
+          "day"
+        ]
+      },
+      "StaffStepDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "assignee": {
+            "nullable": true,
+            "description": "Null when that person is no longer known.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "dueDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "doneAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "doneBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "detail",
+          "assignee",
+          "dueDate",
+          "doneAt",
+          "doneBy",
+          "note"
+        ]
+      },
+      "StaffChecklistDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffChecklistKind"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "person": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "day": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The first or the last day."
+          },
+          "owner": {
+            "nullable": true,
+            "description": "Who looks after it, and gets the steps of HR.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "closedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "total": {
+            "type": "number"
+          },
+          "done": {
+            "type": "number"
+          },
+          "overdue": {
+            "type": "number"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffStepDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "person",
+          "day",
+          "owner",
+          "closedAt",
+          "total",
+          "done",
+          "overdue",
+          "steps"
+        ]
+      },
+      "UpdateStaffStepDto": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "assigneeId": {
+            "type": "string",
+            "description": "Only for those who look after the checklist, like the date.",
+            "format": "uuid"
+          },
+          "dueDate": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateStaffChecklistDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "description": "Steps that are not done move along with it."
+          },
+          "closed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AddStaffStepDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "assigneeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dueDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "assigneeId",
+          "dueDate"
+        ]
+      },
+      "HandoverProjectDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name"
+        ]
+      },
+      "HandoverEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tag",
+          "name"
+        ]
+      },
+      "HandoverDto": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "day": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonRefDto"
+            }
+          },
+          "hiddenReports": {
+            "type": "number"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HandoverProjectDto"
+            }
+          },
+          "hiddenProjects": {
+            "type": "number"
+          },
+          "openTasks": {
+            "type": "number"
+          },
+          "hiddenTasks": {
+            "type": "number"
+          },
+          "equipment": {
+            "description": "What they have to give back.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HandoverEquipmentDto"
+            }
+          },
+          "requests": {
+            "type": "number",
+            "description": "Requests that wait for their decision."
+          },
+          "automations": {
+            "type": "number",
+            "description": "Automations that run with their rights, and stop with them."
+          }
+        },
+        "required": [
+          "person",
+          "day",
+          "reports",
+          "hiddenReports",
+          "projects",
+          "hiddenProjects",
+          "openTasks",
+          "hiddenTasks",
+          "equipment",
+          "requests",
+          "automations"
+        ]
+      },
+      "HandOverDto": {
+        "type": "object",
+        "properties": {
+          "toId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reports": {
+            "type": "boolean"
+          },
+          "projects": {
+            "type": "boolean"
+          },
+          "tasks": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "toId",
+          "reports",
+          "projects",
+          "tasks"
+        ]
+      },
+      "NotHandedOverDto": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "reason"
+        ]
+      },
+      "HandoverResultDto": {
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "number"
+          },
+          "projects": {
+            "type": "number"
+          },
+          "tasks": {
+            "type": "number"
+          },
+          "left": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotHandedOverDto"
+            }
+          }
+        },
+        "required": [
+          "reports",
+          "projects",
+          "tasks",
+          "left"
+        ]
+      },
+      "EquipmentKind": {
+        "type": "string",
+        "enum": [
+          "LAPTOP",
+          "COMPUTER",
+          "PHONE",
+          "TABLET",
+          "SCREEN",
+          "SIM",
+          "KEY",
+          "VEHICLE",
+          "OTHER"
+        ]
+      },
+      "EquipmentState": {
+        "type": "string",
+        "enum": [
+          "FREE",
+          "GIVEN",
+          "RETIRED"
+        ]
+      },
+      "EquipmentPlaceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "colour": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "colour"
+        ]
+      },
+      "EquipmentLoanDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "person": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "givenOn": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "givenBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "givenNote": {
+            "type": "string"
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the person said that they have it."
+          },
+          "returnedOn": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "returnedTo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "returnNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "person",
+          "givenOn",
+          "givenBy",
+          "givenNote",
+          "confirmedAt",
+          "returnedOn",
+          "returnedTo",
+          "returnNote"
+        ]
+      },
+      "EquipmentSummaryDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentKind"
+              }
+            ]
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentState"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string",
+            "description": "The number on its label."
+          },
+          "name": {
+            "type": "string"
+          },
+          "serial": {
+            "type": "string"
+          },
+          "organisation": {
+            "$ref": "#/components/schemas/EquipmentPlaceDto"
+          },
+          "loan": {
+            "nullable": true,
+            "description": "Who has it now.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentLoanDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "state",
+          "id",
+          "tag",
+          "name",
+          "serial",
+          "organisation",
+          "loan"
+        ]
+      },
+      "EquipmentPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EquipmentSummaryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "MyEquipmentItemDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentKind"
+              }
+            ]
+          },
+          "loanId": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "serial": {
+            "type": "string"
+          },
+          "givenOn": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "givenNote": {
+            "type": "string"
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "loanId",
+          "tag",
+          "name",
+          "serial",
+          "givenOn",
+          "givenNote",
+          "confirmedAt"
+        ]
+      },
+      "MyEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyEquipmentItemDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentKind"
+              }
+            ]
+          },
+          "organisationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "serial": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "boughtOn": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "organisationId",
+          "tag",
+          "name"
+        ]
+      },
+      "EquipmentDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentKind"
+              }
+            ]
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentState"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string",
+            "description": "The number on its label."
+          },
+          "name": {
+            "type": "string"
+          },
+          "serial": {
+            "type": "string"
+          },
+          "organisation": {
+            "$ref": "#/components/schemas/EquipmentPlaceDto"
+          },
+          "loan": {
+            "nullable": true,
+            "description": "Who has it now.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentLoanDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "boughtOn": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "retiredAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "retiredReason": {
+            "type": "string"
+          },
+          "history": {
+            "description": "The newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EquipmentLoanDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "state",
+          "id",
+          "tag",
+          "name",
+          "serial",
+          "organisation",
+          "loan",
+          "note",
+          "boughtOn",
+          "retiredAt",
+          "retiredReason",
+          "history"
+        ]
+      },
+      "UpdateEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentKind"
+              }
+            ]
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "serial": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "boughtOn": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RetireEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "retired": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Such as sold, broken or lost.",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "retired"
+        ]
+      },
+      "GiveEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": "string",
+            "description": "Its condition, and what goes with it.",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "ReturnEquipmentDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
       },
       "FormKind": {
         "type": "string",
