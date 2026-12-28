@@ -64,6 +64,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | My notes | Notebooks, pins, reminders, sharing with chosen people, links to a project or event, bookmarks. Nobody else can open them, whatever their role |
 | Whiteboards | Sticky notes, shapes, lines, drawing by hand, templates. Several people draw at once and see each other's pointers. Comments. Private until shared |
 | SpotWork AI | Answers questions about what the person may open, summarises, and suggests tasks, risks, comments and notes that wait for a yes. Off until a key is set and an administrator turns it on |
+| Integrations | Commits and pull requests from GitHub and GitLab on the tasks they name; signed webhooks with retries and a list of messages; keys for own programs; a private address to follow one's calendar in Google Calendar, Outlook or Apple Calendar. The page in the admin portal says "Connected" only for what has really worked |
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
 
@@ -73,11 +74,11 @@ Run on Windows 11, Node 24.24.
 
 | Suite | Result |
 |---|---|
-| Backend unit | 36 passed |
-| Backend API and database, real PostgreSQL | 395 passed |
+| Backend unit | 43 passed |
+| Backend API and database, real PostgreSQL | 374 passed. The 395 given here before had counted the unit tests as well |
 | Frontend unit, admin unit | 96 and 7 passed |
-| Browser, workspace | 56 passed, one of them after its test was corrected |
-| Browser, admin | 12 passed, two of them after their tests were corrected |
+| Browser, workspace | 58 passed |
+| Browser, admin | 13 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 
@@ -90,7 +91,7 @@ Automated WCAG checks run inside the browser tests, on every main screen in both
 the tests themselves, three access and session rules were deliberately broken in a copy; nine tests failed, as they should.
 The browser results are from the built applications.
 
-In the last full run, with SpotWork AI, everything passed at the first attempt. In the one before, 49 of the 53 workspace tests passed. The other four looked for a link called "Board" and now also found "Whiteboards". They were made exact, and their files passed when
+In the last full run, with integrations, everything passed at the first attempt. In an earlier one, 49 of the 53 workspace tests passed. The other four looked for a link called "Board" and now also found "Whiteboards". They were made exact, and their files passed when
 run again. The new tests had first shown tick boxes too small for a finger, now larger. Reading the rules again showed that someone who had left a project was still told of comments on its
 pages. That is fixed, and has a test.
 
@@ -98,7 +99,7 @@ The test of feedback had stopped twice in an earlier run, and was right to: it s
 contractor, who could not choose the colleague. Looking into it showed a real fault, now fixed: the API let contractors write to, and read thanks about, people
 outside their own directory.
 
-The updates for requests, workforce, forms, goals, reports, knowledge, notes, whiteboards and SpotWork AI were rehearsed on an older database with data in it. Nothing that was there changed, except that employee profiles
+The updates for requests, workforce, forms, goals, reports, knowledge, notes, whiteboards, SpotWork AI and integrations were rehearsed on an older database with data in it. Nothing that was there changed, except that employee profiles
 gained an empty column. Undoing them, as described in docs/AUDIT.md, and applying them again was rehearsed too, and showed two gaps in those instructions, now closed.
 
 Opening tasks in a side panel first broke nine of these tests. Eight only needed the panel closed before going on; one showed a real
@@ -119,6 +120,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - **Email over SMTP** has not been sent to a real server. Messages were written to files.
 - **Real browser notifications.** Encryption, delivery and the browser's side are each tested, but against a stand-in for the services of Google, Mozilla, Apple and Microsoft. Turn it on in Settings and have a colleague assign you a task to try the real one.
 - **The real virus scanner.** Windows would not allow ClamAV to run on this computer. SpotWork's side is tested against a stand-in that speaks the same protocol. Before real use, start it with Compose and upload the harmless EICAR test file, which must be refused.
+- **The real GitHub, GitLab, Google Calendar and Outlook.** Their messages were imitated, with real signatures. They need SpotWork on a public https address, which it does not have yet.
 - **SpotWork AI with the real Claude.** All tests use a stand-in that speaks the same protocol. How good the answers are can only be judged with a key.
 - **Azure itself.** Storing, reading back and deleting a 24 MB file worked against Azurite, Microsoft's local copy of Azure Blob Storage, but not against a real account.
 - **Voice notes from a real microphone**, and playing them on an iPhone. The tests record a beep made by Chromium.
@@ -127,9 +129,8 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 
 ## Known limits
 
-- **In the prototype but not built, so not in the menu:** integrations.
 - The administration portal follows the prototype the owner supplied in December 2026. Its invented figures were not copied.
-- Finance and Integrations have pages in the admin portal that say "Not connected". Each needs a real source first.
+- Finance has a page in the admin portal that says "Not connected". It needs a real source first.
 - Still missing from that prototype: Performance & KPIs, department and due-date filters on the dashboard, and the attendance export.
 - The dashboard has no meeting buttons, and the overview shows no revenue or expenses, because nothing stands behind them yet.
 - Panels on the dashboard can be hidden and moved, but not resized. People are shown by their initials: there are no pictures yet.
@@ -197,17 +198,17 @@ The brief also names these for projects and tasks. None of them exists yet:
 - Rich text. Descriptions and comments are plain text.
 - Workload, roadmap and portfolio views. The projects timeline covers part of the last two.
 - Dependencies between projects, project objectives, and grouping projects into portfolios.
-- Acceptance criteria as a field, test cases, burnup charts, and links to GitHub or GitLab (Phase 5).
+- Acceptance criteria as a field, test cases, burnup charts.
 
 ## Not started
 
 Calls of more than two people, folders for documents, automation, enterprise search,
-integrations, single sign-on, and Azure infrastructure. Order and acceptance criteria are in
+integrations with Google Drive, OneDrive, Figma, Vercel and Azure, single sign-on, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 
 ## Next steps
 
-1. Integrations and automation; then getting ready to go live.
+1. Automation; then getting ready to go live.
 2. Calls of more than two people need a LiveKit media server. Windows does not allow it to run on this computer, so the
    owner must first choose where it runs: LiveKit Cloud, or a server of their own.
 

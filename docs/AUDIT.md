@@ -32,7 +32,8 @@ missing parts are named and are not shown in the interface.
 | 32 | Approvals | Done | Kinds of request, stages, stand-ins, escalation, changes asked for, history, files | Stages side by side |
 | 33 | Goals and performance | Done | Objectives with key results, KPIs, thanks and private feedback, reviews in the words of the manager and the person, development plans | Reminders to check in |
 | 34 | Analytics | Partly | Trends, delivery, burndown, report builder with 16 defined figures, saved and shared reports, forecast, PDF, Excel and CSV | Reports sent by email on a schedule |
-| 35, 37 | Automation, integrations | **Missing** | | |
+| 35 | Automation | **Missing** | | |
+| 37 | Integrations | Partly, never run against the real services | GitHub, GitLab, webhooks, keys for the REST API, calendars that follow SpotWork | Entra ID, Google Drive, OneDrive, Figma, Vercel, Azure; calendars in both directions |
 | 36 | SpotWork AI | Done, never run against the real service | Questions about projects, tasks, pages, chat, notes and calendar; summaries; suggested tasks, risks, comments and notes; daily limit; usage | Reading attached files |
 | 38 | Search | Partly | Projects, tasks, people, files, pages and actions together; messages in Chat | Words inside files, filters |
 | 39 | Notifications | Done | In the app, email, browser, by topic | |
@@ -97,7 +98,38 @@ The redesign is on its own branch, so `main` still holds the earlier version.
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
 
-The newest update comes first. **This deletes all conversations with SpotWork AI, and its settings.** What it helped to make stays.
+The newest update comes first. **This deletes all webhooks, connected repositories, keys for programs and calendar addresses.** Tasks and history stay.
+
+```sql
+BEGIN;
+DROP TRIGGER "TaskActivity_work_event" ON "TaskActivity";
+DROP TRIGGER "ProjectUpdate_work_event" ON "ProjectUpdate";
+DROP TRIGGER "RequestEvent_work_event" ON "RequestEvent";
+DROP FUNCTION work_event_from_task(), work_event_from_update(), work_event_from_request(), work_event_depth();
+DROP TABLE "CodeLink", "CodeConnection", "CalendarFeed", "ApiKey", "WebhookDelivery", "Webhook", "WorkEvent";
+DROP TYPE "DeliveryState", "CodeHost", "CodeKind";
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270121090000_integrations';
+COMMIT;
+```
+
+Calls are undone next. That deletes notifications of missed calls.
+
+```sql
+BEGIN;
+DROP TABLE "CallSignal", "Call";
+DROP TYPE "CallState", "CallOutcome";
+DELETE FROM "Notification" WHERE "topic" = 'CALLS';
+DELETE FROM "NotificationChoice" WHERE "topic" = 'CALLS';
+ALTER TYPE "NotificationTopic" RENAME TO "NotificationTopic_old";
+CREATE TYPE "NotificationTopic" AS ENUM ('TASKS', 'MENTIONS', 'MESSAGES', 'DEADLINES', 'REPORTS', 'ANNOUNCEMENTS', 'SECURITY', 'EVENTS', 'APPROVALS', 'FORMS', 'GOALS', 'KNOWLEDGE');
+ALTER TABLE "Notification" ALTER COLUMN "topic" TYPE "NotificationTopic" USING "topic"::text::"NotificationTopic";
+ALTER TABLE "NotificationChoice" ALTER COLUMN "topic" TYPE "NotificationTopic" USING "topic"::text::"NotificationTopic";
+DROP TYPE "NotificationTopic_old";
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270120090000_calls';
+COMMIT;
+```
+
+SpotWork AI is undone next. **This deletes all conversations with SpotWork AI, and its settings.** What it helped to make stays.
 
 ```sql
 BEGIN;

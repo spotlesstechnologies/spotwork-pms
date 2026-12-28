@@ -257,6 +257,13 @@ erDiagram
 `AiConversation` belongs to one person and holds `AiMessage` rows, exactly as sent and received, and `AiProposal` rows, which wait for a yes. `AiUsage` counts questions and
 tokens by person and day, never words. `AiSettings` has one row.
 
+## Integrations, implemented
+
+- `WorkEvent` holds what happened to tasks, projects and requests, by id. Triggers on `TaskActivity`, `ProjectUpdate` and `RequestEvent` fill it. Kept 30 days.
+- `Webhook` and its `WebhookDelivery` rows, also kept 30 days. Secrets are worked out, never stored (ADR 0026).
+- `CodeConnection` is a repository of a project, and `CodeLink` a commit or pull request on a task. A connection has a repository exactly when it has been heard from.
+- `ApiKey` and `CalendarFeed` hold only hashes.
+
 ## Changing the schema
 
 1. Edit `schema.prisma`, then `npm run db:migrate:dev -- --name what_changed`.

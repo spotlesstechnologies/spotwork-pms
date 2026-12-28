@@ -6,6 +6,7 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 
 ## Conventions
 
+- **Programs** use a key in the same place: `Authorization: Bearer sw_…`. Each person makes their own in Settings. It opens projects, tasks, knowledge, the calendar and the structure of the company; elsewhere the answer is `KEY_NOT_ALLOWED`.
 - **Authentication**: `Authorization: Bearer <access token>`, valid 10 minutes.
   `POST /auth/refresh` exchanges the HttpOnly refresh cookie for another and rotates the cookie.
 - **Errors** always look like this. Use `code` in programs and `message` for people:
@@ -58,6 +59,9 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `INVALID_TIME`, `INVALID_RANGE` | The times clash, or cover too long; the message says which |
 | `NOT_REPEATING`, `INVALID_DAY` | Only a day on which a repeating event takes place can be cancelled by itself |
 | `EVENT_CANCELLED`, `INVALID_CALENDAR` | It is over for good; choose a department of that organisation |
+| `KEY_ENDED`, `KEY_NOT_ALLOWED`, `TOO_MANY_KEYS` | Make a new key; it opens only some routes, or only reads; end one first |
+| `INVALID_ADDRESS`, `TOO_MANY_WEBHOOKS`, `NOT_FAILED` | The message says what is wrong with the address; 50 webhooks a company; only a failed message can be sent again |
+| `BAD_SIGNATURE`, `INVALID_BODY`, `TOO_MANY_REPOSITORIES` | The secret at GitHub or GitLab is wrong; choose JSON there; 10 repositories a project |
 | `RATE_LIMITED` | Wait a minute |
 
 ## Live updates
