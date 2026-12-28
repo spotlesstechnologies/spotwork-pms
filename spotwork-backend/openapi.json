@@ -12403,6 +12403,201 @@
         ]
       }
     },
+    "/api/v1/automations": {
+      "get": {
+        "operationId": "Automations_list",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "description": "Of one project, for everyone in it. Left out: of all projects the caller manages.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Automations"
+        ]
+      },
+      "post": {
+        "operationId": "Automations_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAutomationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Automations"
+        ]
+      }
+    },
+    "/api/v1/automations/{id}": {
+      "patch": {
+        "operationId": "Automations_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAutomationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Automations"
+        ]
+      },
+      "delete": {
+        "operationId": "Automations_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Automations"
+        ]
+      }
+    },
+    "/api/v1/automations/{id}/runs": {
+      "get": {
+        "operationId": "Automations_runs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationRunPageDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Automations"
+        ]
+      }
+    },
+    "/api/v1/automations/runs/{runId}/again": {
+      "post": {
+        "operationId": "Automations_again",
+        "parameters": [
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Automations"
+        ]
+      }
+    },
     "/api/v1/integrations/webhooks": {
       "get": {
         "operationId": "Webhooks_list",
@@ -19255,6 +19450,11 @@
               "$ref": "#/components/schemas/PersonRefDto"
             }
           },
+          "automation": {
+            "type": "string",
+            "nullable": true,
+            "description": "The automation that wrote it, if one did."
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -19268,6 +19468,7 @@
           "author",
           "body",
           "mentions",
+          "automation",
           "createdAt",
           "canDelete"
         ]
@@ -19389,6 +19590,11 @@
             "type": "string",
             "nullable": true
           },
+          "automation": {
+            "type": "string",
+            "nullable": true,
+            "description": "The automation that did it, if one did."
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -19400,6 +19606,7 @@
           "field",
           "from",
           "to",
+          "automation",
           "createdAt"
         ]
       },
@@ -19824,6 +20031,11 @@
             "type": "string",
             "nullable": true
           },
+          "automation": {
+            "type": "string",
+            "nullable": true,
+            "description": "The automation that did it, if one did."
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -19848,6 +20060,7 @@
           "field",
           "from",
           "to",
+          "automation",
           "createdAt",
           "taskRef",
           "taskTitle",
@@ -28889,6 +29102,468 @@
         },
         "required": [
           "on"
+        ]
+      },
+      "AutomationState": {
+        "type": "string",
+        "enum": [
+          "WAITING",
+          "DONE",
+          "SKIPPED",
+          "FAILED"
+        ]
+      },
+      "AutomationTrigger": {
+        "type": "string",
+        "enum": [
+          "task.created",
+          "task.status",
+          "task.assignees",
+          "task.dueSoon",
+          "task.overdue",
+          "task.blocked",
+          "milestone.late",
+          "request.approved",
+          "schedule"
+        ]
+      },
+      "AutomationRepeat": {
+        "type": "string",
+        "enum": [
+          "WEEKDAYS",
+          "WEEKLY",
+          "MONTHLY"
+        ]
+      },
+      "AutomationTriggerDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationTrigger"
+              }
+            ]
+          },
+          "repeat": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationRepeat"
+              }
+            ]
+          },
+          "statusId": {
+            "type": "string",
+            "description": "For task.status: the status it arrives in. Any when left out.",
+            "format": "uuid"
+          },
+          "days": {
+            "type": "number",
+            "description": "Before the due date, after it, or without a change while blocked.",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "requestTypeId": {
+            "type": "string",
+            "description": "For request.approved: the kind of request.",
+            "format": "uuid"
+          },
+          "weekday": {
+            "type": "number",
+            "description": "For WEEKLY, from 1, Monday, to 7. MONTHLY is always the first of the month.",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "hour": {
+            "type": "number",
+            "description": "Lagos time.",
+            "minimum": 0,
+            "maximum": 23
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "AutomationCondition": {
+        "type": "string",
+        "enum": [
+          "PRIORITY",
+          "TYPE",
+          "LABEL",
+          "ASSIGNED"
+        ]
+      },
+      "AutomationConditionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationCondition"
+              }
+            ]
+          },
+          "values": {
+            "description": "One of these is enough. For ASSIGNED: yes or no.",
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "values"
+        ]
+      },
+      "AutomationAction": {
+        "type": "string",
+        "enum": [
+          "ASSIGN",
+          "STATUS",
+          "PRIORITY",
+          "COMMENT",
+          "NOTIFY",
+          "CREATE_TASK",
+          "SUMMARY"
+        ]
+      },
+      "AutomationAudience": {
+        "type": "string",
+        "enum": [
+          "ASSIGNEES",
+          "CREATOR",
+          "MANAGERS",
+          "OWNER",
+          "PEOPLE"
+        ]
+      },
+      "AutomationActionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationAction"
+              }
+            ]
+          },
+          "priority": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskPriority"
+              }
+            ]
+          },
+          "audience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationAudience"
+              }
+            ]
+          },
+          "userIds": {
+            "description": "People of the project: to assign, or to tell when `audience` is PEOPLE.",
+            "uniqueItems": true,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "replace": {
+            "type": "boolean",
+            "description": "For ASSIGN: takes the task away from those who had it."
+          },
+          "statusId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "description": "The words of a comment or notification, or the title of a new task. {task}, {project}, {milestone} and {request} are filled in.",
+            "minLength": 2,
+            "maxLength": 180
+          },
+          "description": {
+            "type": "string",
+            "description": "Of a new task.",
+            "maxLength": 2000
+          },
+          "dueInDays": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 365
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "AutomationDto": {
+        "type": "object",
+        "properties": {
+          "lastState": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationState"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/AutomationTriggerDto"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationConditionDto"
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationActionDto"
+            }
+          },
+          "version": {
+            "type": "number"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "failures": {
+            "type": "number"
+          },
+          "lastRunAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Null when it never ran."
+          },
+          "canEdit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lastState",
+          "id",
+          "projectId",
+          "projectName",
+          "name",
+          "owner",
+          "trigger",
+          "conditions",
+          "actions",
+          "version",
+          "enabled",
+          "failures",
+          "lastRunAt",
+          "canEdit"
+        ]
+      },
+      "AutomationListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "CreateAutomationDto": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/AutomationTriggerDto"
+          },
+          "conditions": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationConditionDto"
+            }
+          },
+          "actions": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationActionDto"
+            }
+          }
+        },
+        "required": [
+          "projectId",
+          "name",
+          "trigger",
+          "conditions",
+          "actions"
+        ]
+      },
+      "AutomationSettingsDto": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "$ref": "#/components/schemas/AutomationTriggerDto"
+          },
+          "conditions": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationConditionDto"
+            }
+          },
+          "actions": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationActionDto"
+            }
+          }
+        },
+        "required": [
+          "trigger",
+          "conditions",
+          "actions"
+        ]
+      },
+      "UpdateAutomationDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "settings": {
+            "description": "All of the settings, or none.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationSettingsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "AutomationRunDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationState"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string",
+            "description": "What it was about, such as EAT-4. Empty for a schedule."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "error": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "doneAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "state",
+          "id",
+          "about",
+          "steps",
+          "error",
+          "createdAt",
+          "doneAt"
+        ]
+      },
+      "AutomationRunPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationRunDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "WebhookEvent": {

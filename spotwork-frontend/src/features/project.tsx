@@ -8,6 +8,7 @@ import { QueryView } from '@/shared/ui/data';
 import { Badge, Notice, OrgName, PageHeader, statusTone } from '@/shared/ui/primitives';
 import { TaskList } from '@/shared/work/task-list';
 import type { TaskState } from '@/shared/work/task-states';
+import { ProjectAutomations } from '@/shared/work/automations';
 import { Board } from '@/shared/work/board';
 import { AskAbout } from './assistant/assistant';
 import { Budget } from './budget';
@@ -29,9 +30,15 @@ import { Timeline } from './timeline';
 import { ProjectBoards } from './whiteboards';
 import { Workflow } from './workflow';
 
-const VIEWS = ['overview', 'board', 'list', 'sprints', 'calendar', 'timeline', 'milestones', 'goals', 'risks', 'budget', 'files', 'pages', 'discussion', 'about'] as const;
+const VIEWS = ['overview', 'board', 'list', 'sprints', 'calendar', 'timeline', 'milestones', 'goals', 'risks', 'budget', 'files', 'pages', 'discussion', 'automations', 'about'] as const;
 type View = (typeof VIEWS)[number];
-const NAMES: Record<View, string> = { overview: 'Overview', files: 'Files', pages: 'Pages and whiteboards', discussion: 'Discussion', board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', timeline: 'Timeline', milestones: 'Milestones', goals: 'Epics and releases', risks: 'Risks', budget: 'Budget', about: 'About and people' };
+const NAMES: Record<View, string> = { overview: 'Overview', files: 'Files', pages: 'Pages and whiteboards', discussion: 'Discussion', automations: 'Automations', board: 'Board', list: 'List', sprints: 'Sprints', calendar: 'Calendar', timeline: 'Timeline', milestones: 'Milestones', goals: 'Epics and releases', risks: 'Risks', budget: 'Budget', about: 'About and people' };
+
+/** Brings the open view into sight, where not all of them fit beside each other. */
+function showTab(tab: HTMLElement | null) {
+  const bar = tab?.closest('nav');
+  if (tab && bar) bar.scrollLeft += tab.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - tab.clientWidth) / 2;
+}
 
 export function Project({ id, state, view: requested, milestoneId, sprintId, epicId, releaseId }: {
   id: string;
@@ -77,7 +84,7 @@ export function Project({ id, state, view: requested, milestoneId, sprintId, epi
             <nav aria-label="Project views" className="mb-5 overflow-x-auto border-b border-line">
               <ul className="flex gap-6">
                 {views.map((v) => (
-                  <li key={v}>
+                  <li key={v} ref={v === view ? showTab : undefined}>
                     <Link
                       href={`/projects/${id}?view=${v}`}
                       aria-current={v === view ? 'page' : undefined}
@@ -127,6 +134,7 @@ export function Project({ id, state, view: requested, milestoneId, sprintId, epi
             {view === 'milestones' ? <Milestones project={p} /> : null}
             {view === 'goals' ? <Goals project={p} /> : null}
             {view === 'risks' ? <Risks project={p} /> : null}
+            {view === 'automations' ? <ProjectAutomations project={p} /> : null}
             {view === 'budget' ? <Budget project={p} /> : null}
             {view === 'about' ? workflow ? <Workflow project={p} /> : <ProjectAbout project={p} /> : null}
           </>

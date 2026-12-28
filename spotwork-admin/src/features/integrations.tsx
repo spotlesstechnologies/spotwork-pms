@@ -320,8 +320,11 @@ const DELIVERY: Record<Schemas['DeliveryState'], [string, Tone]> = { WAITING: ['
 function Deliveries({ webhook: w }: { webhook: Webhook }) {
   const queries = useQueryClient();
   const key = ['deliveries', w.id];
-  // It is sent within seconds, so that is worth waiting for here.
-  const list = useQuery({ queryKey: key, queryFn: () => api<Schemas['WebhookDeliveryPageDto']>(`/integrations/webhooks/${w.id}/deliveries`, { query: { limit: 50 } }), refetchInterval: (q) => (q.state.data?.items.some((d) => d.state === 'WAITING' && d.tries === 0) ? 2_000 : false) });
+  // The first answer comes within seconds, so that is worth waiting for here. Without an error yet, it is still on its way.
+  const list = useQuery({ queryKey: key, queryFn: () => api<Schemas['WebhookDeliveryPageDto']>(`/integrations/webhooks/${w.id}/deliveries`, { query: { limit: 50 } }), refetchInterval: (q) => {
+    const waiting = q.state.data?.items.filter((d) => d.state === 'WAITING') ?? [];
+    return waiting.some((d) => !d.error) ? 2_000 : waiting.length ? 15_000 : false;
+  } });
   const [busy, setBusy] = useState(false);
   const send = (path: string) => {
     setBusy(true);
@@ -347,7 +350,7 @@ function Deliveries({ webhook: w }: { webhook: Webhook }) {
                     </p>
                     <p className="text-sm text-muted">
                       {formatDateTime(d.createdAt)}, {d.tries === 0 ? 'not sent yet' : plural(d.tries, 'try', 'tries')}. {d.error}
-                      {d.nextAt && d.tries ? ` Tried again ${formatDateTime(d.nextAt)}.` : ''}
+                      {d.nextAt && d.error ? ` Next try ${formatDateTime(d.nextAt)}.` : ''}
                     </p>
                   </div>
                   {d.state === 'FAILED' ? (

@@ -169,6 +169,7 @@ export class TasksService {
         field: a.field,
         from: a.from,
         to: a.to,
+        automation: a.automation,
         createdAt: a.createdAt,
         taskRef: `${a.task.project.key}-${a.task.number}`,
         taskTitle: a.task.title,
@@ -229,6 +230,7 @@ export class TasksService {
         id: c.id,
         author: toPersonRef(c.author),
         body: c.body,
+        automation: c.automation,
         mentions: c.mentions.flatMap((m) => toPersonRef(m.user) ?? []),
         createdAt: c.createdAt,
         canDelete: canContribute && (canManage || c.authorId === me.userId),
@@ -241,6 +243,7 @@ export class TasksService {
         field: a.field,
         from: a.from,
         to: a.to,
+        automation: a.automation,
         createdAt: a.createdAt,
       })),
       moves: canContribute

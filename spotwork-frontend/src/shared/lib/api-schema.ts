@@ -4130,6 +4130,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/automations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Automations_list"];
+        put?: never;
+        post: operations["Automations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/automations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Automations_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Automations_update"];
+        trace?: never;
+    };
+    "/api/v1/automations/{id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Automations_runs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/automations/runs/{runId}/again": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Automations_again"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/integrations/webhooks": {
         parameters: {
             query?: never;
@@ -6123,6 +6187,8 @@ export interface components {
             body: string;
             /** @description People named in it as "@First Last". */
             mentions: components["schemas"]["PersonRefDto"][];
+            /** @description The automation that wrote it, if one did. */
+            automation: string | null;
             /** Format: date-time */
             createdAt: string;
             canDelete: boolean;
@@ -6158,6 +6224,8 @@ export interface components {
             field: string;
             from: string | null;
             to: string | null;
+            /** @description The automation that did it, if one did. */
+            automation: string | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -6259,6 +6327,8 @@ export interface components {
             field: string;
             from: string | null;
             to: string | null;
+            /** @description The automation that did it, if one did. */
+            automation: string | null;
             /** Format: date-time */
             createdAt: string;
             taskRef: string;
@@ -8733,6 +8803,119 @@ export interface components {
         };
         FlagDto: {
             on: boolean;
+        };
+        /** @enum {string} */
+        AutomationState: "WAITING" | "DONE" | "SKIPPED" | "FAILED";
+        /** @enum {string} */
+        AutomationTrigger: "task.created" | "task.status" | "task.assignees" | "task.dueSoon" | "task.overdue" | "task.blocked" | "milestone.late" | "request.approved" | "schedule";
+        /** @enum {string} */
+        AutomationRepeat: "WEEKDAYS" | "WEEKLY" | "MONTHLY";
+        AutomationTriggerDto: {
+            kind: components["schemas"]["AutomationTrigger"];
+            repeat?: components["schemas"]["AutomationRepeat"];
+            /**
+             * Format: uuid
+             * @description For task.status: the status it arrives in. Any when left out.
+             */
+            statusId?: string;
+            /** @description Before the due date, after it, or without a change while blocked. */
+            days?: number;
+            /**
+             * Format: uuid
+             * @description For request.approved: the kind of request.
+             */
+            requestTypeId?: string;
+            /** @description For WEEKLY, from 1, Monday, to 7. MONTHLY is always the first of the month. */
+            weekday?: number;
+            /** @description Lagos time. */
+            hour?: number;
+        };
+        /** @enum {string} */
+        AutomationCondition: "PRIORITY" | "TYPE" | "LABEL" | "ASSIGNED";
+        AutomationConditionDto: {
+            kind: components["schemas"]["AutomationCondition"];
+            /** @description One of these is enough. For ASSIGNED: yes or no. */
+            values: string[];
+        };
+        /** @enum {string} */
+        AutomationAction: "ASSIGN" | "STATUS" | "PRIORITY" | "COMMENT" | "NOTIFY" | "CREATE_TASK" | "SUMMARY";
+        /** @enum {string} */
+        AutomationAudience: "ASSIGNEES" | "CREATOR" | "MANAGERS" | "OWNER" | "PEOPLE";
+        AutomationActionDto: {
+            kind: components["schemas"]["AutomationAction"];
+            priority?: components["schemas"]["TaskPriority"];
+            audience?: components["schemas"]["AutomationAudience"];
+            /** @description People of the project: to assign, or to tell when `audience` is PEOPLE. */
+            userIds?: string[];
+            /** @description For ASSIGN: takes the task away from those who had it. */
+            replace?: boolean;
+            /** Format: uuid */
+            statusId?: string;
+            /** @description The words of a comment or notification, or the title of a new task. {task}, {project}, {milestone} and {request} are filled in. */
+            text?: string;
+            /** @description Of a new task. */
+            description?: string;
+            dueInDays?: number;
+        };
+        AutomationDto: {
+            lastState: components["schemas"]["AutomationState"] | null;
+            id: string;
+            projectId: string;
+            projectName: string;
+            name: string;
+            owner: components["schemas"]["PersonRefDto"] | null;
+            trigger: components["schemas"]["AutomationTriggerDto"];
+            conditions: components["schemas"]["AutomationConditionDto"][];
+            actions: components["schemas"]["AutomationActionDto"][];
+            version: number;
+            enabled: boolean;
+            failures: number;
+            /**
+             * Format: date-time
+             * @description Null when it never ran.
+             */
+            lastRunAt: string | null;
+            canEdit: boolean;
+        };
+        AutomationListDto: {
+            items: components["schemas"]["AutomationDto"][];
+            total: number;
+        };
+        CreateAutomationDto: {
+            /** Format: uuid */
+            projectId: string;
+            name: string;
+            trigger: components["schemas"]["AutomationTriggerDto"];
+            conditions: components["schemas"]["AutomationConditionDto"][];
+            actions: components["schemas"]["AutomationActionDto"][];
+        };
+        AutomationSettingsDto: {
+            trigger: components["schemas"]["AutomationTriggerDto"];
+            conditions: components["schemas"]["AutomationConditionDto"][];
+            actions: components["schemas"]["AutomationActionDto"][];
+        };
+        UpdateAutomationDto: {
+            version: number;
+            name?: string;
+            enabled?: boolean;
+            /** @description All of the settings, or none. */
+            settings?: components["schemas"]["AutomationSettingsDto"];
+        };
+        AutomationRunDto: {
+            state: components["schemas"]["AutomationState"];
+            id: string;
+            /** @description What it was about, such as EAT-4. Empty for a schedule. */
+            about: string;
+            steps: string[];
+            error: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            doneAt: string | null;
+        };
+        AutomationRunPageDto: {
+            items: components["schemas"]["AutomationRunDto"][];
+            nextCursor: string | null;
         };
         /** @enum {string} */
         WebhookEvent: "task.created" | "task.status" | "task.assignees" | "task.dueDate" | "project.update";
@@ -17026,6 +17209,138 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MessageDto"];
                 };
+            };
+        };
+    };
+    Automations_list: {
+        parameters: {
+            query?: {
+                /** @description Of one project, for everyone in it. Left out: of all projects the caller manages. */
+                projectId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationListDto"];
+                };
+            };
+        };
+    };
+    Automations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAutomationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationDto"];
+                };
+            };
+        };
+    };
+    Automations_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Automations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAutomationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationDto"];
+                };
+            };
+        };
+    };
+    Automations_runs: {
+        parameters: {
+            query: {
+                cursor?: string;
+                limit: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationRunPageDto"];
+                };
+            };
+        };
+    };
+    Automations_again: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -228,6 +228,8 @@ export class TaskCommentDto {
   body: string;
   /** People named in it as "@First Last". */
   mentions: PersonRefDto[];
+  /** The automation that wrote it, if one did. */
+  automation: string | null;
   createdAt: Date;
   canDelete: boolean;
 }
@@ -247,6 +249,8 @@ export class TaskActivityDto {
   field: string;
   from: string | null;
   to: string | null;
+  /** The automation that did it, if one did. */
+  automation: string | null;
   createdAt: Date;
 }
 

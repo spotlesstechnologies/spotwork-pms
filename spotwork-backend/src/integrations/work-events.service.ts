@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
+import { AutomationRunnerService } from '../automations/automation-runner.service.js';
 import { ENV, type Env } from '../config/env.js';
 import { NotifierService } from '../notifications/notifier.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -34,6 +35,7 @@ export class WorkEventsService implements OnApplicationBootstrap, OnModuleDestro
     @Inject(SENDER) private readonly send: Sender,
     private readonly prisma: PrismaService,
     private readonly notifier: NotifierService,
+    private readonly automations: AutomationRunnerService,
   ) {}
 
   onApplicationBootstrap() {
@@ -52,6 +54,7 @@ export class WorkEventsService implements OnApplicationBootstrap, OnModuleDestro
     this.busy = true;
     try {
       while ((await this.handle()) === BATCH);
+      await this.automations.work();
       while (await this.deliver());
     } finally {
       this.busy = false;
@@ -70,6 +73,7 @@ export class WorkEventsService implements OnApplicationBootstrap, OnModuleDestro
       const events = await tx.workEvent.findMany({ where: { handledAt: null }, orderBy: { id: 'asc' }, take: BATCH });
       if (!events.length) return 0;
       await tx.workEvent.updateMany({ where: { id: { in: events.map((e) => e.id) } }, data: { handledAt: new Date() } });
+      await this.automations.take(tx, events);
       const ids = (of: (e: (typeof events)[number]) => string | null) => [...new Set(events.map(of).filter((x) => x !== null))];
       const projects = new Map((await tx.project.findMany({ where: { id: { in: ids((e) => e.projectId) } }, select: { id: true, key: true, name: true, organisationId: true } })).map((p) => [p.id, p]));
       const hooks = await tx.webhook.findMany({ where: { enabled: true, organisationId: { in: [...projects.values()].map((p) => p.organisationId) } } });

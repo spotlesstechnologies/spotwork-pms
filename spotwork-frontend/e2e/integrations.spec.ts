@@ -33,6 +33,8 @@ test('a repository is connected, and a commit appears on the task it names', asy
   await page.reload();
   await expect(list).toContainText('Connected');
   await expectAccessible(page, 'ws-repositories');
+  await page.getByRole('heading', { name: 'Repositories' }).scrollIntoViewIfNeeded();
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/ws-repositories-panel.png` });
 
   await page.goto(`${project}?view=list`);
   const link = page.getByRole('table', { name: 'Tasks' }).getByRole('link').first();
@@ -79,6 +81,8 @@ test('a person makes a key and an address for their calendar, and ends them', as
   await page.reload();
   await expect(page.getByRole('list', { name: 'Your keys' })).toContainText('last used');
   await expectAccessible(page, 'ws-connections');
+  await page.getByRole('heading', { name: 'Keys for programs' }).scrollIntoViewIfNeeded();
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/ws-connections-panel.png` });
 
   await page.getByRole('button', { name: 'Stop sharing' }).click();
   await dialog.getByRole('button', { name: 'Stop sharing' }).click();

@@ -38,10 +38,10 @@ export function Comments({ task, members }: { task: Schemas['TaskDto']; members:
         <ul className="divide-y divide-line">
           {task.comments.map((c) => (
             <li key={c.id} className="flex gap-3 px-5 py-4">
-              {c.author ? <Avatar person={c.author} /> : null}
+              {c.author && !c.automation ? <Avatar person={c.author} /> : null}
               <div className="min-w-0 flex-1">
                 <p className="text-sm">
-                  <span className="font-semibold">{c.author ? fullName(c.author) : 'Former colleague'}</span>{' '}
+                  <span className="font-semibold">{c.automation ? `The automation ${c.automation}` : c.author ? fullName(c.author) : 'Former colleague'}</span>{' '}
                   <span className="text-muted">{formatDateTime(c.createdAt)}</span>
                 </p>
                 <p className="mt-1 break-words whitespace-pre-wrap">

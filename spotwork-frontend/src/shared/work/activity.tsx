@@ -22,7 +22,7 @@ export function ActivityItems({ items, linked }: { items: Change[]; linked?: boo
       {items.map((a) => {
         return (
           <li key={a.id} className="flex gap-2.5 px-4 py-2.5">
-            {a.actor ? (
+            {a.actor && !a.automation ? (
               <Avatar person={a.actor} tinted className="mt-0.5 size-8 text-xs" />
             ) : (
               <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-sunken text-muted">
