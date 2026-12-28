@@ -46,8 +46,7 @@ Chat, notifications, files and events work. Still to do:
 
 ## Phase 4: Workforce and executive management
 
-Requests and approvals, leave, attendance and timesheets work. Still to do: goals and performance reviews, analytics and exports, a chart of the
-organisation, an Operations dashboard, planning of shifts, equipment, checklists for joining and leaving, HR cases, approval gates in workflows.
+Requests and approvals, leave, attendance, timesheets, goals, reviews, reports and exports work. Still to do: a chart of the organisation, an Operations dashboard, planning of shifts, equipment, checklists for joining and leaving, HR cases, approval gates in workflows.
 
 - Nobody can approve their own request.
 - Online presence is never an input to a performance figure.
@@ -55,13 +54,13 @@ organisation, an Operations dashboard, planning of shifts, equipment, checklists
 
 ## Phase 5: Enterprise productivity
 
-Forms, surveys and polls work. Still to do: wiki, notes, whiteboards, documents with folders and versions, files as answers in forms.
+Forms, surveys and polls work. Still to do: wiki, notes, whiteboards, documents with folders and versions, files as answers in forms, reminders to check in on goals.
 
 - A document is found and opened only by those it is shared with.
 
 ## Phase 6: Enterprise intelligence
 
-Automation, SpotWork AI, search inside files and documents, Microsoft Entra ID, Google, GitHub and GitLab, report builder.
+Automation, SpotWork AI, search inside files and documents, Microsoft Entra ID, Google, GitHub and GitLab.
 
 - The assistant answers only from records the asker could open.
 - It has no action that changes employment, status or pay.

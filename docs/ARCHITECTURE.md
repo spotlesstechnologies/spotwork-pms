@@ -10,7 +10,7 @@ flowchart LR
   ad -- HTTPS, JSON --> api
   subgraph api[spotwork-backend, NestJS modular monolith]
     identity[Identity] ~~~ organisation[Organisation] ~~~ people[People and roles]
-    projects[Projects and tasks] ~~~ reports[Daily reports] ~~~ chat[Chat] ~~~ notifications[Notifications] ~~~ stored[Files] ~~~ events[Calendar events] ~~~ requests[Requests] ~~~ workforce[Leave and hours] ~~~ forms[Forms]
+    projects[Projects and tasks] ~~~ reports[Daily reports] ~~~ chat[Chat] ~~~ notifications[Notifications] ~~~ stored[Files] ~~~ events[Calendar events] ~~~ requests[Requests] ~~~ workforce[Leave and hours] ~~~ forms[Forms] ~~~ performance[Goals and reviews] ~~~ analytics[Analytics]
     security[Security and audit] ~~~ insights[Executive insights] ~~~ system[System]
   end
   api --> db[(PostgreSQL)]
@@ -45,6 +45,8 @@ the browser then asks the API. PostgreSQL carries these events between API insta
 | Requests | `src/requests` | Kinds of request, stages, decisions, stand-ins (ADR 0017) |
 | Workforce | `src/workforce` | Leave, holidays, hours of work, attendance, timesheets, the export for payroll (ADR 0018) |
 | Forms | `src/forms` | Forms, surveys, polls, answers, results (ADR 0019) |
+| Performance | `src/performance` | Objectives, key results, KPIs, feedback, reviews, development plans (ADR 0020) |
+| Analytics | `src/analytics` | Definitions of the figures, report builder, saved reports, forecast, PDF, Excel and CSV (ADR 0021) |
 | Security | `src/security` | Sign-in attempts, live sessions, audit log |
 | Insights | `src/insights` | Executive overview |
 | System | `src/system` | Health checks and status |

@@ -11,7 +11,7 @@ missing parts are named and are not shown in the interface.
 | 8 | Home dashboard | Done but for the AI panel | Banner, five figures, projects, status ring, schedule, calendar, tasks, activity, what is coming up, quick actions, own arrangement | AI panel (Phase 6), resizing panels |
 | 9 | Create menu | Partly | Task, project, meeting, message, channel, daily report, request, leave, form | Documents |
 | 10–11 | Organisations, roles and access | Done | Companies to any depth, departments, teams, 15 roles, custom roles, scoped and expiring grants | Time-limited access requests |
-| 12 | CEO overview | Partly | Delivery, status, trends, people, gaps, activity, drill-down | Revenue and expenses (no source connected), exports |
+| 12 | CEO overview | Partly | Delivery, status, trends, people, gaps, activity, drill-down | Revenue and expenses (no source connected) |
 | 13 | Head of Operations | Partly | Same delivery screens, limited to their companies | A dashboard of its own |
 | 14 | My work | Partly | Assigned, created, watched, by day and by state | Personal notes, focus time |
 | 15 | Activity centre | Partly | Activity in projects, notifications with choices | Snooze, save and archive notifications, filters by kind |
@@ -27,8 +27,8 @@ missing parts are named and are not shown in the interface.
 | 30 | Self-service | Partly | Own profile, devices, notification choices, leave, attendance, timesheets, requests | Payslips, equipment, checklists for new staff |
 | 31 | Daily reports | Done | Automatic task list, review, missing and late reports, summary | |
 | 32 | Approvals | Done | Kinds of request, stages, stand-ins, escalation, changes asked for, history, files | Stages side by side |
-| 33 | Goals and performance | **Missing** | | |
-| 34 | Analytics | Partly | Trends, delivery, report compliance, burndown | Report builder, exports, forecasts |
+| 33 | Goals and performance | Done | Objectives with key results, KPIs, thanks and private feedback, reviews in the words of the manager and the person, development plans | Reminders to check in |
+| 34 | Analytics | Partly | Trends, delivery, burndown, report builder with 16 defined figures, saved and shared reports, forecast, PDF, Excel and CSV | Reports sent by email on a schedule |
 | 35–37 | Automation, AI, integrations | **Missing** | | |
 | 38 | Search | Partly | Projects, tasks, people, files, pages and actions together; messages in Chat | Words inside files, filters |
 | 39 | Notifications | Done | In the app, email, browser, by topic | |
@@ -93,7 +93,26 @@ The redesign is on its own branch, so `main` still holds the earlier version.
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
 
-The three updates for requests, workforce and forms came later, so they are undone first, in this order. **This deletes every request, all leave and
+The newest update comes first. **This deletes all goals, KPIs, reviews, feedback, development plans and saved reports.** Make a copy of the database first.
+
+```sql
+BEGIN;
+DROP TABLE "SavedReport", "DevelopmentItem", "PerformanceReview", "Feedback", "KpiValue", "Kpi", "CheckIn", "KeyResult", "Objective";
+DROP TYPE "ReviewSummary", "ReviewState", "KpiCadence", "GoalOutcome", "GoalLevel";
+DELETE FROM "Notification" WHERE "topic" = 'GOALS';
+DELETE FROM "NotificationChoice" WHERE "topic" = 'GOALS';
+ALTER TYPE "NotificationTopic" RENAME TO "NotificationTopic_old";
+CREATE TYPE "NotificationTopic" AS ENUM ('TASKS', 'MENTIONS', 'MESSAGES', 'DEADLINES', 'REPORTS', 'ANNOUNCEMENTS', 'SECURITY', 'EVENTS', 'APPROVALS', 'FORMS');
+ALTER TABLE "Notification" ALTER COLUMN "topic" TYPE "NotificationTopic" USING "topic"::text::"NotificationTopic";
+ALTER TABLE "NotificationChoice" ALTER COLUMN "topic" TYPE "NotificationTopic" USING "topic"::text::"NotificationTopic";
+DROP TYPE "NotificationTopic_old";
+DELETE FROM "RolePermission" WHERE "permissionKey" IN ('analytics.view', 'objective.manage', 'performance.manage');
+DELETE FROM "Permission" WHERE "key" IN ('analytics.view', 'objective.manage', 'performance.manage');
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270113090000_performance';
+COMMIT;
+```
+
+The three updates for requests, workforce and forms are undone next, in this order. **This deletes every request, all leave and
 hours, and every form with its answers.** Make a copy of the database first.
 
 ```sql
