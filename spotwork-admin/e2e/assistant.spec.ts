@@ -32,3 +32,13 @@ test('someone without the permission does not decide about it', async ({ page })
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'SpotWork AI' })).toHaveCount(0);
 });
+
+test('the dashboard says how SpotWork AI stands, and leads to its page', async ({ page }) => {
+  await signIn(page, 'adaeze');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Executive Dashboard' }).click();
+  const card = page.getByRole('region', { name: 'SpotWork AI' });
+  // The test stack has a key, so it is never without a service.
+  await expect(card).toContainText(/It is (on|turned off)/);
+  await card.getByRole('link', { name: 'Manage SpotWork AI' }).click();
+  await expect(page.getByRole('heading', { name: 'SpotWork AI', level: 1 })).toBeVisible();
+});

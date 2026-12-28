@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Building2, CalendarClock, CalendarDays, ChartNoAxesColumn, CircleCheckBig, ClipboardList, Clock, FolderKanban, Goal, Landmark, ListChecks, type LucideIcon, Sparkles, TriangleAlert, Users } from 'lucide-react';
+import { Activity, Building2, CalendarClock, CalendarDays, ChartNoAxesColumn, CircleCheckBig, ClipboardList, Clock, FolderKanban, Goal, Landmark, type LucideIcon, Settings2, Sparkles, TriangleAlert, Users } from 'lucide-react';
 import Link from 'next/link';
 import { api, type Schemas } from '@/shared/lib/api';
 import { cn } from '@/shared/lib/cn';
@@ -198,16 +198,26 @@ function KeyReports() {
   );
 }
 
+const AI_STATES: Record<Schemas['AiState'], string> = {
+  READY: 'It is on. Staff can ask it about what they may open themselves.',
+  OFF: 'It is turned off, so nobody can ask it anything.',
+  NO_KEY: 'No AI service is connected yet.',
+};
+
 function Assistant() {
+  const can = useCan();
+  const status = useQuery({ queryKey: ['ai', 'status'], queryFn: () => api<Schemas['AiStatusDto']>('/ai/status') });
   return (
     <section aria-label="SpotWork AI" className="rounded-lg border border-gold bg-[linear-gradient(110deg,#101e36,#1f2638_60%,#47391e)] p-4 text-white [--focus:var(--spot)]">
       <h2 className="flex items-center gap-2 text-base font-semibold">
         <Sparkles aria-hidden className="size-4.5 text-gold" /> SpotWork AI
       </h2>
-      <p className="mt-2 mb-3.5 text-sm">No AI service is connected yet. Until then, open the answers to common questions directly.</p>
-      <Link href="/ai" className={buttonStyles({ variant: 'gold', size: 'sm' })}>
-        <ListChecks aria-hidden /> Common questions
-      </Link>
+      <p className="mt-2 text-sm">{status.data ? AI_STATES[status.data.state] : status.isError ? 'Its state could not be read.' : 'Checking…'}</p>
+      {can('integration.manage') ? (
+        <Link href="/assistant" className={cn(buttonStyles({ variant: 'gold', size: 'sm' }), 'mt-3.5')}>
+          <Settings2 aria-hidden /> Manage SpotWork AI
+        </Link>
+      ) : null}
     </section>
   );
 }

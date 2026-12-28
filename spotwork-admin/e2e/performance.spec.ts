@@ -11,7 +11,7 @@ test('an objective is set with someone accountable, updated from its card and cl
   await expect(page.getByRole('heading', { name: 'Performance & KPIs', level: 1 })).toBeVisible();
   const objectives = page.getByRole('list', { name: 'Objectives' });
   await expect(objectives).toContainText('A checkout that never loses an order');
-  // Personal goals are not for administrators.
+  // Personal goals stay in the staff app.
   await expect(page.getByText('Learn to run a release on my own')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Set objective' }).click();
