@@ -58,6 +58,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Timesheets | Hours on tasks and other work by the week, sent for approval. Approved hours can be exported for payroll as CSV |
 | Forms, surveys and polls | Eight kinds of question, conditions, templates, anonymous answers, results with charts, CSV. An answer can start a request |
 | Goals and KPIs | Objectives for a company, department, team or person, with key results, check-ins and pace. A key result can follow a project. Weekly or monthly KPIs, entered or worked out |
+| Joining and leaving | Checklists for people who start or leave, from the standard steps of each company. Everyone sees and ticks only their own steps and is reminded. When someone leaves: what stays behind, and handing over people, projects and tasks to a colleague. No account changes by itself |
 | Reviews, feedback and development | Written by the line manager beside what the person wrote, never scored by SpotWork. Thanks for all to read, private feedback, development plans |
 | Reports and analytics | 16 figures, each with its definition, by week, month, company, department, project or person. Own reports, saved or shared, a forecast for projects, and PDF, Excel and CSV |
 | Knowledge base | Spaces for a company, department or project. Pages in a tree with headings, tables, checklists, code, pictures and files. Drafts, review before publishing, every version kept, comments, search in what was published |
@@ -78,10 +79,10 @@ Run on Windows 11, Node 24.24.
 | Suite | Result |
 |---|---|
 | Backend unit | 47 passed |
-| Backend API and database, real PostgreSQL | 394 passed on version 19, with administrators alone creating channels and adding people. Before that, 393 on version 18, which servers will use. Figures above 390 given here before had counted the unit tests as well |
+| Backend API and database, real PostgreSQL | 401 passed. The 393 of before these checklists also passed on version 18, which servers will use |
 | Frontend unit, admin unit | 99 and 7 passed |
-| Browser, workspace | 60 passed |
-| Browser, admin | 16 passed |
+| Browser, workspace | 61 passed, one of them after a fault it showed was fixed |
+| Browser, admin | 17 passed, one of them after a fault it showed was fixed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 
@@ -187,7 +188,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Someone removed from a company keeps their projects until a manager removes them. Suspending or deactivating them ends all access.
 - Someone without a line manager, as the CEO usually is, cannot send a request that a line manager decides.
 - The stages of a request come one after another, never side by side. Leave does not carry over to the next year by itself.
-- Planning of shifts, equipment, checklists for joining and leaving, and HR cases do not exist. Forms cannot ask for a file.
+- Planning of shifts, equipment and HR cases do not exist. Forms cannot ask for a file.
 - Nobody is reminded to check in on a goal. Reports are not sent by email on a schedule.
 - The forecast assumes that no work is added. It is a range, not a promise.
 - Two people cannot write in one page or note at the same moment. The second is told, and keeps their text to copy. Whiteboards do work live.

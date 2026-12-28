@@ -64,6 +64,7 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `BAD_SIGNATURE`, `INVALID_BODY`, `TOO_MANY_REPOSITORIES` | The secret at GitHub or GitLab is wrong; choose JSON there; 10 repositories a project |
 | `INVALID_AUTOMATION`, `NOT_A_MEMBER`, `TOO_MANY_AUTOMATIONS` | The message says what is missing; choose people of the project; 50 a project |
 | `AUTOMATION_CHANGED` | Someone else changed it. Read it again |
+| `CHECKLIST_RUNNING`, `CHECKLIST_CLOSED` | One checklist for joining or leaving at a time; open a finished one again to change it |
 | `RATE_LIMITED` | Wait a minute |
 
 ## Watching and own data

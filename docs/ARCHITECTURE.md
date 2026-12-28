@@ -48,6 +48,7 @@ the browser then asks the API. PostgreSQL carries these events between API insta
 | Events | `src/events` | Calendar events, invitations, availability, their reminders (ADR 0015) |
 | Requests | `src/requests` | Kinds of request, stages, decisions, stand-ins (ADR 0017) |
 | Workforce | `src/workforce` | Leave, holidays, hours of work, attendance, timesheets, the export for payroll (ADR 0018) |
+| Joining and leaving | `src/staff-checklists` | Checklists for people who start or leave, standard steps, handing over (ADR 0029) |
 | Forms | `src/forms` | Forms, surveys, polls, answers, results (ADR 0019) |
 | Performance | `src/performance` | Objectives, key results, KPIs, feedback, reviews, development plans (ADR 0020) |
 | Analytics | `src/analytics` | Definitions of the figures, report builder, saved reports, forecast, PDF, Excel and CSV (ADR 0021) |

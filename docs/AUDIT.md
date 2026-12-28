@@ -27,7 +27,7 @@ missing parts are named and are not shown in the interface.
 | 27 | My notes | Done | Notebooks, pins, sharing, reminders, links to projects and events, bookmarks, quick capture | Pictures in notes |
 | 28 | Forms | Done | Forms, surveys, polls, incidents, conditions, anonymous answers, results, answers that start a request, CSV | Files as answers |
 | 29 | Directory | Partly | Search, profiles, reporting line | Chart of the organisation, skills, pictures of people |
-| 30 | Self-service | Partly | Own profile, devices, notification choices, leave, attendance, timesheets, requests | Payslips, equipment, checklists for new staff |
+| 30 | Self-service | Partly | Own profile, devices, notification choices, leave, attendance, timesheets, requests | Payslips, equipment |
 | 31 | Daily reports | Done | Automatic task list, review, missing and late reports, summary | |
 | 32 | Approvals | Done | Kinds of request, stages, stand-ins, escalation, changes asked for, history, files | Stages side by side |
 | 33 | Goals and performance | Done | Objectives with key results, KPIs, thanks and private feedback, reviews in the words of the manager and the person, development plans | Reminders to check in |
@@ -98,7 +98,18 @@ The redesign is on its own branch, so `main` still holds the earlier version.
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
 
-The newest update comes first. **This deletes all automations and their history.** What they did stays, but no longer says that an automation did it.
+The newest update comes first. **This deletes all checklists for joining and leaving, and the standard steps of each company.** What was handed over stays handed over.
+
+```sql
+BEGIN;
+DROP TABLE "StaffStep", "StaffChecklist", "StaffTemplateStep";
+DROP TYPE "StaffStepWho", "StaffChecklistKind";
+DELETE FROM "Notification" WHERE "link" LIKE '/checklists%';
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270124090000_staff_checklists';
+COMMIT;
+```
+
+Automations are undone next. **This deletes all automations and their history.** What they did stays, but no longer says that an automation did it.
 
 ```sql
 BEGIN;
