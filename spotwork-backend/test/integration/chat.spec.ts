@@ -66,7 +66,7 @@ async function browser(name: string) {
 
 describe('who makes channels and adds people', () => {
   it('is only administrators, whatever else someone manages', async () => {
-    const { chidi, amara, seun, bola, kelechi, halima, adaeze } = people;
+    const { chidi, amara, seun, bola, kelechi, tunde, adaeze } = people;
     const body = { name: 'Ours', isPrivate: true, organisationId: org('spoteat') };
     // A department head, a team lead, a developer, a project manager and an employee.
     for (const [i, by] of [chidi, amara, seun, bola, kelechi].entries()) {
@@ -74,10 +74,11 @@ describe('who makes channels and adds people', () => {
     }
     expect(await t.prisma.channel.count({ where: { name: { startsWith: 'Ours' } } })).toBe(0);
 
-    const c = (await halima.post('/chat/channels', body).expect(201)).body;
+    // One that covers the whole group, where the CEO works too.
+    const c = (await tunde.post('/chat/channels', { ...body, organisationId: org('spotless'), wide: true }).expect(201)).body;
     expect(c).toMatchObject({ canAdd: true, canManage: true });
-    await halima.post(`/chat/channels/${c.id}/members`, { userId: id('chidi'), role: 'MANAGER' }).expect(200);
-    await halima.post(`/chat/channels/${c.id}/members`, { userId: id('seun') }).expect(200);
+    await tunde.post(`/chat/channels/${c.id}/members`, { userId: id('chidi'), role: 'MANAGER' }).expect(200);
+    await tunde.post(`/chat/channels/${c.id}/members`, { userId: id('seun') }).expect(200);
     // Running a channel is not enough to bring people in, though it lets someone choose who runs it with them.
     expect((await chidi.get(`/chat/channels/${c.id}`)).body).toMatchObject({ canAdd: false, canManage: true });
     for (const by of [chidi, seun]) await by.post(`/chat/channels/${c.id}/members`, { userId: id('zainab') }).expect(403);
@@ -86,12 +87,12 @@ describe('who makes channels and adds people', () => {
     await chidi.post(`/chat/channels/${c.id}/members`, { userId: id('seun'), role: 'MANAGER' }).expect(200);
     // An administrator who belongs to it adds people without running it. One who does not is kept out.
     await adaeze.post(`/chat/channels/${c.id}/members`, { userId: id('adaeze') }).expect(404);
-    await halima.post(`/chat/channels/${c.id}/members`, { userId: id('adaeze') }).expect(200);
+    await tunde.post(`/chat/channels/${c.id}/members`, { userId: id('adaeze') }).expect(200);
     expect((await adaeze.get(`/chat/channels/${c.id}`)).body).toMatchObject({ canAdd: true, canManage: false });
     await adaeze.post(`/chat/channels/${c.id}/members`, { userId: id('zainab') }).expect(200);
     await adaeze.post(`/chat/channels/${c.id}/members`, { userId: id('amara'), role: 'MANAGER' }).expect(403);
-    await halima.patch(`/chat/channels/${c.id}`, { archived: true }).expect(200);
-    expect((await halima.get(`/chat/channels/${c.id}`)).body.canAdd).toBe(false);
+    await tunde.patch(`/chat/channels/${c.id}`, { archived: true }).expect(200);
+    expect((await tunde.get(`/chat/channels/${c.id}`)).body.canAdd).toBe(false);
   });
 });
 
