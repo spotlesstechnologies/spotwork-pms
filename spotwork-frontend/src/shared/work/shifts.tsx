@@ -13,7 +13,8 @@ import { Checkbox, Field, FormError, Input, Select, Textarea } from '../ui/form'
 import { FormDialog, type FormValues } from '../ui/form-dialog';
 import { Badge, Button, Notice, Panel } from '../ui/primitives';
 import { toast } from '../ui/toast';
-import { formatMinutes, fromClock, shiftHours, weekOf } from './work-time';
+import { AskSwap, MySwaps, SHIFT_WARNINGS, SwapsToDecide, useMySwaps } from './shift-swaps';
+import { formatMinutes, fromClock, shiftEnds, shiftHours, shiftStarts, weekOf } from './work-time';
 
 type Week = Schemas['ShiftWeekDto'];
 type Planned = Schemas['PlannedShiftDto'];
@@ -21,7 +22,6 @@ type Person = Schemas['PersonRefDto'];
 /** What the dialog is about: a shift there is, or a new one for someone, or for nobody yet. */
 type Editing = { shift: Planned } | { person: Person | null; day: string };
 
-const WARNINGS: Record<Schemas['ShiftWarning'], string> = { LEAVE: 'On leave that day', HOLIDAY: 'Public holiday', REST: 'Less than 11 hours of rest' };
 const clockOf = (minute: number) => `${String(Math.floor(minute / 60) % 24).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
 
 export function ShiftPlan({ day: first }: { day?: string }) {
@@ -49,6 +49,7 @@ export function ShiftPlan({ day: first }: { day?: string }) {
   const drafts = stale ? 0 : (week.data?.drafts ?? 0);
   return (
     <div className="grid grid-cols-1 gap-5">
+      <SwapsToDecide />
       <Panel
         title="Shifts"
         note={`Week of ${formatDate(monday)}`}
@@ -193,7 +194,7 @@ function ShiftTile({ shift: s, onOpen }: { shift: Planned; onOpen: () => void })
       </span>
       {s.warnings.map((w) => (
         <span key={w} className="mt-1 flex items-start gap-1 text-warn">
-          <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" /> {WARNINGS[w]}
+          <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" /> {SHIFT_WARNINGS[w]}
         </span>
       ))}
     </button>
@@ -325,22 +326,26 @@ function OpenPlace() {
 export function MyShifts({ quiet }: { quiet?: boolean }) {
   const queries = useQueryClient();
   const mine = useQuery({ queryKey: ['shifts', 'mine'], queryFn: () => api<Schemas['MyShiftsDto']>('/shifts/mine') });
+  const swaps = useMySwaps();
+  const asked = new Set(swaps.data?.items.filter((s) => s.state === 'ASKED' || s.state === 'ACCEPTED').map((s) => s.shift.id));
   const offer = useMutation({
     mutationFn: ({ id, offer }: { id: string; offer: boolean }) => api(`/shifts/${id}/offer`, { method: 'POST', body: { offer } }),
     onSuccess: (_, v) => toast(v.offer ? 'Offered. You are told when the shift is yours.' : 'Offer taken back'),
     onSettled: () => queries.invalidateQueries({ queryKey: ['shifts'] }),
   });
-  if (quiet && !mine.data?.items.length && !mine.data?.open.length) return null;
+  if (quiet && !mine.data?.items.length && !mine.data?.open.length && !swaps.data?.total) return null;
   const today = companyToday();
   return (
     <div className="grid grid-cols-1 gap-5">
+      {swaps.isError ? <Notice tone="bad">Swaps of shifts could not be loaded.</Notice> : null}
+      <MySwaps swaps={swaps.data?.items ?? []} />
       <Panel title="My shifts" note="Since last week, and what is planned">
         <QueryView query={mine} rows={3}>
           {({ items }) =>
             items.length ? (
-              <Table caption="My shifts" head={['Day', 'Hours', 'What for', 'Where', 'Note']}>
+              <Table caption="My shifts" head={['Day', 'Hours', 'What for', 'Where', 'Note', { name: 'Swap', cell: <span className="sr-only">Swap</span> }]}>
                 {items.map((s) => (
-                  <tr key={s.id} className={cn(s.day.slice(0, 10) < today && 'text-muted')}>
+                  <tr key={s.id} className={cn(shiftEnds(s) < Date.now() && 'text-muted')}>
                     <td className="font-medium whitespace-nowrap">
                       {formatDay(s.day)}
                       {s.day.slice(0, 10) === today ? <span className="block text-sm font-normal text-primary">Today</span> : null}
@@ -352,6 +357,7 @@ export function MyShifts({ quiet }: { quiet?: boolean }) {
                     <td>{s.name}</td>
                     <td>{s.department ?? s.organisation}</td>
                     <td>{s.note}</td>
+                    <td>{swaps.data && shiftStarts(s) > Date.now() && !asked.has(s.id) ? <AskSwap shift={s} /> : null}</td>
                   </tr>
                 ))}
               </Table>

@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { CalendarDays, ChevronLeft, ChevronRight, Flag } from 'lucide-react';
+import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import Link from 'next/link';
 import { type KeyboardEvent, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -17,11 +17,13 @@ import { Button, Notice, PageHeader, Panel, Spot } from '../ui/primitives';
 import { clockThere, dayThere, daysOf } from './event-time';
 import { eventsBetween, NewEvent } from './events';
 import { shiftMonth, weeksOf } from './month';
+import { shiftEnds, shiftHours, toClock } from './work-time';
 
 type Entry =
   | { kind: 'milestone'; day: string; item: Schemas['CalendarMilestoneDto'] }
   | { kind: 'task'; day: string; item: Schemas['TaskCardDto'] }
-  | { kind: 'event'; day: string; item: Schemas['EventDto'] };
+  | { kind: 'event'; day: string; item: Schemas['EventDto'] }
+  | { kind: 'shift'; day: string; item: Schemas['ShiftDto'] };
 
 /** A repeating event has one id for all its days. */
 const keyOf = (e: Entry) => (e.kind === 'event' ? `${e.item.id}${e.item.start}` : e.item.id);
@@ -37,7 +39,7 @@ export function CalendarPage() {
     <>
       <PageHeader
         title="Calendar"
-        description="Events, tasks on the day they are due, and project milestones."
+        description="Events, your shifts, tasks on the day they are due, and project milestones."
         actions={
           <>
           <Select aria-label="Show" className="w-56" value={mine ? 'mine' : 'all'} onChange={(e) => setMine(e.target.value === 'mine')}>
@@ -53,7 +55,8 @@ export function CalendarPage() {
   );
 }
 
-const entriesOf = (work: Schemas['CalendarDto'], events: Schemas['EventDto'][]): Entry[] => [
+const entriesOf = (work: Schemas['CalendarDto'], events: Schemas['EventDto'][], shifts: Schemas['ShiftDto'][]): Entry[] => [
+  ...shifts.map((item) => ({ kind: 'shift' as const, day: item.day.slice(0, 10), item })),
   ...work.milestones.map((item) => ({ kind: 'milestone' as const, day: item.dueDate.slice(0, 10), item })),
   ...events.flatMap((item) => daysOf(item).map((day) => ({ kind: 'event' as const, day, item }))),
   ...work.tasks.map((item) => ({ kind: 'task' as const, day: item.dueDate!.slice(0, 10), item })),
@@ -61,15 +64,20 @@ const entriesOf = (work: Schemas['CalendarDto'], events: Schemas['EventDto'][]):
 const useWork = (query: { projectId?: string; organisationId?: string; mine?: boolean; from: string; to: string }) =>
   useQuery({ queryKey: ['calendar', query], queryFn: () => api<Schemas['CalendarDto']>('/calendar', { query }), placeholderData: keepPreviousData });
 
-const EDGE = { event: 'border-l-(--work-progress)', milestone: 'border-l-violet', task: 'border-l-(--work-pending)' };
+/** One's own, once published. A night belongs to the day on which it begins. */
+const shiftsBetween = (from: string, to: string) => ({ queryKey: ['shifts', 'calendar', { from, to }], queryFn: () => api<Schemas['ShiftListDto']>('/shifts/calendar', { query: { from, to } }) });
 
-/** What comes next for one person: events, tasks on the day they are due, and milestones of their projects. */
+const EDGE = { shift: 'border-l-(--work-completed)', event: 'border-l-(--work-progress)', milestone: 'border-l-violet', task: 'border-l-(--work-pending)' };
+
+const RANK = { shift: 0, event: 1, milestone: 2, task: 3 };
+/** What comes next for one person: shifts, events, tasks on the day they are due, and milestones of their projects. */
 export function SchedulePanel({ organisationId }: { organisationId: string }) {
   const me = useMe();
   const today = companyToday();
   const to = shiftDay(today, 7);
   const work = useWork({ organisationId, mine: true, from: today, to });
   const events = useQuery(eventsBetween(today, to));
+  const shifts = useQuery(shiftsBetween(today, to));
   return (
     <Panel
       title="My Schedule"
@@ -82,16 +90,16 @@ export function SchedulePanel({ organisationId }: { organisationId: string }) {
     >
       <QueryView query={work} rows={4}>
         {(data) => {
-          const ahead = entriesOf(data, events.data?.items ?? [])
-            .filter((e) => e.day >= today && (e.kind === 'event' ? Date.parse(e.item.end) > Date.now() : e.kind === 'milestone' ? !e.item.completed : e.item.status.category !== 'DONE'))
-            .sort((a, b) => a.day.localeCompare(b.day) || Number(b.kind === 'event') - Number(a.kind === 'event'))
+          const ahead = entriesOf(data, events.data?.items ?? [], shifts.data?.items ?? [])
+            .filter((e) => e.day >= today && (e.kind === 'event' ? Date.parse(e.item.end) > Date.now() : e.kind === 'shift' ? shiftEnds(e.item) > Date.now() : e.kind === 'milestone' ? !e.item.completed : e.item.status.category !== 'DONE'))
+            .sort((a, b) => a.day.localeCompare(b.day) || RANK[a.kind] - RANK[b.kind])
             // Something that repeats or lasts for days is shown once.
             .filter((e, i, all) => all.findIndex((x) => x.item.id === e.item.id) === i);
           return ahead.length ? (
             <ul aria-label={`Schedule of ${me.firstName}`} className="grid grid-cols-1 gap-2 p-4">
               {ahead.slice(0, 4).map((e) => {
                 const [name, href] =
-                  e.kind === 'event' ? [e.item.title, `/calendar/${e.item.id}`] : e.kind === 'milestone' ? [e.item.name, `/projects/${e.item.project.id}?view=milestones`] : [e.item.title, `/tasks/${e.item.ref}`];
+                  e.kind === 'event' ? [e.item.title, `/calendar/${e.item.id}`] : e.kind === 'shift' ? [e.item.name, '/shifts'] : e.kind === 'milestone' ? [e.item.name, `/projects/${e.item.project.id}?view=milestones`] : [e.item.title, `/tasks/${e.item.ref}`];
                 const when = e.day === today ? 'Today' : formatDay(e.day);
                 return (
                   <li key={keyOf(e)} className={cn('rounded-md border-l-3 bg-canvas px-3 py-2', EDGE[e.kind])}>
@@ -100,7 +108,7 @@ export function SchedulePanel({ organisationId }: { organisationId: string }) {
                     </Link>
                     <p className="text-xs text-muted">
                       {when}
-                      {e.kind === 'event' ? (e.item.allDay ? ', all day' : `, ${clockThere(e.item.start)}`) : e.kind === 'milestone' ? ', milestone' : ', task due'}
+                      {e.kind === 'event' ? (e.item.allDay ? ', all day' : `, ${clockThere(e.item.start)}`) : e.kind === 'shift' ? `, shift, ${shiftHours(e.item)}` : e.kind === 'milestone' ? ', milestone' : ', task due'}
                     </p>
                   </li>
                 );
@@ -126,6 +134,7 @@ export function MiniCalendar({ organisationId, mine }: { organisationId: string;
   const range = { from: weeks[0]![0]!, to: weeks.at(-1)![6]! };
   const work = useWork({ organisationId, mine, ...range });
   const events = useQuery({ ...eventsBetween(range.from, range.to), placeholderData: keepPreviousData });
+  const shifts = useQuery({ ...shiftsBetween(range.from, range.to), placeholderData: keepPreviousData });
   const title = monthName.format(new Date(`${month}-01`));
   const goTo = (next: string) => {
     setDay(next);
@@ -153,7 +162,7 @@ export function MiniCalendar({ organisationId, mine }: { organisationId: string;
     >
       <QueryView query={work} rows={5}>
         {(data) => {
-          const entries = entriesOf(data, events.data?.items ?? []);
+          const entries = entriesOf(data, events.data?.items ?? [], shifts.data?.items ?? []);
           const on = (d: string) => entries.filter((e) => e.day === d);
           const chosen = on(day);
           return (
@@ -214,7 +223,7 @@ export function MiniCalendar({ organisationId, mine }: { organisationId: string;
               </table>
               <div className="mt-3 border-t border-line pt-3">
                 <h3 className="text-sm font-semibold">{day === today ? 'Today' : formatDay(day)}</h3>
-                {events.isError ? <p className="mt-1 text-sm text-bad">Events could not be loaded.</p> : null}
+                {events.isError || shifts.isError ? <p className="mt-1 text-sm text-bad">Events or shifts could not be loaded.</p> : null}
                 {chosen.length ? <Agenda entries={chosen.slice(0, 4)} showProject={false} /> : <p className="mt-1 text-sm text-muted">Nothing on this day.</p>}
                 {chosen.length > 4 ? <p className="mt-1.5 text-sm text-muted">And {chosen.length - 4} more</p> : null}
               </div>
@@ -234,6 +243,7 @@ export function Calendar({ projectId, organisationId, mine, withEvents = false }
   const range = { from: weeks[0]![0]!, to: weeks.at(-1)![6]! };
   const calendar = useWork({ projectId, organisationId, mine, ...range });
   const events = useQuery({ ...eventsBetween(range.from, range.to), enabled: withEvents, placeholderData: keepPreviousData });
+  const shifts = useQuery({ ...shiftsBetween(range.from, range.to), enabled: withEvents, placeholderData: keepPreviousData });
   const title = monthName.format(new Date(`${month}-01`));
   return (
     <Panel>
@@ -253,14 +263,14 @@ export function Calendar({ projectId, organisationId, mine, withEvents = false }
       </div>
       <QueryView query={calendar} rows={6}>
         {(data) => {
-          const entries = entriesOf(data, events.data?.items ?? []);
+          const entries = entriesOf(data, events.data?.items ?? [], shifts.data?.items ?? []);
           const on = (day: string) => entries.filter((e) => e.day === day);
           const busy = weeks.flat().filter((d) => d.startsWith(month) && on(d).length);
           return (
             <>
-              {events.isError ? (
+              {events.isError || shifts.isError ? (
                 <div className="p-5 pb-0">
-                  <Notice tone="bad">Events could not be loaded. Only tasks and milestones are shown.</Notice>
+                  <Notice tone="bad">Events or shifts could not be loaded, so some may be missing here.</Notice>
                 </div>
               ) : null}
               {data.truncated ? (
@@ -377,6 +387,7 @@ function Agenda({ entries, showProject }: { entries: Entry[]; showProject: boole
 
 /** Says in words everything its icon, colour and line-through say. */
 function EntryLink({ entry, showProject, roomy }: { entry: Entry; showProject: boolean; roomy?: boolean }) {
+  if (entry.kind === 'shift') return <ShiftLink shift={entry.item} roomy={roomy} />;
   if (entry.kind === 'event') return <EventLink event={entry.item} day={entry.day} roomy={roomy} />;
   const milestone = entry.kind === 'milestone';
   const { item } = entry;
@@ -398,6 +409,18 @@ function EntryLink({ entry, showProject, roomy }: { entry: Entry; showProject: b
       <span className={cn(roomy ? 'break-words' : 'truncate', done && 'line-through')}>{name}</span>
       <span className="sr-only">{done ? '(done)' : item.overdue ? '(overdue)' : ''}</span>
       {roomy && showProject ? <span className="ml-auto pl-2 text-right font-normal text-muted">{item.project.name}</span> : null}
+    </Link>
+  );
+}
+
+function ShiftLink({ shift: s, roomy }: { shift: Schemas['ShiftDto']; roomy?: boolean }) {
+  return (
+    <Link href="/shifts" title={roomy ? undefined : `${shiftHours(s)}, ${s.name}`} className="flex items-center gap-1.5 rounded border border-l-4 border-line border-l-(--work-completed) bg-surface px-1.5 py-0.5 text-sm hover:underline">
+      <CalendarClock aria-hidden className="size-3.5 shrink-0 text-muted" />
+      <span className="sr-only">Shift: </span>
+      <span className="shrink-0 text-muted tabular-nums">{roomy ? shiftHours(s) : toClock(s.startMinute)}</span>
+      <span className={roomy ? 'break-words' : 'truncate'}>{s.name}</span>
+      {roomy ? <span className="ml-auto pl-2 text-right text-muted">{s.department ?? s.organisation}</span> : null}
     </Link>
   );
 }

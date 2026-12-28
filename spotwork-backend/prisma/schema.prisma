@@ -262,6 +262,9 @@ model User {
   shifts              Shift[]                @relation("ShiftOf")
   shiftsPlanned       Shift[]                @relation("ShiftBy")
   shiftOffers         ShiftOffer[]
+  swapsAsked          ShiftSwap[]            @relation("SwapFrom")
+  swapsReceived       ShiftSwap[]            @relation("SwapTo")
+  swapsDecided        ShiftSwap[]            @relation("SwapDecidedBy")
   hrCases             HrCase[]
   hrCasesHandled      HrCaseHandler[]
   hrEntries           HrCaseEntry[]
@@ -2997,6 +3000,8 @@ model Shift {
   user         User?        @relation("ShiftOf", fields: [userId], references: [id], onDelete: Restrict)
   createdBy    User?        @relation("ShiftBy", fields: [createdById], references: [id], onDelete: SetNull)
   offers       ShiftOffer[]
+  swaps        ShiftSwap[]  @relation("SwapOf")
+  swapsFor     ShiftSwap[]  @relation("SwapFor")
 
   @@index([userId, day])
   @@index([organisationId, day])
@@ -3015,6 +3020,48 @@ model ShiftOffer {
 
   @@id([shiftId, userId])
   @@index([userId])
+}
+
+enum ShiftSwapState {
+  /// The colleague has not answered.
+  ASKED
+  /// Waits for whoever plans.
+  ACCEPTED
+  APPROVED
+  DECLINED
+  REFUSED
+  WITHDRAWN
+  /// The plan changed meanwhile.
+  LAPSED
+}
+
+/// Someone asks a colleague to take a shift, perhaps for one of theirs.
+model ShiftSwap {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  shiftId       String         @db.Uuid
+  /// Null when the shift is given away.
+  returnShiftId String?        @db.Uuid
+  fromId        String         @db.Uuid
+  toId          String         @db.Uuid
+  state         ShiftSwapState @default(ASKED)
+  note          String         @default("") @db.VarChar(300)
+  reason        String         @default("") @db.VarChar(300)
+  decidedById   String?        @db.Uuid
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  /// Null while it is asked or accepted.
+  closedAt      DateTime?      @db.Timestamptz(3)
+
+  shift       Shift  @relation("SwapOf", fields: [shiftId], references: [id], onDelete: Cascade)
+  returnShift Shift? @relation("SwapFor", fields: [returnShiftId], references: [id], onDelete: Cascade)
+  from        User   @relation("SwapFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to          User   @relation("SwapTo", fields: [toId], references: [id], onDelete: Cascade)
+  decidedBy   User?  @relation("SwapDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@index([shiftId])
+  @@index([returnShiftId])
+  @@index([fromId])
+  @@index([toId])
+  @@index([decidedById])
 }
 
 enum HrCaseKind {

@@ -80,6 +80,20 @@ export class MyShiftsDto {
   open: OpenShiftDto[];
 }
 
+export class ShiftRangeQuery {
+  @IsDay()
+  from: string;
+
+  /** Included. At most 62 days after `from`. */
+  @IsDay()
+  to: string;
+}
+
+export class ShiftListDto {
+  items: ShiftDto[];
+  total: number;
+}
+
 class ShiftTimesDto {
   @IsInt() @Min(0) @Max(1439)
   startMinute: number;

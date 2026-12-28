@@ -183,13 +183,15 @@ test('the CEO signs in, reviews the company and brings in a new employee', async
   await guest.getByRole('button', { name: 'Sign in' }).click();
   await expect(guest.getByRole('heading', { name: 'Welcome, Efe!' })).toBeVisible();
 
-  // Suspending takes effect on the very next request the person makes.
+  // Suspending takes effect on the very next request the person makes. The page may make one by itself, so the menu may be gone.
+  await expect(guest.getByRole('link', { name: 'Employees', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Suspend' }).click();
   await page.getByLabel('Reason').fill('Security review');
   await page.getByRole('dialog').getByRole('button', { name: 'Suspend' }).click();
   await expect(page.getByText('Suspended', { exact: true })).toBeVisible();
-  await guest.getByRole('link', { name: 'Employees', exact: true }).click();
+  await guest.goto(`${WORKSPACE}/notifications`);
   await expect(guest).toHaveURL(/\/sign-in/);
+  await expect(guest.getByLabel('Work email')).toBeVisible();
 
   await open(page, 'Audit Log', 'Audit log');
   await expect(page.getByRole('cell', { name: 'Employee status changed' }).first()).toBeVisible();

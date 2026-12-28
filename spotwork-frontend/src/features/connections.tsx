@@ -27,7 +27,7 @@ export function CalendarAddress() {
       <QueryView query={feed} rows={1}>
         {({ createdAt, lastUsedAt }) => (
           <div className="grid justify-items-start gap-4 p-5">
-            <p className="text-muted">Google Calendar, Outlook and Apple Calendar can show your SpotWork events. It goes one way: what you change there does not come back, and they may take some hours to notice a change.</p>
+            <p className="text-muted">Google Calendar, Outlook and Apple Calendar can show your SpotWork events and shifts. It goes one way: what you change there does not come back, and they may take some hours to notice a change.</p>
             {createdAt ? <p>{lastUsedAt ? `Last read ${formatDateTime(lastUsedAt)}.` : 'No calendar has read it yet.'}</p> : null}
             <div className="flex flex-wrap gap-2">
               {createdAt ? (

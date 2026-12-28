@@ -59,6 +59,8 @@ export class MyDataService {
       ['Equipment', () => p.equipmentLoan.findMany({ ...mine, select: { givenOn: true, givenNote: true, confirmedAt: true, returnedOn: true, returnNote: true, equipment: { select: { tag: true, name: true, serial: true } } } })],
       ['Shifts', () => p.shift.findMany({ where: { userId, publishedAt: { not: null } }, select: { day: true, startMinute: true, endMinute: true, breakMinutes: true, name: true, note: true } })],
       ['Offers for open shifts', () => p.shiftOffer.findMany({ where: { userId }, select: { createdAt: true, shift: { select: { day: true, name: true } } } })],
+      ['Swaps of shifts I asked for', () => p.shiftSwap.findMany({ where: { fromId: userId }, select: { state: true, note: true, reason: true, createdAt: true, shift: { select: { day: true, name: true } } } })],
+      ['Swaps of shifts I was asked for', () => p.shiftSwap.findMany({ where: { toId: userId }, select: { state: true, createdAt: true, shift: { select: { day: true, name: true } } } })],
       ['Between me and HR', () => p.hrCaseEntry.findMany({ where: { case: { aboutId: userId }, ...entriesFor(userId) }, orderBy: { id: 'asc' }, select: { text: true, shared: true, createdAt: true, case: { select: { number: true } } } })],
       ['Goals', () => p.objective.findMany({ where: { personId: userId }, select: { title: true, why: true, startDate: true, endDate: true, outcome: true, closingNote: true } })],
       ['Feedback to me', () => p.feedback.findMany({ where: { toId: userId }, select: { body: true, public: true, createdAt: true } })],

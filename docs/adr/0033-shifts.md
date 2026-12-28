@@ -15,4 +15,4 @@ The 11 hours are a common rule for rest between shifts, not one taken from a law
 
 ## Left out
 
-Planned shifts do not change the hours expected in attendance, which still come from the hours of work of each person. Colleagues cannot swap shifts between themselves; the planner moves them. There are no repeating shifts beyond copying a week, and no automatic planning. Shifts do not appear in the calendar yet.
+Planned shifts do not change the hours expected in attendance, which still come from the hours of work of each person. There are no repeating shifts beyond copying a week, and no automatic planning. Colleagues could not swap shifts at first, and shifts were not in the calendar; both came with ADR 0035.
