@@ -98,7 +98,22 @@ The redesign is on its own branch, so `main` still holds the earlier version.
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
 
-The newest update comes first. **This deletes all planned shifts and offers for them.**
+The newest update comes first. **This deletes all HR cases, with everything written in them. Their files are deleted within the hour.** Check first which of them must be kept.
+
+```sql
+BEGIN;
+UPDATE "StoredFile" SET "uploadedById" = NULL WHERE "hrEntryId" IS NOT NULL;
+ALTER TABLE "StoredFile" DROP COLUMN "hrEntryId";
+DROP TABLE "HrCaseEntry", "HrCaseHandler", "HrCase";
+DROP TYPE "HrCaseKind";
+DELETE FROM "Notification" WHERE "link" LIKE '/hr-cases%';
+DELETE FROM "RolePermission" WHERE "permissionKey" = 'hr_case.manage';
+DELETE FROM "Permission" WHERE "key" = 'hr_case.manage';
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270127090000_hr_cases';
+COMMIT;
+```
+
+Shifts are undone next. **This deletes all planned shifts and offers for them.**
 
 ```sql
 BEGIN;

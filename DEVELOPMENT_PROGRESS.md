@@ -60,6 +60,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Goals and KPIs | Objectives for a company, department, team or person, with key results, check-ins and pace. A key result can follow a project. Weekly or monthly KPIs, entered or worked out |
 | Joining and leaving | Checklists for people who start or leave, from the standard steps of each company. Everyone sees and ticks only their own steps and is reminded. When someone leaves: what stays behind, and handing over people, projects and tasks to a colleague. No account changes by itself |
 | Organisation chart | Who reports to whom, drawn from the line managers in the profiles, for the people one may see |
+| HR cases | Confidential records about one person, read by HR only: not by the CEO, administrators or managers. Anyone can write to HR, or to one person there. HR shares what the person should read. Closed cases can be deleted after the day until which they are kept |
 | Shift planning | Who works when, a week at a time. Drafts are seen only by those who plan; publishing tells people. Two shifts at once are refused; leave, holidays and short rest give a warning. People can offer for open shifts, and the planner decides |
 | Equipment | What belongs to each company, by the number on its label, and who has it. The person confirms that they got it. The history stays, and the leaving checklist lists what must come back |
 | Reviews, feedback and development | Written by the line manager beside what the person wrote, never scored by SpotWork. Thanks for all to read, private feedback, development plans |
@@ -81,11 +82,11 @@ Run on Windows 11, Node 24.24.
 
 | Suite | Result |
 |---|---|
-| Backend unit | 49 passed |
-| Backend API and database, real PostgreSQL | 414 passed with shift planning. The tests for chat, shifts, notifications and permissions passed again after the last fixes |
+| Backend unit | 50 passed |
+| Backend API and database, real PostgreSQL | All 424 passed, with HR cases and the invitation link |
 | Frontend unit, admin unit | 103 and 7 passed |
-| Browser, workspace | All 65 passed, in a copy that also held HR cases, which are not part of this version |
-| Browser, admin | All 22 passed, in the same copy |
+| Browser, workspace | All 65 passed |
+| Browser, admin | All 22 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 
@@ -194,7 +195,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - Someone removed from a company keeps their projects until a manager removes them. Suspending or deactivating them ends all access.
 - Someone without a line manager, as the CEO usually is, cannot send a request that a line manager decides.
 - The stages of a request come one after another, never side by side. Leave does not carry over to the next year by itself.
-- HR cases do not exist. Colleagues cannot swap shifts themselves, and planned shifts do not change the hours expected in attendance. Forms cannot ask for a file.
+- Colleagues cannot swap shifts themselves, and planned shifts do not change the hours expected in attendance. Forms cannot ask for a file.
 - Nobody is reminded to check in on a goal. Reports are not sent by email on a schedule.
 - The forecast assumes that no work is added. It is a range, not a promise.
 - Two people cannot write in one page or note at the same moment. The second is told, and keeps their text to copy. Whiteboards do work live.

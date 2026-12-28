@@ -17,6 +17,7 @@ What is implemented and tested, and what is not. Tests are in
 | Requests | Seen by those taking part and by those who run requests there; confidential kinds only by those taking part. Nobody decides on their own (ADR 0017) |
 | Leave and hours | Seen by the person, their manager and HR. Colleagues see that someone is away, never why. No covert recording of any kind (ADR 0018) |
 | Reviews and personal goals | Seen by the person, their line manager and HR. Administrators cannot open them. No score is worked out (ADR 0020) |
+| HR cases | Open to HR only, never to the person it is about beyond what is shared with them. The CEO and administrators cannot open them. Each reading by HR is in the audit log, without a name (ADR 0034) |
 | Reports and exports | Show only what the reader could open anyway. Each export is in the audit log (ADR 0021) |
 | Notes and private whiteboards | Open only to their owner and those they share them with. No role opens them (ADR 0023, 0024) |
 | Calls | Only the people of the conversation, and all see who is in it. Encrypted between their browsers, never through the API, never recorded. No role can listen in, and no history is kept (ADR 0030) |
