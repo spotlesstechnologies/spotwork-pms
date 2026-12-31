@@ -15,6 +15,7 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Boards, Sprints, Roadmap | One page each across all projects: the board of a chosen project, running and planned sprints with progress, and the timeline of projects and milestones |
 | Meetings | The next 60 days, scheduling, answers, and Join when the organiser gave a link to a call elsewhere |
 | Documents | Every file a person may open, from tasks, conversations and reports, with search. Files of direct messages are listed only for the people in them |
+| Document library | Folders in folders for private, company, department and project files. Every version of a document is kept and can be used again; deleted documents wait 30 days in a bin. Staff app only |
 | Activity | What changed in the projects a person can see, by everyone or in their own tasks |
 | Accounts | Email invitations, sign-in, password reset and change, device list, sign-out |
 | Organisations | Parent, subsidiaries, brands to any depth; departments; teams; archive and restore |
@@ -76,17 +77,17 @@ prototype (`SpotWork_Staff_Frontend.html`) in looks, with real data throughout. 
 | Interface | Shared design system, light and dark, phone layouts, organisation switcher |
 | Delivery | Migrations, seed data, OpenAPI contract, first-owner command, Dockerfiles, Compose, three CI pipelines |
 
-## Test results, 28 December 2026
+## Test results, 31 December 2026
 
 Run on Windows 11, Node 24.24.
 
 | Suite | Result |
 |---|---|
 | Backend unit | 50 passed |
-| Backend API and database, real PostgreSQL | All 437 passed, with shift swaps |
+| Backend API and database, real PostgreSQL | 465 of 466 passed in the full run, with the document library. The other expected the wrong list of companies; the test was corrected and all 16 of the library then passed |
 | Frontend unit, admin unit | 104 and 7 passed |
-| Browser, workspace | All 66 passed |
-| Browser, admin | 24 of 25 passed in the full run. The other clicked a link that the page had already left after a suspension; the test was corrected and passed on its own |
+| Browser, workspace | 67 of 69 passed in the full run. The two for the library showed that its page did not open. After the fix both passed, with ten others that use documents, files and projects; the rest were not repeated |
+| Browser, admin | All 26 passed |
 | Types, lint and builds, all three | Clean |
 | `npm audit`, production dependencies | 0 vulnerabilities, after adding Socket.IO, web-push and the Azure storage client |
 
@@ -162,6 +163,7 @@ enrolled in MFA. Only the MFA records went, that person signed in with their pas
 - `effect` and `mysql2` are overridden in the backend's `package.json` to patch advisories in Prisma's tooling. Remove when Prisma updates.
 - Version control is local only. There is no copy on GitHub.
 - **Development has no virus scanner** unless you set one up. Files are then marked "not checked for viruses". Production refuses to start without one.
+- The document library has no previews, and documents cannot be moved from one place to another. The private files of someone who leaves stay closed to everyone.
 - Files are limited to 25 MB. Films are sent as downloads, and documents have no preview.
 - Forwarding a message passes on its text, not its files. Comments on tasks cannot carry files; add them to the task.
 - Files in the `STORAGE_DIR` folder are not encrypted by SpotWork. Azure encrypts what it stores.
@@ -216,7 +218,7 @@ The brief also names these for projects and tasks. None of them exists yet:
 
 ## Not started
 
-Calls of more than eight people, folders for documents, enterprise search,
+Calls of more than eight people, enterprise search,
 integrations with Google Drive, OneDrive, Figma, Vercel and Azure, single sign-on, and Azure infrastructure. Order and acceptance criteria are in
 [docs/BACKLOG.md](docs/BACKLOG.md).
 

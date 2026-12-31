@@ -55,6 +55,8 @@ The web applications' types come from it (`shared/lib/api-schema.ts`).
 | `FILE_TYPE_BLOCKED`, `FILE_TOO_LARGE`, `EMPTY_FILE`, `NOT_A_FILE`, `NOT_A_RECORDING` | The upload is a program, too large, empty, not sent as `application/octet-stream`, or not sound |
 | `FILE_INFECTED`, `SCANNER_DOWN` | A virus was found; nothing can be uploaded until the scanner answers again |
 | `INVALID_FILE`, `TOO_MANY_FILES`, `TOO_MANY_UPLOADS` | The file is already used, is not the caller's or waited over a day; the task is full; 50 uploads are waiting |
+| `FOLDER_EXISTS`, `FOLDER_NOT_EMPTY`, `INVALID_FOLDER`, `TOO_DEEP` | Choose another name; empty it first; it would be in itself; 8 levels |
+| `CURRENT_VERSION`, `TOO_MANY_VERSIONS`, `PLACE_FULL` | It is in use already; 100 versions a document; 5,000 documents or 500 folders a place |
 | `NOTHING_TO_FORWARD` | The message holds only files |
 | `INVALID_TIME`, `INVALID_RANGE` | The times clash, or cover too long; the message says which |
 | `NOT_REPEATING`, `INVALID_DAY` | Only a day on which a repeating event takes place can be cancelled by itself |

@@ -51,6 +51,7 @@ the browser then asks the API. PostgreSQL carries these events between API insta
 | Joining and leaving | `src/staff-checklists` | Checklists for people who start or leave, standard steps, handing over (ADR 0029) |
 | Equipment | `src/equipment` | What belongs to each company, who has it and had it (ADR 0031) |
 | HR cases | `src/hr-cases` | Confidential records about a person, and writing to HR (ADR 0034) |
+| Library | `src/library` | Folders and documents with versions, for a person, company, department or project (ADR 0036) |
 | Shifts | `src/shifts` | Planning by the week, publishing, open shifts and offers (ADR 0033), swaps between colleagues (ADR 0035) |
 | Forms | `src/forms` | Forms, surveys, polls, answers, results (ADR 0019) |
 | Performance | `src/performance` | Objectives, key results, KPIs, feedback, reviews, development plans (ADR 0020) |
