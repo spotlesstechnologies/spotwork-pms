@@ -32,6 +32,7 @@ import { PerformanceModule } from './performance/performance.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { AutomationsModule } from './automations/automations.module.js';
 import { KnowledgeModule } from './knowledge/knowledge.module.js';
+import { LibraryModule } from './library/library.module.js';
 import { IntegrationsModule } from './integrations/integrations.module.js';
 import { NotesModule } from './notes/notes.module.js';
 import { WhiteboardsModule } from './whiteboards/whiteboards.module.js';
@@ -77,6 +78,7 @@ import { WorkforceModule } from './workforce/workforce.module.js';
     AnalyticsModule,
     PerformanceModule,
     KnowledgeModule,
+    LibraryModule,
     NotesModule,
     WhiteboardsModule,
     AiModule,

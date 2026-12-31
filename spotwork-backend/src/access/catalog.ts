@@ -35,6 +35,7 @@ export const PERMISSIONS = {
   'objective.manage': ['Goals', 'Set the goals and KPIs of the company, departments and teams here'],
   'performance.manage': ['Workforce', 'See personal goals, reviews and development plans of people who mainly work here'],
   'knowledge.manage': ['Knowledge', 'Create spaces of the knowledge base for the people here, choose their writers and publish'],
+  'document.manage': ['Documents', 'Look after the company and department files here: add, organise and delete them. Private files stay private'],
   'form.manage': ['Forms', 'Create forms, surveys and polls for the people here. Answers are read only by the owner of a form and the readers they name'],
   'channel.manage': ['Communication', 'Create announcements and company-wide channels, manage public channels, and keep company calendars. Private conversations stay private'],
 } as const satisfies Record<string, readonly [category: string, description: string]>;
@@ -47,7 +48,7 @@ export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
  * comparing rank, so HR can still appoint and manage a project manager without
  * being able to open every project, read every report or address everyone.
  */
-export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication', 'Requests', 'Workforce', 'Forms', 'Goals', 'Knowledge'].includes(PERMISSIONS[key][0]);
+export const isDelivery = (key: PermissionKey): boolean => ['Projects', 'Reports', 'Communication', 'Requests', 'Workforce', 'Forms', 'Goals', 'Knowledge', 'Documents'].includes(PERMISSIONS[key][0]);
 const DELIVERY = PERMISSION_KEYS.filter((k) => isDelivery(k) && k !== 'request.manage' && k !== 'workforce.manage' && k !== 'performance.manage' && k !== 'equipment.manage' && k !== 'hr_case.manage');
 
 const DIRECTORY: PermissionKey[] = ['organisation.read', 'department.read', 'team.read', 'employee.read'];
@@ -111,6 +112,7 @@ export const SYSTEM_ROLES: SystemRole[] = [
       'analytics.view',
       'form.manage',
       'knowledge.manage',
+      'document.manage',
     ],
   },
   {

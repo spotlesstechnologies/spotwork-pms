@@ -89,6 +89,8 @@ model Organisation {
   wikiSpaces       WikiSpace[]
   whiteboards      Whiteboard[]
   webhooks         Webhook[]
+  folders          Folder[]
+  documents        Document[]
 
   @@index([parentId])
 }
@@ -117,6 +119,8 @@ model Department {
   wikiSpaces      WikiSpace[]
   whiteboards     Whiteboard[]
   shifts          Shift[]
+  folders         Folder[]
+  documents       Document[]
 
   @@unique([organisationId, name])
   /// Target of composite foreign keys that keep children in the same organisation.
@@ -150,20 +154,20 @@ model Team {
 
 /// Login identity. HR facts live in EmployeeProfile so they can be withheld.
 model User {
-  id                String     @id @default(uuid(7)) @db.Uuid
-  email             String     @unique @db.VarChar(254)
-  passwordHash      String?
-  status            UserStatus @default(INVITED)
-  failedLoginCount  Int        @default(0)
-  lockedUntil       DateTime?  @db.Timestamptz(3)
-  lastLoginAt       DateTime?  @db.Timestamptz(3)
-  passwordChangedAt DateTime?  @db.Timestamptz(3)
+  id                  String     @id @default(uuid(7)) @db.Uuid
+  email               String     @unique @db.VarChar(254)
+  passwordHash        String?
+  status              UserStatus @default(INVITED)
+  failedLoginCount    Int        @default(0)
+  lockedUntil         DateTime?  @db.Timestamptz(3)
+  lastLoginAt         DateTime?  @db.Timestamptz(3)
+  passwordChangedAt   DateTime?  @db.Timestamptz(3)
   /// From before a link that someone else made was used. It proves who they are, and is kept no longer than hrHiddenSince.
   earlierPasswordHash String?
   /// Since such a link was used, their older messages with HR are hidden from the account (ADR 0034).
-  hrHiddenSince     DateTime?  @db.Timestamptz(3)
-  createdAt         DateTime   @default(now()) @db.Timestamptz(3)
-  updatedAt         DateTime   @updatedAt @db.Timestamptz(3)
+  hrHiddenSince       DateTime?  @db.Timestamptz(3)
+  createdAt           DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime   @updatedAt @db.Timestamptz(3)
 
   profile             EmployeeProfile?
   memberships         Membership[]
@@ -275,6 +279,11 @@ model User {
   formsRead           FormReader[]
   formReceipts        FormReceipt[]
   formResponses       FormResponse[]
+  ownFolders          Folder[]               @relation("FolderOwner")
+  ownDocuments        Document[]             @relation("DocumentOwner")
+  addedDocuments      Document[]             @relation("DocumentCreator")
+  binnedDocuments     Document[]             @relation("DocumentBinner")
+  documentVersions    DocumentVersion[]
 
   @@index([status])
 }
@@ -565,6 +574,8 @@ model Project {
   webhooks     Webhook[]
   repositories CodeConnection[]
   automations  Automation[]
+  folders      Folder[]
+  documents    Document[]
 
   @@index([organisationId])
   @@index([departmentId])
@@ -1529,24 +1540,30 @@ model StoredFile {
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
   /// Of a page: not published yet, so only its writers can open it.
   onlyDraft    Boolean   @default(false)
-  /// At most one of these six. With none, it waits to be used or deleted.
+  /// At most one of these seven. With none, it waits to be used or deleted.
   taskId       String?   @db.Uuid
   reportId     String?   @db.Uuid
   messageId    String?   @db.Uuid
   requestId    String?   @db.Uuid
   pageId       String?   @db.Uuid
   hrEntryId    String?   @db.Uuid
+  documentId   String?   @db.Uuid
 
-  uploadedBy User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
-  task       Task?        @relation(fields: [taskId], references: [id], onDelete: SetNull)
-  report     DailyReport? @relation(fields: [reportId], references: [id], onDelete: SetNull)
-  message    Message?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
-  request    WorkRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
-  page       WikiPage?    @relation(fields: [pageId], references: [id], onDelete: SetNull)
-  hrEntry    HrCaseEntry? @relation(fields: [hrEntryId], references: [id], onDelete: SetNull)
+  uploadedBy User?             @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  task       Task?             @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  report     DailyReport?      @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  message    Message?          @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  request    WorkRequest?      @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  page       WikiPage?         @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  hrEntry    HrCaseEntry?      @relation(fields: [hrEntryId], references: [id], onDelete: SetNull)
+  /// Of the document library: this file is one of its versions, or was until it was brought back again.
+  document   Document?         @relation("DocumentFiles", fields: [documentId], references: [id], onDelete: SetNull)
+  currentOf  Document[]        @relation("CurrentFile")
+  versions   DocumentVersion[]
 
   @@index([pageId])
   @@index([hrEntryId])
+  @@index([documentId])
   @@index([uploadedById])
   @@index([taskId])
   @@index([reportId])
@@ -3142,4 +3159,94 @@ model EventSkip {
   event CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@id([eventId, day])
+}
+
+/// A folder of the document library. Exactly one of the four says where it is, and so who may open what is in it.
+model Folder {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organisationId String?  @db.Uuid
+  departmentId   String?  @db.Uuid
+  projectId      String?  @db.Uuid
+  /// Then it is private.
+  ownerId        String?  @db.Uuid
+  parentId       String?  @db.Uuid
+  name           String   @db.VarChar(120)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  organisation Organisation? @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?   @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  project      Project?      @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  owner        User?         @relation("FolderOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  parent       Folder?       @relation("FolderParent", fields: [parentId], references: [id], onDelete: Restrict)
+  children     Folder[]      @relation("FolderParent")
+  documents    Document[]
+
+  @@index([organisationId])
+  @@index([departmentId])
+  @@index([projectId])
+  @@index([ownerId])
+  @@index([parentId])
+}
+
+/// In the same place as its folder. Its versions are never changed, only added to.
+model Document {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organisationId String?   @db.Uuid
+  departmentId   String?   @db.Uuid
+  projectId      String?   @db.Uuid
+  ownerId        String?   @db.Uuid
+  /// Null at the top of its place.
+  folderId       String?   @db.Uuid
+  name           String    @db.VarChar(200)
+  /// The number and the file of the current version.
+  version        Int       @default(1)
+  fileId         String    @db.Uuid
+  createdById    String?   @db.Uuid
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  /// When the current version was added.
+  updatedAt      DateTime  @default(now()) @db.Timestamptz(3)
+  /// In the bin, and deleted for good after 30 days.
+  deletedAt      DateTime? @db.Timestamptz(3)
+  deletedById    String?   @db.Uuid
+
+  organisation Organisation?     @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  department   Department?       @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  project      Project?          @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  owner        User?             @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  folder       Folder?           @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  file         StoredFile        @relation("CurrentFile", fields: [fileId], references: [id], onDelete: Restrict)
+  createdBy    User?             @relation("DocumentCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  deletedBy    User?             @relation("DocumentBinner", fields: [deletedById], references: [id], onDelete: SetNull)
+  versions     DocumentVersion[]
+  files        StoredFile[]      @relation("DocumentFiles")
+
+  @@index([organisationId])
+  @@index([departmentId])
+  @@index([projectId])
+  @@index([ownerId])
+  @@index([folderId])
+  @@index([fileId])
+  @@index([createdById])
+  @@index([deletedById])
+  @@index([deletedAt])
+}
+
+model DocumentVersion {
+  documentId  String   @db.Uuid
+  number      Int
+  /// Shared by two versions when an earlier one was brought back.
+  fileId      String   @db.Uuid
+  /// The earlier version that this one brought back.
+  restores    Int?
+  note        String   @default("") @db.VarChar(300)
+  createdById String?  @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  document  Document   @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  file      StoredFile @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  createdBy User?      @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@id([documentId, number])
+  @@index([fileId])
+  @@index([createdById])
 }
