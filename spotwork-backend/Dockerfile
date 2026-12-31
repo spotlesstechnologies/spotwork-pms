@@ -1,4 +1,6 @@
 FROM node:24-slim AS build
+# The slim image has no OpenSSL, and Prisma needs it to update the database. Before npm ci, which picks the matching engine.
+RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
