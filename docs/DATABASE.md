@@ -155,9 +155,17 @@ erDiagram
   DailyReport ||--o{ StoredFile : ""
   Message ||--o{ StoredFile : ""
   WorkRequest ||--o{ StoredFile : ""
+  Document ||--o{ StoredFile : ""
+  Folder |o--o{ Folder : in
+  Folder |o--o{ Document : ""
+  Document ||--o{ DocumentVersion : ""
+  DocumentVersion }o--|| StoredFile : ""
 ```
 
-A file is in one of the four at most. Its contents are in storage, never in the database, so back up both.
+A file is in one place at most, whichever that is. Its contents are in storage, never in the database, so back up both.
+
+- `Folder` and `Document` have exactly one of `organisationId`, `departmentId`, `projectId` and `ownerId`. That decides who may open them (ADR 0036).
+- `Document.fileId` is the file of the current version. Two versions share a file when an earlier one was used again.
 
 ## Calendar events, implemented
 
@@ -316,12 +324,10 @@ erDiagram
   Meeting ||--o{ MeetingParticipant : ""
   Meeting ||--o{ Recording : ""
   Recording ||--o| Transcript : ""
-  Folder ||--o{ Document : ""
-  Document ||--o{ DocumentVersion : ""
 ```
 
 | Phase | Tables |
 |---|---|
 | Not scheduled | Portfolio, CustomField |
 | 3 | Meeting, MeetingParticipant, Recording, Transcript |
-| 5 | Folder, Document, DocumentVersion, DocumentComment, Integration |
+| 5 | DocumentComment, Integration |

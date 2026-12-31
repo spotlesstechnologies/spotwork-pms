@@ -52,6 +52,8 @@ export class MyDataService {
       ['Comments on pages', () => p.wikiComment.findMany({ where: { authorId: userId }, select: { body: true, createdAt: true, page: { select: { id: true } } } })],
       ['Comments on whiteboards', () => p.whiteboardComment.findMany({ where: { authorId: userId }, select: { body: true, createdAt: true } })],
       ['Notes', () => p.note.findMany({ where: { ownerId: userId }, select: { title: true, text: true, createdAt: true, updatedAt: true, deletedAt: true } })],
+      ['My own documents', () => p.document.findMany({ where: { ownerId: userId }, select: { name: true, version: true, createdAt: true, updatedAt: true, deletedAt: true } })],
+      ['Versions of documents I added', () => p.documentVersion.findMany({ where: { createdById: userId }, select: { number: true, note: true, createdAt: true, file: { select: { name: true } } } })],
       ['Bookmarks', () => p.bookmark.findMany({ where: { ownerId: userId }, select: { title: true, url: true, createdAt: true } })],
       ['Events', () => p.eventInvitation.findMany({ ...mine, select: { reply: true, event } })],
       ['Answers to forms', () => p.formResponse.findMany({ ...mine, select: { submittedAt: true, answers: true, form: { select: { title: true } } } })],

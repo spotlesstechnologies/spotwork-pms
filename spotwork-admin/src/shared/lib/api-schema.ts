@@ -4191,6 +4191,185 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/library/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Library_places"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/contents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Library_contents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/bin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Library_bin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Library_folders"];
+        put?: never;
+        post: operations["Library_createFolder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/folders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Only an empty one. */
+        delete: operations["Library_removeFolder"];
+        options?: never;
+        head?: never;
+        patch: operations["Library_updateFolder"];
+        trace?: never;
+    };
+    "/api/v1/library/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Library_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/documents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Library_document"];
+        put?: never;
+        post?: never;
+        /** Into the bin, for 30 days. */
+        delete: operations["Library_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["Library_update"];
+        trace?: never;
+    };
+    "/api/v1/library/documents/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Library_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/documents/{id}/forever": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Library_removeForever"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/documents/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Library_addVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/library/documents/{id}/versions/{number}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makes an earlier version the current one, as a new version. */
+        post: operations["Library_bringBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notes": {
         parameters: {
             query?: never;
@@ -6125,12 +6304,12 @@ export interface components {
             organisationId: string;
             name: string;
             description: string;
-            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "equipment.manage" | "hr_case.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
+            permissions: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "equipment.manage" | "hr_case.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "document.manage" | "form.manage" | "channel.manage")[];
         };
         UpdateRoleDto: {
             name?: string;
             description?: string;
-            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "equipment.manage" | "hr_case.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "form.manage" | "channel.manage")[];
+            permissions?: ("admin.access" | "executive.view" | "organisation.read" | "organisation.manage" | "department.read" | "department.manage" | "team.read" | "team.manage" | "employee.read" | "employee.read_details" | "employee.manage" | "role.read" | "role.manage" | "role.assign" | "security.read" | "session.revoke" | "audit.read" | "integration.manage" | "system.read" | "project.read" | "project.create" | "project.manage" | "report.review" | "request.manage" | "workforce.manage" | "equipment.manage" | "hr_case.manage" | "analytics.view" | "objective.manage" | "performance.manage" | "knowledge.manage" | "document.manage" | "form.manage" | "channel.manage")[];
         };
         /** @enum {string} */
         ProjectStatus: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
@@ -9670,6 +9849,170 @@ export interface components {
         };
         AddWikiCommentDto: {
             body: string;
+        };
+        /** @enum {string} */
+        LibraryPlaceKind: "PERSONAL" | "COMPANY" | "DEPARTMENT" | "PROJECT";
+        LibraryPlaceRefDto: {
+            kind: components["schemas"]["LibraryPlaceKind"];
+            id: string;
+            name: string;
+            /** @description Documents there, outside the bin. */
+            documents: number;
+        };
+        LibraryPlaceListDto: {
+            /** @description Private files first, then companies, departments and projects. */
+            items: components["schemas"]["LibraryPlaceRefDto"][];
+            total: number;
+        };
+        LibraryPlaceDto: {
+            kind: components["schemas"]["LibraryPlaceKind"];
+            /** @description Of the company, department or project. For private files, of the caller. */
+            id: string;
+            name: string;
+            /** @description Add documents, folders and versions, and put them in order. */
+            canWrite: boolean;
+            /** @description Also delete what others added. */
+            canManage: boolean;
+        };
+        FolderRefDto: {
+            id: string;
+            name: string;
+        };
+        FolderDto: {
+            id: string;
+            name: string;
+            /** @description Documents and folders directly in it. */
+            holds: number;
+        };
+        LibraryDocumentDto: {
+            id: string;
+            name: string;
+            /** @description The number of the current version. */
+            version: number;
+            file: components["schemas"]["FileDto"];
+            folder: components["schemas"]["FolderRefDto"] | null;
+            /**
+             * Format: date-time
+             * @description When the current version was added.
+             */
+            updatedAt: string;
+            /**
+             * Format: date-time
+             * @description Null outside the bin.
+             */
+            deletedAt: string | null;
+            /** @description Put it in the bin, or bring it back. */
+            canDelete: boolean;
+        };
+        LibraryContentsDto: {
+            place: components["schemas"]["LibraryPlaceDto"];
+            /** @description From the top down to the folder itself. */
+            path: components["schemas"]["FolderRefDto"][];
+            folders: components["schemas"]["FolderDto"][];
+            /** @description Documents, by name. */
+            items: components["schemas"]["LibraryDocumentDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        LibraryBinDto: {
+            /** @description Newest first. */
+            items: components["schemas"]["LibraryDocumentDto"][];
+            total: number;
+        };
+        FolderChoiceDto: {
+            id: string;
+            name: string;
+            parentId: string | null;
+            /** @description 0 at the top. */
+            depth: number;
+        };
+        FolderListDto: {
+            /** @description Each after the folder it is in. */
+            items: components["schemas"]["FolderChoiceDto"][];
+            total: number;
+        };
+        CreateFolderDto: {
+            kind: components["schemas"]["LibraryPlaceKind"];
+            /** Format: uuid */
+            placeId?: string;
+            /** Format: uuid */
+            parentId?: string;
+            name: string;
+        };
+        UpdateFolderDto: {
+            /**
+             * Format: uuid
+             * @description Null moves it to the top.
+             */
+            parentId?: string | null;
+            name?: string;
+        };
+        AddDocumentsDto: {
+            kind: components["schemas"]["LibraryPlaceKind"];
+            /** Format: uuid */
+            placeId?: string;
+            /** Format: uuid */
+            folderId?: string;
+            /** @description Files the caller has uploaded and not used yet. Each becomes a document. */
+            fileIds: string[];
+        };
+        AddedDocumentsDto: {
+            ids: string[];
+        };
+        LibraryVersionDto: {
+            number: number;
+            file: components["schemas"]["FileDto"];
+            note: string;
+            /** @description The earlier version that this one brought back. */
+            restores: number | null;
+            by: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        LibraryDocumentDetailDto: {
+            id: string;
+            name: string;
+            /** @description The number of the current version. */
+            version: number;
+            file: components["schemas"]["FileDto"];
+            folder: components["schemas"]["FolderRefDto"] | null;
+            /**
+             * Format: date-time
+             * @description When the current version was added.
+             */
+            updatedAt: string;
+            /**
+             * Format: date-time
+             * @description Null outside the bin.
+             */
+            deletedAt: string | null;
+            /** @description Put it in the bin, or bring it back. */
+            canDelete: boolean;
+            place: components["schemas"]["LibraryPlaceDto"];
+            path: components["schemas"]["FolderRefDto"][];
+            createdBy: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Newest first. */
+            versions: components["schemas"]["LibraryVersionDto"][];
+        };
+        UpdateDocumentDto: {
+            /**
+             * Format: uuid
+             * @description Null moves it to the top.
+             */
+            folderId?: string | null;
+            name?: string;
+        };
+        AddVersionDto: {
+            /**
+             * Format: uuid
+             * @description A file the caller has uploaded and not used yet.
+             */
+            fileId: string;
+            /** @description What changed. */
+            note?: string;
         };
         /** @enum {string} */
         NoteKind: "NOTE" | "MEETING" | "IDEA";
@@ -18741,6 +19084,337 @@ export interface operations {
             path: {
                 id: string;
                 fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Library_places: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryPlaceListDto"];
+                };
+            };
+        };
+    };
+    Library_contents: {
+        parameters: {
+            query: {
+                kind: components["schemas"]["LibraryPlaceKind"];
+                /** @description Left out, the top of the place. Ignored in a search, which covers the whole place. */
+                folderId?: string;
+                /** @description Not needed for private files. */
+                placeId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryContentsDto"];
+                };
+            };
+        };
+    };
+    Library_bin: {
+        parameters: {
+            query: {
+                kind: components["schemas"]["LibraryPlaceKind"];
+                /** @description Not needed for private files. */
+                placeId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryBinDto"];
+                };
+            };
+        };
+    };
+    Library_folders: {
+        parameters: {
+            query: {
+                kind: components["schemas"]["LibraryPlaceKind"];
+                /** @description Not needed for private files. */
+                placeId?: string;
+                page: number;
+                pageSize: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderListDto"];
+                };
+            };
+        };
+    };
+    Library_createFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFolderDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderRefDto"];
+                };
+            };
+        };
+    };
+    Library_removeFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Library_updateFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFolderDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Library_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddDocumentsDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddedDocumentsDto"];
+                };
+            };
+        };
+    };
+    Library_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryDocumentDetailDto"];
+                };
+            };
+        };
+    };
+    Library_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Library_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDocumentDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Library_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Library_removeForever: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Library_addVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddVersionDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Library_bringBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
             };
             cookie?: never;
         };

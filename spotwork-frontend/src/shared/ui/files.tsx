@@ -31,6 +31,20 @@ const Kind = ({ mime }: { mime: string }) => {
 };
 const about = (f: StoredFile) => [f.seconds ? formatLength(f.seconds) : '', formatSize(f.size), f.scanned ? '' : 'not checked for viruses'].filter(Boolean).join(', ');
 
+/** `name` when it is known by another name than the one it was sent with. */
+export function DownloadButton({ file, name = file.name, label = `Download ${name}`, children }: { file: StoredFile; name?: string; label?: string; children?: ReactNode }) {
+  const saving = useMutation({ mutationFn: async () => save(await contents(file), name) });
+  return (
+    <span className="inline-grid justify-items-start gap-1">
+      <Button variant={children ? 'primary' : 'ghost'} size={children ? 'md' : 'sm'} aria-label={children ? undefined : label} busy={saving.isPending} onClick={() => saving.mutate()}>
+        <Download aria-hidden /> {children}
+      </Button>
+      <FormError error={saving.error} />
+    </span>
+  );
+}
+export const FileKind = ({ mime }: { mime: string }) => <Kind mime={mime} />;
+
 /** Files that belong to something, each to download. */
 export function FileList({ files, label, canRemove, onRemove, removing }: {
   files: StoredFile[];

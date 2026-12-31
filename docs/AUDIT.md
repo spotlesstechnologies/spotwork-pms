@@ -21,7 +21,7 @@ missing parts are named and are not shown in the interface.
 | 20–21 | Channels and chat | Partly | Public, private, project and announcement channels, threads, reactions, mentions, pins, search, voice notes, read receipts | Channel tabs, files and tasks of a channel, scheduled messages, polls |
 | 22 | Calls and meetings | Partly | Voice and video calls of up to eight people with screen sharing, a page of meetings, invitations, Join for a link to a call elsewhere | Calls of more than eight. Needs a media server |
 | 23 | Calendar | Partly | Month, events, invitations, availability, repeats, reminders | Day and week views, rooms, exchange with Google and Outlook |
-| 24 | Documents | Partly | A list of every file one may open, with search | Folders and versions of uploaded files, previews |
+| 24 | Documents | Partly | A list of every file one may open, with search. A library with folders, versions and a bin: private, company, department and project files | Previews, comments, approvals, templates, writing together, Google Drive and OneDrive |
 | 25 | Knowledge base | Done | Spaces, pages in a tree, seven kinds, templates, drafts, review, versions, comments, files, search | Two people writing in one page at the same moment |
 | 26 | Whiteboards | Done | Notes, shapes, lines, drawing by hand, frames, seven templates, drawing together with pointers, comments, sharing | Pictures on a board |
 | 27 | My notes | Done | Notebooks, pins, sharing, reminders, links to projects and events, bookmarks, quick capture | Pictures in notes |
@@ -98,7 +98,26 @@ The redesign is on its own branch, so `main` still holds the earlier version.
    which the earlier version never reads.
 3. To remove them as well, which deletes favourites and Home arrangements and nothing else:
 
-The newest update comes first. **This opens older messages with HR again to whoever used a password link that someone else made.** Links not used yet stop working.
+The newest update comes first. **This deletes the document library with every version in it.** Files on tasks, in chats and elsewhere stay. The contents of the library's files are deleted from storage within the hour.
+
+```sql
+BEGIN;
+UPDATE "StoredFile" SET "uploadedById" = NULL WHERE "documentId" IS NOT NULL;
+ALTER TABLE "StoredFile" DROP CONSTRAINT "StoredFile_one_place";
+DROP INDEX "StoredFile_unused";
+DROP TABLE "DocumentVersion";
+ALTER TABLE "StoredFile" DROP COLUMN "documentId";
+DROP TABLE "Document";
+DROP TABLE "Folder";
+ALTER TABLE "StoredFile" ADD CONSTRAINT "StoredFile_one_place" CHECK (num_nonnulls("taskId", "reportId", "messageId", "requestId", "pageId") <= 1);
+CREATE INDEX "StoredFile_unused" ON "StoredFile" ("createdAt") WHERE num_nonnulls("taskId", "reportId", "messageId", "requestId", "pageId") = 0;
+DELETE FROM "RolePermission" WHERE "permissionKey" = 'document.manage';
+DELETE FROM "Permission" WHERE "key" = 'document.manage';
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20270130090000_document_library';
+COMMIT;
+```
+
+Messages with HR are undone next. **This opens older messages with HR again to whoever used a password link that someone else made.** Links not used yet stop working.
 
 ```sql
 BEGIN;

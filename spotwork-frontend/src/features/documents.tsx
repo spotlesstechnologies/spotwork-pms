@@ -10,12 +10,14 @@ import { EmptyState, Pager, QueryView } from '@/shared/ui/data';
 import { Field, Input } from '@/shared/ui/form';
 import { FileCard } from '@/shared/ui/files';
 import { PageHeader, Panel } from '@/shared/ui/primitives';
+import { ViewSwitch } from '@/shared/work/timeline';
+import { DOCUMENT_VIEWS } from './library';
 
 /** Files stay with the task, conversation or report they were added to, and so does who may open them. */
 export function Documents() {
   return (
     <>
-      <PageHeader title="Documents" description="Every file you can open, from tasks, conversations and daily reports. Add one to a task or a chat and it appears here." />
+      <PageHeader title="Documents" description="Every file you can open, from tasks, conversations, daily reports and the library." actions={<ViewSwitch views={DOCUMENT_VIEWS} current="All files" />} />
       <FileList organisationId={useOrganisationFilter()} />
     </>
   );
@@ -60,7 +62,7 @@ export function FileList({ organisationId, projectId }: { organisationId?: strin
                 <Pager {...data} noun={['file', 'files']} onPage={(n) => setPaging({ key, page: n })} />
               </>
             ) : (
-              <EmptyState title={term ? 'No files match.' : 'No files yet.'}>{term ? null : projectId ? 'Files added to its tasks and its channel are listed here.' : 'Files added to your tasks and conversations are listed here.'}</EmptyState>
+              <EmptyState title={term ? 'No files match.' : 'No files yet.'}>{term ? null : projectId ? 'Files added to its tasks and its channel, or to its place in the library, are listed here.' : 'Files added to your tasks and conversations are listed here.'}</EmptyState>
             )
           }
         </QueryView>
